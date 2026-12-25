@@ -56,7 +56,7 @@
 
 /* ---------- Reset ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; -webkit-tap-highlight-color: transparent; }
 body {
   margin: 0;
   background: var(--paper);
@@ -77,6 +77,14 @@ fieldset { border: 0; padding: 0; }
 ul { margin: 0; padding: 0; list-style: none; }
 ::selection { background: var(--wine); color: var(--paper); }
 :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+/* Mobile: kill the blue / grey tap flash on buttons, links and cards.
+   Keyboard users still get the red :focus-visible ring; mouse / touch focus stays clean. */
+a, button, input, textarea, select, label, summary, [role="button"], [tabindex] { -webkit-tap-highlight-color: transparent; }
+:focus:not(:focus-visible) { outline: none; }
+@media (hover: none) {
+  .btn:active, .chip:active, .player-btn:active, .stamp-btn:active, .search-trigger:active, .menu-btn:active,
+  .note-like:active, .notes-refresh:active, .lb-nav:active, .lb-close:active, .gallery-float-btn:active, .to-top:active { transform: scale(.95); transition-duration: .08s; }
+}
 section[id], main[id] { scroll-margin-top: 74px; }
 
 .container { width: min(100% - var(--gutter) * 2, var(--container)); margin-inline: auto; }
