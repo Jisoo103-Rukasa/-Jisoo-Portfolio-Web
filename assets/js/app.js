@@ -239,11 +239,21 @@
     return base.filter((item) => galleryYearOf(item) === state.galleryYear);
   }
 
+  // Immersive masonry: 4 columns on wide desktop, 3 on laptop, 2 on tablet, 1 on phone.
   function galleryColCount() {
     const w = window.innerWidth;
     if (w <= 480) return 1;
     if (w <= 960) return 2;
-    return 3;
+    if (w <= 1279) return 3;
+    return 4;
+  }
+
+  // Must mirror the CSS gap of .gallery--immersive .gallery-grid
+  function galleryGap() {
+    const w = window.innerWidth;
+    if (w <= 480) return 8;
+    if (w <= 720) return 10;
+    return 14;
   }
 
   function galleryRatio(item) {
@@ -254,13 +264,19 @@
 
   // Lightbox order follows what the eye sees on the masonry grid:
   // left → right within a row, then top → bottom. The layout is deterministic
-  // (appendGalleryBatch always drops the next item into the shortest column),
+  // (renderGallery always drops the next item into the shortest column),
   // so the full order can be replayed without rendering every tile.
   function galleryVisualOrder(list) {
     const cols = galleryColCount();
     const grid = $('#galleryGrid');
-    const gridW = grid && grid.clientWidth ? grid.clientWidth : 1100;
-    const gap = window.innerWidth <= 720 ? 12 : 18;
+    let gridW = grid && grid.clientWidth ? grid.clientWidth : 1100;
+    if (grid) {
+      try {
+        const cs = window.getComputedStyle(grid);
+        gridW -= (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+      } catch (err) { /* ignore */ }
+    }
+    const gap = galleryGap();
     const colW = Math.max(1, (gridW - gap * (cols - 1)) / cols);
     const units = new Array(cols).fill(0);
     const counts = new Array(cols).fill(0);
@@ -281,10 +297,22 @@
   function galleryItemHTML(item, index) {
     const raw = item.cat === 'bulk';
     return `
-      <button class="gallery-item${raw ? ' is-raw' : ''}" type="button" data-gallery-index="${index}" aria-label="查看图片：${escapeHTML(item.title)}" style="aspect-ratio:${escapeHTML(item.ratio)}">
+      <button class="gallery-item${raw ? ' is-raw' : ''}" type="button" data-gallery-index="${index}" aria-label="查看图片：${escapeHTML(item.title)}" style="aspect-ratio:${escapeHTML(item.ratio)};--i:${Math.min(index, 14)}">
         <img src="${escapeHTML(item.img)}" alt="${escapeHTML(item.title)}" style="object-position:${escapeHTML(item.pos || 'center')}" loading="lazy" decoding="async">
         <span class="gallery-cap"><span>图源 · ${escapeHTML(item.credit)}</span></span>
       </button>`;
+  }
+
+  // Fade each tile in as soon as its image is decoded (cached images resolve instantly).
+  function bindGalleryTileLoad(grid) {
+    $$('.gallery-item img', grid).forEach((img) => {
+      const tile = img.closest('.gallery-item');
+      if (!tile) return;
+      const done = () => tile.classList.add('is-loaded');
+      if (img.complete && img.naturalWidth) { done(); return; }
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', done, { once: true });
+    });
   }
 
   function renderGalleryFilters() {
@@ -400,6 +428,8 @@
     });
     grid.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
     grid.innerHTML = cols.map((items) => `<div class="gallery-col">${items.join('')}</div>`).join('');
+    state.galleryGap = galleryGap();
+    bindGalleryTileLoad(grid);
     renderGalleryFilters();
     renderGalleryPager(target, totalPages, list.length);
     updateGalleryFloat(target, totalPages, list.length);
@@ -587,11 +617,196 @@
   /* ---------------------------------------------------------
      Timeline
      --------------------------------------------------------- */
+  /* ----- Timeline hover popover: rich detail card for each event ----- */
+  // Which "详细" news entries belong to a timeline node (key = "YYYY.MM.DD" or "YYYY.MM").
+  const TIMELINE_RELATED = {
+    '2016.09.04': ['n-mc-first'],
+    '2017.02.05': ['n-mc-fixed'],
+    '2017.10.01': ['n-superconcert'],
+    '2017.11.27': ['n-parttime'],
+    '2018.02.04': ['n-mc-out'],
+    '2018.07.14': ['n-quiz'],
+    '2018.09.18': ['n-coach'],
+    '2019.06': ['n-cartier-cover'],
+    '2019.06.01': ['n-arthdal'],
+    '2019.08.19': ['n-dior-popup'],
+    '2019.09.17': ['n-burberry'],
+    '2019.12': ['n-diorbeauty'],
+    '2020.07': ['n-dior-muse'],
+    '2020.08': ['n-snowdrop-cast'],
+    '2021.03.06': ['n-dior'],
+    '2021.12.18': ['n-snowdrop'],
+    '2022.05.25': ['n-cartier'],
+    '2022.09': ['n-sda2022'],
+    '2023.01.03': ['n-youtube'],
+    '2023.03.31': ['n-me'],
+    '2023.11.29': ['n-mama2023'],
+    '2024.01.06': ['n-gda2024'],
+    '2024.02.21': ['n-blissoo'],
+    '2025.01.29': ['n-warner'],
+    '2025.02.04': ['n-fanmeeting'],
+    '2025.02.07': ['n-newtopia'],
+    '2025.02.14': ['n-amortage'],
+    '2025.07.23': ['n-omniscient'],
+    '2025.10.02': ['n-sda2025'],
+    '2025.10.10': ['n-eyesclosed'],
+    '2026.03.06': ['n8'],
+    '2026.04.23': ['n7'],
+    '2026.05.04': ['n-metgala'],
+    '2026.05.28': ['n-salomon'],
+    '2026.09.04': ['n6'],
+    '2026.10.08': ['n5'],
+    '2026.10.30': ['n4'],
+    '2026.11.06': ['n-wme'],
+    '2026.11.20': ['n3'],
+    '2026.12.24': ['n0', 'n1'],
+    '2026.12.25': ['n1'],
+    '2027.01.03': ['n0']
+  };
+
+  function timelineCategory(item) {
+    const t = `${item.title} ${item.text || ''}`;
+    if (/奖|勋章|一位|获奖|荣誉/.test(t)) return '荣誉';
+    if (/剧|电影|出演|客串|开播|上映|演员|演技|Netflix|雪滴花|乌托邦|订阅男友|全知读者|阿斯达|非正规职|意外的Q|女主角/.test(t)) return '影视';
+    if (/Dior|Cartier|Burberry|Coach|时装|Met Gala|Salomon|杂志|品牌|大使|缪斯|封面/.test(t)) return '时尚';
+    if (/主持|MC|歌谣|舞台|Coachella|演唱会|Showcase|巡演/.test(t)) return '舞台';
+    if (/专辑|单曲|先行曲|主题曲|音乐|唱片|音源|曲|歌|预售|MAMA|金唱片/.test(t)) return '音乐';
+    if (/签约|成立|开设|活动|见面会|生日|YouTube/.test(t)) return '活动';
+    return '历程';
+  }
+
+  const tlTip = $('#tlTip');
+  const tipState = { key: '', pinned: false, anchor: null, mode: 'hover', timer: 0, hideTimer: 0, raf: 0, lastX: 0, lastY: 0 };
+  const tipCanHover = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const timelineKeyOf = (item) => `${item.year}.${item.date}.${item.title}`;
+
+  function timelineTipHTML(item) {
+    const related = (TIMELINE_RELATED[`${item.year}.${item.date}`] || [])
+      .map((id) => DATA.news.find((n) => n.id === id))
+      .filter(Boolean);
+    const cat = timelineCategory(item);
+    const dateLabel = String(item.date).split('.').join(' · ');
+    return `
+      <div class="tl-tip-head">
+        <span class="tl-tip-year">${escapeHTML(item.year)}</span>
+        <span class="tl-tip-date">${escapeHTML(dateLabel)}</span>
+        <span class="tl-tip-cat">${escapeHTML(cat)}${item.future ? ' · 即将发生' : ''}</span>
+      </div>
+      <h4 class="tl-tip-title">${escapeHTML(item.title)}</h4>
+      <p class="tl-tip-text">${escapeHTML(item.text)}</p>
+      ${related.length ? `<div class="tl-tip-news">
+        <div class="tl-tip-label">同期图文档案 · ${related.length} 条</div>
+        ${related.map((n) => `<button class="tl-tip-news-item" type="button" data-tip-news="${escapeHTML(n.id)}"><b>${escapeHTML(n.title)}</b><p>${escapeHTML(n.body)}</p><span>${escapeHTML(n.date)} · ${escapeHTML(n.cat)} · 查看完整档案</span></button>`).join('')}
+      </div>` : `<div class="tl-tip-empty">这条记录暂无扩展图文档案；切到「详细」模式，可以浏览 ${DATA.news.length} 条带图动态与来源链接。</div>`}
+      <div class="tl-tip-foot">${related.length ? '点击图文卡片，跳到「详细」年表并定位这条动态。' : '把鼠标移到其它年份的节点，看看那一天还发生了什么。'}</div>
+    `;
+  }
+
+  // Keeps the card next to the cursor (flipping sides / shrinking to the roomier
+  // side when space runs out) or anchored below / above the node for keyboard + touch.
+  function placeTimelineTip(x, y, anchor) {
+    if (!tlTip) return;
+    const pad = 12;
+    const gap = 18;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    tlTip.style.maxHeight = '';
+    const rect = tlTip.getBoundingClientRect();
+    const tw = rect.width || 360;
+    let th = rect.height || 220;
+    const cssMax = Math.min(vh * 0.64, 480);
+    let left;
+    let top;
+    if (anchor) {
+      const r = anchor.getBoundingClientRect();
+      left = r.left + r.width / 2 - tw / 2;
+      const below = vh - r.bottom - 10 - pad;
+      const above = r.top - 10 - pad;
+      if (th <= below || below >= above) {
+        top = r.bottom + 10;
+        if (th > below) tlTip.style.maxHeight = `${Math.max(160, Math.min(cssMax, below))}px`;
+      } else {
+        tlTip.style.maxHeight = `${Math.max(160, Math.min(cssMax, above))}px`;
+        th = tlTip.getBoundingClientRect().height;
+        top = r.top - 10 - th;
+      }
+    } else {
+      left = x + gap;
+      if (left + tw > vw - pad) left = x - tw - gap;
+      const below = vh - y - gap - pad;
+      const above = y - gap - pad;
+      const preferBelow = below >= Math.min(th, 240) || below >= above;
+      const avail = Math.max(160, preferBelow ? below : above);
+      if (th > avail) {
+        tlTip.style.maxHeight = `${Math.min(cssMax, avail)}px`;
+        th = tlTip.getBoundingClientRect().height;
+      }
+      top = preferBelow ? y + gap : y - th - gap;
+    }
+    left = Math.max(pad, Math.min(vw - tw - pad, left));
+    top = Math.max(pad, Math.min(vh - th - pad, top));
+    tlTip.style.left = `${Math.round(left)}px`;
+    tlTip.style.top = `${Math.round(top)}px`;
+  }
+
+  function scheduleTipPlace(x, y) {
+    if (tipState.raf) return;
+    tipState.raf = window.requestAnimationFrame(() => {
+      tipState.raf = 0;
+      placeTimelineTip(x, y, null);
+    });
+  }
+
+  function showTimelineTip(item, anchor, x, y, mode) {
+    if (!tlTip) return;
+    const key = timelineKeyOf(item);
+    if (tipState.key !== key) {
+      tlTip.innerHTML = timelineTipHTML(item);
+      tipState.key = key;
+      tlTip.scrollTop = 0;
+    }
+    if (tipState.anchor && tipState.anchor !== anchor) tipState.anchor.classList.remove('is-tip-on');
+    tipState.anchor = anchor || null;
+    tipState.mode = mode || (anchor ? 'pin' : 'hover');
+    if (anchor) anchor.classList.add('is-tip-on');
+    tlTip.classList.add('is-open');
+    tlTip.setAttribute('aria-hidden', 'false');
+    placeTimelineTip(x, y, anchor);
+  }
+
+  function hideTimelineTip(force) {
+    if (!tlTip) return;
+    if (tipState.pinned && !force) return;
+    if (force) tipState.pinned = false;
+    window.clearTimeout(tipState.timer);
+    tipState.timer = 0;
+    if (tipState.raf) { window.cancelAnimationFrame(tipState.raf); tipState.raf = 0; }
+    tlTip.classList.remove('is-open');
+    tlTip.setAttribute('aria-hidden', 'true');
+    if (tipState.anchor) tipState.anchor.classList.remove('is-tip-on');
+    tipState.anchor = null;
+    tipState.key = '';
+  }
+
+  function openNewsInTimeline(id) {
+    hideTimelineTip(true);
+    const focusCard = () => window.setTimeout(() => {
+      setTimelineView('detail', false);
+      const card = document.querySelector(`[data-news-id="${id}"]`);
+      if (!card) return;
+      card.classList.add('is-flash');
+      card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+      window.setTimeout(() => card.classList.remove('is-flash'), 2600);
+    }, currentPageKey() === 'timeline' ? 60 : 320);
+    if (currentPageKey() !== 'timeline') navigateTo('timeline.html', focusCard);
+    else focusCard();
+  }
+
   function renderTimeline() {
     const box = $('#timelineList');
     if (!box) return;
     box.innerHTML = DATA.timeline.map((item, index) => `
-      <div class="tl-item reveal${item.future ? ' tl-item--future' : ''}" style="--delay:${Math.min(index, 4) * 0.04}s">
+      <div class="tl-item reveal${item.future ? ' tl-item--future' : ''}" style="--delay:${Math.min(index, 4) * 0.04}s" data-tl-index="${index}" tabindex="0" aria-describedby="tlTip">
         <div class="tl-year">${escapeHTML(item.year)}</div>
         <div class="tl-date">${escapeHTML(item.date)}</div>
         <h3 class="tl-title">${escapeHTML(item.title)}</h3>
@@ -609,6 +824,7 @@
     const list = $('#timelineList');
     const detail = $('#timelineDetail');
     if (!list || !detail) return;
+    hideTimelineTip(true);
     const isDetail = view === 'detail';
     state.timelineView = isDetail ? 'detail' : 'simple';
     list.hidden = isDetail;
@@ -837,6 +1053,164 @@
   const playerEl = $('#player');
   const playerState = { queue: [], index: -1, ready: false };
 
+  /* ----- Web Audio spectrum strip (inside the persistent player) -----
+     The Audio element is routed through an AnalyserNode once, on the first
+     user play gesture. Because #player lives outside <main>, both the audio
+     graph and the canvas keep running across soft page navigations. */
+  const vizCanvas = $('#playerVizCanvas');
+  const vizBox = $('#playerViz');
+  const viz = {
+    ctx: null, analyser: null, source: null, data: null,
+    raf: 0, running: false, disabled: false,
+    levels: [], peaks: [], bars: 0, w: 0, h: 0, dpr: 1
+  };
+
+  function ensureAudioGraph() {
+    if (viz.ctx || viz.disabled) return !!viz.ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || !vizCanvas) { viz.disabled = true; return false; }
+    try {
+      viz.ctx = new AC();
+      viz.source = viz.ctx.createMediaElementSource(audio);
+      viz.analyser = viz.ctx.createAnalyser();
+      viz.analyser.fftSize = 256;
+      viz.analyser.smoothingTimeConstant = 0.78;
+      viz.analyser.minDecibels = -88;
+      viz.analyser.maxDecibels = -22;
+      viz.source.connect(viz.analyser);
+      viz.analyser.connect(viz.ctx.destination);
+      viz.data = new Uint8Array(viz.analyser.frequencyBinCount);
+      if (playerEl) playerEl.classList.remove('is-viz-off');
+    } catch (err) {
+      // Very old browser or blocked audio graph: keep the player working, drop the visual.
+      viz.ctx = null; viz.analyser = null; viz.source = null; viz.disabled = true;
+      if (playerEl) playerEl.classList.add('is-viz-off');
+      return false;
+    }
+    return true;
+  }
+
+  function resumeAudioGraph() {
+    if (!ensureAudioGraph()) return;
+    if (viz.ctx.state === 'suspended') {
+      const p = viz.ctx.resume();
+      if (p && p.catch) p.catch(() => {});
+    }
+  }
+
+  function sizeViz() {
+    if (!vizCanvas || !vizBox) return;
+    const rect = vizBox.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    viz.w = rect.width; viz.h = rect.height; viz.dpr = dpr;
+    vizCanvas.width = Math.round(rect.width * dpr);
+    vizCanvas.height = Math.round(rect.height * dpr);
+    // One bar per ~7 CSS px on each side of the centre, mirrored left/right.
+    const count = Math.max(16, Math.min(46, Math.round((rect.width / 2) / 7)));
+    viz.bars = count;
+    if (viz.levels.length !== count) {
+      viz.levels = new Array(count).fill(0);
+      viz.peaks = new Array(count).fill(0);
+    }
+  }
+
+  function vizBar(c2d, x, y, w, h, r) {
+    const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+    c2d.beginPath();
+    c2d.moveTo(x + rr, y);
+    c2d.arcTo(x + w, y, x + w, y + h, rr);
+    c2d.arcTo(x + w, y + h, x, y + h, rr);
+    c2d.arcTo(x, y + h, x, y, rr);
+    c2d.arcTo(x, y, x + w, y, rr);
+    c2d.closePath();
+    c2d.fill();
+  }
+
+  function drawViz(now) {
+    if (!vizCanvas) return;
+    if (!viz.w) sizeViz();
+    if (!viz.w) return;
+    const c2d = vizCanvas.getContext('2d');
+    if (!c2d) return;
+    const w = viz.w, h = viz.h, dpr = viz.dpr, bars = viz.bars;
+    c2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c2d.clearRect(0, 0, w, h);
+
+    const playing = !audio.paused && !audio.ended && playerState.ready && !!viz.analyser;
+    if (playing) viz.analyser.getByteFrequencyData(viz.data);
+    const bins = viz.data ? viz.data.length : 0;
+    const t = now || performance.now();
+    const half = w / 2;
+    const pad = 4;
+    const step = (half - pad) / bars;
+    const barW = Math.max(1.5, step - 2.2);
+    const baseY = h - 2;
+    const maxH = h - 6;
+
+    const grad = c2d.createLinearGradient(0, h, 0, 0);
+    grad.addColorStop(0, 'rgba(107, 31, 43, .9)');
+    grad.addColorStop(.48, 'rgba(217, 167, 160, .94)');
+    grad.addColorStop(1, 'rgba(247, 224, 182, 1)');
+    c2d.fillStyle = grad;
+
+    const isShown = !!(playerEl && playerEl.classList.contains('is-show'));
+    for (let i = 0; i < bars; i++) {
+      let target;
+      if (playing && bins) {
+        const ratio = i / Math.max(1, bars - 1);
+        // Low frequencies sit at the centre, highs fan out toward the edges.
+        const bin = Math.min(bins - 1, Math.floor(Math.pow(ratio, 1.6) * (bins - 1) * 0.86));
+        const raw = viz.data[bin] / 255;
+        target = Math.pow(raw, 1.15) * (0.94 - ratio * 0.3);
+      } else {
+        // Idle: slow breathing wave while the player is open, flat when closed.
+        target = isShown ? 0.07 * (0.55 + 0.45 * Math.sin(t * 0.0016 + i * 0.55)) : 0;
+      }
+      const prev = viz.levels[i] || 0;
+      const lvl = prev + (target - prev) * (target > prev ? 0.42 : 0.15);
+      viz.levels[i] = lvl;
+      const bh = Math.max(1.5, Math.min(maxH, lvl * maxH));
+      const pk = Math.max(bh, (viz.peaks[i] || 0) - Math.max(0.35, h * 0.018));
+      viz.peaks[i] = pk;
+
+      const xr = half + pad / 2 + i * step + (step - barW) / 2;
+      const xl = half - pad / 2 - (i + 1) * step + (step - barW) / 2;
+      c2d.globalAlpha = 0.95 - ratioAlpha(i, bars) * 0.35;
+      vizBar(c2d, xr, baseY - bh, barW, bh, barW / 2);
+      vizBar(c2d, xl, baseY - bh, barW, bh, barW / 2);
+      if (playing && pk > bh + 1) {
+        c2d.globalAlpha = 0.55;
+        c2d.fillRect(xr, baseY - pk - 2, barW, 2);
+        c2d.fillRect(xl, baseY - pk - 2, barW, 2);
+      }
+    }
+    c2d.globalAlpha = 1;
+  }
+
+  function ratioAlpha(i, bars) { return i / Math.max(1, bars - 1); }
+
+  function vizLoop(now) {
+    if (!viz.running) return;
+    drawViz(now);
+    viz.raf = window.requestAnimationFrame(vizLoop);
+  }
+
+  function startViz() {
+    if (!vizCanvas || viz.disabled) return;
+    sizeViz();
+    if (reduceMotion) { drawViz(performance.now()); return; }
+    if (viz.running) return;
+    viz.running = true;
+    viz.raf = window.requestAnimationFrame(vizLoop);
+  }
+
+  function stopViz() {
+    viz.running = false;
+    if (viz.raf) window.cancelAnimationFrame(viz.raf);
+    viz.raf = 0;
+  }
+
   function buildQueue() {
     const list = [];
     DATA.music.forEach((m) => {
@@ -947,6 +1321,7 @@
     playerEl.classList.add('is-show');
     playerEl.setAttribute('aria-hidden', 'false');
     document.body.classList.add('has-player');
+    startViz();
   }
 
   function playTrack(trackId) {
@@ -958,6 +1333,7 @@
     }
     playerState.index = i;
     playerState.ready = true;
+    resumeAudioGraph();
     audio.src = playerState.queue[i].src;
     showPlayer();
     const p = audio.play();
@@ -969,6 +1345,7 @@
   function togglePlay() {
     if (!playerState.ready || !playerState.queue[playerState.index]) return;
     if (audio.paused) {
+      resumeAudioGraph();
       const p = audio.play();
       if (p && p.catch) p.catch(() => { toast('音频加载失败，请稍后再试'); });
     } else {
@@ -985,6 +1362,7 @@
 
   function closePlayer() {
     audio.pause();
+    stopViz();
     audio.removeAttribute('src');
     try { audio.load(); } catch (err) { /* ignore */ }
     playerState.index = -1;
@@ -1065,11 +1443,23 @@
       volRange.addEventListener('change', () => setVolumeFromInput(volRange.value));
     }
     syncVolumeUI();
-    audio.addEventListener('play', syncPlayerUI);
-    audio.addEventListener('pause', syncPlayerUI);
+    audio.addEventListener('play', () => { resumeAudioGraph(); syncPlayerUI(); });
+    audio.addEventListener('pause', () => { syncPlayerUI(); if (reduceMotion) drawViz(performance.now()); });
     audio.addEventListener('timeupdate', updateProgress);
     audio.addEventListener('durationchange', updateProgress);
     audio.addEventListener('loadedmetadata', updateProgress);
+
+    // Spectrum strip: keep its backing store in sync with layout changes.
+    let vizResizeTimer = null;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(vizResizeTimer);
+      vizResizeTimer = window.setTimeout(() => {
+        if (!playerEl || !playerEl.classList.contains('is-show') || viz.disabled) return;
+        sizeViz();
+        if (reduceMotion) drawViz(performance.now());
+      }, 150);
+    }, { passive: true });
+    if (playerEl) playerEl.classList.remove('is-viz-off');
     audio.addEventListener('ended', () => {
       if (playerState.queue.length <= 1) { syncPlayerUI(); return; }
       stepTrack(1);
@@ -1122,44 +1512,205 @@
   }
 
   /* ---------------------------------------------------------
-     Guestbook (localStorage)
+     Guestbook — cloud-shared, anonymous (Supabase PostgREST)
+     No login, no server of our own: the static page talks straight to the
+     cloud database with the public anon key, and every write goes through
+     SECURITY DEFINER RPCs (see docs/guestbook-supabase.sql).
+     When no project is configured in assets/js/guestbook-config.js the wall
+     stays usable as a clearly-labelled local demo.
      --------------------------------------------------------- */
+  const GB_CFG = Object.assign({
+    provider: 'supabase',
+    url: '',
+    anonKey: '',
+    table: 'guestbook_notes',
+    rpc: { add: 'guestbook_add', like: 'guestbook_like', remove: 'guestbook_delete' },
+    limit: 120
+  }, window.JISOO_GUESTBOOK || {});
+  const GB_KEYS = { token: 'jisoo_gb_token_v1', mine: 'jisoo_gb_mine_v1', liked: 'jisoo_gb_liked_v1' };
+  const gb = { mode: 'local', notes: [], loading: false, error: '', token: '', mine: [], liked: [], submitting: false };
+
   function todayString() {
     const d = new Date();
     return `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}`;
   }
 
-  function loadNotes() {
-    let stored = null;
-    try { stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (err) { stored = null; }
-    if (Array.isArray(stored) && stored.length) {
-      state.notes = stored;
-    } else {
-      state.notes = DATA.seedNotes.map((n) => ({ ...n, mine: false, liked: false }));
-    }
-  }
-  function saveNotes() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.notes));
-      return true;
-    } catch (err) {
-      return false;
-    }
-  }
-
   function renderStampPicker() {
-    $('#stampPicker').innerHTML = STAMPS.map((stamp) => `
+    const box = $('#stampPicker');
+    if (!box) return;
+    box.innerHTML = STAMPS.map((stamp) => `
       <button class="stamp-btn${stamp === state.selectedStamp ? ' is-active' : ''}" type="button" data-stamp="${stamp}" aria-label="选择花印 ${stamp}" aria-pressed="${stamp === state.selectedStamp}">${stamp}</button>
     `).join('');
   }
 
-  function renderNotes() {
+  function gbStore(key, fallback) {
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (err) { return fallback; }
+  }
+  function gbSave(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (err) { /* ignore */ }
+  }
+  // Anonymous ownership token: generated once per browser, only its SHA-256 hash
+  // reaches the cloud. It lets this browser delete its own notes and de-duplicate likes.
+  function gbToken() {
+    if (gb.token) return gb.token;
+    let token = '';
+    try { token = localStorage.getItem(GB_KEYS.token) || ''; } catch (err) { token = ''; }
+    if (!/^[a-f0-9]{24,64}$/i.test(token)) {
+      const bytes = new Uint8Array(16);
+      if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+      else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+      token = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+      try { localStorage.setItem(GB_KEYS.token, token); } catch (err) { /* ignore */ }
+    }
+    gb.token = token;
+    return token;
+  }
+  function gbCloudReady() {
+    const url = String(GB_CFG.url || '').trim();
+    const key = String(GB_CFG.anonKey || '').trim();
+    return GB_CFG.provider === 'supabase' && /^https?:\/\/[^\s/]+/i.test(url) && key.length > 20;
+  }
+  function gbBase() { return String(GB_CFG.url || '').trim().replace(/\/+$/, ''); }
+  function gbHeaders(extra) {
+    const key = String(GB_CFG.anonKey || '').trim();
+    return Object.assign({
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      'Content-Type': 'application/json',
+      Accept: 'application/json'
+    }, extra || {});
+  }
+  function gbFmtDate(iso) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return todayString();
+    return `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}`;
+  }
+  function gbNormalize(row) {
+    const id = String(row.id);
+    return {
+      id,
+      name: row.name || '匿名',
+      text: row.body != null ? row.body : (row.text || ''),
+      stamp: row.stamp || STAMPS[0],
+      date: row.date || (row.created_at ? gbFmtDate(row.created_at) : todayString()),
+      likes: Number(row.likes) || 0,
+      mine: gb.mine.indexOf(id) >= 0,
+      liked: gb.liked.indexOf(id) >= 0
+    };
+  }
+  function gbRequest(path, options) {
+    return fetch(`${gbBase()}${path}`, options).then((res) => res.text().then((text) => {
+      let data = null;
+      if (text) { try { data = JSON.parse(text); } catch (err) { data = text; } }
+      if (!res.ok) {
+        const msg = (data && (data.message || data.error_description || data.error || data.hint)) || `HTTP ${res.status}`;
+        const err = new Error(String(msg));
+        err.code = String(msg).toLowerCase();
+        throw err;
+      }
+      return data;
+    }));
+  }
+  function gbRpc(name, payload) {
+    return gbRequest(`/rest/v1/rpc/${encodeURIComponent(name)}`, { method: 'POST', headers: gbHeaders(), body: JSON.stringify(payload) });
+  }
+  function gbFriendlyError(err) {
+    const code = String((err && (err.code || err.message)) || '').toLowerCase();
+    if (/rate_limited|too many|frequency/.test(code)) return '留言太频繁啦，休息几分钟再来吧';
+    if (/duplicate/.test(code)) return '这句话刚刚已经贴过啦';
+    if (/invalid_name/.test(code)) return '昵称需要 1–16 个字';
+    if (/invalid_body/.test(code)) return '留言需要 1–120 个字';
+    if (/invalid_token/.test(code)) return '本机身份校验失败，请刷新页面后重试';
+    if (/not_found/.test(code)) return '这条留言已经不存在了';
+    if (/failed to fetch|networkerror|load failed|network request failed/.test(code)) return '网络连接失败，请检查网络后再试';
+    return '云端暂时开小差了，请稍后再试';
+  }
+
+  function gbLocalLoad() {
+    let stored = null;
+    try { stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (err) { stored = null; }
+    if (Array.isArray(stored) && stored.length) {
+      gb.notes = stored.map((n) => ({ ...n, mine: !!n.mine, liked: !!n.liked }));
+    } else {
+      gb.notes = DATA.seedNotes.map((n) => ({ ...n, mine: false, liked: false }));
+    }
+  }
+  function gbLocalSave() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(gb.notes)); return true; } catch (err) { return false; }
+  }
+
+  function gbLoad(manual) {
+    if (!gbCloudReady()) {
+      gb.mode = 'local'; gb.loading = false; gb.error = '';
+      gbLocalLoad(); gbRenderAll();
+      if (manual) toast('当前为本地演示模式，留言只保存在这台设备');
+      return Promise.resolve();
+    }
+    gb.mode = 'cloud'; gb.loading = true; gb.error = '';
+    gbRenderAll();
+    const limit = Math.max(1, Math.min(200, Number(GB_CFG.limit) || 120));
+    const query = `/rest/v1/${encodeURIComponent(GB_CFG.table)}?select=id,name,body,stamp,likes,created_at&order=created_at.desc&limit=${limit}`;
+    return gbRequest(query, { headers: gbHeaders(), cache: 'no-store' }).then((rows) => {
+      gb.notes = Array.isArray(rows) ? rows.map(gbNormalize) : [];
+      gb.error = '';
+    }).catch((err) => {
+      gb.error = gbFriendlyError(err);
+      gb.notes = [];
+    }).then(() => {
+      gb.loading = false;
+      gbRenderAll();
+      if (manual) toast(gb.error ? gb.error : '留言墙已刷新');
+    });
+  }
+
+  function gbStatus() {
+    const pill = $('#guestbookStatus');
+    const text = $('#guestbookStatusText');
+    const hint = $('#guestbookHint');
+    if (!pill || !text) return;
+    pill.classList.remove('is-live', 'is-local', 'is-error');
+    if (gb.mode === 'cloud') {
+      if (gb.error) { pill.classList.add('is-error'); text.textContent = '云端连接失败'; }
+      else if (gb.loading) { pill.classList.add('is-local'); text.textContent = '连接云端中'; }
+      else { pill.classList.add('is-live'); text.textContent = '云端共享 · 实时同步'; }
+    } else {
+      pill.classList.add('is-local'); text.textContent = '本地演示 · 未连接云端';
+    }
+    if (hint) {
+      hint.textContent = gb.mode === 'cloud'
+        ? '留言会公开展示在云端留言墙上，所有访客都能看见；昵称与内容会保存到云端数据库，请勿填写个人隐私。删除权限只绑定当前浏览器。'
+        : '当前为本地演示模式：留言只保存在这台设备的浏览器里，其他访客看不到。在 assets/js/guestbook-config.js 填入云端地址与公开密钥后，即可开启所有人共享的云端留言墙。';
+    }
+  }
+
+  function gbSkeleton() {
+    return Array.from({ length: 4 }, () => '<div class="note-skel"><i></i><i></i><i></i></div>').join('');
+  }
+
+  function gbRenderSummary() {
+    const el = $('#notesSummary');
+    const btn = $('#notesRefresh');
+    if (btn) btn.classList.toggle('is-busy', gb.loading);
+    if (!el) return;
+    if (gb.loading) { el.textContent = '正在读取留言…'; return; }
+    if (gb.mode === 'cloud' && gb.error) { el.textContent = `云端连接失败 · ${gb.error}`; return; }
+    const from = gb.mode === 'cloud' ? '来自所有来访的 BLINK' : '本地演示，仅自己可见';
+    el.innerHTML = `共 <b>${gb.notes.length}</b> 条留言 · ${from}`;
+  }
+
+  function gbRenderWall() {
     const wall = $('#notesWall');
-    if (!state.notes.length) {
-      wall.innerHTML = `<p class="search-empty">还没有留言，来写第一句吧。</p>`;
+    if (!wall) return;
+    if (gb.loading && !gb.notes.length) { wall.innerHTML = gbSkeleton(); return; }
+    if (gb.mode === 'cloud' && gb.error) {
+      wall.innerHTML = `<div class="notes-state"><b>留言墙暂时没有连上云端</b><p>${escapeHTML(gb.error)}<br>你写好的留言不会丢，稍后重新连接再贴一次就好。</p><button class="btn btn--ghost btn--sm" type="button" id="notesRetry">重新连接</button></div>`;
       return;
     }
-    wall.innerHTML = state.notes.map((note) => `
+    if (!gb.notes.length) {
+      wall.innerHTML = `<div class="notes-state"><b>还没有留言</b><p>来写下第一句想对智秀说的话吧。</p></div>`;
+      return;
+    }
+    wall.innerHTML = gb.notes.map((note) => `
       <article class="note${note.id === state.newNoteId ? ' is-new' : ''}">
         <span class="note-stamp" aria-hidden="true">${escapeHTML(note.stamp)}</span>
         <p class="note-text">${escapeHTML(note.text)}</p>
@@ -1179,75 +1730,151 @@
     state.newNoteId = null;
   }
 
-  function initGuestbook() {
-    if (!$('#notesWall') || !$('#letterForm')) return;
-    loadNotes();
-    renderStampPicker();
-    renderNotes();
-    const form = $('#letterForm');
+  function gbRenderAll() { gbStatus(); gbRenderSummary(); gbRenderWall(); }
+
+  function gbSubmit(event) {
+    event.preventDefault();
+    if (gb.submitting) return;
     const nameInput = $('#noteName');
     const textInput = $('#noteText');
     const countEl = $('#noteCount');
+    const btn = $('#noteSubmit');
+    if (!nameInput || !textInput) return;
+    const name = nameInput.value.trim();
+    const text = textInput.value.trim();
+    if (!name) { toast('先写一个昵称吧'); nameInput.focus(); return; }
+    if (!text) { toast('想说的话还没有写呢'); textInput.focus(); return; }
+    const payload = { name: name.slice(0, 16), text: text.slice(0, 120), stamp: state.selectedStamp };
 
-    textInput.addEventListener('input', () => { countEl.textContent = textInput.value.length; });
+    gb.submitting = true;
+    if (btn) {
+      btn.dataset.label = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = gb.mode === 'cloud' ? '正在贴到云端…' : '正在贴上…';
+    }
 
-    $('#stampPicker').addEventListener('click', (event) => {
-      const btn = event.target.closest('[data-stamp]');
-      if (!btn) return;
-      state.selectedStamp = btn.dataset.stamp;
-      renderStampPicker();
-    });
-
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const name = nameInput.value.trim();
-      const text = textInput.value.trim();
-      if (!name) { toast('先写一个昵称吧'); nameInput.focus(); return; }
-      if (!text) { toast('想说的话还没有写呢'); textInput.focus(); return; }
-      const note = {
-        id: 'u' + Date.now(),
-        name: name.slice(0, 16),
-        text: text.slice(0, 120),
-        stamp: state.selectedStamp,
-        date: todayString(),
-        likes: 0,
-        mine: true,
-        liked: false
-      };
-      state.notes.unshift(note);
+    const finish = (ok, note, message) => {
+      gb.submitting = false;
+      if (btn) { btn.disabled = false; btn.innerHTML = btn.dataset.label || '贴到留言墙 <span>✿</span>'; }
+      if (!ok) { toast(message); return; }
+      gb.notes.unshift(note);
       state.newNoteId = note.id;
-      const saved = saveNotes();
-      renderNotes();
+      if (gb.mode !== 'cloud') gbLocalSave();
       textInput.value = '';
-      countEl.textContent = '0';
-      toast(saved ? '已贴到留言墙 · 只保存在你的浏览器里' : '已贴到留言墙（浏览器未允许本地保存，本次会话有效）');
-      const firstNote = $('#notesWall .note');
-      if (firstNote) firstNote.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
-    });
+      if (countEl) countEl.textContent = '0';
+      gbRenderAll();
+      toast(message);
+      const first = $('#notesWall .note');
+      if (first) first.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+    };
 
-    $('#notesWall').addEventListener('click', (event) => {
-      const likeBtn = event.target.closest('[data-like]');
-      if (likeBtn) {
-        const note = state.notes.find((n) => n.id === likeBtn.dataset.like);
-        if (!note) return;
-        note.liked = !note.liked;
-        note.likes = Math.max(0, (Number(note.likes) || 0) + (note.liked ? 1 : -1));
-        saveNotes();
-        renderNotes();
-        return;
-      }
-      const delBtn = event.target.closest('[data-delete-note]');
-      if (delBtn) {
-        const id = delBtn.dataset.deleteNote;
-        const note = state.notes.find((n) => n.id === id);
-        if (!note || !note.mine) return;
-        if (!window.confirm('删除这条留言？')) return;
-        state.notes = state.notes.filter((n) => n.id !== id);
-        saveNotes();
-        renderNotes();
-        toast('已删除这条留言');
-      }
-    });
+    if (gb.mode === 'cloud') {
+      if (gb.error) { finish(false, null, gb.error); return; }
+      gbRpc(GB_CFG.rpc.add, { p_name: payload.name, p_body: payload.text, p_stamp: payload.stamp, p_token: gbToken() }).then((row) => {
+        const saved = Array.isArray(row) ? row[0] : row;
+        if (!saved || !saved.id) throw new Error('empty_response');
+        const note = gbNormalize(saved);
+        note.mine = true;
+        gb.mine.push(note.id); gbSave(GB_KEYS.mine, gb.mine);
+        finish(true, note, '已贴到云端留言墙 · 所有访客都能看见');
+      }).catch((err) => {
+        finish(false, null, gbFriendlyError(err));
+      });
+    } else {
+      const note = { id: 'u' + Date.now().toString(36) + Math.floor(Math.random() * 100), ...payload, date: todayString(), likes: 0, mine: true, liked: false };
+      finish(true, note, '已贴到本地留言墙 · 仅这台设备可见');
+    }
+  }
+
+  function gbLike(id, btnEl) {
+    const note = gb.notes.find((n) => n.id === id);
+    if (!note || note.liked) return;
+    if (gb.mode === 'cloud') {
+      if (btnEl) btnEl.disabled = true;
+      gbRpc(GB_CFG.rpc.like, { p_id: id, p_token: gbToken() }).then((res) => {
+        note.likes = res && res.likes != null ? Number(res.likes) : note.likes + 1;
+        note.liked = true;
+        if (gb.liked.indexOf(id) < 0) { gb.liked.push(id); gbSave(GB_KEYS.liked, gb.liked); }
+        gbRenderWall();
+      }).catch((err) => {
+        if (btnEl) btnEl.disabled = false;
+        toast(gbFriendlyError(err));
+      });
+      return;
+    }
+    note.likes = (Number(note.likes) || 0) + 1;
+    note.liked = true;
+    if (gb.liked.indexOf(id) < 0) { gb.liked.push(id); gbSave(GB_KEYS.liked, gb.liked); }
+    gbLocalSave();
+    gbRenderWall();
+  }
+
+  function gbDelete(id) {
+    const note = gb.notes.find((n) => n.id === id);
+    if (!note || !note.mine) return;
+    if (!window.confirm('删除这条留言？删除后无法恢复。')) return;
+    const done = (message) => {
+      gb.notes = gb.notes.filter((n) => n.id !== id);
+      gb.mine = gb.mine.filter((x) => x !== id); gbSave(GB_KEYS.mine, gb.mine);
+      if (gb.mode !== 'cloud') gbLocalSave();
+      gbRenderAll();
+      toast(message);
+    };
+    if (gb.mode === 'cloud') {
+      gbRpc(GB_CFG.rpc.remove, { p_id: id, p_token: gbToken() }).then((ok) => {
+        done(ok === false ? '没有找到这条留言，可能已经被删除' : '已从云端删除这条留言');
+      }).catch((err) => { toast(gbFriendlyError(err)); });
+      return;
+    }
+    done('已删除这条留言');
+  }
+
+  function initGuestbook() {
+    if (!$('#notesWall') || !$('#letterForm')) return;
+    gb.token = '';
+    gb.mine = gbStore(GB_KEYS.mine, []); if (!Array.isArray(gb.mine)) gb.mine = [];
+    gb.liked = gbStore(GB_KEYS.liked, []); if (!Array.isArray(gb.liked)) gb.liked = [];
+    gb.notes = []; gb.error = ''; gb.loading = false; gb.submitting = false;
+    renderStampPicker();
+
+    const form = $('#letterForm');
+    const textInput = $('#noteText');
+    const countEl = $('#noteCount');
+    if (textInput && countEl) textInput.addEventListener('input', () => { countEl.textContent = textInput.value.length; });
+
+    const picker = $('#stampPicker');
+    if (picker) {
+      picker.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-stamp]');
+        if (!btn) return;
+        state.selectedStamp = btn.dataset.stamp;
+        renderStampPicker();
+      });
+    }
+    form.addEventListener('submit', gbSubmit);
+
+    const wall = $('#notesWall');
+    if (wall) {
+      wall.addEventListener('click', (event) => {
+        const likeBtn = event.target.closest('[data-like]');
+        if (likeBtn) { gbLike(likeBtn.dataset.like, likeBtn); return; }
+        const delBtn = event.target.closest('[data-delete-note]');
+        if (delBtn) { gbDelete(delBtn.dataset.deleteNote); return; }
+        if (event.target.closest('#notesRetry')) gbLoad(true);
+      });
+    }
+    const refresh = $('#notesRefresh');
+    if (refresh) refresh.addEventListener('click', () => gbLoad(true));
+
+    if (gbCloudReady()) {
+      gb.mode = 'cloud'; gb.loading = true;
+      gbRenderAll();
+      gbLoad(false);
+    } else {
+      gb.mode = 'local'; gb.loading = false;
+      gbLocalLoad();
+      gbRenderAll();
+    }
   }
 
   /* ---------------------------------------------------------
@@ -1347,15 +1974,7 @@
     } else if (item.action === 'gallery') {
       navigateTo('gallery.html', () => window.setTimeout(() => openGalleryById(item.value), 360));
     } else if (item.action === 'news') {
-      navigateTo('timeline.html', () => window.setTimeout(() => {
-        setTimelineView('detail', false);
-        const card = document.querySelector(`[data-news-id="${item.value}"]`);
-        if (card) {
-          card.classList.add('is-flash');
-          card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
-          window.setTimeout(() => card.classList.remove('is-flash'), 2600);
-        }
-      }, 300));
+      openNewsInTimeline(item.value);
     } else {
       const [file, hash] = String(item.value).split('#');
       navigateTo(file || 'index.html', () => { if (hash) window.setTimeout(() => scrollToSection('#' + hash), 420); });
@@ -1651,6 +2270,7 @@
       await waitMs(reduceMotion ? 0 : 150);
       if (token !== navToken) return;
       mainEl.innerHTML = data.html;
+      hideTimelineTip(true);
       mainEl.dataset.page = data.page;
       renderedFile = file;
       mainEl.querySelectorAll('script[data-page-script]').forEach((sc) => sc.remove());
@@ -1724,6 +2344,22 @@
     document.addEventListener('click', (event) => {
       const volWrap = $('#playerVolWrap');
       if (volWrap && volWrap.classList.contains('is-open') && !event.target.closest('#playerVolWrap')) toggleVolPopover(false);
+
+      // timeline detail popover: related-news card → jump to 详细 view; click on a node pins / unpins
+      const tipNews = event.target.closest('[data-tip-news]');
+      if (tipNews) { openNewsInTimeline(tipNews.dataset.tipNews); return; }
+      const tlNode = event.target.closest('#timelineList .tl-item');
+      if (tlNode) {
+        const tlData = DATA.timeline[Number(tlNode.dataset.tlIndex)];
+        if (tlData) {
+          const samePinned = tipState.pinned && tipState.anchor === tlNode;
+          if (samePinned) { tipState.pinned = false; hideTimelineTip(true); }
+          else { tipState.pinned = true; showTimelineTip(tlData, tlNode, 0, 0, 'pin'); }
+        }
+        return;
+      }
+      if (tipState.pinned && tlTip && !event.target.closest('#tlTip')) hideTimelineTip(true);
+
       const openMusicBtn = event.target.closest('[data-open-music]');
       if (openMusicBtn) {
         closeMobileNav();
@@ -1859,13 +2495,81 @@
       }, { passive: true });
     }
 
+    // Timeline popover: pointer-follow on hover devices, anchored on keyboard focus
+    document.addEventListener('pointermove', (event) => {
+      if (!tlTip) return;
+      if (event.pointerType === 'touch' || !tipCanHover()) return;
+      if (tipState.pinned) return;
+      const node = event.target.closest ? event.target.closest('#timelineList .tl-item') : null;
+      if (node) {
+        tipState.lastX = event.clientX;
+        tipState.lastY = event.clientY;
+        window.clearTimeout(tipState.hideTimer);
+        const data = DATA.timeline[Number(node.dataset.tlIndex)];
+        if (!data) return;
+        if (tipState.key && tipState.anchor === node && tlTip.classList.contains('is-open')) {
+          scheduleTipPlace(tipState.lastX, tipState.lastY);
+          return;
+        }
+        if (tipState.timer) return;
+        tipState.timer = window.setTimeout(() => {
+          tipState.timer = 0;
+          showTimelineTip(data, null, tipState.lastX, tipState.lastY, 'hover');
+        }, 110);
+        return;
+      }
+      if (event.target.closest && event.target.closest('#tlTip')) {
+        window.clearTimeout(tipState.hideTimer);
+        return;
+      }
+      window.clearTimeout(tipState.timer);
+      tipState.timer = 0;
+      if (tlTip.classList.contains('is-open')) {
+        window.clearTimeout(tipState.hideTimer);
+        tipState.hideTimer = window.setTimeout(() => hideTimelineTip(), 140);
+      }
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => {
+      if (!tipState.pinned) hideTimelineTip();
+    });
+    document.addEventListener('focusin', (event) => {
+      const t = event.target;
+      if (!t || !t.closest) return;
+      if (t.closest('#tlTip')) { window.clearTimeout(tipState.hideTimer); return; }
+      const node = t.closest('#timelineList .tl-item');
+      if (!node) return;
+      const data = DATA.timeline[Number(node.dataset.tlIndex)];
+      if (!data) return;
+      if (tipState.pinned && tipState.anchor !== node) tipState.pinned = false;
+      window.clearTimeout(tipState.timer);
+      tipState.timer = 0;
+      window.clearTimeout(tipState.hideTimer);
+      showTimelineTip(data, node, 0, 0, 'focus');
+    });
+    document.addEventListener('focusout', (event) => {
+      const t = event.target;
+      if (!t || !t.closest || tipState.pinned) return;
+      if (!t.closest('#timelineList .tl-item')) return;
+      window.clearTimeout(tipState.hideTimer);
+      tipState.hideTimer = window.setTimeout(() => {
+        const active = document.activeElement;
+        if (active && active.closest && (active.closest('#tlTip') || active.closest('#timelineList .tl-item'))) return;
+        hideTimelineTip();
+      }, 160);
+    });
+    window.addEventListener('scroll', () => {
+      if (!tlTip || !tlTip.classList.contains('is-open')) return;
+      if (tipState.mode === 'hover') { hideTimelineTip(); return; }
+      if (tipState.anchor) placeTimelineTip(0, 0, tipState.anchor);
+    }, { passive: true });
+
     // Gallery relayout when the column count changes
     let galleryResizeTimer = null;
     window.addEventListener('resize', () => {
       window.clearTimeout(galleryResizeTimer);
       galleryResizeTimer = window.setTimeout(() => {
         if (!$('#galleryGrid') || !DATA.gallery.length) return;
-        if (galleryColCount() !== state.galleryCols || galleryPageSize() !== state.galleryPageSize) renderGallery(state.galleryPage);
+        if (galleryColCount() !== state.galleryCols || galleryPageSize() !== state.galleryPageSize || galleryGap() !== state.galleryGap) renderGallery(state.galleryPage);
       }, 180);
     });
 
@@ -1875,6 +2579,7 @@
       const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
 
       if (event.key === 'Escape') {
+        if (tlTip && tlTip.classList.contains('is-open')) { hideTimelineTip(true); return; }
         if (search.classList.contains('is-open')) { closeSearch(); return; }
         if ($('#lightbox').classList.contains('is-open')) { closeLightbox(); return; }
         if (modal.classList.contains('is-open')) { closeModal(); return; }
@@ -1885,6 +2590,17 @@
       if ($('#lightbox').classList.contains('is-open')) {
         if (event.key === 'ArrowLeft') { stepLightbox(-1); }
         if (event.key === 'ArrowRight') { stepLightbox(1); }
+        return;
+      }
+
+      if ((event.key === 'Enter' || event.key === ' ') && target && target.classList && target.classList.contains('tl-item')) {
+        event.preventDefault();
+        const tlData = DATA.timeline[Number(target.dataset.tlIndex)];
+        if (tlData) {
+          const samePinned = tipState.pinned && tipState.anchor === target;
+          if (samePinned) { tipState.pinned = false; hideTimelineTip(true); }
+          else { tipState.pinned = true; showTimelineTip(tlData, target, 0, 0, 'pin'); }
+        }
         return;
       }
 
@@ -1906,7 +2622,7 @@
   /* ---------------------------------------------------------
      Boot
      --------------------------------------------------------- */
-  const DARK_TOP_PAGES = ['music', 'awards', 'timeline'];
+  const DARK_TOP_PAGES = ['music', 'awards', 'timeline', 'gallery'];
 
   function mountPage() {
     const key = currentPageKey();

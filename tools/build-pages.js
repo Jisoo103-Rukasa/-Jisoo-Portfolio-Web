@@ -27,9 +27,9 @@ const PAGES = [
     title: '影视作品 · JISOO 作品档案',
     desc: 'JISOO 主演剧集与电影：《雪滴花》《新乌托邦》《订阅男友》，以及特别出演《全知读者视角》。',
     blocks: ['影视'] },
-  { key: 'gallery', file: 'gallery.html', label: '画报',
+  { key: 'gallery', file: 'gallery.html', label: '画报', darkTop: true,
     title: '画报与瞬间 · JISOO 作品档案',
-    desc: 'JISOO 高清画报与日常图集：来自官方 Instagram 与微博 @ilovemyself_forJISOO 的 2721 张照片，支持按 微博 / Instagram 分类与年份筛选。',
+    desc: 'JISOO 高清画报与日常图集：来自官方 Instagram 与微博 @ilovemyself_forJISOO 的 2721 张照片，沉浸式瀑布流浏览，支持按 微博 / Instagram 分类与年份筛选。',
     blocks: ['画报'], pageScripts: ['assets/js/gallery-bulk.js'] },
   { key: 'timeline', file: 'timeline.html', label: '年表', darkTop: true,
     title: '时间线 · JISOO 作品档案 | 精简与详细',
@@ -115,6 +115,7 @@ for (const page of PAGES) {
   const scripts = (page.pageScripts || []).map((s) => `\n    <script src="${s}" data-page-script></script>`).join('');
   const main = `<main id="main" class="page-main" data-page="${page.key}">${blocks.get(page.key)}${pagerHTML(page)}${scripts}\n  `;
   const out = head + bodyTop + main + afterMain;
-  fs.writeFileSync(path.join(ROOT, page.file), out, 'utf8');
+  // Keep the repo's CRLF line endings so regenerated pages only diff on real changes.
+  fs.writeFileSync(path.join(ROOT, page.file), out.replace(/\r\n/g, '\n').replace(/\n/g, '\r\n'), 'utf8');
   console.log('generated', page.file, (out.length / 1024).toFixed(1) + 'KB');
 }

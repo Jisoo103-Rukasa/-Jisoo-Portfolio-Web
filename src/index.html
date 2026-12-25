@@ -40,7 +40,7 @@
   <link rel="preload" href="assets/fonts/cormorant-500-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/noto-serif-sc-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261225p">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261225r">
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
   <noscript><style>body.is-locked{overflow:auto}.letter-overlay{display:none}.reveal{opacity:1;transform:none}</style></noscript>
 </head>
@@ -610,20 +610,26 @@
     </section>
 
     <!-- ============ 画报 ============ -->
-    <section class="section gallery" id="gallery">
+    <section class="section section--dark gallery gallery--immersive" id="gallery">
       <div class="container">
-        <header class="section-head reveal">
+        <header class="section-head section-head--dark reveal">
           <div class="section-label"><span>06</span> 画报与瞬间 <i>/ GALLERY</i></div>
           <div class="section-head-row">
             <h2 class="section-title">每一帧，<br><em>都值得被收藏。</em></h2>
-            <p class="section-desc">舞台上的光、珠宝与华服、十二月自拍里的一点日常。精挑的 20 张精选，加上 2700 余张按时间倒序整理的高清图集，点开任意一张，可以看得更近一点。</p>
+            <p class="section-desc">舞台上的光、珠宝与华服、十二月自拍里的一点日常。20 张精选，加上 2700 余张按时间倒序整理的高清原图——铺满整面屏幕的沉浸式瀑布流，向下滑动，或点开任意一张，看得更近一点。</p>
           </div>
         </header>
-        <div class="filter-chips" id="galleryFilters" role="tablist" aria-label="画报分类"></div>
-        <div class="filter-chips filter-chips--years" id="galleryYears" role="tablist" aria-label="按年份筛选" hidden></div>
-        <div class="gallery-grid" id="galleryGrid"></div>
-        <div class="gallery-more" id="galleryMore"></div>
-        <p class="section-note section-note--light">图片来自 JISOO 官方 Instagram（@sooyaaa__）与微博 @ilovemyself_forJISOO 的高清原图，图集保留原始画幅、未做裁切；仅作非商业粉丝展示，版权归原权利人所有。</p>
+      </div>
+      <div class="gallery-toolbar" id="galleryToolbar">
+        <div class="gallery-toolbar-inner">
+          <div class="filter-chips" id="galleryFilters" role="tablist" aria-label="画报分类"></div>
+          <div class="filter-chips filter-chips--years" id="galleryYears" role="tablist" aria-label="按年份筛选" hidden></div>
+        </div>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+      <div class="gallery-more" id="galleryMore"></div>
+      <div class="container">
+        <p class="section-note">图片来自 JISOO 官方 Instagram（@sooyaaa__）与微博 @ilovemyself_forJISOO 的高清原图，图集保留原始画幅、未做裁切；仅作非商业粉丝展示，版权归原权利人所有。</p>
       </div>
     </section>
 
@@ -664,7 +670,7 @@
           <div class="section-label"><span>08</span> 留言簿 <i>/ LETTERS</i></div>
           <div class="section-head-row">
             <h2 class="section-title">把想说的话，<br><em>留在这里。</em></h2>
-            <p class="section-desc">像一本只属于你的手账。写下一句想对智秀说的话，选一枚花印贴上去——留言只保存在当前浏览器，不会上传，也不会被其他访客看到。</p>
+            <p class="section-desc">写下一句想对智秀说的话，选一枚花印贴上去——它会同步到云端留言墙，所有来访的 BLINK 都能看见，也能为喜欢的留言点亮一颗心。</p>
           </div>
         </header>
 
@@ -672,7 +678,7 @@
           <form class="letter-form reveal" id="letterForm" novalidate>
             <div class="form-head">
               <span class="micro-label">A NOTE FOR JISOO</span>
-              <span class="local-pill">仅保存在本机</span>
+              <span class="local-pill local-pill--cloud" id="guestbookStatus"><i aria-hidden="true"></i><b id="guestbookStatusText">连接云端中</b></span>
             </div>
             <label for="noteName">你的昵称</label>
             <input id="noteName" name="name" type="text" maxlength="16" placeholder="例如：小四月" autocomplete="nickname" required>
@@ -683,11 +689,20 @@
               <legend>选一枚花印</legend>
               <div id="stampPicker"></div>
             </fieldset>
-            <button class="btn btn--primary btn--full" type="submit">贴到留言墙 <span>✿</span></button>
-            <p class="form-note">留言保存在你的浏览器本地，换设备或清除缓存后不会同步。</p>
+            <button class="btn btn--primary btn--full" id="noteSubmit" type="submit">贴到留言墙 <span>✿</span></button>
+            <p class="form-note" id="guestbookHint">留言会公开展示在留言墙上，所有访客都能看见；昵称与内容会保存到云端数据库，请勿填写个人隐私。</p>
           </form>
 
-          <div class="notes-wall" id="notesWall" aria-live="polite"></div>
+          <div class="notes-panel">
+            <div class="notes-bar">
+              <span class="notes-summary" id="notesSummary">正在读取留言…</span>
+              <button class="notes-refresh" id="notesRefresh" type="button" aria-label="刷新留言墙">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"></path></svg>
+                刷新
+              </button>
+            </div>
+            <div class="notes-wall" id="notesWall" aria-live="polite"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -862,10 +877,17 @@
       <div class="player-bar" id="playerBar" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="playerFill"></i><b id="playerKnob"></b></div>
       <span class="player-time" id="playerDur">0:00</span>
     </div>
+    <!-- Web Audio 频谱：跟随音频节奏跳动，随播放器跨页常驻 -->
+    <div class="player-viz" id="playerViz" aria-hidden="true">
+      <canvas id="playerVizCanvas"></canvas>
+    </div>
     <div class="player-queue" id="playerQueue" hidden></div>
   </div>
 
-  <script src="assets/js/data.js?v=20261225p"></script>
-  <script src="assets/js/app.js?v=20261225p"></script>
+  <div class="tl-tip" id="tlTip" role="tooltip" aria-hidden="true"></div>
+
+  <script src="assets/js/data.js?v=20261225r"></script>
+  <script src="assets/js/guestbook-config.js?v=20261225r"></script>
+  <script src="assets/js/app.js?v=20261225r"></script>
 </body>
 </html>

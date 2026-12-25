@@ -4,17 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>画报与瞬间 · JISOO 作品档案</title>
-  <meta name="description" content="JISOO 高清画报与日常图集：来自官方 Instagram 与微博 @ilovemyself_forJISOO 的 2721 张照片，支持按 微博 / Instagram 分类与年份筛选。">
+  <meta name="description" content="JISOO 高清画报与日常图集：来自官方 Instagram 与微博 @ilovemyself_forJISOO 的 2721 张照片，沉浸式瀑布流浏览，支持按 微博 / Instagram 分类与年份筛选。">
   <meta name="theme-color" content="#f7f2ea">
   <meta property="og:title" content="画报与瞬间 · JISOO 作品档案">
-  <meta property="og:description" content="JISOO 高清画报与日常图集：来自官方 Instagram 与微博 @ilovemyself_forJISOO 的 2721 张照片，支持按 微博 / Instagram 分类与年份筛选。">
+  <meta property="og:description" content="JISOO 高清画报与日常图集：来自官方 Instagram 与微博 @ilovemyself_forJISOO 的 2721 张照片，沉浸式瀑布流浏览，支持按 微博 / Instagram 分类与年份筛选。">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/img/hero-red.webp">
   <meta property="og:site_name" content="JISOO 作品档案">
   <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="画报与瞬间 · JISOO 作品档案">
-  <meta name="twitter:description" content="JISOO 高清画报与日常图集：来自官方 Instagram 与微博 @ilovemyself_forJISOO 的 2721 张照片，支持按 微博 / Instagram 分类与年份筛选。">
+  <meta name="twitter:description" content="JISOO 高清画报与日常图集：来自官方 Instagram 与微博 @ilovemyself_forJISOO 的 2721 张照片，沉浸式瀑布流浏览，支持按 微博 / Instagram 分类与年份筛选。">
   <meta name="twitter:image" content="assets/img/hero-red.webp">
   <script type="application/ld+json">
   {
@@ -40,11 +40,11 @@
   <link rel="preload" href="assets/fonts/cormorant-500-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/noto-serif-sc-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261225p">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261225r">
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
   <noscript><style>body.is-locked{overflow:auto}.letter-overlay{display:none}.reveal{opacity:1;transform:none}</style></noscript>
 </head>
-<body>
+<body class="theme-dark-top">
 
   <div class="progress" id="progress" aria-hidden="true"></div>
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -81,20 +81,26 @@
   <main id="main" class="page-main" data-page="gallery">
 
     <!-- ============ 画报 ============ -->
-    <section class="section gallery" id="gallery">
+    <section class="section section--dark gallery gallery--immersive" id="gallery">
       <div class="container">
-        <header class="section-head reveal">
+        <header class="section-head section-head--dark reveal">
           <div class="section-label"><span>06</span> 画报与瞬间 <i>/ GALLERY</i></div>
           <div class="section-head-row">
             <h2 class="section-title">每一帧，<br><em>都值得被收藏。</em></h2>
-            <p class="section-desc">舞台上的光、珠宝与华服、十二月自拍里的一点日常。精挑的 20 张精选，加上 2700 余张按时间倒序整理的高清图集，点开任意一张，可以看得更近一点。</p>
+            <p class="section-desc">舞台上的光、珠宝与华服、十二月自拍里的一点日常。20 张精选，加上 2700 余张按时间倒序整理的高清原图——铺满整面屏幕的沉浸式瀑布流，向下滑动，或点开任意一张，看得更近一点。</p>
           </div>
         </header>
-        <div class="filter-chips" id="galleryFilters" role="tablist" aria-label="画报分类"></div>
-        <div class="filter-chips filter-chips--years" id="galleryYears" role="tablist" aria-label="按年份筛选" hidden></div>
-        <div class="gallery-grid" id="galleryGrid"></div>
-        <div class="gallery-more" id="galleryMore"></div>
-        <p class="section-note section-note--light">图片来自 JISOO 官方 Instagram（@sooyaaa__）与微博 @ilovemyself_forJISOO 的高清原图，图集保留原始画幅、未做裁切；仅作非商业粉丝展示，版权归原权利人所有。</p>
+      </div>
+      <div class="gallery-toolbar" id="galleryToolbar">
+        <div class="gallery-toolbar-inner">
+          <div class="filter-chips" id="galleryFilters" role="tablist" aria-label="画报分类"></div>
+          <div class="filter-chips filter-chips--years" id="galleryYears" role="tablist" aria-label="按年份筛选" hidden></div>
+        </div>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+      <div class="gallery-more" id="galleryMore"></div>
+      <div class="container">
+        <p class="section-note">图片来自 JISOO 官方 Instagram（@sooyaaa__）与微博 @ilovemyself_forJISOO 的高清原图，图集保留原始画幅、未做裁切；仅作非商业粉丝展示，版权归原权利人所有。</p>
       </div>
     </section>
 
@@ -275,10 +281,17 @@
       <div class="player-bar" id="playerBar" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="playerFill"></i><b id="playerKnob"></b></div>
       <span class="player-time" id="playerDur">0:00</span>
     </div>
+    <!-- Web Audio 频谱：跟随音频节奏跳动，随播放器跨页常驻 -->
+    <div class="player-viz" id="playerViz" aria-hidden="true">
+      <canvas id="playerVizCanvas"></canvas>
+    </div>
     <div class="player-queue" id="playerQueue" hidden></div>
   </div>
 
-  <script src="assets/js/data.js?v=20261225p"></script>
-  <script src="assets/js/app.js?v=20261225p"></script>
+  <div class="tl-tip" id="tlTip" role="tooltip" aria-hidden="true"></div>
+
+  <script src="assets/js/data.js?v=20261225r"></script>
+  <script src="assets/js/guestbook-config.js?v=20261225r"></script>
+  <script src="assets/js/app.js?v=20261225r"></script>
 </body>
 </html>
