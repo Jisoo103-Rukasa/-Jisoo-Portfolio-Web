@@ -7,19 +7,20 @@
    开启步骤（约 3 分钟，详见 README「云端留言墙」）：
      1. 打开 https://supabase.com 注册并新建一个免费项目；
      2. 左侧 SQL Editor → New query → 粘贴 docs/guestbook-supabase.sql 的全部内容 → Run；
-     3. 左侧 Project Settings → API：
-          · Project URL  → 填到下面 url
-          · anon public key → 填到下面 anonKey
+     3. 左侧 Project Settings（齿轮）→ API Keys，复制 Publishable key（新版以 sb_publishable_ 开头）
+        或 Legacy anon public key（旧版以 eyJ 开头）→ 填到下面 anonKey；
+        Project URL（https://xxxx.supabase.co）在 Project Settings → Data API 或顶部 Connect 里 → 填到 url；
      4. 保存、提交、推送，GitHub Pages 自动生效。
 
-   anon key 是 Supabase 设计为可公开的客户端密钥：它只能做 RLS / RPC 允许的事，
-   真正的写入校验（长度、频率、去重、删除令牌）都在数据库函数里完成。
+   两种公开密钥都支持：sb_publishable_... 只通过 apikey 请求头发送；eyJ... 旧版 anon key 同时带
+   apikey 与 Authorization。切勿填写 sb_secret_... / service_role 密钥（拥有全部权限，前端代码里会被拒绝）。
+   它们只能做 RLS / RPC 允许的事，真正的写入校验（长度、频率、去重、删除令牌）都在数据库函数里完成。
    留空时留言墙会以「本地演示模式」运行（只在当前浏览器保存，界面会明确标注）。
    ========================================================= */
 window.JISOO_GUESTBOOK = {
   provider: 'supabase',
   url: '',        // 例：'https://abcdefghijklmn.supabase.co'
-  anonKey: '',    // 例：'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+  anonKey: '',    // 例：'sb_publishable_xxxxxxxxxxxx'（新版）或 'eyJhbGciOiJIUzI1NiIs...'（旧版 anon）
   table: 'guestbook_notes',
   rpc: {
     add: 'guestbook_add',

@@ -1568,17 +1568,19 @@
   function gbCloudReady() {
     const url = String(GB_CFG.url || '').trim();
     const key = String(GB_CFG.anonKey || '').trim();
-    return GB_CFG.provider === 'supabase' && /^https?:\/\/[^\s/]+/i.test(url) && key.length > 20;
+    // Accepts the new Publishable key (sb_publishable_...) or a legacy anon JWT (eyJ...).
+    // Secret keys (sb_secret_...) are refused on purpose: they must never ship to a browser.
+    if (/^sb_secret_/i.test(key)) return false;
+    return GB_CFG.provider === 'supabase' && /^https?:\/\/[^\s/]+/i.test(url) && (/^sb_publishable_/i.test(key) ? key.length > 20 : /^eyJ/i.test(key) && key.length > 60);
   }
   function gbBase() { return String(GB_CFG.url || '').trim().replace(/\/+$/, ''); }
   function gbHeaders(extra) {
     const key = String(GB_CFG.anonKey || '').trim();
-    return Object.assign({
-      apikey: key,
-      Authorization: `Bearer ${key}`,
-      'Content-Type': 'application/json',
-      Accept: 'application/json'
-    }, extra || {});
+    // New Supabase "Publishable key" (sb_publishable_...) is NOT a JWT and must only be sent
+    // on the apikey header. Legacy anon keys (eyJ...) are JWTs and also go in Authorization.
+    const headers = { apikey: key, 'Content-Type': 'application/json', Accept: 'application/json' };
+    if (/^eyJ/i.test(key)) headers.Authorization = `Bearer ${key}`;
+    return Object.assign(headers, extra || {});
   }
   function gbFmtDate(iso) {
     const d = new Date(iso);

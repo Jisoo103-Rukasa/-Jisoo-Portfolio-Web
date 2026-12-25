@@ -123,14 +123,15 @@ node serve.js          # 端口 8787，根目录指向项目文件夹
 
 1. 打开 <https://supabase.com>，用 GitHub 或邮箱注册并 **New project**（免费套餐即可，Region 选离访客近的，例如 Singapore / Tokyo）；
 2. 进入项目 → 左侧 **SQL Editor** → **New query**，把 [`docs/guestbook-supabase.sql`](docs/guestbook-supabase.sql) 的全部内容粘贴进去 → **Run**（脚本幂等，可重复执行）；
-3. 左侧 **Project Settings → API**，复制两个公开值：
-   - **Project URL**（形如 `https://abcdefghijklmn.supabase.co`）→ 填到 `assets/js/guestbook-config.js` 的 `url`
-   - **anon public key**（`eyJ...` 开头的长字符串）→ 填到 `anonKey`
+3. 左侧 **Project Settings → API Keys**（新版控制台没有单独的 API 页面），复制公开密钥：
+   - **Publishable key**（新版，`sb_publishable_` 开头）——或切到 **Legacy anon, service_role API keys** 标签复制 **anon** 公钥（旧版，`eyJ` 开头）；两者任选其一 → 填到 `assets/js/guestbook-config.js` 的 `anonKey`
+   - **Project URL**（形如 `https://abcdefghijklmn.supabase.co`，在 **Project Settings → Data API** 或顶部 **Connect** 弹窗里）→ 填到 `url`
+   - ⚠️ 不要填 `sb_secret_...` / `service_role` 密钥：它拥有全部权限，不能出现在前端，代码里也会主动拒绝并保持本地演示模式。
 4. 保存后提交、推送，GitHub Pages 自动生效；打开留言页，右上角标签变成绿色的「云端共享 · 实时同步」即接入成功。
 
 安全说明：
 
-- `anon public key` 是 Supabase 专门给浏览器用的公开密钥，可以放进公开仓库；它本身没有任何权限，能做什么完全由数据库的 RLS 与函数决定。
+- Publishable key / anon key 是 Supabase 专门给浏览器用的公开密钥，可以放进公开仓库；它本身没有任何权限，能做什么完全由数据库的 RLS 与函数决定。新版 `sb_publishable_` 密钥不是 JWT，只通过 `apikey` 请求头发送（旧版 `eyJ` 密钥同时带 `apikey` 与 `Authorization`），前端已自动区分。
 - 留言主表 `guestbook_notes` 只对匿名访客开放 `SELECT`，**所有写入都走 `SECURITY DEFINER` 函数**：`guestbook_add`（校验昵称 1–16 字、内容 1–120 字，单浏览器 10 分钟最多 6 条、全站每分钟最多 20 条、禁止重复内容）、`guestbook_like`（同一令牌对同一条只计一次）、`guestbook_delete`（只允许删除用同一匿名令牌发表的留言）。
 - 删除凭据只以 SHA-256 哈希存在 `guestbook_secrets` 表，该表不向匿名访客开放任何权限；点赞去重表 `guestbook_likes` 同理。
 - 首次运行脚本后如果接口暂时返回 404，等几秒或重新执行一次脚本末尾的 `notify pgrst, 'reload schema';` 即可。
