@@ -114,7 +114,10 @@ for (const page of PAGES) {
   const bodyTop = base.slice(headEnd);
   const scripts = (page.pageScripts || []).map((s) => `\n    <script src="${s}" data-page-script></script>`).join('');
   const main = `<main id="main" class="page-main" data-page="${page.key}">${blocks.get(page.key)}${pagerHTML(page)}${scripts}\n  `;
-  const out = head + bodyTop + main + afterMain;
+  // 站点页脚（品牌 + 全站链接 + 免责声明）只在首页出现：
+  // 其它页面直接带 hidden 属性输出（避免首屏闪一下），软导航时由 app.js 的 mountPage 同步显隐。
+  const tail = page.key === 'home' ? afterMain : afterMain.replace('<footer class="site-footer">', '<footer class="site-footer" hidden>');
+  const out = head + bodyTop + main + tail;
   // Keep the repo's CRLF line endings so regenerated pages only diff on real changes.
   fs.writeFileSync(path.join(ROOT, page.file), out.replace(/\r\n/g, '\n').replace(/\n/g, '\r\n'), 'utf8');
   console.log('generated', page.file, (out.length / 1024).toFixed(1) + 'KB');

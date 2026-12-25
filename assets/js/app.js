@@ -2630,6 +2630,9 @@
   function mountPage() {
     const key = currentPageKey();
     document.body.classList.toggle('theme-dark-top', DARK_TOP_PAGES.includes(key));
+    // The full site footer (brand + link directory + disclaimer) lives on the home page only.
+    const footerEl = $('.site-footer');
+    if (footerEl) footerEl.hidden = key !== 'home';
     if (key !== 'gallery') updateGalleryFloat(1, 1, 0);
     setActiveNav(key);
     renderMusic();

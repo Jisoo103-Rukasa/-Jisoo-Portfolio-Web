@@ -803,6 +803,7 @@ section[id], main[id] { scroll-margin-top: 74px; }
    Footer
    ========================================================= */
 .site-footer { position: relative; overflow: hidden; padding: 74px 0 26px; background: #130d0d; color: var(--paper); }
+.site-footer[hidden] { display: none; }
 .site-footer::before { content: 'JISOO'; position: absolute; right: -1vw; bottom: -8vw; font-family: var(--font-display); font-weight: 700; font-size: clamp(180px, 28vw, 430px); line-height: 1; letter-spacing: -.04em; color: rgba(247, 242, 234, .035); pointer-events: none; white-space: nowrap; }
 .site-footer .container { position: relative; z-index: 1; }
 .footer-top { display: grid; grid-template-columns: 1.25fr .75fr 1fr; gap: 40px; padding-bottom: 44px; border-bottom: 1px solid rgba(247, 242, 234, .1); }
