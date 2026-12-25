@@ -316,6 +316,12 @@ window.JISOO_DATA = {
       img: "assets/img/cover-sunshowers.webp", pos: "center 40%"
     },
     {
+      id: "n-wme", date: "2026.11.06", cat: "活动",
+      title: "签约 WME：个人全球经纪事务交由好莱坞经纪巨头",
+      body: "在第二支先行曲《ADDICTED》发行一周后，JISOO 与 WME 签约，由这家好莱坞经纪公司负责她的全球经纪事务。从音乐、影视到时尚，个人事业的版图再一次向外延伸。",
+      img: null, pos: "center", thumbTitle: "WME", thumbSub: "GLOBAL REP · 2026"
+    },
+    {
       id: "n4", date: "2026.10.30", cat: "音乐",
       title: "第二支先行曲《ADDICTED》发行：更浓烈、更危险的心动",
       body: "继《CLICK》之后，JISOO 以更低沉的声音、低音 Rap 段落与水下舞蹈，展现全新面向。正规专辑的版图再落一子。",
@@ -336,6 +342,18 @@ window.JISOO_DATA = {
       links: [{ label: "YouTube MV", url: "https://www.youtube.com/watch?v=sf02ugzPFE4" }]
     },
     {
+      id: "n-salomon", date: "2026.05.28", cat: "活动",
+      title: "成为 Salomon 全球品牌大使：从舞台走进山野",
+      body: "户外运动品牌 Salomon 官宣 JISOO 加入成为全球品牌大使，首波形象以 XT-Whisper GTX 等鞋款出镜，开启她「运动机能」风格的新章节。",
+      img: "assets/img/ig/ig69872090449883.webp", pos: "center 30%"
+    },
+    {
+      id: "n-metgala", date: "2026.05.04", cat: "活动",
+      title: "首度登上 Met Gala 红毯：Dior 特别定制礼裙亮相纽约",
+      body: "2026 年 Met Gala 以「Costume Art」为题，JISOO 首次踏上大都会艺术博物馆的阶梯。她身穿 Dior 特别定制的粉色亮片礼裙、搭配 Cartier 古董项链，像一朵温柔绽放的花。",
+      img: "assets/img/ig/ig35466496879027.webp", pos: "center 25%"
+    },
+    {
       id: "n7", date: "2026.04.23", cat: "荣誉",
       title: "戛纳国际电视剧节 Madame Figaro 新星奖",
       body: "JISOO 成为该奖项首位亚洲及韩国得主。从偶像到演员，这座奖杯是国际影视圈给她的专业认证。",
@@ -346,25 +364,268 @@ window.JISOO_DATA = {
       title: "Netflix《订阅男友》全集上线：徐未来的虚拟恋爱实验",
       body: "又译《月刊男友》。JISOO 饰演被截稿追着跑的网漫 PD 徐未来，与徐仁国合作。上线后登顶 Netflix 全球非英语剧集榜，并进入 47 个国家或地区的 TOP 10。",
       img: null, pos: "center", thumbTitle: "徐未来", thumbSub: "NETFLIX · 2026"
+    },
+    {
+      id: "n-eyesclosed", date: "2025.10.10", cat: "音乐",
+      title: "与 ZAYN 合作《EYES CLOSED》：首次与国际歌手对唱",
+      body: "JISOO 与 ZAYN 的首次合作，一首关于闭上眼去爱的 R&B 对唱。JISOO 参与作词，单曲进入 Billboard Hot 100——至此 BLACKPINK 每位成员都以个人身份登上过该榜。",
+      img: "assets/img/cover-eyesclosed.webp", pos: "center 35%",
+      links: [{ label: "Apple Music", url: "https://music.apple.com/us/album/eyes-closed-single/1843531061" }]
+    },
+    {
+      id: "n-sda2025", date: "2025.10.02", cat: "荣誉",
+      title: "凭《新乌托邦》获 2025 首尔电视剧大赏亚洲明星奖",
+      body: "第 20 届首尔电视剧大赏国际邀约部门亚洲明星奖。姜英珠这个角色，让她在丧尸围城的废墟里展现出不一样的韧劲。",
+      img: "assets/img/g-drama-newtopia-2.webp", pos: "center 30%"
+    },
+    {
+      id: "n-omniscient", date: "2025.07.23", cat: "影视",
+      title: "电影《全知读者视角》上映：特别出演李智慧",
+      body: "改编自热门网络小说，JISOO 特别出演李智慧一角，首次登上大银幕。",
+      img: null, pos: "center", thumbTitle: "李智慧", thumbSub: "OMNISCIENT READER · 2025"
+    },
+    {
+      id: "n-amortage", date: "2025.02.14", cat: "音乐",
+      title: "首张迷你专辑《AMORTAGE》发行：四首歌拼出爱情的蒙太奇",
+      body: "「AMOR（爱）」与「MONTAGE（蒙太奇）」的合成词，也是 BLISSOO 成立后的第一张个人专辑。主打《earthquake》拿下美国 Billboard 世界数字歌曲销量榜第一。",
+      img: "assets/img/cover-amortage.webp", pos: "center 35%",
+      links: [{ label: "Apple Music", url: "https://music.apple.com/us/album/amortage-ep/1794049581" }]
+    },
+    {
+      id: "n-newtopia", date: "2025.02.07", cat: "影视",
+      title: "《新乌托邦》上线：姜英珠的丧尸围城生存记",
+      body: "与朴正民合作，饰演工程系女神姜英珠。在首尔被丧尸占领的末日里，她一边逃生，一边守住自己的倔强。",
+      img: "assets/img/g-drama-newtopia.webp", pos: "center 28%"
+    },
+    {
+      id: "n-fanmeeting", date: "2025.02.04", cat: "活动",
+      title: "官宣个人世界粉丝见面会「LIGHTS, LOVE, ACTION!」",
+      body: "个人世界粉丝见面会正式官宣，场次涵盖马尼拉、曼谷、东京、澳门、台北、香港与河内。",
+      img: null, pos: "center", thumbTitle: "LIGHTS, LOVE, ACTION!", thumbSub: "FANMEETING · 2025"
+    },
+    {
+      id: "n-warner", date: "2025.01.29", cat: "音乐",
+      title: "与美国华纳唱片签约：个人美国活动交由 Warner Records",
+      body: "在首张迷你专辑发行前半个月，JISOO 宣布与美国华纳唱片（Warner Records）签约，由对方负责她在美国的个人音乐活动。",
+      img: null, pos: "center", thumbTitle: "Warner Records", thumbSub: "US LABEL · 2025"
+    },
+    {
+      id: "n-blissoo", date: "2024.02.21", cat: "活动",
+      title: "成立个人厂牌 BLISSOO：从此自己掌舵",
+      body: "JISOO 成立并全资拥有自己的经纪公司 BLISSOO，开启个人事业的新阶段。",
+      img: null, pos: "center", thumbTitle: "BLISSOO", thumbSub: "EST. 2024"
+    },
+    {
+      id: "n-gda2024", date: "2024.01.06", cat: "荣誉",
+      title: "第 38 届金唱片奖：凭《FLOWER》拿下最佳数字音源与人气奖",
+      body: "《FLOWER》发行不到一年，就在第 38 届金唱片奖拿下最佳数字音源与人气奖两项。",
+      img: "assets/img/cover-me.webp", pos: "center 35%"
+    },
+    {
+      id: "n-mama2023", date: "2023.11.29", cat: "荣誉",
+      title: "2023 MAMA 一次拿下三座奖杯：最佳女艺人、最佳舞蹈表演、最佳音乐视频",
+      body: "凭《FLOWER》与个人舞台，JISOO 在 2023 MAMA 大奖获得最佳女艺人、最佳女子个人舞蹈表演、最佳音乐视频三项大奖。",
+      img: "assets/img/p01.webp", pos: "center 30%"
+    },
+    {
+      id: "n-me", date: "2023.03.31", cat: "音乐",
+      title: "首张个人单曲专辑《ME》发行：《FLOWER》的红与黑席卷全球",
+      body: "作为 BLACKPINK 最后一位 solo 出道的成员，JISOO 以《FLOWER》与《All Eyes On Me》开启个人篇章。",
+      img: "assets/img/cover-me.webp", pos: "center 35%",
+      links: [{ label: "Apple Music", url: "https://music.apple.com/us/album/me-single/1679414586" }]
+    },
+    {
+      id: "n-youtube", date: "2023.01.03", cat: "活动",
+      title: "开设个人 YouTube 频道「행복지수 103%」：收益全数捐作公益",
+      body: "频道名取自与「智秀」同音的韩文「指数」，她宣布频道收益将全数捐赠做公益。",
+      img: null, pos: "center", thumbTitle: "행복지수 103%", thumbSub: "YOUTUBE · 2023"
+    },
+    {
+      id: "n-sda2022", date: "2022.09", cat: "荣誉",
+      title: "凭《雪滴花》获首尔国际电视节女子演员赏：第一座演技奖杯",
+      body: "在首尔国际电视节拿下韩流电视剧部门女子演员赏，这是 JISOO 演员生涯的第一座演技奖。",
+      img: "assets/img/g-drama-snowdrop-2.webp", pos: "center 30%"
+    },
+    {
+      id: "n-cartier", date: "2022.05.25", cat: "活动",
+      title: "成为 Cartier 全球品牌大使",
+      body: "从 2019 年第一次为 Cartier 拍摄杂志封面，到 2022 年 5 月成为全球品牌大使，珠宝与她的名字从此紧紧相连。",
+      img: "assets/img/p07.webp", pos: "center 30%"
+    },
+    {
+      id: "n-snowdrop", date: "2021.12.18", cat: "影视",
+      title: "《雪滴花》开播：以殷英路一角正式以演员身份出道",
+      body: "JTBC 剧集《雪滴花》首播，与丁海寅合作，共 16 集。她首次担任电视剧女主角，正式以演员身份出道。",
+      img: "assets/img/g-drama-snowdrop-2.webp", pos: "center 30%"
+    },
+    {
+      id: "n-dior", date: "2021.03.06", cat: "活动",
+      title: "成为 Dior 时装与美妆双线全球大使",
+      body: "Dior 官方宣布 JISOO 成为品牌时装与美妆双线全球大使，从此开始出现在全球的杂志与广告牌上。",
+      img: "assets/img/g-editorial-vogue.webp", pos: "center 28%"
+    },
+    {
+      id: "n-snowdrop-cast", date: "2020.08", cat: "影视",
+      title: "确定出演《雪滴花》女主角：与丁海寅合作",
+      body: "JISOO 确定出演赵贤卓执导的 JTBC 剧集《雪滴花》，饰演大学生殷英路——演员生涯的第一步就此迈出。",
+      img: null, pos: "center", thumbTitle: "殷英路", thumbSub: "JTBC · 2020"
+    },
+    {
+      id: "n-dior-muse", date: "2020.07", cat: "活动",
+      title: "被 Dior 称为品牌缪斯",
+      body: "Dior 公开称 JISOO 为品牌缪斯；同年 9 月，她与 Cartier 拍下第一个合作广告「Panthère de Cartier」。",
+      img: null, pos: "center", thumbTitle: "Dior Muse", thumbSub: "2020"
+    },
+    {
+      id: "n-diorbeauty", date: "2019.12", cat: "活动",
+      title: "成为 Dior Beauty 韩国大使",
+      body: "出任 Dior 美妆（Dior Beauty）韩国大使，美妆线的合作正式落定。",
+      img: null, pos: "center", thumbTitle: "Dior Beauty", thumbSub: "KOREA · 2019"
+    },
+    {
+      id: "n-burberry", date: "2019.09.17", cat: "活动",
+      title: "Burberry 伦敦时装周：被安排在前排看秀",
+      body: "出席 Burberry 伦敦时装周大秀，被品牌安排在前排看秀。",
+      img: null, pos: "center", thumbTitle: "BURBERRY", thumbSub: "LONDON · 2019"
+    },
+    {
+      id: "n-dior-popup", date: "2019.08.19", cat: "活动",
+      title: "第一次接触 Dior：出席首尔 Pop-up Store 开幕",
+      body: "受邀出席 Dior 首尔 Pop-up Store 开幕活动，这是她与 Dior 的第一次正式碰面。",
+      img: null, pos: "center", thumbTitle: "Dior", thumbSub: "SEOUL POP-UP · 2019"
+    },
+    {
+      id: "n-arthdal", date: "2019.06.01", cat: "影视",
+      title: "客串《阿斯达年代记》：饰演赛娜莱",
+      body: "在 tvN 剧集《阿斯达年代记》中客串饰演赛娜莱。",
+      img: null, pos: "center", thumbTitle: "赛娜莱", thumbSub: "tvN · 2019"
+    },
+    {
+      id: "n-cartier-cover", date: "2019.06", cat: "活动",
+      title: "首次为 Cartier 拍摄杂志封面",
+      body: "第一次与 Cartier 合作拍摄杂志封面，珠宝品牌的长期合作由此开始。",
+      img: null, pos: "center", thumbTitle: "Cartier", thumbSub: "MAGAZINE COVER · 2019"
+    },
+    {
+      id: "n-coach", date: "2018.09.18", cat: "活动",
+      title: "与 Coach 合作：出席纽约时装周，12 月再赴上海",
+      body: "现身 Coach 纽约时装周秀场，12 月又飞往上海出席品牌大秀——时尚版图从这一年开始铺开。",
+      img: null, pos: "center", thumbTitle: "COACH", thumbSub: "NYFW · 2018"
+    },
+    {
+      id: "n-quiz", date: "2018.07.14", cat: "活动",
+      title: "出演《意外的Q》：透露面试曲目是李恩美《我有爱人了》",
+      body: "作为嘉宾出演《意外的Q》，她透露自己面试的曲目是李恩美的抒情歌《我有爱人了》，还自己跟制作单位洽谈了出席。",
+      img: null, pos: "center", thumbTitle: "意外的Q", thumbSub: "2018"
+    },
+    {
+      id: "n-mc-out", date: "2018.02.04", cat: "舞台",
+      title: "从《人气歌谣》主持下车：与珍荣、道英的「珍JI道」一周年",
+      body: "与 GOT7 珍荣、NCT 道英一起结束一年的固定主持，在「珍JI道」一周年纪念日向观众告别。",
+      img: null, pos: "center", thumbTitle: "人气歌谣", thumbSub: "珍JI道 · 2018"
+    },
+    {
+      id: "n-parttime", date: "2017.11.27", cat: "影视",
+      title: "客串 Netflix《非正规职偶像》",
+      body: "在 Netflix 剧集《非正规职偶像》中客串出演「人气歌谣 MC」的自己。",
+      img: null, pos: "center", thumbTitle: "非正规职偶像", thumbSub: "NETFLIX · 2017"
+    },
+    {
+      id: "n-superconcert", date: "2017.10.01", cat: "舞台",
+      title: "主持 SBS K-POP Super Concert",
+      body: "与 BTS V、GOT7 珍荣共同主持 SBS K-POP Super Concert（SF Music Festival）。",
+      img: null, pos: "center", thumbTitle: "K-POP Super Concert", thumbSub: "SBS · 2017"
+    },
+    {
+      id: "n-mc-fixed", date: "2017.02.05", cat: "舞台",
+      title: "成为《人气歌谣》固定 MC：与珍荣、道英搭档",
+      body: "与 GOT7 珍荣、NCT 道英搭档，成为 SBS《人气歌谣》固定主持人，一直主持到 2018 年 2 月 4 日。",
+      img: null, pos: "center", thumbTitle: "人气歌谣", thumbSub: "FIXED MC · 2017"
+    },
+    {
+      id: "n-mc-first", date: "2016.09.04", cat: "舞台",
+      title: "首次主持《人气歌谣》：为定延代班",
+      body: "为 TWICE 定延代班，与孔昇延、金玟锡搭档主持 SBS《人气歌谣》，第一次拿起音乐节目的主持棒。",
+      img: null, pos: "center", thumbTitle: "人气歌谣", thumbSub: "FIRST MC · 2016"
     }
   ],
 
   /* ---------------- 时间线 ---------------- */
   timeline: [
-    { year: "2016", date: "08.08", title: "以 BLACKPINK 成员身份出道", text: "首张单曲专辑《SQUARE ONE》发行，收录《WHISTLE》《BOOMBAYAH》。" },
-    { year: "2017", date: "02", title: "成为《人气歌谣》固定 MC", text: "与 GOT7 珍荣、NCT 道英搭档，开始每周日的直播主持。" },
-    { year: "2021", date: "12.18", title: "《雪滴花》开播", text: "首次担任电视剧女主角，饰演大学生殷英路。" },
-    { year: "2023", date: "03.31", title: "首张个人单曲专辑《ME》", text: "主打曲《FLOWER》发行，红与黑成为这一年最鲜明的记忆。" },
-    { year: "2024", date: "02", title: "成立个人厂牌 BLISSOO", text: "JISOO 成立并全资拥有自己的经纪公司，开启个人事业新阶段。" },
+    /* ---------- 2016 ---------- */
+    { year: "2016", date: "06.15", title: "成为 BLACKPINK 第三位公开成员", text: "YG 娱乐公开 JISOO 为 BLACKPINK 第三位成员（继 Jennie、Lisa 之后），距离正式出道还有不到两个月。" },
+    { year: "2016", date: "08.08", title: "以 BLACKPINK 成员身份出道", text: "首张单曲专辑《SQUARE ONE》发行，双主打《WHISTLE》与《BOOMBAYAH》；她以队内门面与领唱的身份正式站上舞台。" },
+    { year: "2016", date: "08.21", title: "出道后第一个音乐节目一位", text: "凭《WHISTLE》在 SBS《人气歌谣》拿下一位——距离出道仅 13 天，创下当时女团最快一位纪录。" },
+    { year: "2016", date: "09.04", title: "首次主持《人气歌谣》", text: "为 TWICE 定延代班，与孔昇延、金玟锡搭档主持 SBS《人气歌谣》，第一次拿起音乐节目的主持棒。" },
+    { year: "2016", date: "11.01", title: "第二张单曲专辑《SQUARE TWO》", text: "收录《PLAYING WITH FIRE》与《STAY》，主打《PLAYING WITH FIRE》，出道三个月后的第二次回归。" },
+    { year: "2016", date: "11.10", title: "特别主持《M! Countdown》", text: "与队友 Jennie 一同担任 Mnet《M! Countdown》特别 MC。" },
+    { year: "2016", date: "12.02", title: "随 BLACKPINK 获 2016 MAMA 两奖", text: "在 2016 Mnet 亚洲音乐大奖拿下 Best of Next 与最佳音乐视频奖，出道第一年就站上了年末颁奖礼的领奖台。" },
+    /* ---------- 2017 ---------- */
+    { year: "2017", date: "02.05", title: "成为《人气歌谣》固定 MC", text: "与 GOT7 珍荣、NCT 道英搭档，成为 SBS《人气歌谣》固定主持人，一直主持到 2018 年 2 月 4 日。" },
+    { year: "2017", date: "06.22", title: "单曲《As If It's Your Last》", text: "BLACKPINK 发行《As If It's Your Last（마지막처럼）》，MV 上线 16 小时播放量破千万。" },
+    { year: "2017", date: "07.20", title: "日本武道馆首场海外 Showcase", text: "随 BLACKPINK 在日本武道馆举行首场海外 Showcase，为日本出道预热。" },
+    { year: "2017", date: "08.30", title: "随 BLACKPINK 在日本出道", text: "日语出道专辑《BLACKPINK》发行，正式进军日本市场。" },
+    { year: "2017", date: "10.01", title: "主持 SBS K-POP Super Concert", text: "与 BTS V、GOT7 珍荣共同主持 SBS K-POP Super Concert（SF Music Festival）。" },
+    { year: "2017", date: "11.27", title: "客串《非正规职偶像》", text: "在 Netflix 剧集《非正规职偶像》中客串出演「人气歌谣 MC」的自己。" },
+    /* ---------- 2018 ---------- */
+    { year: "2018", date: "02.04", title: "从《人气歌谣》主持下车", text: "与珍荣、道英一起结束一年的固定主持，在「珍JI道」一周年纪念日向观众告别。" },
+    { year: "2018", date: "06.15", title: "首张迷你专辑《SQUARE UP》", text: "主打《DDU-DU DDU-DU》；BLACKPINK 首次进入 Billboard 200 主榜（第 40 位），刷新 K-pop 女团纪录。" },
+    { year: "2018", date: "07.14", title: "出演《意外的Q》", text: "作为嘉宾出演《意外的Q》，透露自己面试的曲目是李恩美的抒情歌《我有爱人了》。" },
+    { year: "2018", date: "09.18", title: "与 Coach 合作，出席纽约时装周", text: "现身 Coach 纽约时装周秀场，12 月又飞往上海出席品牌大秀——时尚版图从这一年开始铺开。" },
+    /* ---------- 2019 ---------- */
+    { year: "2019", date: "04.05", title: "迷你专辑《KILL THIS LOVE》", text: "BLACKPINK 发行《KILL THIS LOVE》，主打同名曲，进一步打开欧美市场。" },
+    { year: "2019", date: "04.12", title: "首个登上 Coachella 的 K-pop 女团", text: "随 BLACKPINK 登上美国 Coachella 音乐节，成为首个出演该音乐节的 K-pop 女团。" },
+    { year: "2019", date: "06", title: "首次为 Cartier 拍摄杂志封面", text: "第一次与 Cartier 合作拍摄杂志封面，珠宝品牌的长期合作由此开始。" },
+    { year: "2019", date: "06.01", title: "客串《阿斯达年代记》", text: "在 tvN 剧集《阿斯达年代记》中客串饰演赛娜莱。" },
+    { year: "2019", date: "08.19", title: "第一次接触 Dior", text: "受邀出席 Dior 首尔 Pop-up Store 开幕活动，这是她与 Dior 的第一次正式碰面。" },
+    { year: "2019", date: "09.17", title: "Burberry 伦敦时装周前排", text: "出席 Burberry 伦敦时装周大秀，被安排在前排看秀。" },
+    { year: "2019", date: "12", title: "成为 Dior Beauty 韩国大使", text: "出任 Dior 美妆（Dior Beauty）韩国大使，美妆线的合作正式落定。" },
+    /* ---------- 2020 ---------- */
+    { year: "2020", date: "06.26", title: "先行曲《How You Like That》", text: "BLACKPINK 首张正规专辑的先行曲发行，回归序幕由此拉开。" },
+    { year: "2020", date: "07", title: "被 Dior 称为品牌缪斯", text: "Dior 公开称 JISOO 为品牌缪斯；同年 9 月，她与 Cartier 拍下第一个合作广告「Panthère de Cartier」。" },
+    { year: "2020", date: "08", title: "确定出演《雪滴花》女主角", text: "确定出演 JTBC 剧集《雪滴花》，饰演大学生殷英路，与丁海寅合作——演员生涯的第一步。" },
+    { year: "2020", date: "08.28", title: "与 Selena Gomez 合作《Ice Cream》", text: "BLACKPINK 与 Selena Gomez 的合作单曲《Ice Cream》发行。" },
+    { year: "2020", date: "10.02", title: "首张正规专辑《THE ALBUM》", text: "BLACKPINK 发行首张正规专辑《THE ALBUM》，JISOO 参与主打歌《Lovesick Girls》作词。" },
+    { year: "2020", date: "10.14", title: "Netflix 纪录片《Light Up the Sky》", text: "记录出道四年幕后故事的纪录片《BLACKPINK: Light Up the Sky》上线。" },
+    /* ---------- 2021 ---------- */
+    { year: "2021", date: "01.31", title: "首场线上演唱会《THE SHOW》", text: "BLACKPINK 举行首场线上演唱会「YG PALM STAGE - 2021 BLACKPINK: THE SHOW」。" },
+    { year: "2021", date: "03.06", title: "成为 Dior 时装与美妆全球大使", text: "Dior 官方宣布 JISOO 成为品牌时装与美妆双线全球大使，开始出现在全球的杂志与广告牌上。" },
+    { year: "2021", date: "12.18", title: "《雪滴花》开播，以演员身份出道", text: "JTBC《雪滴花》首播，与丁海寅合作，共 16 集；她首次担任电视剧女主角，正式以演员身份出道。" },
+    /* ---------- 2022 ---------- */
+    { year: "2022", date: "05.25", title: "成为 Cartier 全球品牌大使", text: "Cartier 公开 JISOO 为最新一位全球品牌大使——从 2019 年第一次拍封面，到站上品牌全球代言的位置。" },
+    { year: "2022", date: "09", title: "凭《雪滴花》获首尔国际电视节演技奖", text: "在首尔国际电视节拿下韩流电视剧部门女子演员赏，这是她演员生涯的第一座演技奖杯。" },
+    { year: "2022", date: "09.16", title: "BLACKPINK 正规二辑《BORN PINK》", text: "第二张正规专辑发行，登顶 Billboard 200 主榜，成为首个拿下该榜冠军的 K-pop 女团。" },
+    { year: "2022", date: "10.15", title: "BORN PINK 世界巡演启程", text: "巡演首站在首尔开唱，随后走过北美、欧洲、亚洲与澳洲的体育场。" },
+    /* ---------- 2023 ---------- */
+    { year: "2023", date: "01.03", title: "开设个人 YouTube 频道「행복지수 103%」", text: "频道名取自与「智秀」同音的韩文「指数」，她宣布频道收益将全数捐作公益。" },
+    { year: "2023", date: "03.31", title: "首张个人单曲专辑《ME》", text: "主打曲《FLOWER》发行，红与黑成为这一年最鲜明的记忆；她也是 BLACKPINK 中最后一位 solo 出道的成员。" },
+    { year: "2023", date: "04.15", title: "领衔 Coachella 音乐节", text: "随 BLACKPINK 压轴登上 Coachella 主舞台，成为首个领衔该音乐节的 K-pop 团体。" },
+    { year: "2023", date: "11.29", title: "2023 MAMA 一次拿下三座奖杯", text: "凭《FLOWER》与个人舞台获得最佳女艺人、最佳女子个人舞蹈表演、最佳音乐视频三项大奖。" },
+    { year: "2023", date: "12.06", title: "与 YG 续签 BLACKPINK 团体合约", text: "BLACKPINK 全员与 YG 续签团体合约；个人合约则不再续约，为之后的个人厂牌埋下伏笔。" },
+    /* ---------- 2024 ---------- */
+    { year: "2024", date: "01.06", title: "第 38 届金唱片奖两奖", text: "凭《FLOWER》拿下最佳数字音源与人气奖。" },
+    { year: "2024", date: "02.21", title: "成立个人厂牌 BLISSOO", text: "JISOO 成立并全资拥有自己的经纪公司，开启个人事业新阶段。" },
+    /* ---------- 2025 ---------- */
+    { year: "2025", date: "01.29", title: "与美国华纳唱片签约", text: "与 Warner Records 签约，由对方负责美国地区的个人活动。" },
+    { year: "2025", date: "02.04", title: "宣布个人世界粉丝见面会", text: "「LIGHTS, LOVE, ACTION!」粉丝见面会巡回马尼拉、曼谷、东京、澳门、台北、香港与河内。" },
     { year: "2025", date: "02.07", title: "《新乌托邦》上线", text: "与朴正民合作，饰演工程系女神姜英珠。" },
-    { year: "2025", date: "02.14", title: "首张迷你专辑《AMORTAGE》", text: "成立 BLISSOO 后的首张个人专辑，四首歌拼出爱情的完整蒙太奇。" },
-    { year: "2025", date: "10.10", title: "与 ZAYN 合作《EYES CLOSED》", text: "首次与国际歌手合作，一首关于闭上眼去爱的 R&B 对唱。" },
+    { year: "2025", date: "02.14", title: "首张迷你专辑《AMORTAGE》", text: "成立 BLISSOO 后的首张个人专辑，四首歌拼出爱情的完整蒙太奇；主打《earthquake》拿下美国 Billboard 世界数字歌曲销量榜第一。" },
+    { year: "2025", date: "07.23", title: "电影《全知读者视角》上映", text: "特别出演李智慧一角，首次登上大银幕。" },
+    { year: "2025", date: "10.02", title: "获 2025 首尔电视剧大赏亚洲明星奖", text: "凭《新乌托邦》的姜英珠，在第 20 届首尔电视剧大赏拿下亚洲明星奖。" },
+    { year: "2025", date: "10.10", title: "与 ZAYN 合作《EYES CLOSED》", text: "首次与国际歌手合作，一首关于闭上眼去爱的 R&B 对唱；单曲进入 Billboard Hot 100，让 BLACKPINK 每位成员都以个人身份登上该榜。" },
+    /* ---------- 2026 ---------- */
     { year: "2026", date: "03.06", title: "Netflix《订阅男友》上线", text: "饰演徐未来，首次挑战浪漫喜剧，上线后登顶 Netflix 全球非英语剧集榜。" },
     { year: "2026", date: "04.23", title: "获戛纳国际电视剧节新星奖", text: "Madame Figaro 新星奖首位亚洲及韩国得主。" },
+    { year: "2026", date: "05.04", title: "首次出席 Met Gala", text: "以 Dior 造型登上纽约大都会艺术博物馆的阶梯，完成 Met Gala 首秀。" },
+    { year: "2026", date: "05.28", title: "成为 Salomon 全球品牌大使", text: "运动机能品牌 Salomon 官宣 JISOO 加入，以 XT-Whisper GTX 等鞋款出镜。" },
     { year: "2026", date: "09.04", title: "先行曲《CLICK》发行", text: "首张正规专辑的第一支先行单曲，MV 由 Joseph Kahn 执导。" },
+    { year: "2026", date: "10.08", title: "获 2026 首尔电视剧大赏亚洲明星奖", text: "凭《订阅男友》的徐未来，再次拿下首尔电视剧大赏亚洲明星奖。" },
     { year: "2026", date: "10.30", title: "先行曲《ADDICTED》发行", text: "第二支先行曲，以低音 Rap 与水下舞蹈展现更浓烈的面向。" },
+    { year: "2026", date: "11.06", title: "签约 WME", text: "与全球经纪公司 WME 签约，由其负责个人全球经纪事务。" },
+    { year: "2026", date: "11.20", title: "献唱《愤怒的小鸟 3》主题曲《Sun Showers》", text: "为动画电影《愤怒的小鸟 3》演唱主题曲，并参与作词。" },
     { year: "2026", date: "12.24", title: "首张正规专辑《blur》预售开启", text: "官方站点 jisoo.io 同步上线，专辑配置与预购渠道一并公开。" },
     { year: "2026", date: "12.25", title: "2026 SBS 歌谣大战 MC", text: "时隔 8 年重回 SBS 歌谣大战主持台，与金云鹤、申惟搭档。" },
+    /* ---------- 2027 ---------- */
     { year: "2027", date: "01.03", title: "2027 HAPPY JISOO DAY · CHU-GETHER PARTY", text: "生日特别活动在首尔 BLUE SQUARE 举行，着装主题 STARDUST。", future: true },
     { year: "2027", date: "04.02", title: "首张正规专辑《blur》", text: "所有模糊的心绪慢慢对焦，第一张完整故事即将发行。", future: true }
   ],

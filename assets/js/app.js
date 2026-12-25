@@ -6,9 +6,14 @@
   'use strict';
 
   const DATA = window.JISOO_DATA;
-  if (Array.isArray(window.JISOO_GALLERY_BULK) && window.JISOO_GALLERY_BULK.length) {
-    DATA.gallery = DATA.gallery.concat(window.JISOO_GALLERY_BULK);
+  function mergeBulkGallery() {
+    if (window.__jisooBulkMerged) return;
+    if (Array.isArray(window.JISOO_GALLERY_BULK) && window.JISOO_GALLERY_BULK.length) {
+      DATA.gallery = DATA.gallery.concat(window.JISOO_GALLERY_BULK);
+      window.__jisooBulkMerged = true;
+    }
   }
+  mergeBulkGallery();
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -18,15 +23,35 @@
   }[ch]));
 
   const pad2 = (n) => String(n).padStart(2, '0');
+
+  const PAGES = [
+    { key: 'home', file: 'index.html', label: '首页' },
+    { key: 'music', file: 'music.html', label: '音乐' },
+    { key: 'acting', file: 'acting.html', label: '影视' },
+    { key: 'awards', file: 'awards.html', label: '荣誉' },
+    { key: 'fashion', file: 'fashion.html', label: '时尚' },
+    { key: 'gallery', file: 'gallery.html', label: '画报' },
+    { key: 'news', file: 'news.html', label: '动态' },
+    { key: 'timeline', file: 'timeline.html', label: '年表' },
+    { key: 'letters', file: 'letters.html', label: '留言' }
+  ];
+  const PAGE_FILE_BY_KEY = Object.fromEntries(PAGES.map((p) => [p.key, p.file]));
+  const currentPageKey = () => { const m = $('#main'); return (m && m.dataset.page) || 'home'; };
+  const currentPageFile = () => { const f = location.pathname.split('/').pop() || 'index.html'; return /\.html?$/i.test(f) ? f : 'index.html'; };
+  const isOpen = (sel) => { const el = $(sel); return !!(el && el.classList.contains('is-open')); };
+
   const STORAGE_KEY = 'jisoo_archive_notes_v1';
   const STAMPS = ['🌸', '🌹', '🌷', '🪷', '✿', '🎄'];
 
   const state = {
     galleryFilter: 'all',
-    galleryShown: 0,
-    galleryHeights: [],
+    galleryYear: 'all',
+    galleryPage: 1,
+    galleryPageSize: 0,
+    galleryPageItems: [],
     galleryCols: 0,
     newsFilter: '全部',
+    timelineView: 'simple',
     lightboxList: [],
     lightboxIndex: 0,
     selectedStamp: STAMPS[0],
@@ -54,12 +79,9 @@
      Body scroll lock
      --------------------------------------------------------- */
   function syncBodyLock() {
-    const letterOpen = !$('#letterOverlay').classList.contains('is-hidden');
-    const anyOpen = letterOpen
-      || $('#modal').classList.contains('is-open')
-      || $('#lightbox').classList.contains('is-open')
-      || $('#search').classList.contains('is-open')
-      || $('#mobileNav').classList.contains('is-open');
+    const letterEl = $('#letterOverlay');
+    const letterOpen = !!(letterEl && !letterEl.classList.contains('is-hidden'));
+    const anyOpen = letterOpen || isOpen('#modal') || isOpen('#lightbox') || isOpen('#search') || isOpen('#mobileNav');
     document.body.classList.toggle('is-locked', anyOpen);
   }
 
@@ -68,6 +90,7 @@
      --------------------------------------------------------- */
   const letterOverlay = $('#letterOverlay');
   function closeLetter() {
+    if (!letterOverlay) return;
     if (letterOverlay.contains(document.activeElement)) document.activeElement.blur();
     letterOverlay.classList.add('is-hidden');
     try { sessionStorage.setItem('jisoo_letter_seen', '1'); } catch (err) { /* ignore */ }
@@ -75,6 +98,7 @@
     window.setTimeout(() => { letterOverlay.setAttribute('aria-hidden', 'true'); }, 850);
   }
   function initLetter() {
+    if (!letterOverlay) { syncBodyLock(); return; }
     let seen = false;
     try { seen = sessionStorage.getItem('jisoo_letter_seen') === '1'; } catch (err) { seen = false; }
     if (seen) {
@@ -111,8 +135,11 @@
      --------------------------------------------------------- */
   function renderMusic() {
     const grid = $('#musicGrid');
+    const ostStrip = $('#ostStrip');
+    const groupStrip = $('#groupStrip');
+    if (!grid && !ostStrip && !groupStrip) return;
     const items = DATA.music.filter((item) => item.id !== 'blur');
-    grid.innerHTML = items.map((item, index) => `
+    if (grid) grid.innerHTML = items.map((item, index) => `
       <button class="music-card reveal" type="button" style="--delay:${(index % 3) * 0.07}s" data-open-music="${escapeHTML(item.id)}" aria-label="查看《${escapeHTML(item.title)}》详情">
         ${musicCoverHTML(item)}
         <span class="music-info">
@@ -125,18 +152,17 @@
     `).join('');
 
     const ost = DATA.ost;
-    $('#ostStrip').innerHTML = `
+    if (ostStrip) ostStrip.innerHTML = `
       <img src="${escapeHTML(ost.cover)}" alt="《Sun Showers》单曲封面" loading="lazy" decoding="async">
       <div>
         <span class="micro-label">${escapeHTML(ost.type)} · ${escapeHTML(ost.date)}</span>
         <h3>${escapeHTML(ost.title)} <span>《愤怒的小鸟 3》主题曲</span></h3>
         <p>${escapeHTML(ost.desc)}</p>
       </div>
-      <a class="btn btn--ghost-light btn--sm" href="${escapeHTML(ost.link)}" target="_blank" rel="noopener noreferrer">在 Apple Music 收听 <span>↗</span></a>
+      <a class="btn btn--ghost-light btn--sm" href="${escapeHTML(ost.link)}" target="_blank" rel="noopener noreferrer">在 Apple Music 收听</a>
     `;
 
     const group = DATA.group;
-    const groupStrip = $('#groupStrip');
     if (groupStrip) {
       groupStrip.innerHTML = group ? `
       <img src="${escapeHTML(group.cover)}" alt="BLACKPINK《${escapeHTML(group.title)}》专辑封面" loading="lazy" decoding="async">
@@ -145,7 +171,7 @@
         <h3>${escapeHTML(group.title)} <span>BLACKPINK</span></h3>
         <p>${escapeHTML(group.desc)}</p>
       </div>
-      <a class="btn btn--sm" href="${escapeHTML(group.link)}" target="_blank" rel="noopener noreferrer">Apple Music <span>↗</span></a>
+      <a class="btn btn--sm" href="${escapeHTML(group.link)}" target="_blank" rel="noopener noreferrer">Apple Music</a>
     ` : '';
     }
   }
@@ -154,7 +180,9 @@
      Acting section
      --------------------------------------------------------- */
   function renderDramas() {
-    $('#dramaGrid').innerHTML = DATA.dramas.map((drama, index) => `
+    const grid = $('#dramaGrid');
+    if (!grid) return;
+    grid.innerHTML = DATA.dramas.map((drama, index) => `
       <article class="drama-card reveal" style="--delay:${index * 0.09}s">
         <button class="drama-poster" type="button" data-open-drama="${escapeHTML(drama.id)}" aria-label="查看《${escapeHTML(drama.title)}》详情">
           <img src="${escapeHTML(drama.poster)}" alt="《${escapeHTML(drama.title)}》剧照，JISOO 饰 ${escapeHTML(drama.role)}" style="object-position:${escapeHTML(drama.posterPos)}" loading="lazy" decoding="async">
@@ -167,7 +195,7 @@
           <p class="drama-role">饰 ${escapeHTML(drama.role)} <i>·</i> ${escapeHTML(drama.alias)}</p>
           <p class="drama-tagline">${escapeHTML(drama.tagline)}</p>
           <p class="drama-desc">${escapeHTML(drama.desc)}</p>
-          <button class="text-link" type="button" data-open-drama="${escapeHTML(drama.id)}">查看作品 <span>→</span></button>
+          <button class="text-link" type="button" data-open-drama="${escapeHTML(drama.id)}">查看作品</button>
         </div>
       </article>
     `).join('');
@@ -181,8 +209,12 @@
     { key: 'weibo', label: '微博' },
     { key: 'instagram', label: 'Instagram' }
   ];
-  const GALLERY_PAGE = 36;
-  const GALLERY_STEP = 60;
+  function galleryPageSize() {
+    const w = window.innerWidth;
+    if (w <= 480) return 12;
+    if (w <= 960) return 18;
+    return 36;
+  }
 
   // Source account drives the filter: @ilovemyself_forJISOO → 微博, everything else → Instagram.
   function gallerySource(item) {
@@ -190,10 +222,21 @@
     return /微博|ilovemyself/i.test(item.credit || '') ? 'weibo' : 'instagram';
   }
 
-  function visibleGallery() {
+  function galleryYearOf(item) {
+    const m = /(20\d{2})\./.exec(item.sub || '');
+    return m ? m[1] : '';
+  }
+
+  function galleryBySource() {
     return state.galleryFilter === 'all'
       ? DATA.gallery
       : DATA.gallery.filter((item) => gallerySource(item) === state.galleryFilter);
+  }
+
+  function visibleGallery() {
+    const base = galleryBySource();
+    if (state.galleryYear === 'all') return base;
+    return base.filter((item) => galleryYearOf(item) === state.galleryYear);
   }
 
   function galleryColCount() {
@@ -207,6 +250,32 @@
     const parts = String(item.ratio || '1 / 1').split('/');
     const r = parts.length === 2 ? parseFloat(parts[0]) / parseFloat(parts[1]) : 1;
     return Number.isFinite(r) && r > 0 ? r : 1;
+  }
+
+  // Lightbox order follows what the eye sees on the masonry grid:
+  // left → right within a row, then top → bottom. The layout is deterministic
+  // (appendGalleryBatch always drops the next item into the shortest column),
+  // so the full order can be replayed without rendering every tile.
+  function galleryVisualOrder(list) {
+    const cols = galleryColCount();
+    const grid = $('#galleryGrid');
+    const gridW = grid && grid.clientWidth ? grid.clientWidth : 1100;
+    const gap = window.innerWidth <= 720 ? 12 : 18;
+    const colW = Math.max(1, (gridW - gap * (cols - 1)) / cols);
+    const units = new Array(cols).fill(0);
+    const counts = new Array(cols).fill(0);
+    const rowUnit = Math.max(24, colW * 0.14);
+    const entries = list.map((item) => {
+      let c = 0;
+      for (let k = 1; k < cols; k++) if (units[k] < units[c]) c = k;
+      const r = Math.max(0.2, galleryRatio(item));
+      const y = colW * units[c] + counts[c] * gap;
+      units[c] += 1 / r;
+      counts[c] += 1;
+      return { item, col: c, row: Math.round(y / rowUnit) };
+    });
+    entries.sort((a, b) => (a.row - b.row) || (a.col - b.col));
+    return entries.map((e) => e.item);
   }
 
   function galleryItemHTML(item, index) {
@@ -224,40 +293,85 @@
       if (cat.key !== 'all' && !count) return '';
       return `<button class="chip${state.galleryFilter === cat.key ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.galleryFilter === cat.key}" data-gallery-filter="${cat.key}">${cat.label} <span style="opacity:.55;font-size:10px">${count}</span></button>`;
     }).join('');
+
+    // year quick-filter (only shown when the current source spans more than one year)
+    const yearsBox = $('#galleryYears');
+    if (!yearsBox) return;
+    const pool = galleryBySource();
+    const yearCounts = new Map();
+    pool.forEach((item) => { const y = galleryYearOf(item); if (y) yearCounts.set(y, (yearCounts.get(y) || 0) + 1); });
+    const years = [...yearCounts.keys()].sort((a, b) => b.localeCompare(a));
+    if (state.galleryYear !== 'all' && !yearCounts.has(state.galleryYear)) state.galleryYear = 'all';
+    if (years.length <= 1) { yearsBox.innerHTML = ''; yearsBox.hidden = true; return; }
+    yearsBox.hidden = false;
+    yearsBox.innerHTML = [
+      `<button class="chip chip--sm${state.galleryYear === 'all' ? ' is-active' : ''}" type="button" data-gallery-year="all">全部年份</button>`,
+      ...years.map((y) => `<button class="chip chip--sm${state.galleryYear === y ? ' is-active' : ''}" type="button" data-gallery-year="${y}">${y} <span style="opacity:.55;font-size:10px">${yearCounts.get(y)}</span></button>`)
+    ].join('');
   }
 
-  function renderGalleryMore(total) {
+  function renderGalleryPager(page, totalPages, total) {
     const box = $('#galleryMore');
     if (!box) return;
-    const shown = state.galleryShown;
-    if (shown >= total) {
-      box.innerHTML = `<p>已显示全部 ${total} 张</p>`;
+    if (totalPages <= 1) {
+      box.innerHTML = `<p class="gallery-count">共 ${total} 张</p>`;
       return;
     }
-    box.innerHTML = `<button class="btn btn--outline-dark" type="button" data-gallery-more>加载更多 <span>＋</span></button><p>已显示 ${shown} / ${total} 张</p>`;
+    box.innerHTML = `
+      <div class="gallery-pager">
+        <button class="gallery-pager-btn" type="button" data-gallery-nav="prev" aria-label="上一页" ${page <= 1 ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+        <span class="gallery-pager-info"><span class="gallery-pager-num"><b>${page}</b><i>/ ${totalPages}</i></span><small>共 ${total} 张 · 每页 ${galleryPageSize()} 张</small></span>
+        <button class="gallery-pager-btn" type="button" data-gallery-nav="next" aria-label="下一页" ${page >= totalPages ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+      </div>`;
   }
 
-  function appendGalleryBatch(list, count) {
-    const cols = $$('.gallery-col', $('#galleryGrid'));
-    if (!cols.length) return;
-    const start = state.galleryShown;
-    const end = Math.min(list.length, start + count);
-    const frags = cols.map(() => []);
-    for (let i = start; i < end; i++) {
-      const item = list[i];
-      let target = 0;
-      for (let c = 1; c < cols.length; c++) if (state.galleryHeights[c] < state.galleryHeights[target]) target = c;
-      state.galleryHeights[target] += 1 / Math.max(0.2, galleryRatio(item));
-      frags[target].push(galleryItemHTML(item, i));
+  function scrollToGalleryTop() {
+    const el = $('#galleryGrid');
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - 96;
+    window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+
+  let galleryPagerObserver = null;
+  function observeGalleryPager() {
+    const more = $('#galleryMore');
+    const floatEl = $('#galleryFloat');
+    if (!more || !floatEl) return;
+    if (!galleryPagerObserver) {
+      galleryPagerObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          const passed = entry.boundingClientRect.top < 0;
+          floatEl.classList.toggle('is-tucked', entry.isIntersecting || passed);
+        });
+      }, { threshold: 0.3 });
     }
-    cols.forEach((col, c) => { if (frags[c].length) col.insertAdjacentHTML('beforeend', frags[c].join('')); });
-    state.galleryShown = end;
-    renderGalleryMore(list.length);
+    galleryPagerObserver.disconnect();
+    galleryPagerObserver.observe(more);
   }
 
-  function renderGallery(reset = true, targetShown = GALLERY_PAGE) {
-    const list = visibleGallery();
+  function updateGalleryFloat(page, totalPages, total) {
+    const floatEl = $('#galleryFloat');
+    if (!floatEl) return;
+    const isGallery = currentPageKey() === 'gallery';
+    const show = isGallery && totalPages > 1;
+    floatEl.hidden = !show;
+    if (!show) { floatEl.classList.remove('is-tucked'); return; }
+    const prev = $('[data-gallery-nav="prev"]', floatEl);
+    const next = $('[data-gallery-nav="next"]', floatEl);
+    if (prev) prev.disabled = page <= 1;
+    if (next) next.disabled = page >= totalPages;
+    const pEl = $('#galleryFloatPage');
+    const tEl = $('#galleryFloatTotal');
+    const sEl = $('#galleryFloatSub');
+    if (pEl) pEl.textContent = String(page);
+    if (tEl) tEl.textContent = String(totalPages);
+    if (sEl) sEl.textContent = `共 ${total} 张 · 每页 ${galleryPageSize()} 张`;
+  }
+
+  function renderGallery(page) {
     const grid = $('#galleryGrid');
+    if (!grid) return;
+    const list = visibleGallery();
     const more = $('#galleryMore');
     if (!DATA.gallery.length) {
       $('#galleryFilters').innerHTML = '';
@@ -265,18 +379,31 @@
       if (more) more.innerHTML = '';
       return;
     }
-    if (reset) {
-      const n = galleryColCount();
-      state.galleryCols = n;
-      state.galleryHeights = Array.from({ length: n }, () => 0);
-      grid.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
-      grid.innerHTML = Array.from({ length: n }, () => '<div class="gallery-col"></div>').join('');
-      state.galleryShown = 0;
-      renderGalleryFilters();
-      appendGalleryBatch(list, Math.max(GALLERY_PAGE, targetShown));
-    } else {
-      appendGalleryBatch(list, GALLERY_STEP);
-    }
+    const size = galleryPageSize();
+    state.galleryPageSize = size;
+    const totalPages = Math.max(1, Math.ceil(list.length / size));
+    let target = page == null ? state.galleryPage : page;
+    target = Math.max(1, Math.min(totalPages, Number(target) || 1));
+    state.galleryPage = target;
+    const slice = list.slice((target - 1) * size, target * size);
+    state.galleryPageItems = slice;
+
+    const n = galleryColCount();
+    state.galleryCols = n;
+    const heights = Array.from({ length: n }, () => 0);
+    const cols = Array.from({ length: n }, () => []);
+    slice.forEach((item, i) => {
+      let c = 0;
+      for (let k = 1; k < n; k++) if (heights[k] < heights[c]) c = k;
+      heights[c] += 1 / Math.max(0.2, galleryRatio(item));
+      cols[c].push(galleryItemHTML(item, i));
+    });
+    grid.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+    grid.innerHTML = cols.map((items) => `<div class="gallery-col">${items.join('')}</div>`).join('');
+    renderGalleryFilters();
+    renderGalleryPager(target, totalPages, list.length);
+    updateGalleryFloat(target, totalPages, list.length);
+    observeGalleryPager();
   }
 
   function renderLightbox() {
@@ -287,6 +414,12 @@
     img.alt = item.title;
     $('#lbCredit').textContent = `图源：${item.credit} · 版权归原权利人所有`;
     $('#lbCount').textContent = `${state.lightboxIndex + 1} / ${state.lightboxList.length}`;
+    const save = $('#lbSave');
+    if (save) {
+      const file = String(item.img).split('/').pop() || 'jisoo.webp';
+      save.setAttribute('href', item.img);
+      save.setAttribute('download', file);
+    }
   }
 
   let lbSwapTimer = null;
@@ -299,8 +432,12 @@
     });
   }
   function openLightbox(index) {
-    state.lightboxList = visibleGallery();
-    state.lightboxIndex = (index + state.lightboxList.length) % state.lightboxList.length;
+    const base = state.galleryPageItems.length ? state.galleryPageItems : visibleGallery();
+    if (!base.length) return;
+    const clicked = base[((index % base.length) + base.length) % base.length];
+    state.lightboxList = galleryVisualOrder(base);
+    const at = state.lightboxList.indexOf(clicked);
+    state.lightboxIndex = at >= 0 ? at : 0;
     const fig = $('.lb-figure');
     if (fig) fig.classList.remove('is-in-next', 'is-in-prev', 'is-out-next', 'is-out-prev');
     renderLightbox();
@@ -363,7 +500,9 @@
 
   function renderFeaturedNews() {
     const item = DATA.newsFeatured;
-    $('#featuredNews').innerHTML = `
+    const box = $('#featuredNews');
+    if (!box) return;
+    box.innerHTML = `
       <article class="featured-news">
         <div class="featured-news-art">
           ${blurArtHTML('', 'JISOO · THE 1ST STUDIO ALBUM')}
@@ -378,9 +517,8 @@
           <h3>${escapeHTML(item.title)}</h3>
           <p>${escapeHTML(item.body)}</p>
           <div class="featured-news-actions">
-            <a class="btn btn--light" href="https://blissoo.lnk.to/blur" target="_blank" rel="noopener noreferrer">官网预购 BLUR <span>↗</span></a>
-            <button class="btn btn--ghost-light" type="button" data-open-music="blur">查看发行档案 <span>→</span></button>
-            <button class="btn btn--ghost-light" type="button" data-ics="blur">添加到日历 <span>＋</span></button>
+            <a class="btn btn--light" href="https://blissoo.lnk.to/blur" target="_blank" rel="noopener noreferrer">官网预购 BLUR</a>
+            <button class="btn btn--ghost-light" type="button" data-open-music="blur">查看发行档案</button>
           </div>
         </div>
       </article>
@@ -394,11 +532,12 @@
   }
 
   function renderNews() {
+    const grid = $('#newsGrid');
+    if (!grid) return;
     renderNewsFilters();
     const list = state.newsFilter === '全部'
       ? DATA.news
       : DATA.news.filter((item) => item.cat === state.newsFilter);
-    const grid = $('#newsGrid');
     if (!list.length) {
       grid.innerHTML = `<p class="search-empty" style="grid-column:1/-1">这个分类下暂时没有新动态。</p>`;
       return;
@@ -408,7 +547,7 @@
         ? `<div class="news-thumb"><img src="${escapeHTML(item.img)}" alt="${escapeHTML(item.title)}" style="object-position:${escapeHTML(item.pos || 'center')}" loading="lazy" decoding="async"></div>`
         : `<div class="news-thumb news-thumb--text"><b>${escapeHTML(item.thumbTitle || 'JISOO')}</b><span>${escapeHTML(item.thumbSub || 'AWARD · 2026')}</span></div>`;
       return `
-        <article class="news-card">
+        <article class="news-card" data-news-id="${escapeHTML(item.id)}">
           ${thumb}
           <div class="news-card-body">
             <div class="news-meta">
@@ -417,7 +556,7 @@
             </div>
             <h3>${escapeHTML(item.title)}</h3>
             <p>${escapeHTML(item.body)}</p>
-            ${Array.isArray(item.links) && item.links.length ? `<div class="news-links">${item.links.map((l) => `<a href="${escapeHTML(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(l.label)} ↗</a>`).join('')}</div>` : ''}
+            ${Array.isArray(item.links) && item.links.length ? `<div class="news-links">${item.links.map((l) => `<a href="${escapeHTML(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(l.label)}</a>`).join('')}</div>` : ''}
           </div>
         </article>
       `;
@@ -425,7 +564,9 @@
   }
 
   function renderOfficialStrip() {
-    $('#officialStrip').innerHTML = `
+    const box = $('#officialStrip');
+    if (!box) return;
+    box.innerHTML = `
       <div>
         <span class="micro-label">FOLLOW THE OFFICIAL</span>
         <h3>想第一时间收到她的消息？</h3>
@@ -438,14 +579,18 @@
   }
 
   function renderFooterLinks() {
-    $('#footerLinks').innerHTML = DATA.links.map((link) => `<a href="${escapeHTML(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(link.label)} <small>${escapeHTML(link.handle)}</small></a>`).join('');
+    const box = $('#footerLinks');
+    if (!box) return;
+    box.innerHTML = DATA.links.map((link) => `<a href="${escapeHTML(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(link.label)} <small>${escapeHTML(link.handle)}</small></a>`).join('');
   }
 
   /* ---------------------------------------------------------
      Timeline
      --------------------------------------------------------- */
   function renderTimeline() {
-    $('#timelineList').innerHTML = DATA.timeline.map((item, index) => `
+    const box = $('#timelineList');
+    if (!box) return;
+    box.innerHTML = DATA.timeline.map((item, index) => `
       <div class="tl-item reveal${item.future ? ' tl-item--future' : ''}" style="--delay:${Math.min(index, 4) * 0.04}s">
         <div class="tl-year">${escapeHTML(item.year)}</div>
         <div class="tl-date">${escapeHTML(item.date)}</div>
@@ -453,6 +598,36 @@
         <p class="tl-text">${escapeHTML(item.text)}</p>
       </div>
     `).join('');
+    const simpleCount = $('[data-tl-count="simple"]');
+    if (simpleCount) simpleCount.textContent = String(DATA.timeline.length);
+    const detailCount = $('[data-tl-count="detail"]');
+    if (detailCount) detailCount.textContent = String(DATA.news.length);
+  }
+
+  // 时间线页：精简（时间轴）/ 详细（带图消息档案）切换
+  function setTimelineView(view, persist = true) {
+    const list = $('#timelineList');
+    const detail = $('#timelineDetail');
+    if (!list || !detail) return;
+    const isDetail = view === 'detail';
+    state.timelineView = isDetail ? 'detail' : 'simple';
+    list.hidden = isDetail;
+    detail.hidden = !isDetail;
+    $$('[data-timeline-view]').forEach((btn) => {
+      const on = btn.dataset.timelineView === state.timelineView;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-selected', String(on));
+    });
+    if (isDetail) {
+      renderFeaturedNews();
+      renderNews();
+      renderOfficialStrip();
+    }
+    observeReveals();
+    refreshScrollUI();
+    if (persist) {
+      try { localStorage.setItem('jisoo_timeline_view', state.timelineView); } catch (err) { /* ignore */ }
+    }
   }
 
   /* ---------------------------------------------------------
@@ -520,87 +695,6 @@
   }
 
   /* ---------------------------------------------------------
-     Add to calendar (.ics)
-     --------------------------------------------------------- */
-  const ICS_EVENTS = {
-    blur: {
-      filename: 'jisoo-blur-20270402.ics',
-      title: 'JISOO 首张正规专辑《blur》发行',
-      start: '2027-04-02T00:00:00+09:00',
-      end: '2027-04-03T00:00:00+09:00',
-      allDay: true,
-      location: '全球发行 / Online',
-      description: 'JISOO 首张个人正规专辑《blur》发行日（以官方最终公布时间为准）。来源：JISOO ARCHIVE 粉丝档案。'
-    },
-    sbs: {
-      filename: 'jisoo-sbs-gayo-20261225.ics',
-      title: '2026 SBS 歌谣大战 30 周年 — JISOO MC 开场舞台',
-      start: '2026-12-25T17:30:00+09:00',
-      end: '2026-12-25T22:00:00+09:00',
-      allDay: false,
-      location: 'KINTEX, 韩国高阳',
-      description: 'JISOO 与 BOYNEXTDOOR 金云鹤、TWS 申惟共同主持并带来 MC 开场舞台。时间以实际播出为准。来源：JISOO ARCHIVE 粉丝档案。'
-    },
-    party: {
-      filename: 'jisoo-chugether-party-20270103.ics',
-      title: '2027 HAPPY JISOO DAY — CHU-GETHER PARTY',
-      start: '2027-01-03T13:03:00+09:00',
-      end: '2027-01-03T15:00:00+09:00',
-      allDay: false,
-      location: 'BLUE SQUARE Woori WON Banking Hall, 首尔',
-      description: 'JISOO 生日特别活动「CHU-GETHER PARTY」。着装主题 STARDUST（深紫与银色）。活动详情与入场方式见官方 App：https://link.jisoo.app/event/77 。来源：JISOO ARCHIVE 粉丝档案。'
-    }
-  };
-
-  function icsUTC(date) {
-    return `${date.getUTCFullYear()}${pad2(date.getUTCMonth() + 1)}${pad2(date.getUTCDate())}T${pad2(date.getUTCHours())}${pad2(date.getUTCMinutes())}${pad2(date.getUTCSeconds())}Z`;
-  }
-  function icsEscape(text) {
-    return String(text).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
-  }
-  function downloadICS(key) {
-    const ev = ICS_EVENTS[key];
-    if (!ev) return;
-    const start = new Date(ev.start);
-    const end = new Date(ev.end);
-    const startKST = new Date(start.getTime() + 9 * 3600000);
-    const endKST = new Date(end.getTime() + 9 * 3600000);
-    const stamp = icsUTC(new Date());
-    const lines = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//JISOO ARCHIVE//Fan Portfolio//ZH-CN',
-      'CALSCALE:GREGORIAN',
-      'METHOD:PUBLISH',
-      'BEGIN:VEVENT',
-      `UID:${key}-${Date.now()}@jisoo-archive.fan`,
-      `DTSTAMP:${stamp}`,
-      ev.allDay ? `DTSTART;VALUE=DATE:${startKST.getUTCFullYear()}${pad2(startKST.getUTCMonth() + 1)}${pad2(startKST.getUTCDate())}` : `DTSTART:${icsUTC(start)}`,
-      ev.allDay ? `DTEND;VALUE=DATE:${endKST.getUTCFullYear()}${pad2(endKST.getUTCMonth() + 1)}${pad2(endKST.getUTCDate())}` : `DTEND:${icsUTC(end)}`,
-      `SUMMARY:${icsEscape(ev.title)}`,
-      `LOCATION:${icsEscape(ev.location)}`,
-      `DESCRIPTION:${icsEscape(ev.description)}`,
-      'BEGIN:VALARM',
-      'TRIGGER:-P1D',
-      'ACTION:DISPLAY',
-      `DESCRIPTION:${icsEscape(ev.title)}`,
-      'END:VALARM',
-      'END:VEVENT',
-      'END:VCALENDAR'
-    ];
-    const blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = ev.filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-    toast(key === 'blur' ? '已生成日历文件，打开即可把 2027.04.02 加入日历' : '已生成日历文件，打开即可把 SBS 舞台加入日历');
-  }
-
-  /* ---------------------------------------------------------
      Modal: music / drama details
      --------------------------------------------------------- */
   const modal = $('#modal');
@@ -614,7 +708,7 @@
       </div>
       <div class="video-note">
         <span>视频来自 Bilibili 公开内容 · 版权归原版权方所有</span>
-        <a href="https://www.bilibili.com/video/${safeBvid}" target="_blank" rel="noopener noreferrer">在 Bilibili 打开 ↗</a>
+        <a href="https://www.bilibili.com/video/${safeBvid}" target="_blank" rel="noopener noreferrer">在 Bilibili 打开</a>
       </div>
     `;
   }
@@ -678,8 +772,7 @@
 
     const extra = item.id === 'blur'
       ? `<div class="modal-calendar-row">
-           <button class="btn btn--primary btn--sm" type="button" data-ics="blur">添加到日历 <span>＋</span></button>
-           <a class="btn btn--ghost btn--sm" href="https://blissoo.co.kr" target="_blank" rel="noopener noreferrer">BLISSOO 官方 <span>↗</span></a>
+           <a class="btn btn--ghost btn--sm" href="https://blissoo.co.kr" target="_blank" rel="noopener noreferrer">BLISSOO 官方</a>
          </div>`
       : '';
 
@@ -693,7 +786,7 @@
           <div class="modal-meta-row">${item.tags.map((t) => `<span>${escapeHTML(t)}</span>`).join('')}</div>
           <p class="modal-desc">${escapeHTML(item.desc)}</p>
           <div class="modal-links">
-            ${item.links.map((l) => `<a class="btn btn--ghost btn--sm" href="${escapeHTML(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(l.label)} <span>↗</span></a>`).join('')}
+            ${item.links.map((l) => `<a class="btn btn--ghost btn--sm" href="${escapeHTML(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(l.label)}</a>`).join('')}
           </div>
           ${extra}
         </div>
@@ -725,7 +818,7 @@
           <p class="modal-desc">${escapeHTML(item.desc)}</p>
           <div class="drama-highlights">${item.highlights.map((h) => `<span>${escapeHTML(h)}</span>`).join('')}</div>
           <div class="modal-links">
-            <a class="btn btn--ghost btn--sm" href="${searchUrl}" target="_blank" rel="noopener noreferrer">在 Bilibili 看更多 <span>↗</span></a>
+            <a class="btn btn--ghost btn--sm" href="${searchUrl}" target="_blank" rel="noopener noreferrer">在 Bilibili 看更多</a>
           </div>
         </div>
       </div>
@@ -905,8 +998,51 @@
     if (box) { box.hidden = true; box.innerHTML = ''; }
     const listBtn = $('#playerListBtn');
     if (listBtn) listBtn.setAttribute('aria-expanded', 'false');
+    audio.muted = false;
+    toggleVolPopover(false);
+    syncVolumeUI();
     $$('.track-row').forEach((row) => row.classList.remove('is-current', 'is-playing'));
     updateProgress();
+  }
+
+  function syncVolumeUI() {
+    const btn = $('#playerMute');
+    const range = $('#playerVol');
+    const muted = audio.muted || audio.volume === 0;
+    if (btn) {
+      btn.classList.toggle('is-muted', muted);
+      btn.setAttribute('aria-label', muted ? '调节音量（当前静音）' : '调节音量');
+    }
+    if (range) {
+      if (document.activeElement !== range) range.value = String(Math.round(audio.volume * 100));
+      range.style.setProperty('--vol', `${Math.round(audio.volume * 100)}%`);
+    }
+  }
+
+  function toggleMute() {
+    audio.muted = !audio.muted;
+    if (!audio.muted && audio.volume === 0) {
+      audio.volume = 0.6;
+      audio.muted = false;
+    }
+    syncVolumeUI();
+  }
+
+  function setVolumeFromInput(value) {
+    const v = Math.max(0, Math.min(100, Number(value) || 0)) / 100;
+    audio.muted = false;
+    audio.volume = v;
+    if (v === 0) audio.muted = true;
+    syncVolumeUI();
+  }
+
+  function toggleVolPopover(force) {
+    const wrap = $('#playerVolWrap');
+    const btn = $('#playerMute');
+    if (!wrap) return;
+    const open = force != null ? !!force : !wrap.classList.contains('is-open');
+    wrap.classList.toggle('is-open', open);
+    if (btn) btn.setAttribute('aria-expanded', String(open));
   }
 
   function toggleQueue() {
@@ -922,6 +1058,13 @@
     playerState.queue = buildQueue();
     if (!playerEl) return;
 
+    audio.addEventListener('volumechange', syncVolumeUI);
+    const volRange = $('#playerVol');
+    if (volRange) {
+      volRange.addEventListener('input', () => setVolumeFromInput(volRange.value));
+      volRange.addEventListener('change', () => setVolumeFromInput(volRange.value));
+    }
+    syncVolumeUI();
     audio.addEventListener('play', syncPlayerUI);
     audio.addEventListener('pause', syncPlayerUI);
     audio.addEventListener('timeupdate', updateProgress);
@@ -1037,6 +1180,7 @@
   }
 
   function initGuestbook() {
+    if (!$('#notesWall') || !$('#letterForm')) return;
     loadNotes();
     renderStampPicker();
     renderNotes();
@@ -1115,20 +1259,20 @@
 
   function buildSearchIndex() {
     const items = [
-      { group: '页面', title: '首页 · JISOO 作品档案', sub: '首屏与近期焦点', action: 'section', value: '#home' },
-      { group: '页面', title: '关于智秀', sub: '她是怎样走到今天', action: 'section', value: '#about' },
-      { group: '页面', title: '音乐作品', sub: '专辑、单曲与 OST', action: 'section', value: '#music' },
-      { group: '页面', title: '影视作品', sub: '剧集与电影', action: 'section', value: '#acting' },
-      { group: '页面', title: '获奖与荣誉', sub: '勋章、奖杯与榜单认可', action: 'section', value: '#awards' },
-      { group: '页面', title: '画报与瞬间', sub: '舞台、画报、剧照、日常', action: 'section', value: '#gallery' },
-      { group: '页面', title: '最新动态', sub: '更新至 2026.12.24', action: 'section', value: '#news' },
-      { group: '页面', title: '时间线', sub: '2016 — 2027', action: 'section', value: '#timeline' },
-      { group: '页面', title: '留言簿', sub: '写一句想对智秀说的话', action: 'section', value: '#letters' }
+      { group: '页面', title: '首页 · JISOO 作品档案', sub: '首屏与近期焦点', action: 'section', value: 'index.html' },
+      { group: '页面', title: '关于智秀', sub: '她是怎样走到今天', action: 'section', value: 'index.html#about' },
+      { group: '页面', title: '获奖与荣誉', sub: '勋章、奖杯与榜单认可', action: 'section', value: 'awards.html' },
+      { group: '页面', title: '时尚与代言', sub: 'Dior、Cartier、Tommy Hilfiger 等品牌大使', action: 'section', value: 'fashion.html' },
+      { group: '页面', title: '音乐作品', sub: '专辑、单曲与 OST', action: 'section', value: 'music.html' },
+      { group: '页面', title: '影视作品', sub: '剧集与电影', action: 'section', value: 'acting.html' },
+      { group: '页面', title: '画报与瞬间', sub: '舞台、画报、剧照、日常', action: 'section', value: 'gallery.html' },
+      { group: '页面', title: '时间线 · 大事年表', sub: '2016 — 2027 · 精简与详细', action: 'section', value: 'timeline.html' },
+      { group: '页面', title: '留言簿', sub: '写一句想对智秀说的话', action: 'section', value: 'letters.html' }
     ];
     DATA.music.forEach((m) => items.push({ group: '音乐作品', title: `${m.title} · ${m.type}`, sub: `${m.date} · ${m.status}`, action: 'music', value: m.id }));
-    DATA.ost && items.push({ group: '音乐作品', title: `${DATA.ost.title} · ${DATA.ost.type}`, sub: DATA.ost.date, action: 'section', value: '#music' });
+    DATA.ost && items.push({ group: '音乐作品', title: `${DATA.ost.title} · ${DATA.ost.type}`, sub: DATA.ost.date, action: 'section', value: 'music.html' });
     DATA.dramas.forEach((d) => items.push({ group: '影视作品', title: `${d.title} · ${d.en}`, sub: `${d.date} · 饰 ${d.role}`, action: 'drama', value: d.id }));
-    DATA.news.forEach((n) => items.push({ group: '最新动态', title: n.title, sub: `${n.date} · ${n.cat}`, action: 'section', value: '#news' }));
+    DATA.news.forEach((n) => items.push({ group: '动态', title: n.title, sub: `${n.date} · ${n.cat}`, action: 'news', value: n.id }));
     DATA.gallery.filter((g) => g.cat !== 'bulk').forEach((g) => items.push({ group: '画报与瞬间', title: g.title, sub: `${g.catLabel} · ${g.sub}`, action: 'gallery', value: g.id }));
     state.searchItems = items;
   }
@@ -1180,22 +1324,41 @@
     buttons.forEach((btn, i) => btn.classList.toggle('is-selected', i === state.searchIndex));
     buttons[state.searchIndex].scrollIntoView({ block: 'nearest' });
   }
+  function openGalleryById(id) {
+    if (!$('#galleryGrid')) return;
+    state.galleryFilter = 'all';
+    state.galleryYear = 'all';
+    const list = visibleGallery();
+    const idx = list.findIndex((g) => g.id === id);
+    const size = galleryPageSize();
+    const page = idx >= 0 ? Math.floor(idx / size) + 1 : 1;
+    renderGallery(page);
+    if (idx >= 0) openLightbox(idx % size);
+  }
+
   function activateSearchItem(index) {
     const item = state.searchResults[index];
     if (!item) return;
     closeSearch();
     if (item.action === 'music') {
-      window.setTimeout(() => openMusic(item.value), 120);
+      navigateTo('music.html', () => window.setTimeout(() => openMusic(item.value), 280));
     } else if (item.action === 'drama') {
-      window.setTimeout(() => openDrama(item.value), 120);
+      navigateTo('acting.html', () => window.setTimeout(() => openDrama(item.value), 280));
     } else if (item.action === 'gallery') {
-      state.galleryFilter = 'all';
-      renderGallery();
-      const idx = visibleGallery().findIndex((g) => g.id === item.value);
-      scrollToSection('#gallery');
-      window.setTimeout(() => openLightbox(Math.max(0, idx)), 520);
+      navigateTo('gallery.html', () => window.setTimeout(() => openGalleryById(item.value), 360));
+    } else if (item.action === 'news') {
+      navigateTo('timeline.html', () => window.setTimeout(() => {
+        setTimelineView('detail', false);
+        const card = document.querySelector(`[data-news-id="${item.value}"]`);
+        if (card) {
+          card.classList.add('is-flash');
+          card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+          window.setTimeout(() => card.classList.remove('is-flash'), 2600);
+        }
+      }, 300));
     } else {
-      scrollToSection(item.value);
+      const [file, hash] = String(item.value).split('#');
+      navigateTo(file || 'index.html', () => { if (hash) window.setTimeout(() => scrollToSection('#' + hash), 420); });
     }
   }
 
@@ -1245,6 +1408,8 @@
     nodes.forEach((n) => revealObserver.observe(n));
   }
 
+  let refreshScrollUI = () => {};
+
   function initScrollUI() {
     const header = $('#siteHeader');
     const progress = $('#progress');
@@ -1255,29 +1420,300 @@
       ticking = true;
       window.requestAnimationFrame(() => {
         const y = window.scrollY || window.pageYOffset;
-        header.classList.toggle('is-scrolled', y > 24);
-        toTop.classList.toggle('is-show', y > 720);
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        progress.style.width = `${max > 0 ? Math.min(100, (y / max) * 100) : 0}%`;
+        if (header) header.classList.toggle('is-scrolled', y > 24);
+        if (toTop) toTop.classList.toggle('is-show', y > 720);
+        if (progress) {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          progress.style.width = `${max > 0 ? Math.min(100, (y / max) * 100) : 0}%`;
+        }
         ticking = false;
       });
     };
+    refreshScrollUI = () => { ticking = false; onScroll(); };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
-    toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
+    if (toTop) toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
 
-    if ('IntersectionObserver' in window) {
-      const navMap = { home: 'home', about: 'home', music: 'music', acting: 'acting', awards: 'awards', gallery: 'gallery', news: 'news', timeline: 'timeline', letters: 'letters' };
-      const spy = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const key = navMap[entry.target.id];
-          if (!key) return;
-          $$('.desktop-nav a').forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === `#${key}`));
-        });
-      }, { rootMargin: '-42% 0px -52% 0px', threshold: 0 });
-      Object.keys(navMap).forEach((id) => { const el = document.getElementById(id); if (el) spy.observe(el); });
+    // Mobile: keep the fixed header, hide it after a few idle seconds, reveal it on any interaction.
+    if (header) {
+      const isMobile = () => window.matchMedia('(max-width: 960px)').matches;
+      const overlayOpen = () => isOpen('#modal') || isOpen('#lightbox') || isOpen('#search') || isOpen('#mobileNav');
+      let idleTimer = null;
+      const hideLater = () => {
+        window.clearTimeout(idleTimer);
+        if (!isMobile()) { header.classList.remove('is-idle'); return; }
+        idleTimer = window.setTimeout(() => {
+          if (!isMobile() || overlayOpen()) return;
+          if ((window.scrollY || 0) < 160) return;
+          header.classList.add('is-idle');
+        }, 2600);
+      };
+      const wake = () => { header.classList.remove('is-idle'); hideLater(); };
+      ['scroll', 'touchstart', 'pointerdown', 'keydown', 'wheel'].forEach((evt) => {
+        window.addEventListener(evt, wake, { passive: true });
+      });
+      window.addEventListener('resize', () => { if (!isMobile()) header.classList.remove('is-idle'); }, { passive: true });
+      hideLater();
     }
+  }
+
+  /* ---------------------------------------------------------
+     Elastic bounce at the boundary right above the footer
+     (the page "lands" there; one more scroll / swipe is needed to enter the footer)
+     --------------------------------------------------------- */
+  function initBottomBounce() {
+    const MAX = 64;
+    const targets = () => [$('#main'), $('.site-footer')].filter(Boolean);
+    let offset = 0;
+    let idleTimer = null;
+    let springing = false;
+    let armed = false;        // already bounced at the boundary → next fresh gesture may pass
+    let barrierCache = null;
+    let lastWheelAt = 0;
+    const overlayOpen = () => isOpen('#lightbox') || isOpen('#modal') || isOpen('#search') || isOpen('#mobileNav');
+    const paint = (v) => {
+      const value = v > 0.05 ? `translate3d(0, ${(-v).toFixed(1)}px, 0)` : '';
+      targets().forEach((el) => { el.style.transform = value; });
+    };
+    const springBack = () => {
+      if (offset <= 0.05 || springing) { offset = 0; paint(0); return; }
+      springing = true;
+      const els = targets();
+      els.forEach((el) => { el.style.transition = 'transform .62s cubic-bezier(.2,1.35,.35,1)'; });
+      offset = 0;
+      paint(0);
+      window.setTimeout(() => {
+        springing = false;
+        els.forEach((el) => { el.style.transition = ''; });
+      }, 680);
+    };
+    // scrollY at which the footer's top edge touches the bottom of the viewport
+    const barrier = () => {
+      if (offset > 0.5 && barrierCache != null) return barrierCache;
+      const footer = document.querySelector('.site-footer');
+      if (!footer) { barrierCache = null; return null; }
+      const top = footer.getBoundingClientRect().top + (window.scrollY || 0);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const b = top - window.innerHeight;
+      barrierCache = (b > 12 && b < max - 12) ? b : null;
+      return barrierCache;
+    };
+    const push = (delta) => {
+      if (springing) return false;
+      const next = Math.min(MAX, offset + delta);
+      if (next <= offset + 0.05) return false;
+      offset = next;
+      paint(offset);
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(springBack, 150);
+      return true;
+    };
+    const clampToBarrier = (b) => {
+      if (Math.abs((window.scrollY || 0) - b) <= 1) return;
+      const root = document.documentElement;
+      const prev = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo(0, b);
+      root.style.scrollBehavior = prev;
+    };
+
+    // re-arm whenever the user clearly leaves the boundary zone
+    window.addEventListener('scroll', () => {
+      if (offset > 0.5) return;
+      const b = barrier();
+      if (b == null) { armed = false; return; }
+      const y = window.scrollY || 0;
+      if (y < b - 14 || y > b + 70) armed = false;
+    }, { passive: true });
+
+    // desktop wheel / trackpad
+    window.addEventListener('wheel', (event) => {
+      if (event.ctrlKey || overlayOpen() || event.deltaY <= 0) return;
+      const b = barrier();
+      if (b == null) return;
+      const y = window.scrollY || 0;
+      if (y > b + 1) return; // already inside the footer
+      const wouldCross = y + event.deltaY >= b - 0.5;
+      if (!wouldCross) return;
+      const now = performance.now();
+      const freshGesture = now - lastWheelAt > 300;
+      lastWheelAt = now;
+      if (armed && freshGesture) return; // second, deliberate scroll enters the footer
+      if (event.cancelable) event.preventDefault();
+      clampToBarrier(b);
+      armed = true;
+      push(Math.max(34, event.deltaY * 0.42));
+    }, { passive: false });
+
+    // touch drag (mobile)
+    let touchY = 0;
+    let touching = false;
+    let allowPass = false;
+    window.addEventListener('touchstart', (event) => {
+      if (event.touches.length !== 1 || overlayOpen()) { touching = false; return; }
+      touching = true;
+      touchY = event.touches[0].clientY;
+      const b = barrier();
+      allowPass = armed && b != null && Math.abs((window.scrollY || 0) - b) < 2;
+    }, { passive: true });
+    window.addEventListener('touchmove', (event) => {
+      if (!touching || event.touches.length !== 1) return;
+      const dy = touchY - event.touches[0].clientY;
+      touchY = event.touches[0].clientY;
+      if (dy <= 0) return;
+      const b = barrier();
+      if (b == null) return;
+      const y = window.scrollY || 0;
+      if (y > b + 1) return;
+      if (y + dy < b - 1) return; // still above the boundary
+      if (allowPass || armed) return; // fresh swipe passes into the footer
+      if (event.cancelable) event.preventDefault();
+      clampToBarrier(b);
+      armed = true;
+      push(Math.max(30, dy * 0.5));
+    }, { passive: false });
+    const endDrag = () => {
+      if (!touching) return;
+      touching = false;
+      window.clearTimeout(idleTimer);
+      springBack();
+    };
+    window.addEventListener('touchend', endDrag, { passive: true });
+    window.addEventListener('touchcancel', endDrag, { passive: true });
+    window.addEventListener('resize', () => { barrierCache = null; }, { passive: true });
+  }
+
+  /* ---------------------------------------------------------
+     Multi-page navigation (soft navigation keeps the audio player alive)
+     --------------------------------------------------------- */
+  const pageCache = new Map();
+  const loadedPageScripts = new Set();
+  let navToken = 0;
+  let renderedFile = ''; // the page currently mounted in <main> (location may already point elsewhere during popstate)
+  const waitMs = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
+
+  function setActiveNav(key) {
+    const file = PAGE_FILE_BY_KEY[key] || 'index.html';
+    $$('.desktop-nav a, #mobileNav nav a').forEach((a) => {
+      const href = (a.getAttribute('href') || '').split('#')[0];
+      a.classList.toggle('is-active', href === file);
+      if (href === file) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+  }
+
+  function loadPageScripts(srcs) {
+    const pending = (srcs || []).filter((src) => src && !loadedPageScripts.has(src));
+    return pending.reduce((chain, src) => chain.then(() => new Promise((resolve) => {
+      const el = document.createElement('script');
+      el.src = src;
+      el.onload = () => { loadedPageScripts.add(src); resolve(); };
+      el.onerror = () => resolve();
+      document.body.appendChild(el);
+    })), Promise.resolve());
+  }
+
+  function fetchPage(url) {
+    const key = url.split('#')[0];
+    if (pageCache.has(key)) return Promise.resolve(pageCache.get(key));
+    return fetch(key, { credentials: 'same-origin' }).then((res) => {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    }).then((text) => {
+      const doc = new DOMParser().parseFromString(text, 'text/html');
+      const main = doc.querySelector('#main');
+      if (!main) throw new Error('missing main');
+      const data = {
+        title: doc.title,
+        desc: (doc.querySelector('meta[name="description"]') || {}).content || '',
+        page: main.dataset.page || 'home',
+        html: main.innerHTML,
+        scripts: Array.from(main.querySelectorAll('script[data-page-script]')).map((sc) => sc.getAttribute('src'))
+      };
+      pageCache.set(key, data);
+      return data;
+    });
+  }
+
+  function navigateTo(url, after, opts = {}) {
+    const mainEl = $('#main');
+    if (!mainEl) { window.location.href = url; return; }
+    const [rawFile, hash] = String(url).split('#');
+    const file = rawFile || 'index.html';
+    if (file === (renderedFile || currentPageFile())) {
+      if (hash) scrollToSection('#' + hash);
+      if (typeof after === 'function') after();
+      return;
+    }
+    const token = ++navToken;
+    fetchPage(file).then((data) => loadPageScripts(data.scripts).then(() => data)).then(async (data) => {
+      if (token !== navToken) return;
+      mainEl.classList.add('is-leaving');
+      await waitMs(reduceMotion ? 0 : 150);
+      if (token !== navToken) return;
+      mainEl.innerHTML = data.html;
+      mainEl.dataset.page = data.page;
+      renderedFile = file;
+      mainEl.querySelectorAll('script[data-page-script]').forEach((sc) => sc.remove());
+      document.title = data.title;
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) metaDesc.setAttribute('content', data.desc);
+      const ogTitle = document.querySelector('meta[property="og:title"]');
+      if (ogTitle) ogTitle.setAttribute('content', data.title);
+      const ogDesc = document.querySelector('meta[property="og:description"]');
+      if (ogDesc) ogDesc.setAttribute('content', data.desc);
+      if (!opts.pop) {
+        try { history.pushState({ url: file + (hash ? '#' + hash : '') }, '', file + (hash ? '#' + hash : '')); } catch (err) { /* ignore */ }
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      mainEl.classList.remove('is-leaving');
+      mergeBulkGallery();
+      mountPage();
+      mainEl.classList.add('is-entering');
+      window.setTimeout(() => mainEl.classList.remove('is-entering'), 520);
+      refreshScrollUI();
+      if (hash) window.setTimeout(() => scrollToSection('#' + hash), 420);
+      if (typeof after === 'function') after();
+    }).catch(() => { window.location.href = url; });
+  }
+
+  function initPjax() {
+    renderedFile = currentPageFile();
+    document.querySelectorAll('main script[data-page-script]').forEach((sc) => loadedPageScripts.add(sc.getAttribute('src')));
+    try { history.replaceState({ url: renderedFile + location.search + location.hash }, '', location.href); } catch (err) { /* ignore */ }
+
+    document.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a[href]');
+      if (!link) return;
+      if (link.target && link.target !== '_self') return;
+      if (link.hasAttribute('download') || link.id === 'lbSave') return;
+      const href = link.getAttribute('href') || '';
+      if (!href || href.startsWith('#') || /^(mailto:|tel:|javascript:)/i.test(href)) return;
+      if (/^(https?:)?\/\//i.test(href)) return;
+      const url = new URL(href, location.href);
+      if (url.origin !== location.origin) return;
+      const file = url.pathname.split('/').pop() || 'index.html';
+      if (!/\.html?$/i.test(file)) return;
+      if (link.closest('#mobileNav')) closeMobileNav();
+      const hash = url.hash || '';
+      event.preventDefault();
+      if (file === (renderedFile || currentPageFile())) {
+        if (hash) scrollToSection(hash); else window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+        return;
+      }
+      navigateTo(file + hash);
+    });
+
+    window.addEventListener('popstate', (event) => {
+      const stateUrl = event.state && event.state.url;
+      const file = ((stateUrl || currentPageFile()).split('#')[0].split('?')[0]) || 'index.html';
+      const hash = location.hash || '';
+      if (file === (renderedFile || currentPageFile())) {
+        if (hash) scrollToSection(hash);
+        return;
+      }
+      navigateTo(file + hash, null, { pop: true });
+    });
   }
 
   /* ---------------------------------------------------------
@@ -1286,6 +1722,8 @@
   function initEvents() {
     // Click delegation
     document.addEventListener('click', (event) => {
+      const volWrap = $('#playerVolWrap');
+      if (volWrap && volWrap.classList.contains('is-open') && !event.target.closest('#playerVolWrap')) toggleVolPopover(false);
       const openMusicBtn = event.target.closest('[data-open-music]');
       if (openMusicBtn) {
         closeMobileNav();
@@ -1298,8 +1736,6 @@
         openDrama(openDramaBtn.dataset.openDrama);
         return;
       }
-      const icsBtn = event.target.closest('[data-ics]');
-      if (icsBtn) { downloadICS(icsBtn.dataset.ics); return; }
 
       // floating player
       const playTrackBtn = event.target.closest('[data-play-track]');
@@ -1308,6 +1744,7 @@
       if (event.target.closest('#playerPrev')) { stepTrack(-1); return; }
       if (event.target.closest('#playerNext')) { stepTrack(1); return; }
       if (event.target.closest('#playerClose')) { closePlayer(); return; }
+      if (event.target.closest('#playerMute')) { toggleVolPopover(); return; }
       if (event.target.closest('#playerListBtn')) { toggleQueue(); return; }
       if (event.target.closest('[data-close-modal]')) { closeModal(); return; }
 
@@ -1324,17 +1761,40 @@
       const gFilter = event.target.closest('[data-gallery-filter]');
       if (gFilter) {
         state.galleryFilter = gFilter.dataset.galleryFilter;
-        renderGallery();
+        state.galleryYear = 'all';
+        state.galleryPage = 1;
+        renderGallery(1);
         return;
       }
-      const gMore = event.target.closest('[data-gallery-more]');
-      if (gMore) {
-        renderGallery(false);
+      const gYear = event.target.closest('[data-gallery-year]');
+      if (gYear) {
+        state.galleryYear = gYear.dataset.galleryYear;
+        state.galleryPage = 1;
+        renderGallery(1);
+        return;
+      }
+      const gNav = event.target.closest('[data-gallery-nav]');
+      if (gNav) {
+        if (gNav.disabled) return;
+        const dir = gNav.dataset.galleryNav === 'prev' ? -1 : 1;
+        const size = galleryPageSize();
+        const totalPages = Math.max(1, Math.ceil(visibleGallery().length / size));
+        const target = state.galleryPage + dir;
+        if (target < 1 || target > totalPages) return;
+        renderGallery(target);
+        scrollToGalleryTop();
         return;
       }
       const gItem = event.target.closest('[data-gallery-index]');
       if (gItem) {
         openLightbox(Number(gItem.dataset.galleryIndex));
+        return;
+      }
+
+      // timeline view switch (simple / detail)
+      const tlView = event.target.closest('[data-timeline-view]');
+      if (tlView) {
+        setTimelineView(tlView.dataset.timelineView);
         return;
       }
 
@@ -1360,7 +1820,7 @@
 
       // mobile nav
       if (event.target.closest('#menuBtn')) { openMobileNav(); return; }
-      if (event.target.closest('#mobileClose')) { closeMobileNav(); return; }
+      if (event.target.closest('#mobileClose') || event.target.closest('#mobileNavBackdrop')) { closeMobileNav(); return; }
       const mobileLink = event.target.closest('#mobileNav nav a');
       if (mobileLink) {
         closeMobileNav();
@@ -1382,13 +1842,30 @@
       }
     });
 
+    // Lightbox swipe (touch): swipe left → next, swipe right → previous
+    const lightboxEl = $('#lightbox');
+    if (lightboxEl) {
+      let sx = 0, sy = 0, tracking = false;
+      lightboxEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1 || !lightboxEl.classList.contains('is-open')) return;
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true;
+      }, { passive: true });
+      lightboxEl.addEventListener('touchend', (e) => {
+        if (!tracking) return;
+        tracking = false;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.5) stepLightbox(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    }
+
     // Gallery relayout when the column count changes
     let galleryResizeTimer = null;
     window.addEventListener('resize', () => {
       window.clearTimeout(galleryResizeTimer);
       galleryResizeTimer = window.setTimeout(() => {
-        if (!DATA.gallery.length) return;
-        if (galleryColCount() !== state.galleryCols) renderGallery(true, state.galleryShown || GALLERY_PAGE);
+        if (!$('#galleryGrid') || !DATA.gallery.length) return;
+        if (galleryColCount() !== state.galleryCols || galleryPageSize() !== state.galleryPageSize) renderGallery(state.galleryPage);
       }, 180);
     });
 
@@ -1402,7 +1879,7 @@
         if ($('#lightbox').classList.contains('is-open')) { closeLightbox(); return; }
         if (modal.classList.contains('is-open')) { closeModal(); return; }
         if ($('#mobileNav').classList.contains('is-open')) { closeMobileNav(); return; }
-        if (!letterOverlay.classList.contains('is-hidden')) { closeLetter(); return; }
+        if (letterOverlay && !letterOverlay.classList.contains('is-hidden')) { closeLetter(); return; }
       }
 
       if ($('#lightbox').classList.contains('is-open')) {
@@ -1423,25 +1900,19 @@
       }
     });
 
-    // Close modal when clicking on backdrop via data-close-modal already handled.
-    // Close mobile nav after link click: allow default anchor scroll after overlay closes.
-    $$('#mobileNav nav a').forEach((a) => {
-      a.addEventListener('click', (event) => {
-        const href = a.getAttribute('href');
-        event.preventDefault();
-        closeMobileNav();
-        if (href && href.startsWith('#') && href.length > 1) {
-          window.setTimeout(() => scrollToSection(href), 80);
-        }
-      });
-    });
+    initPjax();
   }
 
   /* ---------------------------------------------------------
      Boot
      --------------------------------------------------------- */
-  function boot() {
-    initLetter();
+  const DARK_TOP_PAGES = ['music', 'awards', 'timeline'];
+
+  function mountPage() {
+    const key = currentPageKey();
+    document.body.classList.toggle('theme-dark-top', DARK_TOP_PAGES.includes(key));
+    if (key !== 'gallery') updateGalleryFloat(1, 1, 0);
+    setActiveNav(key);
     renderMusic();
     renderDramas();
     renderGallery();
@@ -1450,17 +1921,32 @@
     renderOfficialStrip();
     renderFooterLinks();
     renderTimeline();
-    initGuestbook();
+    if (key === 'timeline') {
+      let saved = 'simple';
+      try { saved = localStorage.getItem('jisoo_timeline_view') || 'simple'; } catch (err) { saved = 'simple'; }
+      setTimelineView(saved, false);
+    }
+    if (key === 'letters') initGuestbook();
+    observeReveals();
+    updateCountdowns();
+  }
+
+  function boot() {
+    initLetter();
     initPlayer();
     buildSearchIndex();
     initScrollUI();
+    initBottomBounce();
     initEvents();
-    observeReveals();
-    const tickCountdown = () => {
-      updateCountdowns();
-      window.setTimeout(tickCountdown, 1000 - (Date.now() % 1000) + 12);
-    };
-    tickCountdown();
+    mountPage();
+    refreshScrollUI();
+    if (document.querySelector('[data-countdown]')) {
+      const tickCountdown = () => {
+        updateCountdowns();
+        window.setTimeout(tickCountdown, 1000 - (Date.now() % 1000) + 12);
+      };
+      tickCountdown();
+    }
   }
 
   if (document.readyState === 'loading') {
