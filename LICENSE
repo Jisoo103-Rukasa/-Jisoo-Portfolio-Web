@@ -1,0 +1,36 @@
+MIT License
+
+Copyright (c) 2026 Jisoo103-Rukasa
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---------------------------------------------------------------------------
+NOTE ON ASSETS / 素材说明
+
+The MIT license above applies to the source code of this project (HTML, CSS,
+JavaScript and documentation). It does NOT apply to the images, photographs,
+audio files, album artwork, fonts or any other third-party material included
+under the "assets/" directory. All such material remains the property of its
+respective copyright holders and is included here for non-commercial fan
+display only. If you are a rights holder and would like something removed,
+please open an issue or contact the repository owner.
+
+以上 MIT 许可仅适用于本项目的源代码（HTML / CSS / JavaScript 及文档），
+不适用于 "assets/" 目录下的图片、照片、音频、专辑封面、字体等第三方素材。
+这些素材版权归原权利人所有，仅用于非商业的粉丝展示；如有侵权请联系删除。
