@@ -2092,7 +2092,7 @@
   const eggRibbon = $('#eggRibbon');
   const PETAL_COLORS = ['#b32636', '#d9a7a0', '#e9c4bd', '#f3d9a4', '#8c2c39', '#c9566a'];
   const CONF_COLORS = ['#ff5fa2', '#ff8fbf', '#f3d9a4', '#1b1414', '#b32636', '#fbeae2'];
-  const fx = { ctx: null, w: 0, h: 0, dpr: 1, parts: [], raf: 0, running: false, kind: '', emitUntil: 0, stopAt: 0, lastEmit: 0, last: 0, ribbonTimer: 0 };
+  const fx = { ctx: null, w: 0, h: 0, dpr: 1, parts: [], raf: 0, running: false, kind: '', emitUntil: 0, stopAt: 0, lastEmit: 0, last: 0, ribbonTimer: 0, ribbonAt: 0 };
   let eggBuffer = '';
   const eggTaps = { kind: '', count: 0, at: 0 };
 
@@ -2214,6 +2214,12 @@
     if (!fx.running) { fx.running = true; fx.raf = window.requestAnimationFrame(fxLoop); }
   }
 
+  function hideEggRibbon() {
+    if (!eggRibbon) return;
+    eggRibbon.classList.remove('is-show');
+    window.clearTimeout(fx.ribbonTimer);
+  }
+
   function runEgg(kind) {
     const isFlower = kind === 'flower';
     if (eggRibbon) {
@@ -2224,8 +2230,10 @@
       eggRibbon.classList.remove('is-show');
       void eggRibbon.offsetWidth;
       eggRibbon.classList.add('is-show');
+      fx.ribbonAt = performance.now();
       window.clearTimeout(fx.ribbonTimer);
-      fx.ribbonTimer = window.setTimeout(() => eggRibbon.classList.remove('is-show'), 5600);
+      // Auto-dismiss after a few seconds; any click / tap / Esc dismisses it sooner.
+      fx.ribbonTimer = window.setTimeout(hideEggRibbon, 4800);
     }
     toast(isFlower ? '🌹 FLOWER · 秘密花园已开启（彩蛋 1/2）' : '🎂 0103 · HAPPY JISOO DAY（彩蛋 2/2）');
     if (!reduceMotion) startFx(kind);
@@ -2590,6 +2598,9 @@
       const volWrap = $('#playerVolWrap');
       if (volWrap && volWrap.classList.contains('is-open') && !event.target.closest('#playerVolWrap')) toggleVolPopover(false);
 
+      // any click / tap dismisses the easter-egg ribbon (small grace window so the triggering tap doesn't hide it)
+      if (eggRibbon && eggRibbon.classList.contains('is-show') && performance.now() - fx.ribbonAt > 450) hideEggRibbon();
+
       // fan easter eggs: five quick taps on the hero title / the "BORN 1995 · 01·03" stamp
       const eggTarget = event.target.closest('.hero-title-main, .hero-stamp');
       if (eggTarget && currentPageKey() === 'home') { handleEggTap(eggTarget); return; }
@@ -2712,6 +2723,11 @@
         // let native anchor jump / smooth scroll; close overlay first
         return;
       }
+    });
+
+    // Rapid clicks on the hero title / birthday stamp (easter egg taps) must not select text or focus.
+    document.addEventListener('mousedown', (event) => {
+      if (event.target.closest && event.target.closest('.hero-title-main, .hero-stamp')) event.preventDefault();
     });
 
     // Search input
@@ -2853,6 +2869,7 @@
       if (!typing && !event.ctrlKey && !event.metaKey && !event.altKey) handleEggKey(event.key);
 
       if (event.key === 'Escape') {
+        if (eggRibbon && eggRibbon.classList.contains('is-show')) { hideEggRibbon(); return; }
         if (tlTip && tlTip.classList.contains('is-open')) { hideTimelineTip(true); return; }
         if (search.classList.contains('is-open')) { closeSearch(); return; }
         if ($('#lightbox').classList.contains('is-open')) { closeLightbox(); return; }

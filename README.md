@@ -71,9 +71,10 @@
 | 🌹 **FLOWER · 秘密花园** | 在任意页面（非输入框内）用键盘依次敲 `flower` | 在首页快速连点标题 **JISOO** 5 下 | 玫瑰花瓣雨 + 「FLOWER」横幅 + 提示「彩蛋 1/2」 |
 | 🎂 **HAPPY JISOO DAY** | 在任意页面（非输入框内）用键盘依次敲 `0103`（她的生日 1 月 3 日） | 在首页快速连点左上角圆形印章 **BORN 1995 · 01·03** 5 下 | 粉黑金纸屑 + 「HAPPY JISOO DAY」横幅 + 提示「彩蛋 2/2」 |
 
-- 触发后粒子动画约 6–9 秒后自动淡出结束，横幅 5.6 秒后收起；每张页面都可重复触发，切页不受影响。
-- 连点时目标会轻轻回弹作为「继续点」的小暗示；在输入框里打字不会误触发。
-- 代码位置：`assets/js/app.js` 的 `runEgg / startFx / handleEggKey / handleEggTap`，样式在 `style.css` 的「Motion layer」区块。
+- 触发后粒子动画约 6–9 秒后自动淡出结束；顶部横幅 **4.8 秒自动收起**，也可以**点击 / 轻点任意地方或按 Esc 立即关闭**。
+- 连点标题或印章不会选中文字（`user-select: none` + 屏蔽 `mousedown` 默认行为）；在输入框里打字不会误触发。
+- 电脑端（精确指针设备）鼠标指针换成了一朵**小粉花**（`assets/img/cursor-flower.png`，悬停在可点击元素上会变成带星光的绽放款 `cursor-flower-bloom.png`）；手机端保持系统原生行为。
+- 代码位置：`assets/js/app.js` 的 `runEgg / hideEggRibbon / startFx / handleEggKey / handleEggTap`，样式在 `style.css` 的「Motion layer」与「Desktop cursor」区块。
 
 ## 技术栈与目录结构
 

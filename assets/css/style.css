@@ -1926,3 +1926,23 @@ button.tl-tip-news-item:hover { background: rgba(247, 242, 234, .09); border-col
   .egg-ribbon { transition: opacity .2s ease; transform: translate(-50%, 0); }
   .fx-canvas { display: none; }
 }
+
+/* =========================================================
+   Desktop cursor: a little pink flower (fine pointers only)
+   · default: small blossom · hover on anything clickable: bloom + sparkle
+   Touch devices keep their native behaviour untouched.
+   ========================================================= */
+@media (hover: hover) and (pointer: fine) {
+  html, body { cursor: url("../img/cursor-flower.png") 16 16, auto !important; }
+  *, *::before, *::after { cursor: inherit !important; }
+  a:hover, button:hover, [role="button"]:hover, label:hover, summary:hover,
+  .gallery-item:hover, .music-card:hover, .drama-poster:hover, .chip:hover, .brand:hover,
+  .lb-nav:hover, .lb-close:hover, .search-trigger:hover, .menu-btn:hover, .player-btn:hover,
+  .gallery-float-btn:hover, .notes-refresh:hover, .note-like:hover, .stamp-btn:hover,
+  .to-top:hover, .desktop-nav a:hover, .page-pager-link:hover, .award-card:hover {
+    cursor: url("../img/cursor-flower-bloom.png") 16 16, pointer !important;
+  }
+}
+
+/* Rapid clicks on the hero title / birthday stamp (easter egg taps) must not select text */
+.hero-title, .hero-stamp { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
