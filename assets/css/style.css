@@ -1843,3 +1843,78 @@ button.tl-tip-news-item:hover { background: rgba(247, 242, 234, .09); border-col
   .notes-bar { margin-bottom: 12px; }
   .notes-state { padding: 34px 18px; }
 }
+
+/* =========================================================
+   Motion layer — hero parallax, timeline highlight, count-up,
+   music-card tilt, fan easter eggs
+   ========================================================= */
+
+/* Hero parallax: --py is written by the rAF scroll handler in app.js */
+.hero-frame, .hero-watermark { translate: 0 var(--py, 0px); will-change: translate; }
+
+/* Timeline: nodes light up one after another as they cross the viewport */
+.tl-item .tl-year, .tl-item .tl-date, .tl-item .tl-title, .tl-item .tl-text { transition: color .6s ease, text-shadow .6s ease; }
+.tl-item::after { transition: transform .3s var(--ease), box-shadow .6s ease, background-color .6s ease; }
+.tl-item.is-lit .tl-year { color: #fbe5c2; text-shadow: 0 0 30px rgba(243, 217, 164, .55); }
+.tl-item.is-lit .tl-date { color: rgba(243, 217, 164, .82); }
+.tl-item.is-lit .tl-title { color: #fff8f2; text-shadow: 0 0 20px rgba(243, 217, 164, .2); }
+.tl-item.is-lit .tl-text { color: rgba(247, 242, 234, .8); }
+.tl-item.is-lit::after { background: #fbe5c2; box-shadow: 0 0 0 6px rgba(243, 217, 164, .2), 0 0 24px rgba(243, 217, 164, .8); }
+
+/* Count-up numbers keep a steady width while ticking */
+.award-stat b[data-count] { font-variant-numeric: tabular-nums; }
+
+/* Music cards: subtle 3D tilt + cover shine following the pointer (desktop only) */
+.music-card.reveal.in {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
+  transition: transform .3s ease-out, border-color .35s, background .35s, box-shadow .5s;
+  will-change: transform;
+}
+.music-card.reveal.in:hover { --lift: -7px; }
+.music-cover::after {
+  content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .4s;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 240, 230, .24), transparent 62%);
+}
+.music-card:hover .music-cover::after { opacity: 1; }
+
+/* Fan easter eggs: FX canvas + celebration ribbon */
+.fx-canvas { position: fixed; inset: 0; z-index: 1650; width: 100vw; height: 100vh; pointer-events: none; opacity: 0; transition: opacity .45s ease; }
+.fx-canvas.is-on { opacity: 1; }
+.egg-ribbon {
+  position: fixed; left: 50%; top: calc(var(--header-h) + 10px); z-index: 1660; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  width: max-content; max-width: calc(100vw - 24px); padding: 12px 32px 13px; border-radius: 20px; text-align: center; color: #fbf1e6; pointer-events: none;
+  background: linear-gradient(135deg, rgba(107, 31, 43, .97), rgba(40, 16, 20, .97));
+  border: 1px solid rgba(243, 217, 164, .42);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .08);
+  opacity: 0; transform: translate(-50%, -150%) scale(.96);
+  transition: transform .75s cubic-bezier(.2, .95, .25, 1.12), opacity .45s ease;
+}
+.egg-ribbon.is-show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.egg-ribbon.is-birthday { background: linear-gradient(135deg, rgba(38, 20, 24, .97), rgba(74, 20, 36, .97)); border-color: rgba(255, 143, 191, .5); }
+.egg-ribbon-kicker { font-family: var(--font-sans); font-size: 8.5px; font-weight: 700; letter-spacing: .22em; color: var(--rose-soft); white-space: nowrap; }
+.egg-ribbon b { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.05; letter-spacing: .01em; color: #fbeae2; text-shadow: 0 6px 22px rgba(0, 0, 0, .35); white-space: nowrap; }
+.egg-ribbon.is-birthday b { color: #ffe1ef; }
+.egg-ribbon-sub { font-family: var(--font-sans); font-size: 10px; letter-spacing: .1em; color: rgba(247, 242, 234, .68); }
+@keyframes eggTitleTap { 50% { transform: scale(1.045) rotate(-1.5deg); } }
+@keyframes eggStampTap { 50% { transform: rotate(3deg) scale(1.12); } }
+.hero-title-main.is-tap { transform-origin: left center; animation: eggTitleTap .34s var(--ease); }
+.hero-stamp.is-tap { animation: eggStampTap .34s var(--ease); }
+
+@media (max-width: 960px) {
+  .hero-frame, .hero-watermark { translate: none; will-change: auto; }
+}
+@media (max-width: 720px) {
+  .egg-ribbon { top: calc(var(--header-h) + 6px); padding: 10px 20px 11px; border-radius: 16px; }
+  .egg-ribbon b { font-size: 25px; }
+  .egg-ribbon-sub { font-size: 9px; }
+}
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .music-card.reveal.in { transform: none; transition: transform .4s var(--ease), border-color .35s, background .35s, box-shadow .5s; will-change: auto; }
+  .music-card.reveal.in:hover { transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-item .tl-year, .tl-item .tl-date, .tl-item .tl-title, .tl-item .tl-text, .tl-item::after { transition: none; }
+  .hero-title-main.is-tap, .hero-stamp.is-tap { animation: none; }
+  .egg-ribbon { transition: opacity .2s ease; transform: translate(-50%, 0); }
+  .fx-canvas { display: none; }
+}

@@ -835,9 +835,12 @@
       btn.setAttribute('aria-selected', String(on));
     });
     if (isDetail) {
+      if (tlLitObserver) tlLitObserver.disconnect();
       renderFeaturedNews();
       renderNews();
       renderOfficialStrip();
+    } else {
+      observeTimelineLit();
     }
     observeReveals();
     refreshScrollUI();
@@ -2030,7 +2033,236 @@
     nodes.forEach((n) => revealObserver.observe(n));
   }
 
+  /* ---------------------------------------------------------
+     Scroll-linked highlights: timeline nodes light up while scrolling,
+     stat numbers count up when they enter the viewport
+     --------------------------------------------------------- */
+  let tlLitObserver = null;
+  function observeTimelineLit() {
+    const items = $$('#timelineList .tl-item');
+    if (!items.length) return;
+    if (reduceMotion || !('IntersectionObserver' in window)) { items.forEach((el) => el.classList.add('is-lit')); return; }
+    if (!tlLitObserver) {
+      tlLitObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => entry.target.classList.toggle('is-lit', entry.isIntersecting));
+      }, { rootMargin: '-16% 0px -22% 0px', threshold: 0 });
+    }
+    tlLitObserver.disconnect();
+    items.forEach((el) => tlLitObserver.observe(el));
+  }
+
+  let countObserver = null;
+  function observeCountUps() {
+    const nodes = $$('[data-count]');
+    if (!nodes.length) return;
+    const run = (el) => {
+      if (el.dataset.counted === '1') return;
+      el.dataset.counted = '1';
+      const target = Number(el.dataset.count) || 0;
+      if (reduceMotion || target <= 1) { el.textContent = String(target); return; }
+      const dur = 1200;
+      const t0 = performance.now();
+      el.textContent = '0';
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / dur);
+        el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) window.requestAnimationFrame(step);
+      };
+      window.requestAnimationFrame(step);
+    };
+    if (reduceMotion || !('IntersectionObserver' in window)) { nodes.forEach(run); return; }
+    if (!countObserver) {
+      countObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) { run(entry.target); obs.unobserve(entry.target); }
+        });
+      }, { threshold: 0.6 });
+    }
+    nodes.forEach((n) => { delete n.dataset.counted; countObserver.observe(n); });
+  }
+
+  /* ---------------------------------------------------------
+     Fan easter eggs (2) — purely visual, no audio / network, reduced-motion aware
+     1) FLOWER: type "flower" on a keyboard, or tap the hero title "JISOO"
+        five times quickly → rose petals rain down.
+     2) HAPPY JISOO DAY: type "0103", or tap the "BORN 1995 · 01·03" hero
+        stamp five times quickly → pink & black confetti + a birthday ribbon.
+     --------------------------------------------------------- */
+  const fxCanvas = $('#fxCanvas');
+  const eggRibbon = $('#eggRibbon');
+  const PETAL_COLORS = ['#b32636', '#d9a7a0', '#e9c4bd', '#f3d9a4', '#8c2c39', '#c9566a'];
+  const CONF_COLORS = ['#ff5fa2', '#ff8fbf', '#f3d9a4', '#1b1414', '#b32636', '#fbeae2'];
+  const fx = { ctx: null, w: 0, h: 0, dpr: 1, parts: [], raf: 0, running: false, kind: '', emitUntil: 0, stopAt: 0, lastEmit: 0, last: 0, ribbonTimer: 0 };
+  let eggBuffer = '';
+  const eggTaps = { kind: '', count: 0, at: 0 };
+
+  function fxResize() {
+    if (!fxCanvas) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    fx.w = window.innerWidth; fx.h = window.innerHeight; fx.dpr = dpr;
+    fxCanvas.width = Math.round(fx.w * dpr);
+    fxCanvas.height = Math.round(fx.h * dpr);
+  }
+
+  function fxSpawn(kind, burst) {
+    const w = fx.w, h = fx.h;
+    if (kind === 'flower') {
+      fx.parts.push({
+        t: 'petal', x: Math.random() * w, y: -30 - Math.random() * 140,
+        vx: (Math.random() - 0.5) * 46, vy: 95 + Math.random() * 130,
+        rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 1.8,
+        s: 7 + Math.random() * 9, sway: 22 + Math.random() * 46, phase: Math.random() * Math.PI * 2,
+        c: PETAL_COLORS[(Math.random() * PETAL_COLORS.length) | 0], a: 0.72 + Math.random() * 0.26, life: 0
+      });
+      return;
+    }
+    const s = 6 + Math.random() * 7;
+    fx.parts.push({
+      t: 'confetti',
+      x: burst ? w / 2 + (Math.random() - 0.5) * 200 : Math.random() * w,
+      y: burst ? h * 0.16 : -20 - Math.random() * 90,
+      vx: burst ? (Math.random() - 0.5) * 760 : (Math.random() - 0.5) * 100,
+      vy: burst ? -260 - Math.random() * 300 : 130 + Math.random() * 170,
+      g: 560, rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 10,
+      spin: Math.random() * Math.PI * 2, vs: 7 + Math.random() * 9,
+      w: s, h: s * (0.42 + Math.random() * 0.42),
+      c: CONF_COLORS[(Math.random() * CONF_COLORS.length) | 0], a: 1, life: 0
+    });
+  }
+
+  function fxFinish() {
+    fx.running = false;
+    fx.raf = 0;
+    fx.parts = [];
+    if (fx.ctx && fxCanvas) fx.ctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    if (fxCanvas) fxCanvas.classList.remove('is-on');
+  }
+
+  function fxLoop(now) {
+    if (!fx.running || !fx.ctx) return;
+    const ctx = fx.ctx;
+    if (fx.w !== window.innerWidth || fx.h !== window.innerHeight) fxResize();
+    const dt = Math.min(0.05, Math.max(0.008, (now - fx.last) / 1000 || 0.016));
+    fx.last = now;
+    if (now < fx.emitUntil && fx.parts.length < 190) {
+      const gap = fx.kind === 'flower' ? 44 : 26;
+      if (now - fx.lastEmit >= gap) {
+        fx.lastEmit = now;
+        const n = fx.kind === 'flower' ? 2 : 4;
+        for (let i = 0; i < n; i++) fxSpawn(fx.kind, false);
+      }
+    }
+    const fading = now > fx.stopAt;
+    const fade = fading ? Math.max(0, 1 - (now - fx.stopAt) / 900) : 1;
+    if (fading && fade <= 0) { fxFinish(); return; }
+    ctx.setTransform(fx.dpr, 0, 0, fx.dpr, 0, 0);
+    ctx.clearRect(0, 0, fx.w, fx.h);
+    const parts = fx.parts;
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.life += dt;
+      if (p.t === 'petal') {
+        p.x += (p.vx + Math.sin(p.life * 1.7 + p.phase) * p.sway) * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+      } else {
+        p.vy += p.g * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= (1 - 0.7 * dt);
+        p.rot += p.vr * dt;
+        p.spin += p.vs * dt;
+      }
+      if (p.y > fx.h + 50 || p.y < -300 || p.x < -80 || p.x > fx.w + 80) { parts.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.min(1, p.life * 5) * fade * p.a;
+      ctx.fillStyle = p.c;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      if (p.t === 'petal') {
+        const s = p.s;
+        ctx.beginPath();
+        ctx.moveTo(0, -s);
+        ctx.bezierCurveTo(s * 0.95, -s * 0.72, s * 0.78, s * 0.56, 0, s);
+        ctx.bezierCurveTo(-s * 0.78, s * 0.56, -s * 0.95, -s * 0.72, 0, -s);
+        ctx.fill();
+      } else {
+        ctx.scale(1, Math.max(0.18, Math.abs(Math.cos(p.spin))));
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      }
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    fx.raf = window.requestAnimationFrame(fxLoop);
+  }
+
+  function startFx(kind) {
+    if (!fxCanvas) return;
+    const ctx = fxCanvas.getContext('2d');
+    if (!ctx) return;
+    fx.ctx = ctx;
+    fx.kind = kind;
+    fx.parts = [];
+    fxResize();
+    fxCanvas.classList.add('is-on');
+    const now = performance.now();
+    fx.last = now;
+    fx.lastEmit = 0;
+    fx.emitUntil = now + (kind === 'flower' ? 3200 : 1700);
+    fx.stopAt = now + (kind === 'flower' ? 8200 : 5600);
+    if (kind === 'birthday') for (let i = 0; i < 64; i++) fxSpawn('confetti', true);
+    if (!fx.running) { fx.running = true; fx.raf = window.requestAnimationFrame(fxLoop); }
+  }
+
+  function runEgg(kind) {
+    const isFlower = kind === 'flower';
+    if (eggRibbon) {
+      eggRibbon.className = `egg-ribbon ${isFlower ? 'is-flower' : 'is-birthday'}`;
+      eggRibbon.innerHTML = isFlower
+        ? '<span class="egg-ribbon-kicker">SECRET GARDEN · 2023.03.31</span><b>FLOWER</b><span class="egg-ribbon-sub">花瓣落下的地方，都是她的花园</span>'
+        : '<span class="egg-ribbon-kicker">0103 · SINCE 1995</span><b>HAPPY JISOO DAY</b><span class="egg-ribbon-sub">1995.01.03 · 果川市 · 永远的主角</span>';
+      eggRibbon.classList.remove('is-show');
+      void eggRibbon.offsetWidth;
+      eggRibbon.classList.add('is-show');
+      window.clearTimeout(fx.ribbonTimer);
+      fx.ribbonTimer = window.setTimeout(() => eggRibbon.classList.remove('is-show'), 5600);
+    }
+    toast(isFlower ? '🌹 FLOWER · 秘密花园已开启（彩蛋 1/2）' : '🎂 0103 · HAPPY JISOO DAY（彩蛋 2/2）');
+    if (!reduceMotion) startFx(kind);
+  }
+
+  function handleEggKey(key) {
+    if (!key || key.length !== 1) return;
+    eggBuffer = (eggBuffer + key.toLowerCase()).slice(-24);
+    if (/flower$/.test(eggBuffer)) { eggBuffer = ''; runEgg('flower'); }
+    else if (/0103$/.test(eggBuffer)) { eggBuffer = ''; runEgg('birthday'); }
+  }
+
+  function handleEggTap(el) {
+    const kind = el.classList.contains('hero-stamp') ? 'birthday' : 'flower';
+    const now = performance.now();
+    if (eggTaps.kind === kind && now - eggTaps.at < 2600) eggTaps.count += 1;
+    else { eggTaps.kind = kind; eggTaps.count = 1; }
+    eggTaps.at = now;
+    el.classList.remove('is-tap');
+    void el.offsetWidth;
+    el.classList.add('is-tap');
+    window.setTimeout(() => el.classList.remove('is-tap'), 360);
+    if (eggTaps.count >= 5) { eggTaps.count = 0; eggTaps.kind = ''; runEgg(kind); }
+  }
+
   let refreshScrollUI = () => {};
+  // Home hero parallax targets (re-bound on every mount; null on sub-pages)
+  const homeFx = { frame: null, wm: null };
+
+  function updateHeroParallax(y) {
+    if (!homeFx.frame || reduceMotion || window.innerWidth <= 960) return;
+    const vh = Math.max(1, window.innerHeight);
+    if (y > vh * 1.35) return;
+    const p = Math.min(1, Math.max(0, y / vh));
+    homeFx.frame.style.setProperty('--py', `${(p * -28).toFixed(1)}px`);
+    if (homeFx.wm) homeFx.wm.style.setProperty('--py', `${(p * 64).toFixed(1)}px`);
+  }
 
   function initScrollUI() {
     const header = $('#siteHeader');
@@ -2048,6 +2280,7 @@
           const max = document.documentElement.scrollHeight - window.innerHeight;
           progress.style.width = `${max > 0 ? Math.min(100, (y / max) * 100) : 0}%`;
         }
+        updateHeroParallax(y);
         ticking = false;
       });
     };
@@ -2080,16 +2313,20 @@
   }
 
   /* ---------------------------------------------------------
-     Elastic bounce at the boundary right above the footer
-     (the page "lands" there; one more scroll / swipe is needed to enter the footer)
+     Elastic bounce at the bottom of every page (desktop wheel + touch)
+     · Home: the boundary is the top of the footer — the page "lands" there and
+       one more deliberate scroll / swipe is needed to enter the footer.
+     · Sub-pages (no footer): the boundary is the very end of the page — the
+       content stretches up like a rubber band and springs back on release.
      --------------------------------------------------------- */
   function initBottomBounce() {
     const MAX = 64;
-    const targets = () => [$('#main'), $('.site-footer')].filter(Boolean);
+    const footerEl = () => { const f = document.querySelector('.site-footer'); return f && !f.hidden ? f : null; };
+    const targets = () => [$('#main'), footerEl()].filter(Boolean);
     let offset = 0;
     let idleTimer = null;
     let springing = false;
-    let armed = false;        // already bounced at the boundary → next fresh gesture may pass
+    let armed = false;        // home only: already bounced at the footer boundary → next fresh gesture may pass
     let barrierCache = null;
     let lastWheelAt = 0;
     const overlayOpen = () => isOpen('#lightbox') || isOpen('#modal') || isOpen('#search') || isOpen('#mobileNav');
@@ -2109,15 +2346,18 @@
         els.forEach((el) => { el.style.transition = ''; });
       }, 680);
     };
-    // scrollY at which the footer's top edge touches the bottom of the viewport
+    // scrollY of the bounce point: footer top on home, page end on sub-pages
     const barrier = () => {
       if (offset > 0.5 && barrierCache != null) return barrierCache;
-      const footer = document.querySelector('.site-footer');
-      if (!footer) { barrierCache = null; return null; }
-      const top = footer.getBoundingClientRect().top + (window.scrollY || 0);
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const b = top - window.innerHeight;
-      barrierCache = (b > 12 && b < max - 12) ? b : null;
+      const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const footer = footerEl();
+      if (footer) {
+        const top = footer.getBoundingClientRect().top + (window.scrollY || 0);
+        const b = top - window.innerHeight;
+        barrierCache = (b > 12 && b < max - 12) ? b : null;
+      } else {
+        barrierCache = max > 240 ? max : null;
+      }
       return barrierCache;
     };
     const push = (delta) => {
@@ -2160,10 +2400,11 @@
       const now = performance.now();
       const freshGesture = now - lastWheelAt > 300;
       lastWheelAt = now;
-      if (armed && freshGesture) return; // second, deliberate scroll enters the footer
+      const hasFooter = !!footerEl();
+      if (hasFooter && armed && freshGesture) return; // second, deliberate scroll enters the footer
       if (event.cancelable) event.preventDefault();
       clampToBarrier(b);
-      armed = true;
+      if (hasFooter) armed = true;
       push(Math.max(34, event.deltaY * 0.42));
     }, { passive: false });
 
@@ -2188,10 +2429,11 @@
       const y = window.scrollY || 0;
       if (y > b + 1) return;
       if (y + dy < b - 1) return; // still above the boundary
-      if (allowPass || armed) return; // fresh swipe passes into the footer
+      const hasFooter = !!footerEl();
+      if (hasFooter && (allowPass || armed)) return; // fresh swipe passes into the footer
       if (event.cancelable) event.preventDefault();
       clampToBarrier(b);
-      armed = true;
+      if (hasFooter) armed = true;
       push(Math.max(30, dy * 0.5));
     }, { passive: false });
     const endDrag = () => {
@@ -2347,6 +2589,10 @@
     document.addEventListener('click', (event) => {
       const volWrap = $('#playerVolWrap');
       if (volWrap && volWrap.classList.contains('is-open') && !event.target.closest('#playerVolWrap')) toggleVolPopover(false);
+
+      // fan easter eggs: five quick taps on the hero title / the "BORN 1995 · 01·03" stamp
+      const eggTarget = event.target.closest('.hero-title-main, .hero-stamp');
+      if (eggTarget && currentPageKey() === 'home') { handleEggTap(eggTarget); return; }
 
       // timeline detail popover: related-news card → jump to 详细 view; click on a node pins / unpins
       const tipNews = event.target.closest('[data-tip-news]');
@@ -2566,6 +2812,30 @@
       if (tipState.anchor) placeTimelineTip(0, 0, tipState.anchor);
     }, { passive: true });
 
+    // Music cards: 3D tilt + cover shine follow the pointer (fine pointers only)
+    let tiltCard = null;
+    const clearTilt = () => {
+      if (!tiltCard) return;
+      tiltCard.style.removeProperty('--rx'); tiltCard.style.removeProperty('--ry');
+      tiltCard.style.removeProperty('--mx'); tiltCard.style.removeProperty('--my');
+      tiltCard = null;
+    };
+    document.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch' || reduceMotion || !tipCanHover()) { clearTilt(); return; }
+      const card = event.target.closest ? event.target.closest('.music-card') : null;
+      if (!card) { clearTilt(); return; }
+      const r = card.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const px = (event.clientX - r.left) / r.width;
+      const py = (event.clientY - r.top) / r.height;
+      card.style.setProperty('--ry', `${((px - 0.5) * 9).toFixed(2)}deg`);
+      card.style.setProperty('--rx', `${((0.5 - py) * 8).toFixed(2)}deg`);
+      card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+      card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+      tiltCard = card;
+    }, { passive: true });
+    document.addEventListener('pointerleave', clearTilt);
+
     // Gallery relayout when the column count changes
     let galleryResizeTimer = null;
     window.addEventListener('resize', () => {
@@ -2580,6 +2850,7 @@
     document.addEventListener('keydown', (event) => {
       const target = event.target;
       const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+      if (!typing && !event.ctrlKey && !event.metaKey && !event.altKey) handleEggKey(event.key);
 
       if (event.key === 'Escape') {
         if (tlTip && tlTip.classList.contains('is-open')) { hideTimelineTip(true); return; }
@@ -2633,6 +2904,11 @@
     // The full site footer (brand + link directory + disclaimer) lives on the home page only.
     const footerEl = $('.site-footer');
     if (footerEl) footerEl.hidden = key !== 'home';
+    // Home hero parallax targets (null on sub-pages so the scroll handler stays idle)
+    homeFx.frame = key === 'home' ? $('#home .hero-frame') : null;
+    homeFx.wm = key === 'home' ? $('#home .hero-watermark') : null;
+    if (homeFx.frame) { homeFx.frame.style.removeProperty('--py'); }
+    if (homeFx.wm) { homeFx.wm.style.removeProperty('--py'); }
     if (key !== 'gallery') updateGalleryFloat(1, 1, 0);
     setActiveNav(key);
     renderMusic();
@@ -2650,6 +2926,7 @@
     }
     if (key === 'letters') initGuestbook();
     observeReveals();
+    observeCountUps();
     updateCountdowns();
   }
 
