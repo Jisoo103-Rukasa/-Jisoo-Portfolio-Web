@@ -19,8 +19,8 @@
    ========================================================= */
 window.JISOO_GUESTBOOK = {
   provider: 'supabase',
-  url: '',        // 例：'https://abcdefghijklmn.supabase.co'
-  anonKey: '',    // 例：'sb_publishable_xxxxxxxxxxxx'（新版）或 'eyJhbGciOiJIUzI1NiIs...'（旧版 anon）
+  url: 'https://gvjfefmgdxfmfcgjarcf.supabase.co',   // 项目 URL（也兼容粘贴 .../rest/v1/ 形式）
+  anonKey: 'sb_publishable_ktjV_H_JqlLRk4iW7mg4hA_SS7hZx54',   // Publishable key（可公开）
   table: 'guestbook_notes',
   rpc: {
     add: 'guestbook_add',

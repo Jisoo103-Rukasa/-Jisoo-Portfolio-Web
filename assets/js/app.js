@@ -1573,7 +1573,8 @@
     if (/^sb_secret_/i.test(key)) return false;
     return GB_CFG.provider === 'supabase' && /^https?:\/\/[^\s/]+/i.test(url) && (/^sb_publishable_/i.test(key) ? key.length > 20 : /^eyJ/i.test(key) && key.length > 60);
   }
-  function gbBase() { return String(GB_CFG.url || '').trim().replace(/\/+$/, ''); }
+  // Accepts either the bare project URL or the REST endpoint (.../rest/v1/) pasted from the dashboard.
+  function gbBase() { return String(GB_CFG.url || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/i, ''); }
   function gbHeaders(extra) {
     const key = String(GB_CFG.anonKey || '').trim();
     // New Supabase "Publishable key" (sb_publishable_...) is NOT a JWT and must only be sent
