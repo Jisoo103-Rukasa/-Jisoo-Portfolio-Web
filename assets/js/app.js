@@ -3812,7 +3812,12 @@
       if (event.target.closest('#lbClose')) { closeLightbox(); return; }
       if (event.target.closest('#lbPrev')) { stepLightbox(-1); return; }
       if (event.target.closest('#lbNext')) { stepLightbox(1); return; }
-      if (event.target.id === 'lightbox') { closeLightbox(); return; }
+      const lbRoot = event.target.closest('#lightbox');
+      if (lbRoot) {
+        // 点击图片本身或保存按钮不关闭；点空白区域（含图注、四周暗色背景）关闭
+        if (!event.target.closest('#lbImg') && !event.target.closest('#lbSave') && Date.now() - Number(lbRoot.dataset.swipeAt || 0) > 500) closeLightbox();
+        return;
+      }
 
       // search
       if (event.target.closest('#searchBtn')) { openSearch(); return; }
@@ -3884,7 +3889,10 @@
         tracking = false;
         const t = e.changedTouches[0];
         const dx = t.clientX - sx, dy = t.clientY - sy;
-        if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.5) stepLightbox(dx < 0 ? 1 : -1);
+        if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          lightboxEl.dataset.swipeAt = String(Date.now());
+          stepLightbox(dx < 0 ? 1 : -1);
+        }
       }, { passive: true });
     }
 
@@ -4831,7 +4839,71 @@
     updateCountdowns();
     // 首屏内容就绪标记：动态页等数据到达后再显示翻页条 / 底部说明，避免异步内容把下方元素顶下去（CLS）
     document.documentElement.classList.toggle('page-ready', !($('#newsPageGrid') && !NW.ready));
+    initHeroMinis(key);
   }
+
+  /* ---------------------------------------------------------
+     Home hero: 两张小画框轮播（每 3–5 分钟换一组，中间大图不变）
+     --------------------------------------------------------- */
+  const HERO_MINI_POOL = [
+    { img: 'assets/img/hero-ins-mini1.webp', cap: 'CARTIER', alt: 'Jisoo 身着 Cartier 白色礼服的写真' },
+    { img: 'assets/img/hero-ins-mini2.webp', cap: 'DEC. 2026', alt: 'Jisoo 身着 Dior 黑色珍珠装饰外套的冬日写真' },
+    { img: 'assets/img/p07.webp', cap: 'CARTIER NIGHT', alt: 'Cartier 之夜' },
+    { img: 'assets/img/p01.webp', cap: 'COFFEE BREAK', alt: '舞台之后 · 一杯咖啡' },
+    { img: 'assets/img/p04.webp', cap: 'GOLDEN', alt: 'Golden · 香槟金礼服' },
+    { img: 'assets/img/p10.webp', cap: 'WHITE FEATHER', alt: '白色羽衣' },
+    { img: 'assets/img/p13.webp', cap: 'ROSE', alt: '粉色褶皱' },
+    { img: 'assets/img/p14.webp', cap: 'VOGUE', alt: '灰调针织与蓝宝石' },
+    { img: 'assets/img/p16.webp', cap: 'SIDE PROFILE', alt: '黑发侧颜' },
+    { img: 'assets/img/p19.webp', cap: 'COLD BEANIE', alt: '黑色冷帽' },
+    { img: 'assets/img/p21.webp', cap: 'DESSERT', alt: '一个人的甜点时间' },
+    { img: 'assets/img/p23.webp', cap: 'CARTIER SELFIE', alt: 'Cartier 之夜 · 自拍' }
+  ];
+  let heroMiniTimer = 0;
+  let heroMiniPtr = 0;
+  const heroMiniDelay = () => 180000 + Math.floor(Math.random() * 120001); // 3–5 分钟随机
+  function heroMiniApply(figs, a, b) {
+    [[figs[0], a], [figs[1], b]].forEach(([fig, item]) => {
+      if (!fig || !item) return;
+      const img = fig.querySelector('img');
+      const cap = fig.querySelector('figcaption');
+      if (img) { img.src = item.img; img.alt = item.alt; }
+      if (cap) cap.textContent = item.cap;
+    });
+  }
+  function heroMiniSwap(force) {
+    const figs = $$('.hero-mini');
+    if (figs.length < 2) return;
+    if (!force && (document.hidden || figs.some((f) => f.matches(':hover')))) {
+      heroMiniTimer = window.setTimeout(() => heroMiniSwap(false), 20000);
+      return;
+    }
+    const pool = HERO_MINI_POOL;
+    const n = pool.length;
+    heroMiniPtr = (heroMiniPtr + 2) % n;
+    const a = pool[heroMiniPtr], b = pool[(heroMiniPtr + 1) % n];
+    [a, b].forEach((it) => { const im = new Image(); im.src = it.img; });
+    figs.forEach((f) => f.classList.add('is-swapping'));
+    window.setTimeout(() => {
+      const cur = $$('.hero-mini');
+      if (cur.length < 2) return;
+      heroMiniApply(cur, a, b);
+      cur.forEach((f) => f.classList.remove('is-swapping'));
+    }, 380);
+    if (!force) heroMiniTimer = window.setTimeout(() => heroMiniSwap(false), heroMiniDelay());
+  }
+  function initHeroMinis(key) {
+    window.clearTimeout(heroMiniTimer);
+    heroMiniTimer = 0;
+    if (key !== 'home') return;
+    const figs = $$('.hero-mini');
+    if (figs.length < 2) return;
+    heroMiniPtr = 0;
+    const pre = new Image(); pre.src = HERO_MINI_POOL[2].img;
+    heroMiniTimer = window.setTimeout(() => heroMiniSwap(false), heroMiniDelay());
+  }
+  window.JISOO_HERO_DEBUG = () => ({ pool: HERO_MINI_POOL.length, ptr: heroMiniPtr, timer: !!heroMiniTimer });
+  window.JISOO_HERO_NEXT = () => heroMiniSwap(true);
 
   /* ---------------------------------------------------------
      Home extras: seasonal pill, latest news, music stats, award stats
