@@ -3249,6 +3249,19 @@
   let eggBuffer = '';
   const eggTaps = { kind: '', count: 0, at: 0 };
 
+  // 徽章彩蛋（点击 5 次）：播放一次 Jisoo 笑声 + 花瓣雨；仅播放音频，不创建任何可见音频控制条
+  const laughAudio = new Audio('assets/audio/jisoo-laugh.mp3');
+  laughAudio.preload = 'auto';
+  laughAudio.volume = 0.95;
+  function playLaugh() {
+    try {
+      laughAudio.pause();
+      laughAudio.currentTime = 0;
+      const p = laughAudio.play();
+      if (p && p.catch) p.catch(() => { /* 浏览器拦截时忽略 */ });
+    } catch (err) { /* ignore */ }
+  }
+
   function fxResize() {
     if (!fxCanvas) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -3374,6 +3387,13 @@
   }
 
   function runEgg(kind) {
+    if (kind === 'laugh') {
+      // 徽章彩蛋：只播一次音频 + 散落花瓣，不弹横幅、不显示音频控制条
+      playLaugh();
+      if (!reduceMotion) startFx('flower');
+      toast('😆 Jisoo 笑了 · 秘密彩蛋（3/3）');
+      return;
+    }
     const isFlower = kind === 'flower';
     if (eggRibbon) {
       eggRibbon.className = `egg-ribbon ${isFlower ? 'is-flower' : 'is-birthday'}`;
@@ -3388,7 +3408,7 @@
       // Auto-dismiss after a few seconds; any click / tap / Esc dismisses it sooner.
       fx.ribbonTimer = window.setTimeout(hideEggRibbon, 4800);
     }
-    toast(isFlower ? '🌹 FLOWER · 秘密花园已开启（彩蛋 1/2）' : '🎂 0103 · HAPPY JISOO DAY（彩蛋 2/2）');
+    toast(isFlower ? '🌹 FLOWER · 秘密花园已开启（彩蛋 1/3）' : '🎂 0103 · HAPPY JISOO DAY（彩蛋 2/3）');
     if (!reduceMotion) startFx(kind);
   }
 
@@ -3425,7 +3445,7 @@
   }
 
   function handleEggTap(el) {
-    const kind = el.classList.contains('hero-stamp') ? 'birthday' : 'flower';
+    const kind = el.classList.contains('hero-stamp') ? 'birthday' : (el.classList.contains('about-seal') ? 'laugh' : 'flower');
     const now = performance.now();
     if (eggTaps.kind === kind && now - eggTaps.at < 2600) eggTaps.count += 1;
     else { eggTaps.kind = kind; eggTaps.count = 1; }
@@ -3796,7 +3816,7 @@
         return;
       }
       // fan easter eggs: five quick taps on the hero title / the "BORN 1995 · 01·03" stamp
-      const eggTarget = event.target.closest('.hero-title-main, .hero-stamp');
+      const eggTarget = event.target.closest('.hero-title-main, .hero-stamp, .about-seal');
       if (eggTarget && currentPageKey() === 'home') {
         // 标题彩蛋只认 JISOO 文字本身，右侧空白区域不触发
         if (!eggTarget.classList.contains('hero-title-main') || heroTitleTextHit(event.clientX, event.clientY)) {
@@ -3967,9 +3987,9 @@
       }
     });
 
-    // Rapid clicks on the hero title / birthday stamp (easter egg taps) must not select text or focus.
+    // Rapid clicks on the hero title / birthday stamp / about badge (easter egg taps) must not select text or focus.
     document.addEventListener('mousedown', (event) => {
-      const eggPrevent = event.target.closest && event.target.closest('.hero-title-main, .hero-stamp');
+      const eggPrevent = event.target.closest && event.target.closest('.hero-title-main, .hero-stamp, .about-seal');
       if (!eggPrevent) return;
       if (eggPrevent.classList.contains('hero-title-main') && !heroTitleTextHit(event.clientX, event.clientY)) return;
       event.preventDefault();
@@ -4164,6 +4184,12 @@
       if ((event.key === 'Enter' || event.key === ' ') && target && target.classList && target.matches && target.matches('.hero-mini, .about-photo--still, .about-photo--daily')) {
         event.preventDefault();
         openFigureLightbox(target);
+        return;
+      }
+
+      if ((event.key === 'Enter' || event.key === ' ') && target && target.classList && target.classList.contains('about-seal')) {
+        event.preventDefault();
+        handleEggTap(target);
         return;
       }
 

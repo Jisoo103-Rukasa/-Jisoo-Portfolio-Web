@@ -2499,3 +2499,10 @@ html:not(.page-ready) #galleryMore { display: none; }
   .about-photo--still:hover, .about-photo--daily:hover { transform: rotate(0deg) translateY(-8px) scale(1.28); z-index: 12; box-shadow: 0 30px 66px rgba(40, 20, 20, .32); }
   .about-photo--still:hover img, .about-photo--daily:hover img { transform: scale(1.04); }
 }
+
+/* 关于区徽章彩蛋：可点击 + 按压反馈 */
+.about-seal { cursor: pointer; user-select: none; -webkit-user-select: none; transition: transform .3s var(--ease), box-shadow .3s; }
+.about-seal:hover { transform: rotate(8deg) scale(1.05); box-shadow: 0 20px 40px rgba(107, 31, 43, .36); }
+.about-seal:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+.about-seal.is-tap { animation: eggSealTap .36s var(--ease); }
+@keyframes eggSealTap { 0% { transform: rotate(8deg) scale(1); } 35% { transform: rotate(6deg) scale(.92); } 70% { transform: rotate(9deg) scale(1.05); } 100% { transform: rotate(8deg) scale(1); } }
