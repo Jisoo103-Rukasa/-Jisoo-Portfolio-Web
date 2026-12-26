@@ -24,6 +24,7 @@ const SOURCES_FILE = path.join(ROOT, 'news-sources.json');
 const FEED_FILE = path.join(ROOT, 'assets', 'data', 'news-live.json');
 const PROXY = process.env.NEWS_PROXY || '';
 const YT_KEY = process.env.YOUTUBE_API_KEY || '';
+const WEIBO_COOKIE = process.env.WEIBO_COOKIE || '';
 const UA = 'JISOO-Archive-NewsBot/1.3 (+https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/)';
 const CATEGORIES = ['官方公告', '社交媒体', '音乐', '影视', '时尚', '舞台', '综艺', '荣誉', '公开行程'];
 
@@ -192,7 +193,82 @@ async function adaptGoogleNewsRss(src) {
   return out;
 }
 
-const ADAPTERS = { youtube_rss: adaptYoutubeRss, blissoo_site: adaptBlissooSite, wikipedia_revision: adaptWikipediaRevision, google_news_rss: adaptGoogleNewsRss };
+// 微博（weibo.com AJAX）：需要环境变量 WEIBO_COOKIE（登录后的 Cookie 字符串）。
+// 抓取用户主页时间线 /ajax/statuses/mymblog，仅收集 maxAgeDays 天内的新帖（默认含转帖）。
+async function adaptWeiboAjax(src) {
+  const uid = String(src.config.uid || '');
+  if (!uid) throw new Error('missing uid');
+  if (!WEIBO_COOKIE) throw new Error('未配置 WEIBO_COOKIE（微博采集需要登录 Cookie）');
+  const maxPages = Math.min(Math.max(Number(src.config.maxPages) || 1, 1), 3);
+  const maxAgeDays = Math.max(1, Number(src.config.maxAgeDays) || 2);
+  const includeRetweets = src.config.includeRetweets !== false;
+  const filter = src.config.filter ? new RegExp(src.config.filter, 'i') : null;
+  const ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+  const cutoff = Date.now() - maxAgeDays * 86400000;
+  const out = [];
+  for (let page = 1; page <= maxPages; page++) {
+    const api = `https://weibo.com/ajax/statuses/mymblog?uid=${encodeURIComponent(uid)}&page=${page}&feature=0`;
+    let status = 0, text = '';
+    for (let attempt = 0; attempt <= 1; attempt++) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 15000);
+      try {
+        const res = await fetch(api, { signal: ctrl.signal, headers: { 'User-Agent': ua, Accept: 'application/json', Referer: `https://weibo.com/u/${uid}`, Cookie: WEIBO_COOKIE } });
+        status = res.status; text = await res.text(); clearTimeout(timer);
+        if (status === 200) break;
+        if ((status === 429 || status >= 500) && attempt === 0) { await new Promise((r) => setTimeout(r, 1500)); continue; }
+      } catch (err) {
+        clearTimeout(timer);
+        if (attempt === 0) { await new Promise((r) => setTimeout(r, 1500)); continue; }
+        throw err;
+      }
+    }
+    if (status !== 200) {
+      const hint = [401, 403, 432].includes(status) ? '（Cookie 可能已失效，请更新 WEIBO_COOKIE）' : '';
+      throw new Error(`weibo http ${status}${hint}`);
+    }
+    let data;
+    try { data = JSON.parse(text); } catch (_e) { throw new Error('weibo json parse failed'); }
+    if (data?.ok === -100 || /请先登录|登录|passport/i.test(String(data?.msg || ''))) throw new Error('weibo cookie expired（请更新 WEIBO_COOKIE）');
+    const list = (data && data.data && data.data.list) || [];
+    if (!list.length) break;
+    for (const m of list) {
+      if (m.retweeted_status && !includeRetweets) continue;
+      const post = m.retweeted_status || m;
+      const id = String(m.idstr || m.id || '');
+      if (!id) continue;
+      const created = new Date(String(m.created_at || ''));
+      if (isNaN(created.getTime()) || created.getTime() < cutoff) continue;
+      const textRaw = stripHtml(String(post.text_raw || post.text || ''));
+      const pics = [];
+      const infos = post.pic_infos || {};
+      for (const key of Object.keys(infos)) {
+        const pi = infos[key];
+        const cand = pi && (pi.largest || pi.original || pi.large || pi.mw2000);
+        if (cand && cand.url) pics.push(String(cand.url).replace(/^http:/, 'https:').replace(/\/(orj\d+|orj480|mw\d+|thumbnail|bmiddle|largecover)\//, '/large/'));
+      }
+      if (filter && !filter.test(textRaw)) continue;
+      if (!textRaw && !pics.length) continue;
+      const cleanTitle = clip(textRaw.replace(/#[^#\s]{1,30}#?/g, ' ').replace(/\s+/g, ' ').trim(), 80) || '微博动态';
+      const pageInfo = post.page_info || {};
+      const videoPic = pageInfo.page_pic ? String(pageInfo.page_pic).replace(/^http:/, 'https:') : '';
+      out.push({
+        external_id: `weibo:${id}`, original_title: cleanTitle, original_text: textRaw || cleanTitle,
+        source_url: `https://weibo.com/${uid}/${id}`, cover_url: pics[0] || videoPic || null,
+        published_at: created.toISOString(), language: 'zh', category_hint: '社交媒体'
+      });
+    }
+    if (out.length >= 20) break;
+  }
+  const seen = new Set(); const uniq = [];
+  for (const it of out.sort((a, b) => b.published_at.localeCompare(a.published_at))) {
+    if (seen.has(it.external_id)) continue;
+    seen.add(it.external_id); uniq.push(it);
+  }
+  return uniq.slice(0, 20);
+}
+
+const ADAPTERS = { youtube_rss: adaptYoutubeRss, blissoo_site: adaptBlissooSite, wikipedia_revision: adaptWikipediaRevision, google_news_rss: adaptGoogleNewsRss, weibo_ajax: adaptWeiboAjax };
 
 // ------------------------------- feed 读写 -------------------------------
 function emptyFeed(cfg) {
@@ -249,7 +325,7 @@ async function collect() {
           id: 'lv-' + sha(`${src.id}|${it.external_id}`, 16), source_id: src.id, source_platform: src.platform, source_account: src.account,
           external_id: it.external_id, original_title: it.original_title, title_zh: it.original_title, original_text: it.original_text,
           summary_zh: clip(it.original_text || it.original_title, 140), source_url: it.source_url, cover_url: it.cover_url || null,
-          category: classify(it), tags: [], published_at: it.published_at, event_at: it.event_at || null, fetched_at: nowIso(),
+          category: src.platform === 'weibo' ? '社交媒体' : classify(it), tags: [], published_at: it.published_at, event_at: it.event_at || null, fetched_at: nowIso(),
           language: it.language || 'en', verification_status: verification, publish_status: autoPublish ? 'published' : 'pending',
           is_featured: false, dedupe_key: dedupeKey, translation_status: 'fallback', references: []
         });

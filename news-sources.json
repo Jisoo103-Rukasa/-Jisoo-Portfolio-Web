@@ -94,6 +94,20 @@
       "filter": "JISOO|블랙핑크|BLACKPINK|BLISSOO"
     },
     {
+      "id": "wb_echo",
+      "name": "微博 · @金智秀_KimJisooEcho",
+      "platform": "weibo",
+      "account": "@金智秀_KimJisooEcho",
+      "sourceType": "social",
+      "adapter": "weibo_ajax",
+      "config": { "uid": "3977696020", "maxPages": 1, "maxAgeDays": 2, "includeRetweets": true },
+      "enabled": true,
+      "autoPublish": false,
+      "intervalMinutes": 30,
+      "categoryHint": "社交媒体",
+      "filter": null
+    },
+    {
       "id": "x_blissoo",
       "name": "X · @officialBLISSOO",
       "platform": "x",

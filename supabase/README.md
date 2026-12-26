@@ -98,6 +98,7 @@ supabase functions deploy collect-news --project-ref gvjfefmgdxfmfcgjarcf
 | `LLM_BASE_URL` | 否 | 默认 `https://api.openai.com/v1`，可换 DeepSeek / 通义 / 硅基流动等兼容端点 |
 | `LLM_MODEL` | 否 | 默认 `gpt-4o-mini` |
 | `YOUTUBE_API_KEY` | 否（推荐） | YouTube Data API v3 密钥；配置后 YouTube 来源优先走官方 Data API（`playlistItems.list`，每次 1 配额单位，免费额度 10,000/天），RSS 仅作降级。RSS 被 YouTube 限流（503）时仍可正常采集 |
+| `WEIBO_COOKIE` | 是（微博来源） | 已登录微博（weibo.com）的 Cookie 字符串，用于抓取微博用户时间线 `/ajax/statuses/mymblog`。未配置或过期时仅微博来源报错，不影响其它来源；更新方法见 8.8 |
 
 `SUPABASE_URL` 与 `SUPABASE_SERVICE_ROLE_KEY` 由平台自动注入，无需配置；`service_role` 密钥只存在于函数运行时，前端只持有 publishable key。
 
@@ -338,3 +339,11 @@ curl -s "https://graph.facebook.com/v21.0/<你的IG专业账号ID>?fields=busine
 - **DeepSeek / OpenAI**：`LLM_API_KEY=<key>`，DeepSeek 另设 `LLM_BASE_URL=https://api.deepseek.com/v1`、`LLM_MODEL=deepseek-chat`；OpenAI 无需设 Base URL，模型如 `gpt-4o-mini`。
 
 - **当前状态（2026-12-26 13:35）**：已配置 `LLM_API_KEY`（Gemini，模型 `gemini-3.1-flash-lite`）与 `YOUTUBE_API_KEY`；28 条待审核历史条目已全部补译为 AI 译文（`translation_status=ai`，人工发布 3 条仍为 manual），`待补译 0`；后台「运行状态」实时显示 AI 译文数量与模型。
+
+### 8.8 微博来源（@金智秀_KimJisooEcho）
+
+- 适配器 `weibo_ajax`：抓取 `https://weibo.com/ajax/statuses/mymblog?uid=3977696020&page=1&feature=0`（用户主页时间线），只收集 `maxAgeDays`（默认 2 天）内的帖子，默认包含转帖（`config.includeRetweets=false` 可关闭）；分类固定为「社交媒体」，核验级别 `unverified`（待核实，粉丝账号整理内容），仍需人工审核后发布。
+- **依赖 Secret：`WEIBO_COOKIE`**（weibo.com 登录后的 Cookie 字符串）。未配置或 Cookie 失效时，该来源会报明确错误（`weibo http 403（Cookie 可能已失效…）`），其它来源不受影响。
+- 更新 Cookie 方法（约 1 分钟）：在已登录微博的 Chrome 打开 `weibo.com` → F12 → Network → 刷新页面 → 点任意 `weibo.com` 请求 → 复制 Request Headers 里的 `Cookie` 整行（至少包含 `SUB`、`SUBP`）→ 粘贴到 Supabase → Edge Functions → Secrets → `WEIBO_COOKIE` → 保存。Cookie 通常可维持数周；若后台「来源状态」出现微博报错，重新复制一次即可。
+- 静态回退通道（`tools/collect-news.mjs` / GitHub Actions）同样支持：在仓库 Settings → Secrets and variables → Actions 添加 `WEIBO_COOKIE`；未添加时 GitHub Actions 日志里该来源显示 `未配置 WEIBO_COOKIE`，不影响其它来源。
+- 部署步骤：SQL Editor 执行 `migrations/20261226_v1.2.2_weibo.sql`（新增来源行）→ `supabase functions deploy collect-news --project-ref gvjfefmgdxfmfcgjarcf` → 写入 Secret `WEIBO_COOKIE` → 后台点「强制检查全部启用来源」即可看到微博条目进入待审核。

@@ -8,6 +8,7 @@
 //   NEWS_CRON_SECRET        必填：定时任务调用密钥（同时写入 Vault 供 pg_cron 使用）
 //   AUTO_PUBLISH_OFFICIAL   可选：'true' 时才允许官方白名单账号自动发布；第一版保持未设置 / false
 //   LLM_API_KEY / LLM_BASE_URL / LLM_MODEL  可选：OpenAI 兼容接口，用于中文标题与摘要；未配置时使用原文回退
+//   WEIBO_COOKIE            可选：微博登录 Cookie（weibo.com 用户时间线采集；未配置或失效时微博来源报错，其它来源不受影响）
 // SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY 由 Supabase 自动注入，无需配置。
 // ============================================================================
 
@@ -31,6 +32,7 @@ const LLM_KEY = Deno.env.get('LLM_API_KEY') || '';
 const LLM_BASE = (Deno.env.get('LLM_BASE_URL') || 'https://api.openai.com/v1').replace(/\/+$/, '');
 const LLM_MODEL = Deno.env.get('LLM_MODEL') || 'gpt-4o-mini';
 const YT_KEY = Deno.env.get('YOUTUBE_API_KEY') || '';
+const WEIBO_COOKIE = Deno.env.get('WEIBO_COOKIE') || '';
 
 const rest = (path: string) => `${SUPABASE_URL}/rest/v1/${path}`;
 const svcHeaders = (extra: Record<string, string> = {}) => ({
@@ -284,11 +286,100 @@ async function adaptGoogleNewsRss(src: any): Promise<RawItem[]> {
   return out;
 }
 
+// 微博（weibo.com AJAX）：需要环境变量 WEIBO_COOKIE（登录后的 Cookie 字符串）。
+// 抓取用户主页时间线（/ajax/statuses/mymblog），仅收集 maxAgeDays 天内的新帖，默认包含转帖（可在 config.includeRetweets=false 关闭）。
+async function adaptWeiboAjax(src: any): Promise<RawItem[]> {
+  const uid = String(src.config?.uid || '');
+  if (!uid) throw new Error('missing uid');
+  if (!WEIBO_COOKIE) throw new Error('未配置 WEIBO_COOKIE（微博采集需要登录 Cookie，失效或缺失时此来源会保持失败状态，不影响其它来源）');
+  const maxPages = Math.min(Math.max(Number(src.config?.maxPages) || 1, 1), 3);
+  const maxAgeDays = Math.max(1, Number(src.config?.maxAgeDays) || 2);
+  const includeRetweets = src.config?.includeRetweets !== false;
+  const filter = src.config?.filter ? new RegExp(String(src.config.filter), 'i') : null;
+  const ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+  const cutoff = Date.now() - maxAgeDays * 86400000;
+  const out: RawItem[] = [];
+  for (let page = 1; page <= maxPages; page++) {
+    const api = `https://weibo.com/ajax/statuses/mymblog?uid=${encodeURIComponent(uid)}&page=${page}&feature=0`;
+    let status = 0;
+    let text = '';
+    for (let attempt = 0; attempt <= 1; attempt++) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 15000);
+      try {
+        const res = await fetch(api, {
+          signal: ctrl.signal,
+          headers: { 'User-Agent': ua, Accept: 'application/json', Referer: `https://weibo.com/u/${uid}`, Cookie: WEIBO_COOKIE }
+        });
+        status = res.status;
+        text = await res.text();
+        clearTimeout(timer);
+        if (status === 200) break;
+        if ((status === 429 || status >= 500) && attempt === 0) { await new Promise((r) => setTimeout(r, 1500)); continue; }
+      } catch (err) {
+        clearTimeout(timer);
+        if (attempt === 0) { await new Promise((r) => setTimeout(r, 1500)); continue; }
+        throw err;
+      }
+    }
+    if (status !== 200) {
+      const hint = (status === 403 || status === 432 || status === 401) ? '（Cookie 可能已失效，请更新 WEIBO_COOKIE）' : '';
+      throw new Error(`weibo http ${status}${hint}`);
+    }
+    let data: any;
+    try { data = JSON.parse(text); } catch (_err) { throw new Error('weibo json parse failed'); }
+    if (data?.ok === -100 || /请先登录|登录|passport/i.test(String(data?.msg || ''))) throw new Error('weibo cookie expired（请更新 WEIBO_COOKIE）');
+    const list: any[] = data?.data?.list || [];
+    if (!list.length) break;
+    for (const m of list) {
+      if (m.retweeted_status && !includeRetweets) continue;
+      const post = m.retweeted_status || m;
+      const id = String(m.idstr || m.id || '');
+      if (!id) continue;
+      const created = new Date(String(m.created_at || ''));
+      if (isNaN(created.getTime()) || created.getTime() < cutoff) continue;
+      const textRaw = stripHtml(String(post.text_raw || post.text || ''));
+      const pics: string[] = [];
+      const infos = post.pic_infos || {};
+      for (const key of Object.keys(infos)) {
+        const pi = infos[key];
+        const cand = pi?.largest || pi?.original || pi?.large || pi?.mw2000;
+        if (cand?.url) pics.push(String(cand.url).replace(/^http:/, 'https:').replace(/\/(orj\d+|orj480|mw\d+|thumbnail|bmiddle|largecover)\//, '/large/'));
+      }
+      if (filter && !filter.test(textRaw)) continue;
+      if (!textRaw && !pics.length) continue;
+      const cleanTitle = clip(textRaw.replace(/#[^#\s]{1,30}#?/g, ' ').replace(/\s+/g, ' ').trim(), 80) || '微博动态';
+      const pageInfo = post.page_info || {};
+      const videoPic = pageInfo?.page_pic ? String(pageInfo.page_pic).replace(/^http:/, 'https:') : '';
+      out.push({
+        external_id: `weibo:${id}`,
+        original_title: cleanTitle,
+        original_text: textRaw || cleanTitle,
+        source_url: `https://weibo.com/${uid}/${id}`,
+        cover_url: pics[0] || videoPic || null,
+        published_at: created.toISOString(),
+        language: 'zh',
+        category_hint: '社交媒体'
+      });
+    }
+    if (out.length >= 20) break;
+  }
+  const seen = new Set<string>();
+  const uniq: RawItem[] = [];
+  for (const it of out.sort((a, b) => b.published_at.localeCompare(a.published_at))) {
+    if (seen.has(it.external_id)) continue;
+    seen.add(it.external_id);
+    uniq.push(it);
+  }
+  return uniq.slice(0, 20);
+}
+
 const ADAPTERS: Record<string, (src: any) => Promise<RawItem[]>> = {
   youtube_rss: adaptYoutubeRss,
   blissoo_site: adaptBlissooSite,
   wikipedia_revision: adaptWikipediaRevision,
-  google_news_rss: adaptGoogleNewsRss
+  google_news_rss: adaptGoogleNewsRss,
+  weibo_ajax: adaptWeiboAjax
 };
 
 // ---------------------------------------------------------------------------
@@ -380,6 +471,7 @@ async function collectSource(src: any, runId: string, trigger: string) {
       if (Array.isArray(dup) && dup.length) continue;
       // 3) 新条目：翻译 / 分类 / 入库（默认待审核）
       const tr = await translateItem(item, src.category_hint || '公开行程', llmBudget > 0);
+      if (src.platform === 'weibo') tr.category = '社交媒体';
       if (tr.status === 'ai') llmBudget -= 1;
       const autoPublish = AUTO_PUBLISH && src.auto_publish === true && src.source_type === 'official';
       const verification = src.source_type === 'official' ? 'official' : (src.source_type === 'reference' ? 'verified' : (src.source_type === 'media' ? 'reported' : 'unverified'));
