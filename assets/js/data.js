@@ -12,6 +12,81 @@ window.JISOO_DATA = {
     chugether: "2027-01-03T13:03:00+09:00"
   },
 
+  /* ---------------- 首页「近期焦点」事件配置 ----------------
+     统一在这里新增 / 修改 / 下架活动，首页卡片与倒计时自动跟随：
+       main: true 为当前主焦点（大卡片），其余为次要事件（小卡片）
+       precision: "datetime" 官方已公布具体时刻；"date" 仅公布日期（不虚构时刻，倒计时以 KST 当日 00:00 为界）
+       endOfDay: true 表示以 KST 当日 23:59 作为结束（用于未公布结束时间的活动）
+       status: upcoming 未开始 / before 进行中（如预售中）/ today 当日 / live 进行中 / after 已结束
+       links: 官方来源、收听、活动页；calendar: 是否提供 .ics 日历下载 */
+  events: [
+    {
+      id: "blur",
+      main: true,
+      kind: "album",
+      title: "blur",
+      scriptTitle: true,
+      kicker: "首张个人正规专辑",
+      label: "UPCOMING ALBUM",
+      date: "2027-04-02",
+      precision: "date",
+      presaleFrom: "2026-12-24T00:00:00+09:00",
+      status: { upcoming: "即将开始", before: "预售中", today: "今日发行", after: "已发行" },
+      statusNote: "预售中 · 2026.12.24 开启",
+      albumId: "blur",
+      note: "曲目列表待官方公布",
+      links: [
+        { label: "官网预购 BLUR", url: "https://blissoo.lnk.to/blur", primary: true },
+        { label: "BLISSOO 官方", url: "https://blissoo.co.kr" }
+      ],
+      listen: { label: "立即收听", url: "https://music.apple.com/us/artist/jisoo/1540724508" },
+      source: { label: "BLISSOO 官方公告", url: "https://blissoo.co.kr", type: "official" },
+      calendar: true
+    },
+    {
+      id: "birthday",
+      main: false,
+      kind: "birthday",
+      title: "Jisoo Day",
+      kicker: "金智秀 · 每年 1 月 3 日",
+      label: "HAPPY JISOO DAY",
+      precision: "date",
+      month: 1,
+      day: 3,
+      since: 1995,
+      status: { before: "即将开始", today: "今日活动", after: "已结束" },
+      note: "1995 · 果川市",
+      links: [{ label: "JISOO 官网", url: "https://www.jisoo.io/", primary: true }],
+      source: { label: "JISOO 官网", url: "https://www.jisoo.io/", type: "official" },
+      calendar: true
+    },
+    {
+      id: "party",
+      main: false,
+      kind: "event",
+      title: "CHU-GETHER Party",
+      kicker: "2027 生日特别活动",
+      label: "BIRTHDAY EVENT",
+      date: "2027-01-03T13:03:00+09:00",
+      precision: "datetime",
+      endOfDay: true,
+      status: { before: "即将开始", today: "今日活动", live: "进行中", after: "已结束" },
+      place: "BLUE SQUARE, SEOUL",
+      note: "着装主题 STARDUST（深紫与银色）· 详情见官方 App",
+      links: [{ label: "官方活动页", url: "https://link.jisoo.app/event/77", primary: true }],
+      source: { label: "BLISSOO 官方", url: "https://link.jisoo.app/event/77", type: "official" },
+      calendar: true
+    }
+  ],
+
+  /* ---------------- 首屏节日标签（按 KST 日期生效，过期自动回落到默认） ---------------- */
+  seasonTags: [
+    { id: "christmas", label: "✿ Merry Jisoomas · 12.24", from: "12-18", to: "12-26" },
+    { id: "birthday", label: "✿ HAPPY JISOO DAY · 01.03", from: "12-30", to: "01-03" },
+    { id: "debut", label: "✿ DEBUT ANNIVERSARY · 08.08", from: "08-01", to: "08-08" }
+  ],
+  defaultSeasonTag: "✿ JISOO ARCHIVE · SINCE 2016",
+
   /* ---------------- 音乐作品 ---------------- */
   music: [
     {
@@ -251,6 +326,21 @@ window.JISOO_DATA = {
     desc: "在末日小说成为现实的世界里，她是紧随刘众赫的高中生战斗者——脑子转得快、行动力超强，也有着不愿被提起的心魔。"
   },
 
+  /* 电影特别客串（按上映时间排序） */
+  filmCameos: [
+    {
+      id: "dr-cheon",
+      title: "千博士驱魔研究所：雪景的秘密",
+      en: "Dr. Cheon and the Lost Talisman",
+      ko: "천박사 퇴마 연구소: 설경의 비밀",
+      aka: ["千博士驱魔研究所", "千博士和失落的护身符", "Dr. Cheon", "仙女", "Fairy"],
+      date: "2023.09.27",
+      role: "仙女（特别客串）",
+      desc: "在姜栋元主演的奇幻驱魔电影中特别客串「仙女」一角，戏份不多，却是她第一次出现在大银幕上。",
+      source: "IMDb / AsianWiki / 上映资料"
+    }
+  ],
+
   /* ---------------- 画报与瞬间 ---------------- */
   gallery: [
     { id: "p01", img: "assets/img/p01.webp", cat: "stage", catLabel: "舞台", title: "舞台之后 · 一杯咖啡", sub: "2026.12 · NPOP 后台", credit: "Instagram @sooyaaa__ · 官方", ratio: "4 / 5", pos: "center" },
@@ -389,7 +479,7 @@ window.JISOO_DATA = {
     {
       id: "n-omniscient", date: "2025.07.23", cat: "影视",
       title: "电影《全知读者视角》上映：特别出演李智慧",
-      body: "改编自热门网络小说，JISOO 特别出演李智慧一角，首次登上大银幕。",
+      body: "改编自热门网络小说，JISOO 特别出演李智慧一角；继 2023 年《千博士驱魔研究所：雪景的秘密》特别客串后，再度登上大银幕。",
       img: null, pos: "center", thumbTitle: "李智慧", thumbSub: "OMNISCIENT READER · 2025"
     },
     {
@@ -608,6 +698,7 @@ window.JISOO_DATA = {
     { year: "2023", date: "01.03", title: "开设个人 YouTube 频道「행복지수 103%」", text: "频道名取自与「智秀」同音的韩文「指数」，她宣布频道收益将全数捐作公益。" },
     { year: "2023", date: "03.31", title: "首张个人单曲专辑《ME》", text: "主打曲《FLOWER》发行，红与黑成为这一年最鲜明的记忆；她也是 BLACKPINK 中最后一位 solo 出道的成员。" },
     { year: "2023", date: "04.15", title: "领衔 Coachella 音乐节", text: "随 BLACKPINK 压轴登上 Coachella 主舞台，成为首个领衔该音乐节的 K-pop 团体。" },
+    { year: "2023", date: "09.27", title: "客串电影《千博士驱魔研究所：雪景的秘密》", text: "在姜栋元主演的奇幻驱魔电影中特别客串「仙女」一角——戏份不多，却是她第一次出现在大银幕上。" },
     { year: "2023", date: "11.29", title: "2023 MAMA 一次拿下三座奖杯", text: "凭《FLOWER》与个人舞台获得最佳女艺人、最佳女子个人舞蹈表演、最佳音乐视频三项大奖。" },
     { year: "2023", date: "12.06", title: "与 YG 续签 BLACKPINK 团体合约", text: "BLACKPINK 全员与 YG 续签团体合约；个人合约则不再续约，为之后的个人厂牌埋下伏笔。" },
     /* ---------- 2024 ---------- */
@@ -618,7 +709,7 @@ window.JISOO_DATA = {
     { year: "2025", date: "02.04", title: "宣布个人世界粉丝见面会", text: "「LIGHTS, LOVE, ACTION!」粉丝见面会巡回马尼拉、曼谷、东京、澳门、台北、香港与河内。" },
     { year: "2025", date: "02.07", title: "《新乌托邦》上线", text: "与朴正民合作，饰演工程系女神姜英珠。" },
     { year: "2025", date: "02.14", title: "首张迷你专辑《AMORTAGE》", text: "成立 BLISSOO 后的首张个人专辑，四首歌拼出爱情的完整蒙太奇；主打《earthquake》拿下美国 Billboard 世界数字歌曲销量榜第一。" },
-    { year: "2025", date: "07.23", title: "电影《全知读者视角》上映", text: "特别出演李智慧一角，首次登上大银幕。" },
+    { year: "2025", date: "07.23", title: "电影《全知读者视角》上映", text: "特别出演李智慧一角；继 2023 年《千博士驱魔研究所》客串后，再度登上大银幕。" },
     { year: "2025", date: "10.02", title: "获 2025 首尔电视剧大赏亚洲明星奖", text: "凭《新乌托邦》的姜英珠，在第 20 届首尔电视剧大赏拿下亚洲明星奖。" },
     { year: "2025", date: "10.10", title: "与 ZAYN 合作《EYES CLOSED》", text: "首次与国际歌手合作，一首关于闭上眼去爱的 R&B 对唱；单曲进入 Billboard Hot 100，让 BLACKPINK 每位成员都以个人身份登上该榜。" },
     /* ---------- 2026 ---------- */

@@ -92,25 +92,43 @@
      Opening letter
      --------------------------------------------------------- */
   const letterOverlay = $('#letterOverlay');
-  function closeLetter() {
+  const LETTER_SEEN_KEY = 'jisoo_letter_seen_v1';
+  function letterSeen() {
+    try { return localStorage.getItem(LETTER_SEEN_KEY) === '1' || sessionStorage.getItem('jisoo_letter_seen') === '1'; } catch (err) { return false; }
+  }
+  function markLetterSeen() {
+    try { localStorage.setItem(LETTER_SEEN_KEY, '1'); } catch (err) { /* ignore */ }
+    try { sessionStorage.setItem('jisoo_letter_seen', '1'); } catch (err) { /* ignore */ }
+  }
+  // choice: 'music' 伴随音乐进入 · 'quiet' 安静进入 · undefined 跳过（不改变音乐偏好）
+  function closeLetter(choice) {
     if (!letterOverlay) return;
     if (letterOverlay.contains(document.activeElement)) document.activeElement.blur();
     letterOverlay.classList.add('is-hidden');
-    try { sessionStorage.setItem('jisoo_letter_seen', '1'); } catch (err) { /* ignore */ }
+    markLetterSeen();
+    if (choice === 'music') bgmChooseMusic();
+    else if (choice === 'quiet') bgmChooseQuiet();
     syncBodyLock();
     window.setTimeout(() => { letterOverlay.setAttribute('aria-hidden', 'true'); }, 850);
   }
+  function openLetter() {
+    if (!letterOverlay) return;
+    letterOverlay.classList.remove('is-hidden');
+    letterOverlay.setAttribute('aria-hidden', 'false');
+    syncBodyLock();
+    const first = $('#letterMusic') || $('#letterOpen');
+    if (first) window.setTimeout(() => { try { first.focus({ preventScroll: true }); } catch (err) { /* ignore */ } }, 120);
+  }
   function initLetter() {
     if (!letterOverlay) { syncBodyLock(); return; }
-    let seen = false;
-    try { seen = sessionStorage.getItem('jisoo_letter_seen') === '1'; } catch (err) { seen = false; }
-    if (seen) {
+    if (letterSeen()) {
       letterOverlay.classList.add('is-hidden');
       letterOverlay.setAttribute('aria-hidden', 'true');
     }
     syncBodyLock();
-    $('#letterSkip').addEventListener('click', closeLetter);
-    $('#letterOpen').addEventListener('click', closeLetter);
+    const skip = $('#letterSkip'); if (skip) skip.addEventListener('click', () => closeLetter());
+    const quiet = $('#letterOpen'); if (quiet) quiet.addEventListener('click', () => closeLetter('quiet'));
+    const music = $('#letterMusic'); if (music) music.addEventListener('click', () => closeLetter('music'));
   }
 
   /* ---------------------------------------------------------
@@ -947,27 +965,159 @@
   }
 
   /* ---------------------------------------------------------
-     Countdown + D-day
+     Home focus events (data.js → events): countdowns, status, KST / UTC+8, ICS
      --------------------------------------------------------- */
-  const countdownTargets = {
-    blur: new Date(DATA.dates.blurRelease).getTime(),
-    party: new Date(DATA.dates.chugether).getTime()
-  };
+  const KST_MS = 9 * 3600000;
+  const EV_DAY_MS = 86400000;
+  function kstParts(ms) { const d = new Date(ms + KST_MS); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), hh: d.getUTCHours(), mm: d.getUTCMinutes() }; }
+  function kstDateKey(ms) { const p = kstParts(ms); return `${p.y}-${pad2(p.m)}-${pad2(p.d)}`; }
+  function parseEventTime(value) {
+    const str = String(value || '');
+    if (/T/.test(str)) return new Date(str).getTime();
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+    if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3], 0, 0, 0) - KST_MS;
+    return new Date(str).getTime();
+  }
+  function kstDayStart(ms) { const p = kstParts(ms); return Date.UTC(p.y, p.m - 1, p.d, 0, 0, 0) - KST_MS; }
+  function kstDayEnd(ms) { return kstDayStart(ms) + EV_DAY_MS; }
+  function kstDaysBetween(fromMs, toMs) {
+    const a = kstParts(fromMs), b = kstParts(toMs);
+    return Math.round((Date.UTC(b.y, b.m - 1, b.d) - Date.UTC(a.y, a.m - 1, a.d)) / EV_DAY_MS);
+  }
+  function eventList() { return Array.isArray(DATA.events) ? DATA.events.filter((e) => e && e.id) : []; }
+  function eventById(id) { return eventList().find((e) => e.id === id) || null; }
 
-  // JISOO's birthday — every January 3 (KST, UTC+9). The target is always the next upcoming
-  // January 3 00:00 KST: once this year's date has arrived, it rolls over to next year by itself.
-  const BIRTHDAY_MONTH = 0; // January
-  const BIRTHDAY_DAY = 3;
-  function nextBirthdayTarget(nowMs) {
-    const kst = new Date(nowMs + 9 * 3600000);
-    const year = kst.getUTCFullYear();
-    let target = Date.UTC(year, BIRTHDAY_MONTH, BIRTHDAY_DAY, 0, 0, 0) - 9 * 3600000;
-    if (nowMs >= target) target = Date.UTC(year + 1, BIRTHDAY_MONTH, BIRTHDAY_DAY, 0, 0, 0) - 9 * 3600000;
+  // 生日：目标永远是「下一个 1 月 3 日 00:00 KST」；1 月 3 日当天算「今日活动」，1 月 4 日起自动滚到下一岁。
+  function birthdayTarget(ev, now) {
+    const p = kstParts(now);
+    let target = Date.UTC(p.y, (ev.month || 1) - 1, ev.day || 3, 0, 0, 0) - KST_MS;
+    if (now >= kstDayEnd(target)) target = Date.UTC(p.y + 1, (ev.month || 1) - 1, ev.day || 3, 0, 0, 0) - KST_MS;
     return target;
   }
-  function countdownTargetOf(key, now) {
-    if (key === 'birthday') return nextBirthdayTarget(now);
-    return countdownTargets[key];
+
+  function eventState(ev, now) {
+    const todayKey = kstDateKey(now);
+    if (ev.kind === 'birthday') {
+      const target = birthdayTarget(ev, now);
+      const isToday = todayKey === kstDateKey(target);
+      return {
+        phase: isToday ? 'today' : 'upcoming',
+        statusText: isToday ? ev.status.today : ev.status.before,
+        badge: isToday ? 'TODAY' : `D-${Math.max(0, kstDaysBetween(now, target))}`,
+        target: isToday ? 0 : target,
+        start: target,
+        end: kstDayEnd(target)
+      };
+    }
+    const start = parseEventTime(ev.date);
+    const startKey = kstDateKey(start);
+    // 仅公布日期的活动（如专辑发行）以 KST 当日 23:59 作为结束，当天都算「今日发行 / 今日活动」
+    const end = (ev.endOfDay || ev.precision === 'date') ? kstDayEnd(start) : start;
+    if (now < start) {
+      let statusText = ev.status.before || ev.status.upcoming || '即将开始';
+      if (ev.status.upcoming && ev.presaleFrom) {
+        statusText = now >= parseEventTime(ev.presaleFrom) ? (ev.status.before || statusText) : ev.status.upcoming;
+      }
+      const sameDay = todayKey === startKey;
+      return {
+        phase: sameDay ? 'today' : 'upcoming',
+        statusText: sameDay ? ev.status.today : statusText,
+        badge: sameDay ? 'TODAY' : `D-${Math.max(0, kstDaysBetween(now, start))}`,
+        target: start, start, end
+      };
+    }
+    if (now < end) {
+      return { phase: 'live', statusText: ev.status.today || ev.status.live || '今日活动', badge: ev.kind === 'album' ? 'TODAY' : 'LIVE', target: 0, start, end };
+    }
+    return { phase: 'after', statusText: ev.status.after || '已结束', badge: ev.status.after || '已结束', target: 0, start, end };
+  }
+
+  function eventTimeLine(ev) {
+    if (ev.kind === 'birthday') return { main: '01.03', sub: `${ev.since || 1995} · 果川市 · 每年 1 月 3 日` };
+    if (ev.precision === 'datetime') {
+      const t = parseEventTime(ev.date);
+      const k = kstParts(t);
+      const bj = new Date(t + 8 * 3600000);
+      return { main: `${k.y}.${pad2(k.m)}.${pad2(k.d)} ${pad2(k.hh)}:${pad2(k.mm)}`, sub: `KST · 北京时间 ${pad2(bj.getUTCHours())}:${pad2(bj.getUTCMinutes())}${ev.place ? ' · ' + ev.place : ''}` };
+    }
+    const p = kstParts(parseEventTime(ev.date));
+    return { main: `${p.y}.${pad2(p.m)}.${pad2(p.d)}`, sub: ev.kind === 'album' ? 'KST · 发行日期（官方仅公布日期）' : 'KST' };
+  }
+
+  function eventActionsHTML(ev, st, mini) {
+    const ghost = mini ? 'btn--ghost' : 'btn--ghost-light';
+    const solid = mini ? 'btn--primary' : 'btn--light';
+    const link = (l, cls) => `<a class="btn ${cls} btn--sm" href="${escapeHTML(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(l.label)}</a>`;
+    const btns = [];
+    const primary = (ev.links || [])[0];
+    const released = st.phase === 'after' || (ev.kind === 'album' && (st.phase === 'live' || st.phase === 'today'));
+    if (released) {
+      if (ev.kind === 'album') {
+        btns.push(`<button class="btn ${solid} btn--sm" type="button" data-open-music="${escapeHTML(ev.albumId || ev.id)}">查看作品</button>`);
+        if (ev.listen) btns.push(link(ev.listen, ghost));
+      } else if (primary) {
+        btns.push(link(primary, ghost));
+      }
+    } else if (primary) {
+      btns.push(link(primary, solid));
+    }
+    if (ev.calendar) btns.push(`<button class="btn ${ghost} btn--sm" type="button" data-add-calendar="${escapeHTML(ev.id)}">添加至日历</button>`);
+    const src = ev.source;
+    if (src && (!primary || src.url !== primary.url)) btns.push(link({ label: `来源 · ${src.label}`, url: src.url }, ghost));
+    return btns.join('');
+  }
+
+  function renderNow() {
+    const grid = $('#nowGrid');
+    if (!grid) return;
+    const events = eventList();
+    const main = events.find((e) => e.main) || events[0];
+    if (!main) { grid.innerHTML = ''; return; }
+    const side = events.filter((e) => e !== main);
+    const t = eventTimeLine(main);
+    const mainHTML = `<article class="now-card now-card--album now-card--main reveal" data-event="${escapeHTML(main.id)}">
+        <div class="now-card-top">
+          <span class="micro-label">${escapeHTML(main.label || 'UPCOMING')}</span>
+          <span class="status-pill" data-ev-status>${escapeHTML(main.status.before || '')}</span>
+        </div>
+        <div class="now-card-main">
+          <div>
+            <p class="now-kicker">${escapeHTML(main.kicker || '')}</p>
+            <h2 class="now-title${main.scriptTitle ? ' now-title--script' : ''}">${escapeHTML(main.title)}</h2>
+            <p class="now-date">${escapeHTML(t.main)} <span>${escapeHTML(t.sub)}</span></p>
+          </div>
+          <div class="blur-orb" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+        <div class="now-bottom">
+          <div class="countdown" data-ev-countdown="big" aria-live="off"><span class="cd-unit"><b data-cd="d">--</b><span>DAYS</span></span><span class="cd-unit"><b data-cd="h">--</b><span>HRS</span></span><span class="cd-unit"><b data-cd="m">--</b><span>MIN</span></span><span class="cd-unit"><b data-cd="s">--</b><span>SEC</span></span></div>
+          <div class="now-actions" data-ev-actions></div>
+        </div>
+        <div class="now-meta">
+          <span class="now-state" data-ev-state></span>
+          <span class="now-note">${escapeHTML(main.note || '')}</span>
+          ${main.source ? `<span class="now-source">来源：${escapeHTML(main.source.label)}</span>` : ''}
+        </div>
+      </article>`;
+    const sideHTML = side.length ? `<div class="now-side">${side.map((ev, i) => {
+      const tt = eventTimeLine(ev);
+      return `<article class="now-mini now-mini--${escapeHTML(ev.kind || 'event')} reveal" style="--delay:${(0.08 + i * 0.06).toFixed(2)}s" data-event="${escapeHTML(ev.id)}">
+        <div class="now-mini-head">
+          <span class="micro-label">${escapeHTML(ev.label || '')}</span>
+          <span class="status-pill status-pill--ink" data-ev-badge>--</span>
+        </div>
+        <h3 class="now-mini-title">${escapeHTML(ev.title)}</h3>
+        <p class="now-mini-kicker">${escapeHTML(ev.kicker || '')}</p>
+        <p class="now-mini-date">${escapeHTML(tt.main)} <span>${escapeHTML(tt.sub)}</span></p>
+        <div class="now-mini-count" data-ev-countdown="compact"></div>
+        <div class="now-mini-foot">
+          <span class="now-mini-state" data-ev-state></span>
+          <div class="now-mini-actions" data-ev-actions></div>
+        </div>
+      </article>`;
+    }).join('')}</div>` : '';
+    grid.innerHTML = mainHTML + sideHTML;
+    updateCountdowns();
+    observeReveals();
   }
 
   // Each digit lives in its own span; only digits that actually change get the
@@ -995,32 +1145,103 @@
 
   function updateCountdowns() {
     const now = Date.now();
-    $$('[data-countdown]').forEach((box) => {
-      const target = countdownTargetOf(box.dataset.countdown, now);
-      if (!target) return;
-      let diff = Math.max(0, target - now);
-      const days = Math.floor(diff / 86400000); diff -= days * 86400000;
-      const hours = Math.floor(diff / 3600000); diff -= hours * 3600000;
-      const minutes = Math.floor(diff / 60000); diff -= minutes * 60000;
-      const seconds = Math.floor(diff / 1000);
-      setCdNumber(box.querySelector('[data-cd="d"]'), String(days).padStart(2, '0'));
-      setCdNumber(box.querySelector('[data-cd="h"]'), pad2(hours));
-      setCdNumber(box.querySelector('[data-cd="m"]'), pad2(minutes));
-      setCdNumber(box.querySelector('[data-cd="s"]'), pad2(seconds));
-      box.classList.toggle('is-done', target - now <= 0);
+    $$('[data-event]').forEach((card) => {
+      const ev = eventById(card.dataset.event);
+      if (!ev) return;
+      const st = eventState(ev, now);
+      const mini = !card.classList.contains('now-card');
+      card.dataset.phase = st.phase;
+      card.classList.toggle('is-ended', st.phase === 'after');
+      card.classList.toggle('is-today', st.phase === 'today' || st.phase === 'live');
+      const statusEl = $('[data-ev-status]', card);
+      if (statusEl) statusEl.textContent = st.statusText;
+      const badgeEl = $('[data-ev-badge]', card);
+      if (badgeEl) badgeEl.textContent = st.badge;
+      const stateEl = $('[data-ev-state]', card);
+      if (stateEl) {
+        if (ev.kind === 'birthday' && st.phase === 'today') stateEl.textContent = 'HAPPY JISOO DAY · 今天是智秀的生日';
+        else if (ev.kind === 'album' && st.phase === 'after') stateEl.textContent = '已正式发行';
+        else if (st.phase === 'today') stateEl.textContent = '就是今天';
+        else if (st.phase === 'live') stateEl.textContent = ev.kind === 'album' ? '今日发行' : '正在进行';
+        else if (st.phase === 'after') stateEl.textContent = '活动已结束';
+        else stateEl.textContent = st.target ? `还有 ${Math.max(0, kstDaysBetween(now, st.target))} 天` : '';
+      }
+      const cd = $('[data-ev-countdown]', card);
+      if (cd) {
+        const show = !!st.target && st.target > now;
+        if (cd.dataset.evCountdown === 'big') {
+          cd.hidden = !show;
+          if (show) {
+            let diff = Math.max(0, st.target - now);
+            const days = Math.floor(diff / 86400000); diff -= days * 86400000;
+            const hours = Math.floor(diff / 3600000); diff -= hours * 3600000;
+            const minutes = Math.floor(diff / 60000); diff -= minutes * 60000;
+            const seconds = Math.floor(diff / 1000);
+            setCdNumber($('[data-cd="d"]', cd), String(days).padStart(2, '0'));
+            setCdNumber($('[data-cd="h"]', cd), pad2(hours));
+            setCdNumber($('[data-cd="m"]', cd), pad2(minutes));
+            setCdNumber($('[data-cd="s"]', cd), pad2(seconds));
+          }
+        } else {
+          let text = '';
+          if (show) {
+            let diff = Math.max(0, st.target - now);
+            const days = Math.floor(diff / 86400000); diff -= days * 86400000;
+            const hours = Math.floor(diff / 3600000); diff -= hours * 3600000;
+            const minutes = Math.floor(diff / 60000); diff -= minutes * 60000;
+            const seconds = Math.floor(diff / 1000);
+            text = `${days} 天 ${pad2(hours)}:${pad2(minutes)}:${pad2(seconds)}`;
+          } else if (ev.kind === 'birthday') {
+            text = 'HAPPY JISOO DAY · 今天';
+          } else if (st.phase === 'live') {
+            text = '正在进行';
+          } else if (st.phase === 'after') {
+            text = ev.kind === 'album' ? '已发行' : '已结束';
+          }
+          cd.hidden = !text;
+          if (cd.textContent !== text) cd.textContent = text;
+        }
+      }
+      const act = $('[data-ev-actions]', card);
+      if (act && act.dataset.phase !== st.phase) {
+        act.dataset.phase = st.phase;
+        act.innerHTML = eventActionsHTML(ev, st, mini);
+      }
     });
+  }
 
-    // Birthday badge: D-N days (KST) until the next January 3 — automatically counts to next year after Jan 3.
-    const dday = $('[data-dday="birthday"]');
-    if (dday) {
-      const target = nextBirthdayTarget(now);
-      const kstNow = new Date(now + 9 * 3600000);
-      const kstEvent = new Date(target + 9 * 3600000);
-      const dayNow = Date.UTC(kstNow.getUTCFullYear(), kstNow.getUTCMonth(), kstNow.getUTCDate());
-      const dayEvent = Date.UTC(kstEvent.getUTCFullYear(), kstEvent.getUTCMonth(), kstEvent.getUTCDate());
-      const days = Math.max(0, Math.round((dayEvent - dayNow) / 86400000));
-      dday.textContent = `D-${days}`;
+  /* ---------- ICS calendar download ---------- */
+  function icsEsc(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+  function icsUTC(ms) { return new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z'); }
+  function icsDateKST(ms) { const q = kstParts(ms); return `${q.y}${pad2(q.m)}${pad2(q.d)}`; }
+  function downloadEventICS(ev) {
+    if (!ev) return;
+    const now = Date.now();
+    const st = eventState(ev, now);
+    const title = ev.kind === 'birthday' ? `JISOO 生日 · ${ev.title}` : (ev.kind === 'album' ? `JISOO《${ev.title}》发行` : ev.title);
+    const desc = [ev.kicker, ev.note, ev.source ? `来源：${ev.source.label}` : ''].filter(Boolean).join(' / ');
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//JISOO ARCHIVE//Fan Calendar//CN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT', `UID:jisoo-${ev.id}-${st.start}@jisoo-archive`, `DTSTAMP:${icsUTC(now)}`];
+    if (ev.precision === 'datetime') {
+      const start = st.start;
+      const end = st.end > start ? st.end : start + 3600000;
+      lines.push(`DTSTART:${icsUTC(start)}`, `DTEND:${icsUTC(end)}`);
+    } else {
+      lines.push(`DTSTART;VALUE=DATE:${icsDateKST(st.start)}`, `DTEND;VALUE=DATE:${icsDateKST(st.start + EV_DAY_MS)}`);
     }
+    lines.push(`SUMMARY:${icsEsc(title)}`, `DESCRIPTION:${icsEsc(desc)}`);
+    if (ev.place) lines.push(`LOCATION:${icsEsc(ev.place)}`);
+    if (ev.links && ev.links[0]) lines.push(`URL:${ev.links[0].url}`);
+    lines.push('BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(title)}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR');
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `jisoo-${ev.id}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast('已生成日历文件 · 打开即可添加到日历');
   }
 
   /* ---------------------------------------------------------
@@ -1681,7 +1902,8 @@
   const bgmAudio = new Audio(BGM_SRC);
   bgmAudio.loop = true;
   bgmAudio.preload = 'none'; // loaded only when the home page actually starts it (no wasted bytes on sub-pages)
-  const bgm = { mode: 'on', volume: 0.3, autoPaused: false, pending: false, failed: false };
+  // 默认静音（'paused'）：只有访客主动选择「伴随音乐进入」或点击控制器播放后才出声
+  const bgm = { mode: 'paused', volume: 0.3, autoPaused: false, pending: false, failed: false };
 
   function bgmSave() {
     try { localStorage.setItem(BGM_STORE, JSON.stringify({ mode: bgm.mode, volume: bgm.volume })); } catch (err) { /* ignore */ }
@@ -1740,6 +1962,22 @@
     bgmAudio.pause();
     syncBgmUI();
   }
+  // 开场信的两个进入方式
+  function bgmChooseMusic() {
+    bgm.mode = 'on';
+    bgm.autoPaused = false;
+    bgmSave();
+    bgmPlay();
+    bgmExpand();
+  }
+  function bgmChooseQuiet() {
+    bgm.mode = 'paused';
+    bgm.autoPaused = false;
+    if (!bgmAudio.paused) bgmAudio.pause();
+    bgmSave();
+    syncBgmUI();
+  }
+
   function bgmToggle() {
     if (bgm.mode === 'closed') return;
     if (bgmAudio.paused) {
@@ -1876,6 +2114,23 @@
     bgmAudio.addEventListener('error', () => { bgm.failed = true; syncBgmUI(); });
     bindBgmCtl();
     bgmMaybeStart();
+
+    // 视频与背景音乐协调：B 站 iframe 无法可靠读取播放状态，这里用「焦点进入视频 iframe」作为近似信号：
+    // 访客点击视频区域时页面失焦 → 暂停背景音乐；回到页面且没有专辑在播时恢复。这样不会出现两路声音叠在一起。
+    let bgmPausedForVideo = false;
+    window.addEventListener('blur', () => {
+      const ae = document.activeElement;
+      if (ae && ae.tagName === 'IFRAME' && ae.closest && ae.closest('.video-frame') && !bgmAudio.paused) {
+        bgmPausedForVideo = true;
+        bgmAudio.pause();
+        syncBgmUI();
+      }
+    });
+    window.addEventListener('focus', () => {
+      if (!bgmPausedForVideo) return;
+      bgmPausedForVideo = false;
+      if (bgm.mode === 'on' && bgmAudio.paused && !bgm.autoPaused && !bgmAlbumBusy()) bgmPlay();
+    });
   }
 
   /* ---------------------------------------------------------
@@ -2415,6 +2670,11 @@
       add({ id: 'film', group: '影视', kind: '电影', title: f.title, sub: `${f.en} · ${f.date} · 饰 ${f.role}`, aka: [f.en, f.aka || [], f.role, '电影', '特别出演', 'film'], keywords: `${f.role} ${f.desc || ''}`, year, action: 'film', target: { sel: '.film-strip' }, weight: 20 });
       add({ id: 'role:film', group: '影视', kind: '角色', title: f.role, sub: `电影《${f.title}》· ${f.en}`, aka: [f.title, f.en, f.aka || []], keywords: `${f.title} ${f.en} 角色 饰演`, year, action: 'film', target: { sel: '.film-strip' }, weight: 3 });
     }
+
+    (DATA.filmCameos || []).forEach((f) => {
+      const year = String(f.date || '').slice(0, 4);
+      add({ id: 'film:' + f.id, group: '影视', kind: '电影', title: f.title, sub: `${f.en} · ${f.date} · 客串 ${f.role}`, aka: [f.en, f.ko, f.aka || [], f.role, '电影', '客串', 'cameo', 'film'], keywords: `${f.role} ${f.desc || ''}`, year, action: 'film', target: { sel: '#filmCameo' }, weight: 16 });
+    });
 
     // 5) news (title + body keywords)
     DATA.news.forEach((n) => {
@@ -3305,6 +3565,21 @@
       // any click / tap dismisses the easter-egg ribbon (small grace window so the triggering tap doesn't hide it)
       if (eggRibbon && eggRibbon.classList.contains('is-show') && performance.now() - fx.ribbonAt > 450) hideEggRibbon();
 
+      // opening letter: reopen from the footer
+      if (event.target.closest('[data-reopen-letter]')) { event.preventDefault(); openLetter(); return; }
+      // home news → timeline detail view
+      const homeNewsBtn = event.target.closest('[data-open-news]');
+      if (homeNewsBtn) { openNewsInTimeline(homeNewsBtn.dataset.openNews); return; }
+      const newsAll = event.target.closest('[data-news-all]');
+      if (newsAll) {
+        event.preventDefault();
+        navigateTo('timeline.html', () => window.setTimeout(() => setTimelineView('detail', false), 240));
+        return;
+      }
+      // add to calendar (.ics download)
+      const calBtn = event.target.closest('[data-add-calendar]');
+      if (calBtn) { downloadEventICS(eventById(calBtn.dataset.addCalendar)); return; }
+
       // fan easter eggs: five quick taps on the hero title / the "BORN 1995 · 01·03" stamp
       const eggTarget = event.target.closest('.hero-title-main, .hero-stamp');
       if (eggTarget && currentPageKey() === 'home') { handleEggTap(eggTarget); return; }
@@ -3676,12 +3951,101 @@
       setTimelineView(saved, false);
     }
     if (key === 'letters') initGuestbook();
+    renderNow();
+    renderHomeNews();
+    renderMusicStats();
+    renderSeasonTag();
+    syncAwardStats();
     // Background music: the floating mini controller lives on every page now.
     document.body.classList.toggle('on-gallery', key === 'gallery');
     bgmMaybeStart();
     observeReveals();
     observeCountUps();
     updateCountdowns();
+  }
+
+  /* ---------------------------------------------------------
+     Home extras: seasonal pill, latest news, music stats, award stats
+     --------------------------------------------------------- */
+  function renderSeasonTag() {
+    const now = Date.now();
+    const p = kstParts(now);
+    const md = `${pad2(p.m)}-${pad2(p.d)}`;
+    const tags = Array.isArray(DATA.seasonTags) ? DATA.seasonTags : [];
+    let active = null;
+    for (let i = 0; i < tags.length; i++) {
+      const tag = tags[i];
+      if (!tag || !tag.label || !tag.from || !tag.to) continue;
+      const inRange = tag.from <= tag.to ? (md >= tag.from && md <= tag.to) : (md >= tag.from || md <= tag.to);
+      if (inRange) { active = tag; break; }
+    }
+    const label = active ? active.label : (DATA.defaultSeasonTag || '✿ JISOO ARCHIVE');
+    $$('[data-season-pill]').forEach((el) => { if (el.textContent !== label) el.textContent = label; });
+  }
+
+  function renderHomeNews() {
+    const box = $('#homeNewsGrid');
+    if (!box) return;
+    const list = (DATA.news || []).slice(0, 3);
+    box.innerHTML = list.map((n, i) => {
+      const body = String(n.body || '');
+      const thumb = n.img
+        ? `<span class="hn-thumb"><img src="${escapeHTML(n.img)}" alt="${escapeHTML(n.title)}" style="object-position:${escapeHTML(n.pos || 'center')}" loading="lazy" decoding="async" width="480" height="300"></span>`
+        : `<span class="hn-thumb hn-thumb--text"><b>${escapeHTML(n.thumbTitle || 'JISOO')}</b><small>${escapeHTML(n.thumbSub || n.cat || '')}</small></span>`;
+      return `<article class="hn-card reveal" style="--delay:${(i * 0.06).toFixed(2)}s">
+        ${thumb}
+        <div class="hn-body">
+          <div class="hn-meta"><span class="date">${escapeHTML(n.date)}</span><span class="tag tag--light">${escapeHTML(n.cat)}</span></div>
+          <h3>${escapeHTML(n.title)}</h3>
+          <p>${escapeHTML(body.slice(0, 62))}${body.length > 62 ? '…' : ''}</p>
+          <button class="text-link" type="button" data-open-news="${escapeHTML(n.id)}">查看完整动态</button>
+        </div>
+      </article>`;
+    }).join('');
+    observeReveals();
+  }
+
+  // 音乐作品数量统计：全部由 data.js 实时计算，避免手写数字与内容脱节
+  function musicStatsData() {
+    const list = (DATA.music || []);
+    const count = (re) => list.filter((m) => re.test(m.type || '')).length;
+    const released = list.filter((m) => /已发行/.test(m.status || '')).length;
+    const presale = list.filter((m) => /预售|即将/.test(m.status || '')).length;
+    const tracks = list.reduce((n, m) => n + (m.tracks || []).filter((t) => t && t.name).length, 0);
+    const extras = (DATA.extraTracks || []).length + (DATA.ost ? 1 : 0);
+    return [
+      { label: '正规专辑', value: count(/正规专辑/) },
+      { label: '迷你专辑', value: count(/迷你专辑/) },
+      { label: '单曲', value: count(/单曲/) },
+      { label: '已发行', value: released },
+      { label: '预售中', value: presale },
+      { label: '收录曲', value: tracks, unit: '首' },
+      { label: 'OST / 翻唱', value: extras, unit: '首' }
+    ];
+  }
+  function renderMusicStats() {
+    const box = $('#musicStats');
+    if (!box) return;
+    const stats = musicStatsData();
+    box.innerHTML = stats.map((s) => `<div class="ms-item"><b>${s.value}<small>${s.unit || '张'}</small></b><span>${s.label}</span></div>`).join('')
+      + '<p class="ms-note">以上数字由作品数据实时计算（含预售中的《blur》；OST 与翻唱单独计数）。</p>';
+  }
+
+  // 获奖页「一位总数 / 五台冠军歌曲」改为从一位列表实时统计，避免写死
+  function syncAwardStats() {
+    const items = $$('.award-show-list li');
+    if (!items.length) return;
+    let total = 0;
+    let perfect = 0;
+    items.forEach((li) => {
+      const em = li.querySelector('em');
+      const n = parseInt((em && em.textContent) || '', 10);
+      if (isFinite(n)) total += n;
+      if (/五台冠军/.test(li.textContent || '')) perfect += 1;
+    });
+    const stats = $$('.award-stat b[data-count]');
+    if (stats[0] && total) stats[0].dataset.count = String(total);
+    if (stats[1]) stats[1].dataset.count = String(perfect);
   }
 
   function boot() {
@@ -3694,7 +4058,7 @@
     initEvents();
     mountPage();
     refreshScrollUI();
-    if (document.querySelector('[data-countdown]')) {
+    if (eventList().length) {
       const tickCountdown = () => {
         updateCountdowns();
         window.setTimeout(tickCountdown, 1000 - (Date.now() % 1000) + 12);

@@ -40,7 +40,7 @@
   <link rel="preload" href="assets/fonts/cormorant-500-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/noto-serif-sc-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261225z11">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261225z13">
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
   <noscript><style>body.is-locked{overflow:auto}.letter-overlay{display:none}.reveal{opacity:1;transform:none}</style></noscript>
 </head>
@@ -70,7 +70,11 @@
         <p>我们把她的作品、瞬间与此刻，收进这本档案。<br>往后的每一页，想和你一起写。</p>
       </div>
       <p class="letter-sign">—— xiuqi</p>
-      <button class="letter-open" id="letterOpen" type="button">收好这封信 <span>✿</span></button>
+      <div class="letter-choices">
+        <button class="letter-open" id="letterMusic" type="button"><span class="lc-ic" aria-hidden="true">♪</span>伴随音乐进入</button>
+        <button class="letter-quiet" id="letterOpen" type="button">安静进入</button>
+      </div>
+      <p class="letter-choice-note">选择「伴随音乐进入」会播放《꽃 (FLOWER)》伴奏，可随时在左下角关闭或调节音量。</p>
     </article>
   </div>
 
@@ -118,7 +122,7 @@
       <div class="container hero-grid">
         <div class="hero-copy">
           <div class="hero-kicker reveal">
-            <span class="season-pill">✿ Merry Jisoomas · 12.24</span>
+            <span class="season-pill" data-season-pill>✿ JISOO ARCHIVE · SINCE 2016</span>
             <span class="eyebrow">JISOO ARCHIVE / SINCE 2016</span>
           </div>
           <h1 class="hero-title reveal">
@@ -131,8 +135,9 @@
           <p class="hero-roles reveal">歌手 <i>/</i> 演员 <i>/</i> 主持人 <i>/</i> BLISSOO 创始人</p>
           <p class="hero-lead reveal">从《WHISTLE》的第一声心跳，到《FLOWER》的红与《CLICK》的梦核游乐园——她在舞台中央，也在故事深处。</p>
           <div class="hero-actions reveal">
-            <a class="btn btn--primary" href="#about">读她的故事</a>
-            <a class="btn btn--ghost" href="timeline.html">大事年表</a>
+            <a class="btn btn--primary" href="#about">认识智秀</a>
+            <a class="btn btn--ghost" href="#homeNews">最新动态</a>
+            <a class="btn btn--ghost" href="music.html">探索作品</a>
           </div>
           <dl class="hero-facts reveal">
             <div><dt>出道</dt><dd>2016.08.08</dd></div>
@@ -172,78 +177,27 @@
 
 
     <!-- ============ 近期焦点 ============ -->
-    <section class="now" aria-label="近期焦点">
-      <div class="container now-grid">
-        <article class="now-card now-card--album reveal">
-          <div class="now-card-top">
-            <span class="micro-label">UPCOMING ALBUM</span>
-            <span class="status-pill">预售中 · 2026.12.24 开启</span>
-          </div>
-          <div class="now-card-main">
-            <div>
-              <p class="now-kicker">首张个人正规专辑</p>
-              <h2 class="now-title now-title--script">blur</h2>
-              <p class="now-date">2027.04.02 <span>发行</span></p>
-            </div>
-            <div class="blur-orb" aria-hidden="true"><span></span><span></span><span></span></div>
-          </div>
-          <div class="now-bottom">
-            <div class="countdown" data-countdown="blur" aria-label="距 blur 发行倒计时">
-              <span class="cd-unit"><b data-cd="d">--</b><span>DAYS</span></span>
-              <span class="cd-unit"><b data-cd="h">--</b><span>HRS</span></span>
-              <span class="cd-unit"><b data-cd="m">--</b><span>MIN</span></span>
-              <span class="cd-unit"><b data-cd="s">--</b><span>SEC</span></span>
-            </div>
-            <div class="now-actions">
-              <button class="btn btn--light" type="button" data-open-music="blur">发行档案</button>
-            </div>
-          </div>
-        </article>
+    <section class="now" id="now" aria-label="近期焦点">
+      <div class="container">
+        <div class="now-grid" id="nowGrid"></div>
+      </div>
+    </section>
 
-        <article class="now-card now-card--stage now-card--birthday reveal" style="--delay:.12s">
-          <div class="now-card-top">
-            <span class="micro-label">HAPPY JISOO DAY</span>
-            <span class="status-pill status-pill--ink" data-dday="birthday">D-8</span>
-          </div>
-          <div class="now-card-main">
-            <div>
-              <p class="now-kicker">金智秀 · 每年 1 月 3 日</p>
-              <h2 class="now-title">Jisoo<br><em>Day</em></h2>
-              <p class="now-date">01.03 <span>1995 · 果川市</span></p>
-            </div>
-            <div class="now-stamp" aria-hidden="true">
-              <span>BORN</span><b>1995</b><i>01 · 03</i>
-            </div>
-          </div>
-          <div class="now-bottom">
-            <div class="countdown" data-countdown="birthday" aria-label="距 JISOO 下一个生日倒计时">
-              <span class="cd-unit"><b data-cd="d">--</b><span>DAYS</span></span>
-              <span class="cd-unit"><b data-cd="h">--</b><span>HRS</span></span>
-              <span class="cd-unit"><b data-cd="m">--</b><span>MIN</span></span>
-              <span class="cd-unit"><b data-cd="s">--</b><span>SEC</span></span>
-            </div>
-          </div>
-        </article>
 
-        <article class="now-card now-card--party reveal" style="--delay:.2s">
-          <div class="party-main">
-            <span class="micro-label">2027 HAPPY JISOO DAY · BIRTHDAY EVENT</span>
-            <h2 class="now-title">CHU-GETHER <em>Party</em></h2>
-            <p class="now-date">2027.01.03 <span>SUN · 13:03 KST · BLUE SQUARE, SEOUL</span></p>
-            <p class="party-note">JISOO 生日特别活动 · 着装主题 STARDUST（深紫与银色）· 详情见官方 App</p>
+    <!-- ============ 最新动态 ============ -->
+    <section class="home-news" id="homeNews" aria-label="最新动态">
+      <div class="container">
+        <header class="section-head home-news-head reveal">
+          <div class="section-label"><span>NEWS</span> 最新动态 <i>/ LATEST</i></div>
+          <div class="section-head-row">
+            <h2 class="section-title">她最近的消息，<br><em>都在这里。</em></h2>
+            <p class="section-desc">只收录 JISOO 的个人动态与官方公告；点击任意一条，可直接跳到年表「详细」模式查看完整图文与来源。</p>
           </div>
-          <div class="party-side">
-            <div class="countdown" data-countdown="party" aria-label="距 CHU-GETHER PARTY 开始倒计时">
-              <span class="cd-unit"><b data-cd="d">--</b><span>DAYS</span></span>
-              <span class="cd-unit"><b data-cd="h">--</b><span>HRS</span></span>
-              <span class="cd-unit"><b data-cd="m">--</b><span>MIN</span></span>
-              <span class="cd-unit"><b data-cd="s">--</b><span>SEC</span></span>
-            </div>
-            <div class="now-actions">
-              <a class="btn btn--light" href="https://link.jisoo.app/event/77" target="_blank" rel="noopener noreferrer">官方活动页</a>
-            </div>
-          </div>
-        </article>
+        </header>
+        <div class="home-news-grid" id="homeNewsGrid"></div>
+        <div class="home-news-more reveal">
+          <a class="btn btn--ghost" href="timeline.html" data-news-all>查看全部动态</a>
+        </div>
       </div>
     </section>
 
@@ -273,7 +227,7 @@
             <p class="lead">金智秀（JISOO），1995 年 1 月 3 日<br>出生于韩国京畿道果川市。</p>
             <p>2011 年，她在 YG 娱乐的年末选拔中被梁铉锡选中，从此开始了长达五年的练习生生涯。那几年她已先一步走进镜头：2014 年出演 EPIK HIGH《Spoiler》MV 的女主角，2015 年客串 KBS 剧集《制作人》，也陆续接下相机、手机、校服与休闲包的代言。在站上舞台之前，镜头就已经先认识了她。</p>
             <p>2016 年 8 月 8 日，她以 BLACKPINK 成员身份正式出道，首张单曲专辑《SQUARE ONE》收录《WHISTLE》与《BOOMBAYAH》。作为队内的门面与领唱，她的嗓音干净、表情克制，却总能在人群里第一眼被看见。同年 9 月，她第一次站上 SBS《人气歌谣》的主持台，并在 2017 年 2 月至 2018 年 2 月与 GOT7 珍荣、NCT 道英搭档固定主持——舞台之外，她也是稳稳接住流程的那个人。</p>
-            <p>2021 年 12 月 18 日，她以电视剧《雪降花》的女主角殷英路正式以演员身份出道。2023 年 1 月，她开设个人 YouTube 频道「행복지수 103%」（后更名为 JISOO），并宣布频道收益全数捐作公益；同年 3 月 31 日，首张个人单曲专辑《ME》发行，一首《FLOWER》让“红与黑”成为那年最鲜明的记忆，也让她在 2023 MAMA 大奖上一次拿下最佳女艺人、最佳女子个人舞蹈表演与最佳音乐视频三座奖杯。</p>
+            <p>2021 年 12 月 18 日，她以电视剧《雪滴花》的女主角殷英路正式以演员身份出道。2023 年 1 月，她开设个人 YouTube 频道「행복지수 103%」（后更名为 JISOO），并宣布频道收益全数捐作公益；同年 3 月 31 日，首张个人单曲专辑《ME》发行，一首《FLOWER》让“红与黑”成为那年最鲜明的记忆，也让她在 2023 MAMA 大奖上一次拿下最佳女艺人、最佳女子个人舞蹈表演与最佳音乐视频三座奖杯。</p>
             <p>2024 年 2 月 21 日，她成立个人厂牌 BLISSOO。2025 年 2 月 14 日，首张迷你专辑《AMORTAGE》发行，主打曲《earthquake》登上美国 Billboard 世界数字歌曲销量榜第一；随后她展开个人世界粉丝见面会「LIGHTS, LOVE, ACTION!」，走过马尼拉、曼谷、东京、澳门、台北、香港与河内。同年《新乌托邦》里的姜英珠，让人看见她作为演员的更多可能。</p>
             <p>2026 年，她带着《订阅男友》和《CLICK》《ADDICTED》两支先行曲继续把边界往外推，并凭《订阅男友》获戛纳国际剧集展 Madame Figaro 新星奖；首张正规专辑《blur》定于 2027 年 4 月 2 日发行。在时尚领域，她是 Dior 时装与美妆全球大使、Cartier 全球品牌大使，也先后与 Tommy Hilfiger、Alo、Self-Portrait、Dyson、Salomon 等品牌合作。</p>
             <blockquote class="about-quote">
@@ -340,6 +294,7 @@
           <a href="gallery.html">画报与瞬间</a>
           <a href="timeline.html">时间线</a>
           <a href="letters.html">留言簿</a>
+          <button class="footer-link-btn" type="button" data-reopen-letter>重读这封信</button>
         </div>
         <div class="footer-col">
           <h4>找到她</h4>
@@ -443,7 +398,7 @@
       <a href="timeline.html" data-nav="timeline"><span>07</span>年表</a>
       <a href="letters.html" data-nav="letters"><span>08</span>留言</a>
     </nav>
-    <p class="mobile-nav-foot">✿ Merry Jisoomas · 2026.12.24<br>在每一帧里，遇见金智秀。</p>
+    <p class="mobile-nav-foot"><span data-season-pill>✿ JISOO ARCHIVE · SINCE 2016</span><br>在每一帧里，遇见金智秀。</p>
     </div>
   </div>
 
@@ -528,9 +483,9 @@
   <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
   <div class="egg-ribbon" id="eggRibbon" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/data.js?v=20261225z11"></script>
-  <script src="assets/js/guestbook-config.js?v=20261225z11"></script>
-  <script src="assets/js/search-static.js?v=20261225z11"></script>
-  <script src="assets/js/app.js?v=20261225z11"></script>
+  <script src="assets/js/data.js?v=20261225z13"></script>
+  <script src="assets/js/guestbook-config.js?v=20261225z13"></script>
+  <script src="assets/js/search-static.js?v=20261225z13"></script>
+  <script src="assets/js/app.js?v=20261225z13"></script>
 </body>
 </html>
