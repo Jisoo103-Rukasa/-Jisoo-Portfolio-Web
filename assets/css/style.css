@@ -2326,11 +2326,11 @@ body.on-gallery.has-player .bgm { bottom: 244px; }
    properties below — they are scoped so Chrome keeps the custom pill)
    ========================================================= */
 ::-webkit-scrollbar { width: 12px; height: 12px; }
-::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-track { margin: 5px 0; background: transparent; }
 ::-webkit-scrollbar-track-piece { background: transparent; }
 ::-webkit-scrollbar-thumb {
   background-color: rgba(107, 31, 43, .52);
-  border: 3px solid transparent;
+  border: 3.5px solid transparent;
   border-radius: 999px;
   background-clip: padding-box;
 }
@@ -2340,6 +2340,7 @@ body.on-gallery.has-player .bgm { bottom: 244px; }
 ::-webkit-scrollbar-corner { background: transparent; }
 /* inner scroll areas (modal, search results, tooltip, queue, drawer) */
 .modal-panel::-webkit-scrollbar, .search-results::-webkit-scrollbar, .tl-tip::-webkit-scrollbar, .player-queue::-webkit-scrollbar, .mobile-nav-panel::-webkit-scrollbar { width: 8px; height: 8px; }
+.modal-panel::-webkit-scrollbar-track, .search-results::-webkit-scrollbar-track, .tl-tip::-webkit-scrollbar-track, .player-queue::-webkit-scrollbar-track, .mobile-nav-panel::-webkit-scrollbar-track { margin: 3px 0; }
 .modal-panel::-webkit-scrollbar-thumb, .search-results::-webkit-scrollbar-thumb, .tl-tip::-webkit-scrollbar-thumb, .player-queue::-webkit-scrollbar-thumb { background-color: rgba(107, 31, 43, .42); border-width: 2px; }
 .mobile-nav-panel::-webkit-scrollbar-thumb { background-color: rgba(233, 196, 189, .5); border-width: 2px; }
 @supports not selector(::-webkit-scrollbar) {
