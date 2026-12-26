@@ -34,7 +34,7 @@ window.JISOO_DATA = {
       status: { upcoming: "即将开始", before: "预售中", today: "今日发行", after: "已发行" },
       statusNote: "预售中 · 2026.12.24 开启",
       albumId: "blur",
-      note: "曲目列表待官方公布",
+      note: "Weverse Shop 预购进行中（至 2027.04.01 23:59 KST）· 曲目列表待官方公布",
       links: [
         { label: "官网预购 BLUR", url: "https://blissoo.lnk.to/blur", primary: true },
         { label: "BLISSOO 官方", url: "https://blissoo.co.kr" }
@@ -387,7 +387,7 @@ window.JISOO_DATA = {
     {
       id: "n-jisoo-redcarpet-look-2026", date: "2026.12.26", cat: "时尚",
       title: "红毯造型刷屏：JISOO 全黑挂脖高开衩长裙亮相 SBS 歌谣大战",
-      body: "12 月 25 日下午，JISOO 亮相 2026 SBS 歌谣大战 30 周年 DAY 2 红毯（日山 KINTEX 第 1 展馆）。她身穿全黑长裙：深 V 挂脖设计、胸前水滴形镂空、背部金色链条、丝绒束腰与高开衩褶皱裙摆，搭配黑色尖头细高跟与金色饰品。OSEN、朝鲜日报、Chosunbiz 等多家韩媒跟进报道；礼服品牌与珠宝归属尚待官方确认。",
+      body: "12 月 25 日下午，JISOO 亮相 2026 SBS 歌谣大战 30 周年 DAY 2 红毯（日山 KINTEX 第 1 展馆）。她身穿全黑长裙：深 V 挂脖设计、胸前水滴形镂空、背部金色链条、丝绒束腰与高开衩褶皱裙摆，搭配黑色尖头细高跟与金色饰品。OSEN、朝鲜日报、Chosunbiz 等多家韩媒跟进报道；中文媒体称礼服来自 Schiaparelli、珠宝来自 Cartier，尚待官方确认。",
       img: null, pos: "center", thumbTitle: "RED CARPET", thumbSub: "SBS GAYO DAEJEON · 2026.12.25",
       links: [{ label: "OSEN 报道", url: "http://www.osen.co.kr/article/G1112928094" }, { label: "Soompi 红毯图集", url: "https://www.soompi.com/article/1900423wpp/stars-celebrate-christmas-on-the-red-carpet-at-2026-sbs-gayo-daejeon-day-2" }]
     },
@@ -401,7 +401,7 @@ window.JISOO_DATA = {
     {
       id: "n1", date: "2026.12.24", cat: "舞台",
       title: "SBS 歌谣大战 30 周年：JISOO 任 12.25 MC，搭档金云鹤、申惟带来开场舞台",
-      body: "2026 SBS 歌谣大战首次连续两天在 KINTEX 举行。12 月 25 日 17:30（KST）开演，JISOO 时隔 8 年重回 SBS 歌谣大战主持台，并与 BOYNEXTDOOR 金云鹤、TWS 申惟共同带来 MC 开场表演。",
+      body: "2026 SBS 歌谣大战首次连续两天在 KINTEX 举行。12 月 25 日 17:30（KST）开演，JISOO 时隔多年重回 SBS 歌谣大战主持台，并与 BOYNEXTDOOR 金云鹤、TWS 申惟共同带来 MC 开场表演。",
       img: "assets/img/g-stage-sbs2.webp", pos: "center 40%"
     },
     {
