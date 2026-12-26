@@ -323,9 +323,10 @@ section[id], main[id] { scroll-margin-top: 74px; }
   letter-spacing: -.045em; line-height: .82; color: var(--ink); padding-left: -.02em;
 }
 .hero-title-script {
-  position: absolute; right: 2%; bottom: -10px; font-family: var(--font-display); font-style: italic; font-weight: 500;
-  font-size: clamp(30px, 3.8vw, 54px); color: var(--wine); transform: rotate(-7deg); letter-spacing: -.01em; opacity: .92;
+  position: absolute; right: 0; bottom: -14px; display: block; width: clamp(128px, 12.5vw, 176px);
+  transform: rotate(-4deg); opacity: .88; pointer-events: none;
 }
+.hero-title-script img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
 .hero-names { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; font-family: var(--font-serif); font-size: 15px; font-weight: 500; color: var(--ink); letter-spacing: .05em; }
 .hero-names .kr { font-family: 'Batang', 'Nanum Myeongjo', var(--font-serif); font-weight: 600; }
 .hero-names .sep { opacity: .35; }
@@ -955,7 +956,7 @@ section[id], main[id] { scroll-margin-top: 74px; }
   .hero-grid { grid-template-columns: 1fr; gap: 44px; }
   .hero-copy { max-width: 640px; }
   .hero-title-main { font-size: clamp(100px, 19vw, 170px); }
-  .hero-title-script { right: 8%; bottom: -6px; }
+  .hero-title-script { right: 6%; bottom: -6px; width: clamp(120px, 16vw, 160px); }
   .hero-visual { max-width: 480px; margin: 0 auto; width: 100%; }
   .hero-frame { margin: 0 auto; padding-right: 12px; }
   .scroll-cue { display: none; }
@@ -996,7 +997,7 @@ section[id], main[id] { scroll-margin-top: 74px; }
   .eyebrow { font-size: 9px; }
   .hero-title { margin-top: 18px; margin-bottom: 22px; }
   .hero-title-main { font-size: clamp(88px, 24vw, 140px); }
-  .hero-title-script { font-size: 34px; right: 4%; bottom: -12px; }
+  .hero-title-script { width: 126px; right: 4%; bottom: -10px; }
   .hero-lead { font-size: 14.5px; }
   .hero-actions { margin: 24px 0 28px; }
   .hero-facts { gap: 12px 24px; }
@@ -1084,7 +1085,7 @@ section[id], main[id] { scroll-margin-top: 74px; }
 
 @media (max-width: 480px) {
   .hero-title-main { font-size: 25vw; }
-  .hero-title-script { font-size: 28px; }
+  .hero-title-script { width: 104px; }
   .hero-mini { width: 92px; }
   .hero-mini--vogue { right: 0; top: 34px; }
   .hero-mini--daily { left: 0; bottom: 2px; }
@@ -2089,7 +2090,7 @@ body.on-gallery.has-player .bgm { bottom: 244px; }
 .hero-petal { opacity: .3; animation-duration: 13s; }
 .hero-title { margin: 18px 0 22px; }
 .hero-title-main { font-size: clamp(96px, 12vw, 176px); }
-.hero-title-script { font-size: clamp(28px, 3.4vw, 48px); }
+.hero-title-script { width: clamp(128px, 12.5vw, 176px); }
 .hero-actions { margin: 22px 0 26px; }
 .hero-lead { font-size: 15px; line-height: 1.9; }
 @media (max-width: 1100px) and (min-width: 961px) {
@@ -2106,7 +2107,7 @@ body.on-gallery.has-player .bgm { bottom: 244px; }
   .hero-kicker { gap: 10px; }
   .hero-title { margin: 14px 0 16px; }
   .hero-title-main { font-size: clamp(76px, 15vw, 118px); }
-  .hero-title-script { right: 6%; bottom: -6px; font-size: clamp(26px, 4.4vw, 38px); }
+  .hero-title-script { right: 6%; bottom: -6px; width: clamp(120px, 16vw, 160px); }
   .hero-roles { margin: 10px 0 12px; }
   .hero-lead { font-size: 14px; line-height: 1.85; max-width: none; }
   .hero-actions { margin: 16px 0 18px; gap: 10px; }
@@ -2134,7 +2135,7 @@ body.on-gallery.has-player .bgm { bottom: 244px; }
   .hero-float b { font-size: 22px; }
   .hero-float .tiny { font-size: 7px; }
   .hero-title-main { font-size: clamp(66px, 21vw, 92px); }
-  .hero-title-script { font-size: 26px; right: 2%; bottom: -10px; }
+  .hero-title-script { width: 100px; right: 2%; bottom: -10px; }
   .hero-names { font-size: 13.5px; gap: 7px; }
   .hero-actions .btn { flex: 1 1 auto; padding: 11px 14px; font-size: 12px; }
   .hero-facts { gap: 8px 20px; }
