@@ -71,6 +71,12 @@ begin
         'last_content_at', last_content_at, 'last_error', last_error
       ) order by id) from public.news_sources
     ), '[]'::jsonb),
+    'ai', jsonb_build_object(
+      'translated', (select count(*) from public.news where translation_status = 'ai'),
+      'manual', (select count(*) from public.news where translation_status = 'manual'),
+      'fallback_pending', (select count(*) from public.news where publish_status = 'pending' and translation_status = 'fallback'),
+      'model', (select max(ai_model) from public.news where translation_status = 'ai')
+    ),
     'cron', v_cron
   );
 end;

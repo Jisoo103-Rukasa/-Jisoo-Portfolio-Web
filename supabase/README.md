@@ -333,6 +333,8 @@ curl -s "https://graph.facebook.com/v21.0/<你的IG专业账号ID>?fields=busine
     -d '{"mode":"translate","limit":10}'
   ```
   只处理 `publish_status = 'pending' AND translation_status = 'fallback'` 的条目，只改写中文标题 / 摘要 / 分类 / 标签并标记为 `ai`，**不改变发布状态、不写 `reviewed_at`**；未配置 `LLM_API_KEY` 时返回 400 `{"error":"llm_not_configured"}`。
-- **Gemini 配置**（Google AI Studio 密钥）：`LLM_API_KEY=<AIzaSy…>`、`LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`、`LLM_MODEL=gemini-2.5-flash`（或 `gemini-2.0-flash`）。
+- **Gemini 配置**（Google AI Studio 密钥）：`LLM_API_KEY=<密钥>`、`LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`、`LLM_MODEL=gemini-3.1-flash-lite`（2026-12 实测：`gemini-2.5-flash` / `gemini-2.0-flash` 已对新用户下线，返回 404；`gemini-3.1-flash-lite`、`gemini-3-flash-preview`、`gemini-flash-lite-latest` 可用，均支持 `response_format: json_object`）。
   - 注意：Google Cloud 的 API 密钥若设置了「API 限制」，必须在允许列表里加入 **Generative Language API**（或改为不限制），否则会返回 `403 API_KEY_SERVICE_BLOCKED` / `PERMISSION_DENIED`；用 <https://aistudio.google.com/apikey> 直接创建的 Gemini 密钥默认即可用。YouTube 用的密钥可以继续只限制 YouTube Data API v3，两个用途分开更安全。
 - **DeepSeek / OpenAI**：`LLM_API_KEY=<key>`，DeepSeek 另设 `LLM_BASE_URL=https://api.deepseek.com/v1`、`LLM_MODEL=deepseek-chat`；OpenAI 无需设 Base URL，模型如 `gpt-4o-mini`。
+
+- **当前状态（2026-12-26 13:35）**：已配置 `LLM_API_KEY`（Gemini，模型 `gemini-3.1-flash-lite`）与 `YOUTUBE_API_KEY`；28 条待审核历史条目已全部补译为 AI 译文（`translation_status=ai`，人工发布 3 条仍为 manual），`待补译 0`；后台「运行状态」实时显示 AI 译文数量与模型。

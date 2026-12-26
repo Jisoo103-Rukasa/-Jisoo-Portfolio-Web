@@ -216,7 +216,13 @@
             archived: items.filter((x) => x.publish_status === 'archived').length
           },
           sources: state.sources,
-          cron: []
+          cron: [],
+          ai: {
+            translated: items.filter((x) => x.translation_status === 'ai').length,
+            manual: items.filter((x) => x.translation_status === 'manual').length,
+            fallback_pending: items.filter((x) => x.publish_status === 'pending' && x.translation_status === 'fallback').length,
+            model: (items.find((x) => x.ai_model) || {}).ai_model || ''
+          }
         };
       } catch (err) {
         box.innerHTML = `<div class="adm-empty">${esc(metaErr || friendly(err))}</div>`;
@@ -237,6 +243,8 @@
     const failing = sources.filter((s) => s.enabled && s.last_error);
     const counts = m.counts || {};
     const cron = Array.isArray(m.cron) ? m.cron : [];
+    const ai = m.ai || {};
+    const aiOn = Number(ai.translated || 0) > 0;
     const cards = [
       { label: '采集通道', value: 'Supabase Cron → Edge Function', sub: cron.length ? cron.map((c) => `${c.jobname} · ${c.schedule}${c.active ? '' : '（已停用）'}`).join('；') : '未读取到定时任务（需执行 V1.2.1 迁移）', cls: cron.length ? 'ok' : 'warn' },
       { label: '最近检查（任意来源）', value: fmt(m.last_checked_at), sub: '最近一次定时采集：' + fmt(m.last_scheduled_check_at) },
@@ -245,7 +253,7 @@
       { label: '自动发布', value: autoOn ? `${autoOn} 个来源已开启` : '全部关闭', sub: autoOn ? '需同时设置 AUTO_PUBLISH_OFFICIAL=true' : '新内容一律进入待审核', cls: autoOn ? 'warn' : 'off' },
       { label: '已发布', value: `${counts.published || 0} 条`, sub: `待审核 ${counts.pending || 0} · 已拒绝 ${counts.rejected || 0} · 已归档 ${counts.archived || 0}`, cls: 'ok' },
       { label: '启用来源', value: `${enabled} / ${sources.length}`, sub: failing.length ? `${failing.length} 个来源最近一次检查失败` : '启用来源最近一次检查均正常', cls: failing.length ? 'warn' : 'ok' },
-      { label: 'AI 翻译', value: '未配置 LLM_API_KEY 时回退原文', sub: '带「原文未翻译」标记的条目请在审核时改写中文摘要', cls: 'off' }
+      { label: 'AI 翻译', value: aiOn ? `已启用 · ${ai.translated} 条 AI 译文` : '暂无 AI 译文', sub: aiOn ? `模型 ${ai.model || '—'} · 人工改写 ${ai.manual || 0} 条 · 待补译 ${ai.fallback_pending || 0} 条` : '配置 LLM_API_KEY 后新条目自动翻译；可点上方「AI 补译」处理历史条目', cls: aiOn ? 'ok' : 'off' }
     ];
     const srcRows = sources.map((s) => `<tr>
         <td><b>${esc(s.name || s.id)}</b><br><small>${esc(s.id)} · ${esc(s.platform || '')}${s.account ? ' · ' + esc(s.account) : ''}</small></td>
