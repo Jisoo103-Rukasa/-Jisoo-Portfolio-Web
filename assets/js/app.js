@@ -1705,6 +1705,7 @@
   function bgmClose() {
     bgm.mode = 'closed';
     bgm.autoPaused = false;
+    window.clearTimeout(bgmIdleTimer);
     bgmAudio.pause();
     try { bgmAudio.currentTime = 0; } catch (err) { /* ignore */ }
     bgmSave();
@@ -1715,6 +1716,7 @@
     bgm.autoPaused = false;
     bgmSave();
     bgmPlay();
+    bgmExpand();
   }
   function bgmSetVolume(value) {
     const v = Math.max(0, Math.min(100, Number(value) || 0)) / 100;
@@ -1724,6 +1726,40 @@
     bgmSave();
     syncBgmUI();
   }
+  /* Idle behaviour: the pill shrinks into a little flower tab at the left edge after a few
+     seconds without interaction; hovering (desktop) or tapping (touch) brings it back. */
+  const BGM_IDLE_MS = 5000;
+  let bgmIdleTimer = 0;
+  let bgmHovering = false;
+
+  function bgmExpand() {
+    const ctl = $('#bgmCtl');
+    if (!ctl || ctl.classList.contains('is-closed')) return;
+    ctl.classList.remove('is-idle');
+    bgmScheduleIdle();
+  }
+  function bgmCollapse() {
+    const ctl = $('#bgmCtl');
+    if (!ctl || ctl.classList.contains('is-closed') || bgmHovering) return;
+    if (ctl.contains(document.activeElement) && document.activeElement && document.activeElement.matches(':focus-visible')) return;
+    ctl.classList.add('is-idle');
+  }
+  function bgmScheduleIdle() {
+    window.clearTimeout(bgmIdleTimer);
+    const ctl = $('#bgmCtl');
+    if (!ctl || ctl.classList.contains('is-closed')) return;
+    bgmIdleTimer = window.setTimeout(() => {
+      if (bgmHovering) return; // collapses on pointerleave instead
+      const ctlNow = $('#bgmCtl');
+      if (!ctlNow) return;
+      if (ctlNow.contains(document.activeElement) && document.activeElement && document.activeElement.matches(':focus-visible')) {
+        bgmScheduleIdle();
+        return;
+      }
+      bgmCollapse();
+    }, BGM_IDLE_MS);
+  }
+
   function syncBgmUI() {
     const ctl = $('#bgmCtl');
     if (!ctl) return;
@@ -1731,6 +1767,7 @@
     const playing = !closed && !bgmAudio.paused && !bgmAudio.ended;
     ctl.hidden = bgm.failed;
     ctl.classList.toggle('is-closed', closed);
+    if (closed) ctl.classList.remove('is-idle');
     ctl.classList.toggle('is-playing', playing);
     ctl.classList.toggle('is-paused', !playing && !closed);
     const toggle = $('#bgmToggle');
@@ -1738,6 +1775,8 @@
       toggle.setAttribute('aria-label', playing ? '暂停背景音乐' : '播放背景音乐');
       toggle.setAttribute('aria-pressed', String(playing));
     }
+    const tab = $('#bgmTab');
+    if (tab) tab.setAttribute('aria-label', closed ? '重新开启背景音乐' : '展开背景音乐控制器');
     const vol = $('#bgmVol');
     if (vol) {
       if (document.activeElement !== vol) vol.value = String(Math.round(bgm.volume * 100));
@@ -1749,16 +1788,30 @@
     if (!ctl || ctl.dataset.bound === '1') return;
     ctl.dataset.bound = '1';
     ctl.addEventListener('click', (event) => {
-      if (event.target.closest('#bgmToggle')) { bgmToggle(); return; }
+      if (event.target.closest('#bgmToggle')) { bgmToggle(); bgmScheduleIdle(); return; }
       if (event.target.closest('#bgmClose')) { bgmClose(); return; }
-      if (event.target.closest('#bgmReopen')) { bgmReopen(); }
+      if (event.target.closest('#bgmTab')) {
+        if (bgm.mode === 'closed') { bgmReopen(); return; }
+        bgmExpand();
+      }
     });
     ctl.addEventListener('input', (event) => {
-      if (event.target && event.target.id === 'bgmVol') bgmSetVolume(event.target.value);
+      if (event.target && event.target.id === 'bgmVol') { bgmSetVolume(event.target.value); bgmScheduleIdle(); }
     });
+    // Hover / focus / touch wake the pill and postpone the auto-collapse.
+    ctl.addEventListener('pointerover', () => { bgmHovering = true; bgmExpand(); });
+    ctl.addEventListener('pointerout', (event) => {
+      if (event.relatedTarget && ctl.contains(event.relatedTarget)) return;
+      bgmHovering = false;
+      bgmScheduleIdle();
+    });
+    ctl.addEventListener('pointerdown', () => { bgmExpand(); });
+    ctl.addEventListener('focusin', () => { bgmExpand(); });
+    ctl.addEventListener('focusout', () => { bgmScheduleIdle(); });
     syncBgmUI();
+    bgmScheduleIdle();
   }
-  function bgmMaybeStartOnHome() {
+  function bgmMaybeStart() {
     if (bgm.mode !== 'on' || bgm.failed) return;
     if (!bgmAudio.paused || bgm.autoPaused || bgmAlbumBusy()) return;
     bgmPlay();
@@ -1769,6 +1822,8 @@
     bgmAudio.addEventListener('play', syncBgmUI);
     bgmAudio.addEventListener('pause', syncBgmUI);
     bgmAudio.addEventListener('error', () => { bgm.failed = true; syncBgmUI(); });
+    bindBgmCtl();
+    bgmMaybeStart();
   }
 
   /* ---------------------------------------------------------
@@ -3199,8 +3254,9 @@
       setTimelineView(saved, false);
     }
     if (key === 'letters') initGuestbook();
-    // Background music mini controller lives on the home page only.
-    if (key === 'home') { bindBgmCtl(); bgmMaybeStartOnHome(); }
+    // Background music: the floating mini controller lives on every page now.
+    document.body.classList.toggle('on-gallery', key === 'gallery');
+    bgmMaybeStart();
     observeReveals();
     observeCountUps();
     updateCountdowns();

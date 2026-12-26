@@ -1958,19 +1958,22 @@ button.tl-tip-news-item:hover { background: rgba(247, 242, 234, .09); border-col
 }
 
 /* =========================================================
-   Background music mini controller (home page only)
-   pill with rotating flower disc · play/pause · volume slider · close
+   Background music mini controller (every page, bottom-left)
+   · Expanded pill: flower disc · play/pause · title · volume · close
+   · Idle (5s without interaction) or closed → shrinks into a small
+     flower tab peeking from the left edge; hover / tap expands again.
    ========================================================= */
-.bgm {
-  position: fixed; left: 18px; bottom: 18px; z-index: 1400;
+.bgm { position: fixed; left: 18px; bottom: 18px; z-index: 1400; pointer-events: none; transition: bottom .45s var(--ease); }
+.bgm[hidden] { display: none; }
+.bgm-pill {
   display: flex; align-items: center; gap: 9px; padding: 8px 10px 8px 12px; border-radius: 999px;
   background: rgba(24, 15, 16, .9); border: 1px solid rgba(233, 196, 189, .22);
   box-shadow: 0 18px 44px rgba(8, 3, 4, .38), inset 0 1px 0 rgba(255, 255, 255, .07);
-  color: var(--paper);
+  color: var(--paper); pointer-events: auto; transform-origin: left bottom;
   -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
-  transition: transform .45s var(--ease), opacity .35s ease, padding .3s ease, gap .3s ease, bottom .45s var(--ease);
+  transition: opacity .3s ease, transform .4s var(--ease), visibility .3s;
 }
-.bgm[hidden] { display: none; }
+.bgm.is-idle .bgm-pill, .bgm.is-closed .bgm-pill { opacity: 0; visibility: hidden; transform: translateX(-18px) scale(.9); pointer-events: none; }
 .bgm-disc {
   flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
   background: radial-gradient(circle at 35% 30%, #c9566a, #6b1f2b 70%); color: #ffe9f1; font-size: 13px;
@@ -2004,29 +2007,49 @@ button.tl-tip-news-item:hover { background: rgba(247, 242, 234, .09); border-col
 .bgm-close { width: 26px; height: 26px; color: rgba(247, 242, 234, .5); }
 .bgm-close svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 .bgm-close:hover { background: rgba(179, 38, 54, .28); color: #fff; }
-.bgm-reopen {
-  display: none; width: 36px; height: 36px; border-radius: 50%; place-items: center;
-  border: 1px solid rgba(233, 196, 189, .3); background: radial-gradient(circle at 35% 30%, #c9566a, #6b1f2b 70%);
-  color: #ffe9f1; font-size: 16px; box-shadow: 0 8px 20px rgba(0, 0, 0, .35); transition: transform .3s var(--ease);
-}
-.bgm-reopen:hover { transform: scale(1.08) rotate(14deg); }
-.bgm.is-closed { padding: 5px; gap: 0; }
-.bgm.is-closed > :not(.bgm-reopen) { display: none; }
-.bgm.is-closed .bgm-reopen { display: grid; }
 
-/* keep the controller clear of the album player / toast */
+/* Edge tab: shown when idle or closed — a little flower peeking out of the left edge */
+.bgm-tab {
+  position: absolute; left: -22px; bottom: 0; width: 52px; height: 52px; padding: 0; border-radius: 50%;
+  display: grid; place-items: center; border: 1px solid rgba(233, 196, 189, .32);
+  background: rgba(24, 15, 16, .92);
+  box-shadow: 0 12px 30px rgba(8, 3, 4, .42), inset 0 1px 0 rgba(255, 255, 255, .07);
+  opacity: 0; visibility: hidden; pointer-events: none; transform: translateX(-24px) scale(.85);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  transition: opacity .3s ease, transform .45s var(--ease), visibility .3s, left .3s var(--ease);
+}
+.bgm.is-idle .bgm-tab, .bgm.is-closed .bgm-tab { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
+.bgm.is-idle .bgm-tab:hover, .bgm.is-closed .bgm-tab:hover { left: -10px; }
+.bgm-tab .bgm-disc { width: 30px; height: 30px; font-size: 15px; }
+.bgm-tab-state {
+  position: absolute; right: 8px; bottom: 7px; width: 15px; height: 15px; border-radius: 50%;
+  display: none; place-items: center; background: #1b1414; border: 1px solid rgba(233, 196, 189, .45);
+  color: #fbeae2; font-family: var(--font-sans); font-size: 10px; line-height: 1;
+}
+.bgm.is-closed .bgm-tab-state { display: grid; }
+.bgm.is-closed .bgm-tab-state::before { content: '×'; font-size: 11px; }
+.bgm.is-closed .bgm-tab .bgm-disc { filter: grayscale(.45) brightness(.82); }
+.bgm.is-paused:not(.is-closed) .bgm-tab-state { display: grid; }
+.bgm.is-paused:not(.is-closed) .bgm-tab-state::before { content: '▶'; font-size: 7px; margin-left: 1px; }
+
+/* keep the controller clear of the album player, gallery pager and toast */
 body.has-player .bgm { bottom: 164px; }
+body.on-gallery .bgm { bottom: 98px; }
+body.on-gallery.has-player .bgm { bottom: 244px; }
 @media (max-width: 1080px) and (min-width: 721px) {
   body.has-player .toast { bottom: 226px; }
 }
 @media (max-width: 720px) {
-  .bgm { left: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding: 6px 8px 6px 9px; gap: 7px; }
-  .bgm-disc { width: 24px; height: 24px; font-size: 12px; }
+  .bgm { left: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .bgm-pill { padding: 6px 8px 6px 9px; gap: 7px; }
+  .bgm-pill .bgm-disc { width: 24px; height: 24px; font-size: 12px; }
   .bgm-toggle { width: 32px; height: 32px; }
   .bgm-meta small { display: none; }
   .bgm-meta b { font-size: 11.5px; }
   .bgm-vol { width: 62px; }
-  .bgm.is-closed { padding: 4px; }
+  .bgm-tab { left: -20px; width: 50px; height: 50px; }
   body.has-player .bgm { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
+  body.on-gallery .bgm { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+  body.on-gallery.has-player .bgm { bottom: calc(214px + env(safe-area-inset-bottom, 0px)); }
   body.has-player .toast { bottom: 196px; }
 }
