@@ -86,6 +86,7 @@ window.JISOO_DATA = {
     {
       id: "eyes-closed",
       title: "EYES CLOSED",
+      aka: ["ZAYN", "合作单曲", "对唱"],
       type: "合作单曲",
       date: "2025.10.10",
       year: "2025",
@@ -130,6 +131,7 @@ window.JISOO_DATA = {
     {
       id: "me",
       title: "ME",
+      aka: ["꽃", "꽃 (FLOWER)", "FLOWER"],
       type: "首张单曲专辑",
       date: "2023.03.31",
       year: "2023",
@@ -139,7 +141,7 @@ window.JISOO_DATA = {
       tagline: "一朵红色的花，让所有人记住了 JISOO 的名字。",
       desc: "JISOO 的首张个人单曲专辑，2023 年 3 月 31 日发行，收录《FLOWER》与《All Eyes On Me》两首歌。主打曲《FLOWER》以极具辨识度的旋律与“红与黑”的视觉席卷全球，也让 JISOO 拿下 2023 MAMA 最佳女艺人、最佳舞蹈表演（女 solo）等奖项。这是她个人篇章的起点。",
       tracks: [
-        { no: 1, name: "FLOWER", len: "2:53", audio: "assets/audio/flower.mp3" },
+        { no: 1, name: "FLOWER", aka: ["꽃", "꽃 (FLOWER)"], len: "2:53", audio: "assets/audio/flower.mp3" },
         { no: 2, name: "All Eyes On Me", len: "2:44", audio: "assets/audio/all-eyes-on-me.mp3" }
       ],
       video: "BV1RX4y1R7w1",
@@ -156,6 +158,7 @@ window.JISOO_DATA = {
     {
       id: "clarity",
       name: "Clarity",
+      aka: ["翻唱", "Cover", "Solo Stage"],
       album: "Solo Stage Cover",
       albumNote: "特别舞台翻唱 · 演唱会 Solo 舞台",
       len: "4:13",
@@ -167,6 +170,7 @@ window.JISOO_DATA = {
   ost: {
     id: "sun-showers",
     title: "Sun Showers",
+    aka: ["愤怒的小鸟 3", "The Angry Birds Movie 3", "主题曲"],
     type: "影视原声 · OST",
     date: "2026.11.20",
     cover: "assets/img/cover-sunshowers.webp",
@@ -181,6 +185,7 @@ window.JISOO_DATA = {
       title: "订阅男友",
       en: "Boyfriend on Demand",
       alias: "又译《月刊男友》",
+      aka: ["月刊男友", "월간남친", "Monthly Boyfriend", "Netflix"],
       platform: "Netflix",
       date: "2026.03.06",
       episodes: "10 集",
@@ -200,6 +205,7 @@ window.JISOO_DATA = {
       title: "新乌托邦",
       en: "Newtopia",
       alias: "뉴토피아",
+      aka: ["Newtopia", "流感"],
       platform: "Coupang Play",
       date: "2025.02.07",
       episodes: "8 集",
@@ -219,6 +225,7 @@ window.JISOO_DATA = {
       title: "雪滴花",
       en: "Snowdrop",
       alias: "설강화",
+      aka: ["雪降花", "Snowdrop", "Snow Drop", "殷英路", "Young-ro"],
       platform: "JTBC",
       date: "2021.12.18",
       episodes: "16 集",
@@ -238,6 +245,7 @@ window.JISOO_DATA = {
   film: {
     title: "全知读者视角",
     en: "Omniscient Reader's Viewpoint",
+    aka: ["全知读者", "Omniscient Reader", "전지적 독자 시점", "李智慧"],
     date: "2025.07.23",
     role: "李智慧",
     desc: "在末日小说成为现实的世界里，她是紧随刘众赫的高中生战斗者——脑子转得快、行动力超强，也有着不愿被提起的心魔。"

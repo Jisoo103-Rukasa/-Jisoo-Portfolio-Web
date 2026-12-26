@@ -122,3 +122,112 @@ for (const page of PAGES) {
   fs.writeFileSync(path.join(ROOT, page.file), out.replace(/\r\n/g, '\n').replace(/\n/g, '\r\n'), 'utf8');
   console.log('generated', page.file, (out.length / 1024).toFixed(1) + 'KB');
 }
+
+// ---- 生成全站搜索用的静态区块数据（获奖与荣誉、时尚与代言）
+// 直接解析母版 HTML，保持「单一数据源」，避免在搜索索引里手工维护重复条目。
+function stripHtml(html) {
+  return String(html || '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+
+function buildSearchStatic(source) {
+  const awards = [];
+  const brands = [];
+  const fashionMiles = [];
+
+  const awStart = source.indexOf('<!-- ============ 获奖与荣誉 ============ -->');
+  const faStart = source.indexOf('<!-- ============ 时尚与代言 ============ -->');
+  const gaStart = source.indexOf('<!-- ============ 画报 ============ -->');
+  const awHtml = awStart >= 0 && faStart > awStart ? source.slice(awStart, faStart) : '';
+  const faHtml = faStart >= 0 && gaStart > faStart ? source.slice(faStart, gaStart) : '';
+
+  // 勋章
+  let idx = 0;
+  for (const m of awHtml.matchAll(/<article class="award-medal[^"]*"[\s\S]*?<\/article>/g)) {
+    const b = m[0];
+    const year = (b.match(/award-medal-year[^>]*>(\d{4})</) || [])[1] || '';
+    const title = stripHtml((b.match(/<h3>([\s\S]*?)<\/h3>/) || [])[1]);
+    const desc = stripHtml((b.match(/<p>([\s\S]*?)<\/p>/) || [])[1]);
+    awards.push({ k: 'medal', year, title, sub: desc, text: `${title} ${desc} 勋章`, sel: '.award-medal', idx: idx++ });
+  }
+  // 主要获奖
+  idx = 0;
+  for (const m of awHtml.matchAll(/<article class="award-card[^"]*"[\s\S]*?<\/article>/g)) {
+    const b = m[0];
+    const year = (b.match(/award-year">(\d{4})</) || [])[1] || '';
+    const name = stripHtml((b.match(/award-name">([\s\S]*?)<\/h4>/) || [])[1]);
+    const en = stripHtml((b.match(/award-en">([\s\S]*?)<\/p>/) || [])[1]);
+    const desc = stripHtml((b.match(/award-desc">([\s\S]*?)<\/p>/) || [])[1]);
+    const org = stripHtml((b.match(/award-org">([\s\S]*?)<\/span>/) || [])[1]);
+    const work = stripHtml((b.match(/award-work">([\s\S]*?)<\/span>/) || [])[1]);
+    awards.push({
+      k: 'win', year, title: name,
+      sub: [en, org, work].filter(Boolean).join(' · '),
+      text: [name, en, desc, org, work, '获奖'].join(' '),
+      sel: '.award-card', idx: idx++
+    });
+  }
+  // 提名记录
+  const nomBlock = (awHtml.match(/<ul class="award-nom">([\s\S]*?)<\/ul>/) || [])[1] || '';
+  idx = 0;
+  for (const m of nomBlock.matchAll(/<li><b>(\d{4})<\/b><span>([\s\S]*?)<\/span><em>([\s\S]*?)<\/em><\/li>/g)) {
+    const title = stripHtml(m[2]);
+    const work = stripHtml(m[3]);
+    awards.push({ k: 'nom', year: m[1], title, sub: `提名 · ${work}`, text: `${m[1]} ${title} ${work} 提名`, sel: '.award-nom li', idx: idx++ });
+  }
+  // 音乐节目一位
+  const showBlock = (awHtml.match(/<ul class="award-show-list">([\s\S]*?)<\/ul>/) || [])[1] || '';
+  idx = 0;
+  for (const m of showBlock.matchAll(/<li><b>(\d{4})<\/b><span>([\s\S]*?)<\/span><em>([\s\S]*?)<\/em><\/li>/g)) {
+    const title = stripHtml(m[2]);
+    const cnt = stripHtml(m[3]);
+    awards.push({ k: 'show', year: m[1], title, sub: `音乐节目一位 · ${cnt}`, text: `${m[1]} ${title} ${cnt} 音乐节目 一位 冠军`, sel: '.award-show-list li', idx: idx++ });
+  }
+  // 音乐节目一位 · 统计数字
+  const statsBlock = (awHtml.match(/<div class="award-show-stats">([\s\S]*?)<\/div>\s*<ul class="award-show-list">/) || [])[1] || '';
+  idx = 0;
+  for (const m of statsBlock.matchAll(/<div class="award-stat[^"]*">([\s\S]*?)<\/div>/g)) {
+    const inner = m[1];
+    const num = stripHtml((inner.match(/<b[^>]*>([\s\S]*?)<\/b>/) || [])[1]);
+    const label = stripHtml((inner.match(/<span>([\s\S]*?)<\/span>/) || [])[1]);
+    if (!label) continue;
+    awards.push({ k: 'stat', year: '', title: label, sub: num, text: label + ' ' + num + ' 音乐节目 一位 冠军 统计', sel: '.award-show-stats .award-stat', idx: idx++ });
+  }
+  // 榜单与美貌认可
+  const listBlock = (awHtml.match(/<ul class="award-lists">([\s\S]*?)<\/ul>/) || [])[1] || '';
+  idx = 0;
+  for (const m of listBlock.matchAll(/<li><b>(\d{4})<\/b><span>([\s\S]*?)<\/span><\/li>/g)) {
+    const title = stripHtml(m[2]);
+    awards.push({ k: 'list', year: m[1], title, sub: '榜单与美貌认可', text: `${m[1]} ${title} 榜单 美貌 认可`, sel: '.award-lists li', idx: idx++ });
+  }
+
+  // 时尚品牌
+  idx = 0;
+  for (const m of faHtml.matchAll(/<article class="brand-card[^"]*"[\s\S]*?<\/article>/g)) {
+    const b = m[0];
+    const name = stripHtml((b.match(/brand-name">([\s\S]*?)<\/h3>/) || [])[1]);
+    const role = stripHtml((b.match(/brand-role">([\s\S]*?)<\/p>/) || [])[1]);
+    const note = stripHtml((b.match(/brand-note">([\s\S]*?)<\/p>/) || [])[1]);
+    const since = stripHtml((b.match(/brand-since">([\s\S]*?)<\/span>/) || [])[1]);
+    const badge = stripHtml((b.match(/brand-badge">([\s\S]*?)<\/span>/) || [])[1]);
+    brands.push({ name, role, note, since, badge, year: (since.match(/(\d{4})/) || [])[1] || '', idx: idx++ });
+  }
+  // 时尚足迹
+  const milesBlock = (faHtml.match(/<ul class="fashion-miles">([\s\S]*?)<\/ul>/) || [])[1] || '';
+  idx = 0;
+  for (const m of milesBlock.matchAll(/<li><b>(\d{4})<\/b><span>([\s\S]*?)<\/span><\/li>/g)) {
+    const text = stripHtml(m[2]);
+    fashionMiles.push({ year: m[1], text, idx: idx++ });
+  }
+
+  const data = { generatedAt: new Date().toISOString().slice(0, 10), awards, brands, fashionMiles };
+  const out = '/* 由 tools/build-pages.js 自动生成（源：src/index.html 的「获奖与荣誉」「时尚与代言」区块），请勿手动修改 */\n'
+    + 'window.JISOO_SEARCH_STATIC = ' + JSON.stringify(data, null, 1) + ';\n';
+  fs.writeFileSync(path.join(ROOT, 'assets', 'js', 'search-static.js'), out, 'utf8');
+  console.log('generated assets/js/search-static.js', `awards=${awards.length} brands=${brands.length} miles=${fashionMiles.length}`);
+}
+
+buildSearchStatic(src);

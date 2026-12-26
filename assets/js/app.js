@@ -31,7 +31,6 @@
     { key: 'awards', file: 'awards.html', label: '荣誉' },
     { key: 'fashion', file: 'fashion.html', label: '时尚' },
     { key: 'gallery', file: 'gallery.html', label: '画报' },
-    { key: 'news', file: 'news.html', label: '动态' },
     { key: 'timeline', file: 'timeline.html', label: '年表' },
     { key: 'letters', file: 'letters.html', label: '留言' }
   ];
@@ -2249,56 +2248,340 @@
   }
 
   /* ---------------------------------------------------------
-     Search
+     Site-wide search
+     · One index generated from the shared data sources (data.js, gallery-bulk.js,
+       build-generated search-static.js) — no hand-maintained duplicate entries.
+     · Matching ignores case, extra spaces, full-width forms and Chinese/English
+       punctuation; aliases, translations and Korean names are indexed.
+     · Results are grouped by category with counts, keyboard navigable, keep a
+       local history, and deep-link straight into the matching item.
      --------------------------------------------------------- */
   const search = $('#search');
   const searchInput = $('#searchInput');
   const searchResults = $('#searchResults');
+  const searchMeta = $('#searchMeta');
+  const SEARCH_HISTORY_KEY = 'jisoo_search_history_v1';
+  const SEARCH_HISTORY_MAX = 8;
+  const SEARCH_GROUP_ORDER = ['页面', '音乐', '影视', '动态', '年表', '荣誉', '时尚', '画报'];
+  const SEARCH_GROUP_LIMIT = 6;
+  const SEARCH_GROUP_LIMIT_MORE = 60;
+  const SEARCH_HOT = ['FLOWER', 'CLICK', '雪滴花', '订阅男友', 'AMORTAGE', 'Dior', '2023', 'SBS', 'Sun Showers', 'Met Gala'];
+  const SEARCH_ACTION_LABEL = { page: '跳转', music: '打开', track: '查看', ost: '打开', extra: '播放', drama: '查看', film: '查看', news: '查看', timeline: '定位', award: '定位', brand: '定位', 'fashion-mile': '定位', gallery: '看图' };
+  const SEARCH_STATE = { expanded: {}, bulkLoaded: false, bulkLoading: false };
+
+  // ---- text normalisation: case / full-width / Chinese & English punctuation / spacing
+  const PUNCT_MAP = {
+    '，': ',', '。': '.', '、': ',', '；': ';', '：': ':', '！': '!', '？': '?', '（': '(', '）': ')',
+    '【': '[', '】': ']', '「': '"', '」': '"', '『': '"', '』': '"', '“': '"', '”': '"', '‘': "'", '’': "'",
+    '《': '<', '》': '>', '〈': '<', '〉': '>', '·': ' ', '・': ' ', '—': '-', '–': '-', '～': '~', '　': ' ', '&': ' and '
+  };
+  function normText(value) {
+    let s = String(value == null ? '' : value);
+    try { s = s.normalize('NFKC'); } catch (err) { /* ignore */ }
+    s = s.toLowerCase();
+    let out = '';
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      out += PUNCT_MAP[ch] != null ? PUNCT_MAP[ch] : ch;
+    }
+    return out.replace(/\s+/g, ' ').trim();
+  }
+  // Drops spaces, punctuation and symbols so "Snow Drop" / "Snowdrop" / "snow-drop" all match.
+  function compactText(value) {
+    return normText(value).replace(/[\s\p{P}\p{S}]/gu, '');
+  }
+
+  function makeSearchEntry(raw) {
+    const title = String(raw.title || '');
+    const sub = String(raw.sub || '');
+    const aka = (Array.isArray(raw.aka) ? raw.aka : []).reduce((acc, a) => acc.concat(Array.isArray(a) ? a : [a]), []).filter(Boolean).map(String);
+    const keywords = String(raw.keywords || '');
+    const year = raw.year ? String(raw.year) : '';
+    const full = [title, sub, aka.join(' '), keywords, year].join(' ');
+    return {
+      id: raw.id, group: raw.group, kind: raw.kind || '', title, sub,
+      action: raw.action, target: raw.target || raw.value || '',
+      year, weight: raw.weight || 0,
+      nTitle: normText(title), cTitle: compactText(title),
+      nAka: aka.map(normText), cAka: aka.map(compactText),
+      nAll: normText(full), cAll: compactText(full)
+    };
+  }
+
+  function addGallerySearchEntries(items, list) {
+    list.forEach((g) => {
+      const bulk = g.cat === 'bulk';
+      const sub = String(g.sub || '');
+      const year = (sub.match(/(20\d{2})/) || [])[1] || '';
+      const source = /微博|ilovemyself/i.test(g.credit || '') ? '微博' : 'Instagram';
+      items.push(makeSearchEntry({
+        id: 'gallery:' + g.id, group: '画报', kind: bulk ? '图集' : (g.catLabel || '画报'),
+        title: g.title || (bulk ? `${source} 图集` : '画报'),
+        sub: bulk ? `${source} · ${sub.replace(/^(Instagram|微博)\s*·\s*/, '')}` : `${g.catLabel || ''} · ${sub}`,
+        aka: bulk
+          ? ['图集', source, 'gallery', '照片', '壁纸', g.catLabel || '']
+          : [g.catLabel, g.cat, g.credit, source, '画报', '照片', 'gallery'],
+        keywords: `${sub} ${g.credit || ''} ${g.catLabel || ''}`,
+        year, action: 'gallery', target: { id: g.id }, weight: bulk ? -500 : 12
+      }));
+    });
+  }
+
+  function addBulkSearchEntries() {
+    if (SEARCH_STATE.bulkLoaded) return;
+    const bulk = (window.JISOO_GALLERY_BULK || []).filter((g) => g.cat === 'bulk');
+    if (!bulk.length) return;
+    SEARCH_STATE.bulkLoaded = true;
+    addGallerySearchEntries(state.searchItems, bulk);
+  }
+
+  // The 2701 Weibo / Instagram captions live in gallery-bulk.js (645 KB). They are appended to the
+  // index only when the visitor actually searches, so other pages never pay for that download.
+  function ensureBulkSearchEntries() {
+    if (SEARCH_STATE.bulkLoaded || SEARCH_STATE.bulkLoading) return;
+    if (Array.isArray(window.JISOO_GALLERY_BULK)) { mergeBulkGallery(); addBulkSearchEntries(); return; }
+    SEARCH_STATE.bulkLoading = true;
+    loadPageScripts(['assets/js/gallery-bulk.js']).then(() => {
+      SEARCH_STATE.bulkLoading = false;
+      mergeBulkGallery();
+      addBulkSearchEntries();
+      if (search.classList.contains('is-open') && searchInput.value.trim()) renderSearch(searchInput.value);
+    }).catch(() => { SEARCH_STATE.bulkLoading = false; });
+  }
 
   function buildSearchIndex() {
-    const items = [
-      { group: '页面', title: '首页 · JISOO 作品档案', sub: '首屏与近期焦点', action: 'section', value: 'index.html' },
-      { group: '页面', title: '关于智秀', sub: '她是怎样走到今天', action: 'section', value: 'index.html#about' },
-      { group: '页面', title: '获奖与荣誉', sub: '勋章、奖杯与榜单认可', action: 'section', value: 'awards.html' },
-      { group: '页面', title: '时尚与代言', sub: 'Dior、Cartier、Tommy Hilfiger 等品牌大使', action: 'section', value: 'fashion.html' },
-      { group: '页面', title: '音乐作品', sub: '专辑、单曲与 OST', action: 'section', value: 'music.html' },
-      { group: '页面', title: '影视作品', sub: '剧集与电影', action: 'section', value: 'acting.html' },
-      { group: '页面', title: '画报与瞬间', sub: '舞台、画报、剧照、日常', action: 'section', value: 'gallery.html' },
-      { group: '页面', title: '时间线 · 大事年表', sub: '2016 — 2027 · 精简与详细', action: 'section', value: 'timeline.html' },
-      { group: '页面', title: '留言簿', sub: '写一句想对智秀说的话', action: 'section', value: 'letters.html' }
-    ];
-    DATA.music.forEach((m) => items.push({ group: '音乐作品', title: `${m.title} · ${m.type}`, sub: `${m.date} · ${m.status}`, action: 'music', value: m.id }));
-    DATA.ost && items.push({ group: '音乐作品', title: `${DATA.ost.title} · ${DATA.ost.type}`, sub: DATA.ost.date, action: 'section', value: 'music.html' });
-    DATA.dramas.forEach((d) => items.push({ group: '影视作品', title: `${d.title} · ${d.en}`, sub: `${d.date} · 饰 ${d.role}`, action: 'drama', value: d.id }));
-    DATA.news.forEach((n) => items.push({ group: '动态', title: n.title, sub: `${n.date} · ${n.cat}`, action: 'news', value: n.id }));
-    DATA.gallery.filter((g) => g.cat !== 'bulk').forEach((g) => items.push({ group: '画报与瞬间', title: g.title, sub: `${g.catLabel} · ${g.sub}`, action: 'gallery', value: g.id }));
+    const items = [];
+    const add = (raw) => items.push(makeSearchEntry(raw));
+    const staticData = window.JISOO_SEARCH_STATIC || { awards: [], brands: [], fashionMiles: [] };
+
+    // 1) all pages
+    const pageAliases = {
+      home: ['首页', '主页', 'Home', '首页栏目'], awards: ['荣誉', '获奖与荣誉', '奖项', '获奖记录', 'Awards', 'Honors'],
+      fashion: ['时尚', '时尚与代言', '代言', '品牌', 'Fashion', 'Ambassadors'], music: ['音乐', '音乐作品', '专辑', '歌曲', 'Music', 'Albums'],
+      acting: ['影视', '影视作品', '剧集', '电视剧', '电影', 'Acting', 'Dramas', 'Films'], gallery: ['画报', '画报与瞬间', '图集', '照片', 'Gallery', 'Photos'],
+      timeline: ['年表', '时间线', '大事年表', 'Timeline'], letters: ['留言', '留言簿', '留言墙', 'Letters', 'Guestbook']
+    };
+    const pageSubs = {
+      home: '首屏 · 近期焦点 · 关于智秀', awards: '勋章、获奖、提名、一位与榜单', fashion: '品牌大使与时尚足迹',
+      music: '专辑、单曲、OST 与翻唱', acting: '剧集与电影作品', gallery: '2721 张高清图集 · 舞台 / 画报 / 日常',
+      timeline: '2016 — 2027 · 精简年表与详细动态', letters: '云端共享留言墙'
+    };
+    PAGES.filter((p) => p.key !== 'news').forEach((p) => {
+      add({ id: 'page:' + p.key, group: '页面', kind: '页面', title: p.label, sub: pageSubs[p.key] || '', aka: pageAliases[p.key] || [], keywords: '页面 栏目 导航 ' + p.file, action: 'page', target: p.file, weight: 30 });
+    });
+    add({ id: 'page:about', group: '页面', kind: '页面', title: '关于智秀', sub: '首页 · 她怎样走到今天', aka: ['关于', 'About', '金智秀', 'JISOO', '介绍'], keywords: '关于 生平 简介 介绍 首页', action: 'page', target: 'index.html#about', weight: 20 });
+
+    // 2) albums + every track inside them
+    DATA.music.forEach((m) => {
+      const year = m.year || String(m.date || '').slice(0, 4);
+      const trackNames = (m.tracks || []).map((t) => t.name).join(' ');
+      add({
+        id: 'music:' + m.id, group: '音乐', kind: '专辑', title: m.title, sub: `${m.type} · ${m.date} · ${m.status}`,
+        aka: [m.aka || [], m.type, m.tags || [], year, '专辑', 'album'],
+        keywords: `${m.tagline || ''} ${m.desc || ''} ${trackNames}`,
+        year, action: 'music', target: { albumId: m.id }, weight: 25
+      });
+      (m.tracks || []).forEach((t) => {
+        const isCollab = /合作/.test(m.type || '');
+        add({
+          id: `track:${m.id}:${t.no}`, group: '音乐', kind: isCollab ? '合作歌曲' : (/先行/.test(m.type || '') ? '先行曲' : '歌曲'), title: t.name,
+          sub: `《${m.title}》· ${t.len || ''}`.replace(/ · $/, ''),
+          aka: [t.aka || [], m.title, m.aka || [], m.type, m.tags || [], t.len || ''],
+          keywords: `${m.title} ${m.type} ${m.tagline || ''} ${m.desc || ''} ${isCollab ? '合作 collab with' : ''}`,
+          year, action: 'track', target: { albumId: m.id, trackId: `${m.id}:${t.no}` }, weight: 15
+        });
+      });
+    });
+
+    // 3) OST + collaboration + covers (extraTracks)
+    if (DATA.ost) {
+      const o = DATA.ost;
+      add({ id: 'ost:' + o.id, group: '音乐', kind: 'OST', title: o.title, sub: `${o.type} · ${o.date}`, aka: [o.aka || [], 'OST', '影视原声', '原声带', '主题曲'], keywords: o.desc || '', year: String(o.date || '').slice(0, 4), action: 'ost', target: { id: o.id }, weight: 15 });
+    }
+    (DATA.extraTracks || []).forEach((t) => {
+      add({ id: 'extra:' + t.id, group: '音乐', kind: '翻唱', title: t.name, sub: `${t.album} · ${t.albumNote}`, aka: [t.aka || [], t.album, '翻唱', 'cover', 'solo'], keywords: `${t.albumNote || ''} 特别舞台`, year: '', action: 'extra', target: { trackId: `extra:${t.id}` }, weight: 10 });
+    });
+
+    // 4) dramas (zh / en / ko / other titles) + character names + film
+    DATA.dramas.forEach((d) => {
+      const year = String(d.date || '').slice(0, 4);
+      const baseAka = [d.en, d.alias, d.aka || [], d.platform, d.genre, '剧集', '电视剧', '韩剧', 'drama'].filter(Boolean);
+      add({ id: 'drama:' + d.id, group: '影视', kind: '剧集', title: d.title, sub: `${d.en} · ${d.date} · 饰 ${d.role}`, aka: baseAka, keywords: `${d.role} ${d.tagline || ''} ${d.desc || ''} ${(d.highlights || []).join(' ')} ${d.where || ''}`, year, action: 'drama', target: { id: d.id }, weight: 25 });
+      add({ id: 'role:' + d.id, group: '影视', kind: '角色', title: d.role, sub: `《${d.title}》· ${d.en}`, aka: [d.title, d.en, d.alias, d.aka || [], d.platform].filter(Boolean), keywords: `${d.title} ${d.en} 角色 饰演`, year, action: 'drama', target: { id: d.id }, weight: 5 });
+    });
+    if (DATA.film) {
+      const f = DATA.film;
+      const year = String(f.date || '').slice(0, 4);
+      add({ id: 'film', group: '影视', kind: '电影', title: f.title, sub: `${f.en} · ${f.date} · 饰 ${f.role}`, aka: [f.en, f.aka || [], f.role, '电影', '特别出演', 'film'], keywords: `${f.role} ${f.desc || ''}`, year, action: 'film', target: { sel: '.film-strip' }, weight: 20 });
+      add({ id: 'role:film', group: '影视', kind: '角色', title: f.role, sub: `电影《${f.title}》· ${f.en}`, aka: [f.title, f.en, f.aka || []], keywords: `${f.title} ${f.en} 角色 饰演`, year, action: 'film', target: { sel: '.film-strip' }, weight: 3 });
+    }
+
+    // 5) news (title + body keywords)
+    DATA.news.forEach((n) => {
+      add({ id: 'news:' + n.id, group: '动态', kind: '动态', title: n.title, sub: `${n.date} · ${n.cat}`, aka: [n.cat, n.thumbTitle, n.thumbSub, (n.links || []).map((l) => l.label)], keywords: `${n.body || ''} ${(n.links || []).map((l) => l.label).join(' ')}`, year: String(n.date || '').slice(0, 4), action: 'news', target: { id: n.id }, weight: 10 });
+    });
+
+    // 6) timeline events
+    DATA.timeline.forEach((t, index) => {
+      const cat = timelineCategory(t);
+      add({ id: 'timeline:' + index, group: '年表', kind: '年表', title: t.title, sub: `${t.year}.${t.date} · ${cat}`, aka: [t.year, t.date, cat, t.future ? '即将发生' : ''], keywords: t.text || '', year: String(t.year || ''), action: 'timeline', target: { index }, weight: 8 });
+    });
+
+    // 7) awards (parsed from the awards page markup by tools/build-pages.js)
+    const awardKinds = { medal: '勋章', win: '获奖', nom: '提名', show: '一位', list: '榜单', stat: '统计' };
+    (staticData.awards || []).forEach((a, i) => {
+      add({ id: 'award:' + a.k + ':' + i, group: '荣誉', kind: awardKinds[a.k] || '荣誉', title: a.title, sub: `${a.year} · ${a.sub}`, aka: [a.year, awardKinds[a.k], a.sub, '获奖', '荣誉', '奖项'], keywords: a.text || '', year: a.year || '', action: 'award', target: { sel: a.sel, idx: a.idx }, weight: 8 });
+    });
+
+    // 8) fashion brands + milestones
+    (staticData.brands || []).forEach((b, i) => {
+      add({ id: 'brand:' + i, group: '时尚', kind: '品牌', title: b.name, sub: `${b.role} · ${b.badge} · ${b.since}`, aka: [b.role, b.badge, b.since, '品牌', '代言', '大使', 'ambassador', 'fashion'], keywords: b.note || '', year: b.year || '', action: 'brand', target: { sel: '.brand-card', idx: b.idx }, weight: 18 });
+    });
+    (staticData.fashionMiles || []).forEach((m, i) => {
+      add({ id: 'mile:' + i, group: '时尚', kind: '时尚足迹', title: m.text, sub: `${m.year} · 时尚足迹`, aka: [m.year, '时尚足迹', '时装周', 'milestone'], keywords: m.text || '', year: m.year || '', action: 'fashion-mile', target: { sel: '.fashion-miles li', idx: m.idx }, weight: 3 });
+    });
+
+    // 9) gallery — curated entries now; the bulk captions are appended on first search
+    addGallerySearchEntries(items, DATA.gallery.filter((g) => g.cat !== 'bulk'));
     state.searchItems = items;
+    if (window.__jisooBulkMerged || Array.isArray(window.JISOO_GALLERY_BULK)) addBulkSearchEntries();
+  }
+
+  function searchEntryScore(e, qn, qCompact, tokens) {
+    let score = 0;
+    if (e.nTitle === qn || (qCompact && e.cTitle === qCompact)) score += 1000;
+    else if (e.nTitle.startsWith(qn) || (qCompact && e.cTitle.startsWith(qCompact))) score += 620;
+    else if (qn && e.nTitle.includes(qn)) score += 460;
+    else if (qCompact && e.cTitle.includes(qCompact)) score += 440;
+    if (!score) {
+      for (let i = 0; i < e.nAka.length; i++) {
+        const a = e.nAka[i];
+        const ca = e.cAka[i];
+        if (a === qn || (qCompact && ca === qCompact)) { score = 560; break; }
+        if (a.startsWith(qn) || (qCompact && ca.startsWith(qCompact))) { score = Math.max(score, 360); }
+        else if (a.includes(qn) || (qCompact && ca.includes(qCompact))) { score = Math.max(score, 300); }
+      }
+    }
+    if (!score) {
+      const inTitle = tokens.every((t) => {
+        const ct = compactText(t);
+        return e.nTitle.includes(t) || (ct && e.cTitle.includes(ct));
+      });
+      score = inTitle ? 380 : 150;
+    }
+    score += Math.max(0, 36 - Math.min(36, e.nTitle.length));
+    if (e.year) { const y = Number(e.year); if (y) score += Math.max(0, Math.min(24, (y - 2015) * 2)); }
+    score += e.weight || 0;
+    return score;
+  }
+
+  function searchEntries(query) {
+    const qn = normText(query);
+    const tokens = qn.split(' ').filter(Boolean);
+    if (!tokens.length) return [];
+    const qCompact = compactText(query);
+    const out = [];
+    const items = state.searchItems;
+    for (let i = 0; i < items.length; i++) {
+      const e = items[i];
+      let hit = false;
+      if (qCompact && e.cAll.includes(qCompact)) hit = true;
+      else if (e.nAll.includes(qn)) hit = true;
+      else if (tokens.every((t) => {
+        const ct = compactText(t);
+        return e.nAll.includes(t) || (ct && e.cAll.includes(ct));
+      })) hit = true;
+      if (hit) out.push({ e, score: searchEntryScore(e, qn, qCompact, tokens) });
+    }
+    out.sort((a, b) => b.score - a.score || String(b.e.year || '').localeCompare(String(a.e.year || '')) || a.e.nTitle.length - b.e.nTitle.length);
+    return out;
+  }
+
+  // ---- local search history
+  function searchHistory() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SEARCH_HISTORY_KEY) || '[]');
+      return Array.isArray(raw) ? raw.filter((x) => typeof x === 'string' && x.trim()).slice(0, SEARCH_HISTORY_MAX) : [];
+    } catch (err) { return []; }
+  }
+  function saveSearchHistory(term) {
+    const t = String(term || '').trim();
+    if (!t) return;
+    const list = searchHistory().filter((x) => normText(x) !== normText(t));
+    list.unshift(t);
+    try { localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(list.slice(0, SEARCH_HISTORY_MAX))); } catch (err) { /* ignore */ }
+  }
+  function clearSearchHistory() {
+    try { localStorage.removeItem(SEARCH_HISTORY_KEY); } catch (err) { /* ignore */ }
+  }
+
+  function searchChipsHTML(list, cls) {
+    return list.map((t) => `<button class="search-chip${cls ? ' ' + cls : ''}" type="button" data-search-term="${escapeHTML(t)}">${escapeHTML(t)}</button>`).join('');
+  }
+
+  function renderSearchDiscovery() {
+    const hist = searchHistory();
+    let html = '';
+    if (hist.length) {
+      html += `<section class="search-block"><div class="search-block-head"><span>最近搜索</span><button class="search-clear-history" type="button" data-search-clear-history>清除历史</button></div><div class="search-chips">${searchChipsHTML(hist, 'search-chip--history')}</div></section>`;
+    }
+    html += `<section class="search-block"><div class="search-block-head"><span>热门搜索</span><em>HOT</em></div><div class="search-chips">${searchChipsHTML(SEARCH_HOT)}</div></section>`;
+    html += '<section class="search-block search-block--tip"><div class="search-block-head"><span>可以搜什么</span></div><p>专辑与每一首歌曲、合作曲 / OST / 翻唱、剧名与角色名（中英韩与常见译名）、动态、年表事件、奖项、时尚品牌、图集标题与年份——支持中英文与韩文、忽略大小写和标点。</p></section>';
+    searchResults.innerHTML = html;
   }
 
   function renderSearch(query) {
-    const q = query.trim().toLowerCase();
-    const all = state.searchItems.filter((item) => {
-      if (!q) return ['页面', '音乐作品', '影视作品'].includes(item.group);
-      return `${item.title} ${item.sub} ${item.group}`.toLowerCase().includes(q);
-    }).slice(0, 16);
-    state.searchResults = all;
+    const raw = String(query == null ? '' : query);
+    const q = raw.trim();
     state.searchIndex = 0;
-    if (!all.length) {
-      searchResults.innerHTML = `<div class="search-empty">没有找到“${escapeHTML(query)}”相关的内容。<br>试试搜索：CLICK、blur、雪滴花、订阅男友、SBS。</div>`;
+    if (!q) {
+      state.searchResults = [];
+      if (searchMeta) searchMeta.textContent = '搜索专辑、歌曲、影视、动态、年表、荣誉、品牌与图集';
+      renderSearchDiscovery();
       return;
     }
-    let html = '';
-    let currentGroup = '';
-    all.forEach((item, index) => {
-      if (item.group !== currentGroup) {
-        currentGroup = item.group;
-        html += `<div class="search-group-label">${escapeHTML(currentGroup)}</div>`;
-      }
-      html += `<button class="search-result${index === 0 ? ' is-selected' : ''}" type="button" data-search-index="${index}">
-        <span><b>${escapeHTML(item.title)}</b><small>${escapeHTML(item.sub)}</small></span>
-        <span>${escapeHTML(item.action === 'section' ? '跳转' : item.action === 'gallery' ? '看图' : '打开')}</span>
-      </button>`;
+    ensureBulkSearchEntries();
+    const hits = searchEntries(q);
+    const total = hits.length;
+    const groups = new Map();
+    hits.forEach((h) => {
+      if (!groups.has(h.e.group)) groups.set(h.e.group, []);
+      groups.get(h.e.group).push(h);
     });
+    // Group order follows each category's best hit (so an exact match always leads), then the fixed category order.
+    const groupBest = (g) => groups.get(g)[0].score;
+    const groupNames = Array.from(groups.keys()).sort((a, b) => (groupBest(b) - groupBest(a)) || (SEARCH_GROUP_ORDER.indexOf(a) - SEARCH_GROUP_ORDER.indexOf(b)));
+    if (searchMeta) {
+      searchMeta.innerHTML = total
+        ? `找到 <b>${total}</b> 条结果 · 覆盖 ${groupNames.length} 个类别`
+        : `没有找到与「${escapeHTML(q)}」相关的内容`;
+    }
+    if (!total) {
+      searchResults.innerHTML = `<div class="search-empty"><b>换个关键词试试</b><span>可以搜索专辑、歌曲、剧名或角色名、动态、年表事件、奖项、品牌与图集，例如：</span><div class="search-chips search-chips--center">${searchChipsHTML(SEARCH_HOT.slice(0, 8))}</div></div>`;
+      return;
+    }
+    const flat = [];
+    let html = '';
+    groupNames.forEach((g) => {
+      const list = groups.get(g);
+      const expanded = !!SEARCH_STATE.expanded[g];
+      const limit = expanded ? SEARCH_GROUP_LIMIT_MORE : SEARCH_GROUP_LIMIT;
+      const shown = list.slice(0, limit);
+      html += `<div class="search-group-label"><span>${escapeHTML(g)}</span><em>${list.length}</em></div>`;
+      shown.forEach((h) => {
+        const e = h.e;
+        const idx = flat.length;
+        flat.push(e);
+        html += `<button class="search-result${idx === 0 ? ' is-selected' : ''}" type="button" data-search-index="${idx}">
+          <span class="sr-main"><b>${escapeHTML(e.title)}</b><small>${escapeHTML(e.sub)}</small></span>
+          <span class="sr-side"><em class="sr-kind">${escapeHTML(e.kind || e.group)}</em><i class="sr-go">${escapeHTML(SEARCH_ACTION_LABEL[e.action] || '打开')}</i></span>
+        </button>`;
+      });
+      if (list.length > shown.length) {
+        html += `<button class="search-more" type="button" data-search-more="${escapeHTML(g)}">显示更多 · 该类别共 ${list.length} 条</button>`;
+      }
+    });
+    state.searchResults = flat;
     searchResults.innerHTML = html;
   }
 
@@ -2306,6 +2589,7 @@
     search.classList.add('is-open');
     search.setAttribute('aria-hidden', 'false');
     searchInput.value = '';
+    SEARCH_STATE.expanded = {};
     renderSearch('');
     syncBodyLock();
     window.setTimeout(() => searchInput.focus({ preventScroll: true }), 80);
@@ -2334,22 +2618,77 @@
     if (idx >= 0) openLightbox(idx % size);
   }
 
+  function flashSearchTarget(el) {
+    if (!el) return;
+    el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    el.classList.remove('is-flash');
+    void el.offsetWidth;
+    el.classList.add('is-flash');
+    window.setTimeout(() => el.classList.remove('is-flash'), 2800);
+  }
+
+  // Deep-links: each result opens the exact album / track / drama modal / event / image / card.
+  function openSearchResult(entry) {
+    if (!entry) return;
+    saveSearchHistory(searchInput.value.trim());
+    closeSearch();
+    const t = entry.target || {};
+    const later = (fn, ms) => () => window.setTimeout(fn, ms == null ? 320 : ms);
+    switch (entry.action) {
+      case 'music':
+        navigateTo('music.html', later(() => openMusic(t.albumId), 300));
+        break;
+      case 'track':
+        navigateTo('music.html', later(() => {
+          openMusic(t.albumId);
+          window.setTimeout(() => {
+            const row = document.querySelector(`.track-row[data-track-id="${t.trackId}"]`);
+            if (row) flashSearchTarget(row);
+          }, 180);
+        }, 300));
+        break;
+      case 'ost':
+        navigateTo('music.html', later(() => flashSearchTarget(document.querySelector('#ostStrip')), 340));
+        break;
+      case 'extra':
+        navigateTo('music.html', later(() => playTrack(t.trackId), 380));
+        break;
+      case 'drama':
+        navigateTo('acting.html', later(() => openDrama(t.id), 300));
+        break;
+      case 'film':
+        navigateTo('acting.html', later(() => flashSearchTarget(document.querySelector(t.sel || '.film-strip')), 340));
+        break;
+      case 'news':
+        openNewsInTimeline(t.id);
+        break;
+      case 'timeline':
+        navigateTo('timeline.html', later(() => {
+          setTimelineView('simple', false);
+          window.setTimeout(() => flashSearchTarget(document.querySelector(`#timelineList .tl-item[data-tl-index="${t.index}"]`)), 140);
+        }, 320));
+        break;
+      case 'award':
+        navigateTo('awards.html', later(() => flashSearchTarget(document.querySelectorAll(t.sel)[t.idx]), 360));
+        break;
+      case 'brand':
+      case 'fashion-mile':
+        navigateTo('fashion.html', later(() => flashSearchTarget(document.querySelectorAll(t.sel)[t.idx]), 360));
+        break;
+      case 'gallery':
+        navigateTo('gallery.html', later(() => openGalleryById(t.id), 400));
+        break;
+      default: {
+        const [file, hash] = String(entry.target || 'index.html').split('#');
+        navigateTo(file || 'index.html', () => { if (hash) window.setTimeout(() => scrollToSection('#' + hash), 420); });
+      }
+    }
+  }
+
   function activateSearchItem(index) {
     const item = state.searchResults[index];
     if (!item) return;
-    closeSearch();
-    if (item.action === 'music') {
-      navigateTo('music.html', () => window.setTimeout(() => openMusic(item.value), 280));
-    } else if (item.action === 'drama') {
-      navigateTo('acting.html', () => window.setTimeout(() => openDrama(item.value), 280));
-    } else if (item.action === 'gallery') {
-      navigateTo('gallery.html', () => window.setTimeout(() => openGalleryById(item.value), 360));
-    } else if (item.action === 'news') {
-      openNewsInTimeline(item.value);
-    } else {
-      const [file, hash] = String(item.value).split('#');
-      navigateTo(file || 'index.html', () => { if (hash) window.setTimeout(() => scrollToSection('#' + hash), 420); });
-    }
+    openSearchResult(item);
   }
 
   /* ---------------------------------------------------------
@@ -3076,6 +3415,25 @@
       // search
       if (event.target.closest('#searchBtn')) { openSearch(); return; }
       if (event.target.closest('[data-close-search]')) { closeSearch(); return; }
+      const sTerm = event.target.closest('[data-search-term]');
+      if (sTerm) {
+        searchInput.value = sTerm.dataset.searchTerm || '';
+        SEARCH_STATE.expanded = {};
+        renderSearch(searchInput.value);
+        searchInput.focus({ preventScroll: true });
+        return;
+      }
+      if (event.target.closest('[data-search-clear-history]')) {
+        clearSearchHistory();
+        renderSearch(searchInput.value);
+        return;
+      }
+      const sMore = event.target.closest('[data-search-more]');
+      if (sMore) {
+        SEARCH_STATE.expanded[sMore.dataset.searchMore] = true;
+        renderSearch(searchInput.value);
+        return;
+      }
       const sResult = event.target.closest('.search-result');
       if (sResult) { activateSearchItem(Number(sResult.dataset.searchIndex)); return; }
 
@@ -3096,7 +3454,10 @@
     });
 
     // Search input
-    searchInput.addEventListener('input', () => renderSearch(searchInput.value));
+    searchInput.addEventListener('input', () => {
+      SEARCH_STATE.expanded = {};
+      renderSearch(searchInput.value);
+    });
     searchInput.addEventListener('keydown', (event) => {
       if (event.key === 'ArrowDown') { event.preventDefault(); moveSearchSelection(1); }
       else if (event.key === 'ArrowUp') { event.preventDefault(); moveSearchSelection(-1); }
