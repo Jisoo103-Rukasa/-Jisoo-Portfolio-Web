@@ -845,9 +845,13 @@ section[id], main[id] { scroll-margin-top: 74px; }
 .modal-backdrop { position: absolute; inset: 0; background: rgba(10, 7, 7, .82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .modal-panel { position: relative; width: min(940px, 100%); max-height: 88vh; overflow: auto; background: var(--paper-3); color: var(--ink); border-radius: 26px; box-shadow: 0 44px 110px rgba(0, 0, 0, .55); transform: translateY(22px) scale(.975); transition: transform .45s var(--ease); overscroll-behavior: contain; }
 .modal.is-open .modal-panel { transform: none; }
-.modal-close { position: absolute; top: 14px; right: 14px; z-index: 5; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: rgba(251, 248, 243, .9); color: var(--ink); display: grid; place-items: center; backdrop-filter: blur(8px); transition: background .3s, transform .3s; }
+.modal-close-bar { position: sticky; top: 0; z-index: 6; display: flex; justify-content: flex-end; height: 0; pointer-events: none; }
+.modal-close { position: static; pointer-events: auto; width: 38px; height: 38px; margin: 14px 14px 0 0; border-radius: 50%; border: 1px solid var(--line); background: rgba(251, 248, 243, .92); color: var(--ink); display: grid; place-items: center; box-shadow: 0 8px 22px rgba(40, 20, 20, .16); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background .3s, transform .3s; }
 .modal-close:hover { background: #fff; transform: rotate(90deg); }
 .modal-close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+@media (max-width: 720px) {
+  .modal-close { width: 42px; height: 42px; margin: 12px 12px 0 0; }
+}
 .modal-content { padding: clamp(24px, 4vw, 44px); }
 .modal-hero { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: clamp(22px, 3.5vw, 38px); align-items: start; }
 .modal-cover { position: relative; aspect-ratio: 1 / 1; border-radius: 18px; overflow: hidden; box-shadow: 0 22px 46px rgba(50, 25, 20, .2); background: #2a1015; }
@@ -1946,3 +1950,9 @@ button.tl-tip-news-item:hover { background: rgba(247, 242, 234, .09); border-col
 
 /* Rapid clicks on the hero title / birthday stamp (easter egg taps) must not select text */
 .hero-title, .hero-stamp { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* Toast must stay clear of the lightbox counter / nav buttons when the lightbox is open */
+#lightbox.is-open ~ #toast { bottom: 92px; }
+@media (max-width: 720px) {
+  #lightbox.is-open ~ #toast { bottom: 90px; }
+}

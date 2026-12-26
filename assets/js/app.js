@@ -66,13 +66,17 @@
      Toast
      --------------------------------------------------------- */
   let toastTimer = null;
-  function toast(message) {
+  function toast(message, duration) {
     const el = $('#toast');
     if (!el) return;
+    const ms = Number(duration) > 0 ? Number(duration) : 2800;
     el.textContent = message;
+    // Replay the entrance each time so repeated messages (e.g. tapping "next" before the image is ready) visibly pulse.
+    el.classList.remove('is-show');
+    void el.offsetWidth;
     el.classList.add('is-show');
     window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => el.classList.remove('is-show'), 2800);
+    toastTimer = window.setTimeout(() => el.classList.remove('is-show'), ms);
   }
 
   /* ---------------------------------------------------------
@@ -453,12 +457,54 @@
   }
 
   let lbSwapTimer = null;
+  // Keeps decoded neighbours referenced so opening / stepping through the lightbox never re-downloads them.
+  const lbPreloads = new Map();
+  function lbPreload(src) {
+    if (!src) return null;
+    let img = lbPreloads.get(src);
+    if (!img) {
+      img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+      lbPreloads.set(src, img);
+      if (lbPreloads.size > 30) {
+        const oldest = lbPreloads.keys().next().value;
+        if (oldest !== src) lbPreloads.delete(oldest);
+      }
+    }
+    return img;
+  }
   function preloadLightboxNeighbors() {
     const len = state.lightboxList.length;
     if (len < 2) return;
     [1, -1, 2, -2].forEach((offset) => {
       const item = state.lightboxList[(state.lightboxIndex + offset + len) % len];
-      if (item) { const pre = new Image(); pre.src = item.img; }
+      if (item) lbPreload(item.img);
+    });
+  }
+  // Resolves true only when the target image is actually decoded; resolves false after a short
+  // grace period so a slow / not-yet-loaded neighbour never causes a blank or repeated slide.
+  function lbImageReady(item) {
+    return new Promise((resolve) => {
+      const src = item.img;
+      let pre = lbPreloads.get(src);
+      if (pre && pre.complete && !(pre.naturalWidth > 0)) lbPreloads.delete(src); // earlier attempt failed → retry
+      if (!pre || (pre.complete && !(pre.naturalWidth > 0))) pre = lbPreload(src);
+      let settled = false;
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        pre.removeEventListener('load', onLoad);
+        pre.removeEventListener('error', onError);
+        resolve(ok);
+      };
+      const onLoad = () => finish(pre.naturalWidth > 0);
+      const onError = () => finish(false);
+      const timer = window.setTimeout(() => finish(false), 180);
+      pre.addEventListener('load', onLoad);
+      pre.addEventListener('error', onError);
+      if (pre.complete && pre.naturalWidth > 0) finish(true);
     });
   }
   function openLightbox(index) {
@@ -470,6 +516,7 @@
     state.lightboxIndex = at >= 0 ? at : 0;
     const fig = $('.lb-figure');
     if (fig) fig.classList.remove('is-in-next', 'is-in-prev', 'is-out-next', 'is-out-prev');
+    lbStepToken += 1;
     renderLightbox();
     preloadLightboxNeighbors();
     $('#lightbox').classList.add('is-open');
@@ -478,18 +525,22 @@
   }
   function closeLightbox() {
     window.clearTimeout(lbSwapTimer);
+    lbStepToken += 1;
     $('#lightbox').classList.remove('is-open');
     $('#lightbox').setAttribute('aria-hidden', 'true');
     syncBodyLock();
   }
-  function stepLightbox(delta) {
-    if (!state.lightboxList.length) return;
-    state.lightboxIndex = (state.lightboxIndex + delta + state.lightboxList.length) % state.lightboxList.length;
+  function goLightbox(nextIndex, delta) {
     const fig = $('.lb-figure');
-    if (!fig || reduceMotion) { renderLightbox(); preloadLightboxNeighbors(); return; }
-    const item = state.lightboxList[state.lightboxIndex];
     const dir = delta > 0 ? 'next' : 'prev';
+    if (!fig || reduceMotion) {
+      state.lightboxIndex = nextIndex;
+      renderLightbox();
+      preloadLightboxNeighbors();
+      return;
+    }
     window.clearTimeout(lbSwapTimer);
+    state.lightboxIndex = nextIndex;
     fig.classList.remove('is-in-next', 'is-in-prev', `is-out-${dir}`);
     void fig.offsetWidth;
     fig.classList.add(`is-out-${dir}`);
@@ -505,22 +556,25 @@
       fig.classList.add(`is-in-${dir}`);
       lbSwapTimer = window.setTimeout(() => fig.classList.remove(`is-in-${dir}`), 480);
     };
-    const pre = new Image();
-    let imgReady = false;
-    pre.onload = () => { imgReady = true; };
-    pre.onerror = () => { imgReady = true; };
-    pre.src = item.img;
-    if (pre.complete) imgReady = true;
-    // Let the outgoing slide play for at least ~150ms, then swap as soon as
-    // the next image is ready (capped at ~360ms so slow files never feel stuck).
-    const t0 = performance.now();
-    const tick = () => {
-      if (swapped) return;
-      const elapsed = performance.now() - t0;
-      if ((imgReady && elapsed >= 150) || elapsed >= 360) { swap(); return; }
-      lbSwapTimer = window.setTimeout(tick, 30);
-    };
-    lbSwapTimer = window.setTimeout(tick, 30);
+    // The outgoing slide plays for ~150ms, then the already-decoded image slides in.
+    lbSwapTimer = window.setTimeout(swap, 150);
+  }
+  let lbStepToken = 0;
+  function stepLightbox(delta) {
+    const list = state.lightboxList;
+    if (!list.length) return;
+    const len = list.length;
+    const nextIndex = (state.lightboxIndex + delta + len) % len;
+    const item = list[nextIndex];
+    if (!item) return;
+    const token = ++lbStepToken;
+    // If the next image is not ready yet: keep the current image, play no transition,
+    // and show a short "please wait" toast (again on every extra tap).
+    lbImageReady(item).then((ok) => {
+      if (token !== lbStepToken || !isOpen('#lightbox')) return;
+      if (!ok) { toast('请等待图片加载', 2000); return; }
+      goLightbox(nextIndex, delta);
+    });
   }
 
   /* ---------------------------------------------------------
@@ -686,6 +740,10 @@
       .filter(Boolean);
     const cat = timelineCategory(item);
     const dateLabel = String(item.date).split('.').join(' · ');
+    // Touch devices tap nodes instead of hovering: point them at other years rather than at a mouse.
+    const footText = window.matchMedia('(hover: none), (pointer: coarse)').matches
+      ? '点击其他年份的节点，看看都发生了什么。'
+      : (related.length ? '点击图文卡片，跳到「详细」年表并定位这条动态。' : '把鼠标移到其它年份的节点，看看那一天还发生了什么。');
     return `
       <div class="tl-tip-head">
         <span class="tl-tip-year">${escapeHTML(item.year)}</span>
@@ -698,7 +756,7 @@
         <div class="tl-tip-label">同期图文档案 · ${related.length} 条</div>
         ${related.map((n) => `<button class="tl-tip-news-item" type="button" data-tip-news="${escapeHTML(n.id)}"><b>${escapeHTML(n.title)}</b><p>${escapeHTML(n.body)}</p><span>${escapeHTML(n.date)} · ${escapeHTML(n.cat)} · 查看完整档案</span></button>`).join('')}
       </div>` : `<div class="tl-tip-empty">这条记录暂无扩展图文档案；切到「详细」模式，可以浏览 ${DATA.news.length} 条带图动态与来源链接。</div>`}
-      <div class="tl-tip-foot">${related.length ? '点击图文卡片，跳到「详细」年表并定位这条动态。' : '把鼠标移到其它年份的节点，看看那一天还发生了什么。'}</div>
+      <div class="tl-tip-foot">${footText}</div>
     `;
   }
 
@@ -1065,7 +1123,8 @@
   const viz = {
     ctx: null, analyser: null, source: null, data: null,
     raf: 0, running: false, disabled: false,
-    levels: [], peaks: [], bars: 0, w: 0, h: 0, dpr: 1
+    levels: [], peaks: [], bars: 0, w: 0, h: 0, dpr: 1,
+    silent: 0, fallback: false, resumeAt: 0
   };
 
   function ensureAudioGraph() {
@@ -1083,11 +1142,10 @@
       viz.source.connect(viz.analyser);
       viz.analyser.connect(viz.ctx.destination);
       viz.data = new Uint8Array(viz.analyser.frequencyBinCount);
-      if (playerEl) playerEl.classList.remove('is-viz-off');
     } catch (err) {
-      // Very old browser or blocked audio graph: keep the player working, drop the visual.
+      // Very old browser or blocked audio graph: the player keeps working and the strip
+      // falls back to a synthetic rhythm (see drawViz), so it never looks frozen.
       viz.ctx = null; viz.analyser = null; viz.source = null; viz.disabled = true;
-      if (playerEl) playerEl.classList.add('is-viz-off');
       return false;
     }
     return true;
@@ -1140,10 +1198,29 @@
     c2d.setTransform(dpr, 0, 0, dpr, 0, 0);
     c2d.clearRect(0, 0, w, h);
 
-    const playing = !audio.paused && !audio.ended && playerState.ready && !!viz.analyser;
-    if (playing) viz.analyser.getByteFrequencyData(viz.data);
-    const bins = viz.data ? viz.data.length : 0;
     const t = now || performance.now();
+    const playing = !audio.paused && !audio.ended && playerState.ready;
+    let energy = 0;
+    if (playing && viz.analyser) {
+      viz.analyser.getByteFrequencyData(viz.data);
+      const scan = Math.min(40, viz.data.length);
+      for (let b = 0; b < scan; b++) energy += viz.data[b];
+      // Mobile browsers sometimes leave the AudioContext suspended (after backgrounding, a call, …):
+      // nudge it back to life, throttled — harmless when it is already running.
+      if (viz.ctx && viz.ctx.state === 'suspended' && t - viz.resumeAt > 1200) {
+        viz.resumeAt = t;
+        const p = viz.ctx.resume();
+        if (p && p.catch) p.catch(() => {});
+      }
+    }
+    if (playing) {
+      // No usable analyser data (suspended context, unsupported Web Audio, …)?
+      // After ~10 silent frames switch to a soft synthetic rhythm so the strip still dances.
+      if (viz.analyser && energy > 24) { viz.silent = 0; viz.fallback = false; }
+      else { viz.silent += 1; if (viz.silent > 10) viz.fallback = true; }
+    } else { viz.silent = 0; viz.fallback = false; }
+    const useReal = playing && !!viz.analyser && !viz.fallback && !!viz.data;
+    const bins = viz.data ? viz.data.length : 0;
     const half = w / 2;
     const pad = 4;
     const step = (half - pad) / bars;
@@ -1159,13 +1236,24 @@
 
     const isShown = !!(playerEl && playerEl.classList.contains('is-show'));
     for (let i = 0; i < bars; i++) {
+      const ratio = i / Math.max(1, bars - 1);
       let target;
-      if (playing && bins) {
-        const ratio = i / Math.max(1, bars - 1);
+      if (useReal) {
         // Low frequencies sit at the centre, highs fan out toward the edges.
         const bin = Math.min(bins - 1, Math.floor(Math.pow(ratio, 1.6) * (bins - 1) * 0.86));
         const raw = viz.data[bin] / 255;
         target = Math.pow(raw, 1.15) * (0.94 - ratio * 0.3);
+      } else if (playing) {
+        // Synthetic rhythm synced to playback time: a beat roughly every 0.54s
+        // with bass / mid / shimmer layers, so phones without analyser data still see motion.
+        const time = (audio.currentTime || 0) + t * 0.0006;
+        const beat = ((time * 1.85) % 1 + 1) % 1;
+        const kick = Math.exp(-beat * 7.5) * 0.72 + Math.exp(-((beat + 0.5) % 1) * 10) * 0.3;
+        const bass = 0.3 + 0.24 * Math.sin(time * 4.7 + i * 0.42);
+        const mid = 0.2 * Math.sin(time * 9.1 + i * 0.85 + 1.3);
+        const shimmer = 0.14 * Math.abs(Math.sin(time * 16 + i * 1.6));
+        const shape = 1 - ratio * 0.62;
+        target = Math.max(0.07, Math.min(0.95, (kick * shape + bass * (1 - ratio * 0.35) + mid * (1 - ratio * 0.5) + shimmer * ratio) * (0.95 - ratio * 0.22)));
       } else {
         // Idle: slow breathing wave while the player is open, flat when closed.
         target = isShown ? 0.07 * (0.55 + 0.45 * Math.sin(t * 0.0016 + i * 0.55)) : 0;
@@ -1200,9 +1288,10 @@
   }
 
   function startViz() {
-    if (!vizCanvas || viz.disabled) return;
+    if (!vizCanvas) return;
     sizeViz();
-    if (reduceMotion) { drawViz(performance.now()); return; }
+    // The spectrum is a small, user-initiated element inside the player, so it keeps
+    // animating even when the system asks for reduced motion (it is the feedback that music is playing).
     if (viz.running) return;
     viz.running = true;
     viz.raf = window.requestAnimationFrame(vizLoop);
@@ -1457,12 +1546,17 @@
     window.addEventListener('resize', () => {
       window.clearTimeout(vizResizeTimer);
       vizResizeTimer = window.setTimeout(() => {
-        if (!playerEl || !playerEl.classList.contains('is-show') || viz.disabled) return;
+        if (!playerEl || !playerEl.classList.contains('is-show')) return;
         sizeViz();
-        if (reduceMotion) drawViz(performance.now());
       }, 150);
     }, { passive: true });
-    if (playerEl) playerEl.classList.remove('is-viz-off');
+
+    // Mobile browsers may suspend the AudioContext when the tab is hidden or after a call:
+    // try to wake it whenever the visitor touches the page or returns to it.
+    const wakeAudioGraph = () => { if (playerState.ready && !audio.paused) resumeAudioGraph(); };
+    document.addEventListener('pointerdown', wakeAudioGraph, { passive: true });
+    document.addEventListener('touchstart', wakeAudioGraph, { passive: true });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeAudioGraph(); });
     audio.addEventListener('ended', () => {
       if (playerState.queue.length <= 1) { syncPlayerUI(); return; }
       stepTrack(1);
