@@ -2609,13 +2609,13 @@
     addGallerySearchEntries(state.searchItems, bulk);
   }
 
-  // The 2716 Weibo / Instagram captions live in gallery-bulk.js (635 KB). They are appended to the
+  // The 2734 Weibo / Instagram captions live in gallery-bulk.js (635 KB). They are appended to the
   // index only when the visitor actually searches, so other pages never pay for that download.
   function ensureBulkSearchEntries() {
     if (SEARCH_STATE.bulkLoaded || SEARCH_STATE.bulkLoading) return;
     if (Array.isArray(window.JISOO_GALLERY_BULK)) { mergeBulkGallery(); addBulkSearchEntries(); return; }
     SEARCH_STATE.bulkLoading = true;
-    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z31']).then(() => {
+    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z33']).then(() => {
       SEARCH_STATE.bulkLoading = false;
       mergeBulkGallery();
       addBulkSearchEntries();
@@ -2638,7 +2638,7 @@
     };
     const pageSubs = {
       home: '首屏 · 近期焦点 · 关于智秀', news: '自动采集 · 人工审核 · 官方与媒体来源', awards: '勋章、获奖、提名、一位与榜单', fashion: '品牌大使与时尚足迹',
-      music: '专辑、单曲、OST 与翻唱', acting: '剧集与电影作品', gallery: '2736 张高清图集 · 舞台 / 画报 / 日常',
+      music: '专辑、单曲、OST 与翻唱', acting: '剧集与电影作品', gallery: '2754 张高清图集 · 舞台 / 画报 / 日常',
       timeline: '2016 — 2027 · 精简年表与详细动态', letters: '云端共享留言墙'
     };
     PAGES.forEach((p) => {
