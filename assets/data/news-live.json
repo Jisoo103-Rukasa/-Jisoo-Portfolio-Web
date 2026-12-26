@@ -1,7 +1,7 @@
 {
  "version": "1.2",
- "generatedAt": "2026-12-26T10:45:13.279Z",
- "lastCheckedAt": "2026-12-26T10:45:15.586Z",
+ "generatedAt": "2026-12-26T11:14:47.183Z",
+ "lastCheckedAt": "2026-12-26T11:14:47.436Z",
  "lastContentAt": "2026-12-25T21:56:01.000Z",
  "mode": "static-feed",
  "autoPublishOfficial": false,
@@ -16,8 +16,8 @@
    "autoPublish": false,
    "intervalMinutes": 15,
    "disabledReason": null,
-   "lastCheckedAt": "2026-12-26T10:45:13.632Z",
-   "lastSuccessAt": "2026-12-26T10:45:13.632Z",
+   "lastCheckedAt": "2026-12-26T11:14:47.436Z",
+   "lastSuccessAt": "2026-12-26T11:14:47.436Z",
    "lastFailureAt": "2026-12-26T07:10:47.089Z",
    "failureCount": 0,
    "lastContentAt": "2026-12-21T04:00:01.000Z",
@@ -1547,6 +1547,17 @@
   }
  ],
  "logs": [
+  {
+   "source_id": "yt_jisoo",
+   "trigger": "github_actions",
+   "started_at": "2026-12-26T11:14:47.183Z",
+   "status": "success",
+   "items_found": 10,
+   "items_new": 0,
+   "items_merged": 0,
+   "finished_at": "2026-12-26T11:14:47.436Z",
+   "duration_ms": 253
+  },
   {
    "source_id": "google_news_ko",
    "trigger": "github_actions",
