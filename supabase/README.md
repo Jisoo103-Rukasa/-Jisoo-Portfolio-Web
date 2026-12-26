@@ -93,7 +93,7 @@ supabase functions deploy collect-news --project-ref gvjfefmgdxfmfcgjarcf
 | 名称 | 必填 | 说明 |
 | --- | --- | --- |
 | `NEWS_CRON_SECRET` | 是 | 随机长字符串（如 `openssl rand -hex 32`），定时任务与手动 curl 用；**不要**写进前端或提交到仓库 |
-| `AUTO_PUBLISH_OFFICIAL` | 否 | **第一版保持不设置 / `false`**。设为 `true` 后仅 `auto_publish = true` 的官方账号（JISOO YouTube、BLISSOO 官网）会跳过审核直接发布 |
+| `AUTO_PUBLISH_OFFICIAL` | 否 | **第一版保持不设置 / `false`**。只有把它设为 `true` **并且**把对应来源的 `auto_publish` 改为 `true`，该来源的新内容才会跳过审核直接发布；第一版两处都是关闭的 |
 | `LLM_API_KEY` | 否 | OpenAI 兼容接口密钥；用于把外文标题与摘要翻译成中文 |
 | `LLM_BASE_URL` | 否 | 默认 `https://api.openai.com/v1`，可换 DeepSeek / 通义 / 硅基流动等兼容端点 |
 | `LLM_MODEL` | 否 | 默认 `gpt-4o-mini` |

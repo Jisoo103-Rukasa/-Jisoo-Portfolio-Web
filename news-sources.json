@@ -12,7 +12,7 @@
       "adapter": "youtube_rss",
       "config": { "channelId": "UCRE-097LGtx_Zo7LrHvkycA", "handle": "@sooyaaa__" },
       "enabled": true,
-      "autoPublish": true,
+      "autoPublish": false,
       "intervalMinutes": 15,
       "categoryHint": "音乐",
       "filter": null
@@ -40,7 +40,7 @@
       "adapter": "blissoo_site",
       "config": { "url": "https://blissoo.com/", "lang": "ko" },
       "enabled": true,
-      "autoPublish": true,
+      "autoPublish": false,
       "intervalMinutes": 30,
       "categoryHint": "官方公告",
       "filter": null
@@ -66,7 +66,7 @@
       "account": "news.google.com",
       "sourceType": "media",
       "adapter": "google_news_rss",
-      "config": { "query": "JISOO OR \"Kim Jisoo\" when:2d", "hl": "en-US", "gl": "US", "ceid": "US:en" },
+      "config": { "query": "JISOO OR \"Kim Jisoo\" when:2d", "hl": "en-US", "gl": "US", "ceid": "US:en", "filter": "JISOO|Jisoo|Kim Jisoo|BLACKPINK" },
       "enabled": true,
       "autoPublish": false,
       "intervalMinutes": 45,
@@ -80,12 +80,18 @@
       "account": "news.google.com",
       "sourceType": "media",
       "adapter": "google_news_rss",
-      "config": { "query": "지수 OR 김지수 when:2d", "hl": "ko", "gl": "KR", "ceid": "KR:ko" },
+      "config": {
+        "query": "\"블랙핑크 지수\" OR \"JISOO\" when:2d",
+        "hl": "ko",
+        "gl": "KR",
+        "ceid": "KR:ko",
+        "filter": "^(?!.*(?:\\[[^\\]]*포토[^\\]]*\\]|\\[사진\\]|\\[움짤\\]|포토엔)).*(?:JISOO|블랙핑크|BLACKPINK|BLISSOO)"
+      },
       "enabled": true,
       "autoPublish": false,
       "intervalMinutes": 45,
       "categoryHint": "公开行程",
-      "filter": "지수|JISOO|블랙핑크"
+      "filter": "JISOO|블랙핑크|BLACKPINK|BLISSOO"
     },
     {
       "id": "x_blissoo",

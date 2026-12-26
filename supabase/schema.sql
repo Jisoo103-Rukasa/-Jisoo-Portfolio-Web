@@ -201,6 +201,13 @@ revoke all on public.news, public.news_references, public.news_sources, public.f
 
 grant select on public.news, public.news_references to anon, authenticated;
 
+-- 采集程序（Edge Function）使用 service_role 密钥写入：service_role 绕过 RLS，但仍需要表 / 序列 / 函数权限
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.news, public.news_sources, public.news_references,
+  public.fetch_logs, public.news_reviews, public.schedule_events, public.news_admins to service_role;
+grant usage, select on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+
 -- 访客：只读已发布内容
 drop policy if exists "news public read published" on public.news;
 create policy "news public read published" on public.news
@@ -397,18 +404,19 @@ grant execute on function public.news_admin_update(uuid, text, text, text, text[
 -- 12) 初始信息源（与仓库根目录 news-sources.json 保持一致；可重复执行）
 -- ---------------------------------------------------------------------------
 insert into public.news_sources (id, name, platform, account, source_type, adapter, config, enabled, auto_publish, interval_minutes, disabled_reason) values
-  ('yt_jisoo', 'JISOO 官方 YouTube', 'youtube', '@sooyaaa__', 'official', 'youtube_rss', '{"channelId":"UCRE-097LGtx_Zo7LrHvkycA","handle":"@sooyaaa__"}', true, true, 15, null),
+  ('yt_jisoo', 'JISOO 官方 YouTube', 'youtube', '@sooyaaa__', 'official', 'youtube_rss', '{"channelId":"UCRE-097LGtx_Zo7LrHvkycA","handle":"@sooyaaa__"}', true, false, 15, null),
   ('yt_blackpink', 'BLACKPINK 官方 YouTube', 'youtube', '@BLACKPINK', 'official', 'youtube_rss', '{"channelId":"UCOmHUn--16B90oW2L6FRR3A","handle":"@BLACKPINK","filter":"JISOO|지수|Jisoo"}', true, false, 30, null),
-  ('blissoo_site', 'BLISSOO 官方网站', 'website', 'blissoo.com', 'official', 'blissoo_site', '{"url":"https://blissoo.com/","lang":"ko"}', true, true, 30, null),
+  ('blissoo_site', 'BLISSOO 官方网站', 'website', 'blissoo.com', 'official', 'blissoo_site', '{"url":"https://blissoo.com/","lang":"ko"}', true, false, 30, null),
   ('wikipedia_en', 'Wikipedia · Jisoo (EN)', 'wikipedia', 'en.wikipedia.org/wiki/Jisoo', 'reference', 'wikipedia_revision', '{"lang":"en","title":"Jisoo"}', true, false, 1440, null),
   ('google_news_en', 'Google News · JISOO (EN)', 'news_rss', 'news.google.com', 'media', 'google_news_rss', '{"query":"JISOO OR \"Kim Jisoo\" when:2d","hl":"en-US","gl":"US","ceid":"US:en","filter":"JISOO|Jisoo|Kim Jisoo|BLACKPINK"}', true, false, 45, null),
-  ('google_news_ko', 'Google News · 지수 (KO)', 'news_rss', 'news.google.com', 'media', 'google_news_rss', '{"query":"지수 OR 김지수 when:2d","hl":"ko","gl":"KR","ceid":"KR:ko","filter":"지수|JISOO|블랙핑크"}', true, false, 45, null),
+  ('google_news_ko', 'Google News · 지수 (KO)', 'news_rss', 'news.google.com', 'media', 'google_news_rss', '{"query":"\"블랙핑크 지수\" OR \"JISOO\" when:2d","hl":"ko","gl":"KR","ceid":"KR:ko","filter":"^(?!.*(?:\\[[^\\]]*포토[^\\]]*\\]|\\[사진\\]|\\[움짤\\]|포토엔)).*(?:JISOO|블랙핑크|BLACKPINK|BLISSOO)"}', true, false, 45, null),
   ('x_blissoo', 'X · @officialBLISSOO', 'x', '@officialBLISSOO', 'official', 'x_api', '{}', false, false, 15, '需要 X API v2 Bearer Token，未配置密钥前保持禁用'),
   ('ig_sooyaaa', 'Instagram · @sooyaaa__', 'instagram', '@sooyaaa__', 'social', 'instagram_graph', '{}', false, false, 30, '需要 Instagram Graph API / Business Discovery 权限与长期令牌，未配置前保持禁用'),
   ('naver_news', 'Naver News Search · 지수', 'naver', 'search.naver.com', 'media', 'naver_search', '{"query":"지수"}', false, false, 30, '需要 Naver 开放平台 Search API Client ID / Secret，未配置前保持禁用')
 on conflict (id) do update set
   name = excluded.name, platform = excluded.platform, account = excluded.account,
   source_type = excluded.source_type, adapter = excluded.adapter,
+  config = excluded.config,
   disabled_reason = excluded.disabled_reason;
 
 -- ---------------------------------------------------------------------------

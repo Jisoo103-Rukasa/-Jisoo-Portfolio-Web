@@ -102,13 +102,14 @@ function clip(s: string, n: number) {
 }
 function classify(item: { title: string; text: string; hint?: string; platform: string }) {
   const t = `${item.title} ${item.text}`;
-  if (/tour|concert|fan ?meeting|meet ?& ?greet|meet and greet|见面会|演唱会|巡演|event|活动|生日|party|见面/i.test(t) && !/music show|mv|album|single|behind/i.test(t)) return '公开行程';
-  if (/stage|performance|music show|fancam|무대|직캠|特别舞台/i.test(t) && !/album|single|comeback|预售/i.test(t)) return '舞台';
-  if (/album|single|mv|music|song|track|ost|release|comeback|专辑|单曲|新歌|发行|预售|billboard|chart|음원|컴백|앨범/i.test(t)) return '音乐';
-  if (/drama|film|movie|series|netflix|acting|actor|剧|电影|开播|上映|收视|演技|드라마|영화/i.test(t)) return '影视';
-  if (/dior|cartier|vogue|elle|bazaar|w korea|magazine|cover|brand|ambassador|fashion|dress|gown|outfit|styling|met gala|时装|杂志|封面|代言|品牌|画报|红毯|red carpet|campaign/i.test(t)) return '时尚';
-  if (/award|prize|win|honor|奖|颁奖|荣誉|대상|수상/i.test(t)) return '荣誉';
-  if (/variety|show|mc|host|综艺|主持|예능/i.test(t)) return '舞台';
+  // 英文关键词统一加词边界，避免 "host" 里的 "ost"、"window" 里的 "win" 这类误判
+  if (/\b(tour|concert|fan ?meeting|meet ?& ?greet|meet and greet|event|party|birthday)\b|见面会|演唱会|巡演|活动|生日|见面/i.test(t) && !/music show|\bmv\b|album|single|behind/i.test(t)) return '公开行程';
+  if (/\b(stage|performance|performs?|fancam|music show|red carpet|mc|host|hosting)\b|무대|직캠|特别舞台|舞台|红毯|主持/i.test(t) && !/\b(album|single|comeback)\b|预售/i.test(t)) return '舞台';
+  if (/\b(variety|entertainment show)\b|综艺|예능/i.test(t)) return '综艺';
+  if (/\b(album|single|mv|music|song|track|ost|release|comeback|billboard|chart|teaser|debut)\b|专辑|单曲|新歌|发行|预售|음원|컴백|앨범/i.test(t)) return '音乐';
+  if (/\b(drama|film|movie|series|netflix|acting|actor|actress)\b|剧|电影|开播|上映|收视|演技|드라마|영화/i.test(t)) return '影视';
+  if (/\b(dior|cartier|vogue|elle|bazaar|w korea|magazine|cover|brand|ambassador|fashion|dress|gown|outfit|styling|met gala|campaign|jewelry)\b|时装|杂志|封面|代言|品牌|画报|礼服|造型|드레스|패션|화보|주얼리|스타일링/i.test(t)) return '时尚';
+  if (/\b(award|prize|wins?|winning|honor)\b|奖|颁奖|荣誉|대상|수상/i.test(t)) return '荣誉';
   if (item.platform === 'instagram' || item.platform === 'x') return '社交媒体';
   if (item.hint && CATEGORIES.includes(item.hint)) return item.hint;
   return '公开行程';
@@ -126,7 +127,7 @@ type RawItem = {
 async function adaptYoutubeRss(src: any): Promise<RawItem[]> {
   const channelId = String(src.config?.channelId || '');
   if (!channelId) throw new Error('missing channelId');
-  const { status, text } = await httpText(`https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`);
+  const { status, text } = await httpText(`https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`, 15000, 2);
   if (status !== 200) throw new Error(`youtube rss http ${status}`);
   const filter = src.config?.filter ? new RegExp(String(src.config.filter), 'i') : null;
   const out: RawItem[] = [];

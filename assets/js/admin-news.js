@@ -113,12 +113,16 @@
     saveSession({ access_token: data.access_token, refresh_token: data.refresh_token || '', expires_at: Date.now() + (data.expires_in || 3600) * 1000, email: (data.user && data.user.email) || email });
   }
   async function signOut() {
-    try { if (state.session) await fetch(`${base()}/auth/v1/logout`, { method: 'POST', headers: Object.assign(authHeaders(), { 'Content-Type': 'application/json' }) }); } catch (e) { /* ignore */ }
+    const prev = state.session;
+    // 先在本地立即退出并回到登录页，再通知服务端吊销会话（网络慢也不影响退出体验）
     saveSession(null);
     state.items = []; state.logs = []; state.sources = [];
     const box = $('#admRunResult'); if (box) box.hidden = true;
     msg('');
     showLogin();
+    if (prev && prev.access_token) {
+      try { await fetch(`${base()}/auth/v1/logout`, { method: 'POST', headers: { apikey: anonKey(), Authorization: 'Bearer ' + prev.access_token, 'Content-Type': 'application/json' } }); } catch (e) { /* ignore */ }
+    }
   }
 
   /* ---------- views ---------- */
