@@ -1,0 +1,49 @@
+name: Collect JISOO news (V1.2)
+
+# 零密钥云端采集：每 30 分钟检查一次公开信息源（官方 YouTube RSS / BLISSOO 官网 / Wikipedia / Google News RSS），
+# 按各来源自己的 interval 决定是否到期；结果写入 assets/data/news-live.json 并提交回仓库，GitHub Pages 自动更新。
+# 需要：仓库 Settings → Actions → General → Workflow permissions 选择 "Read and write permissions"。
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: '忽略来源间隔，强制抓取全部启用来源'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect-news
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Collect public feeds
+        run: node tools/collect-news.mjs ${{ inputs.force && '--force' || '' }}
+
+      - name: Commit feed when changed
+        run: |
+          git config user.name "jisoo-news-bot"
+          git config user.email "actions@users.noreply.github.com"
+          if ! git diff --quiet -- assets/data/news-live.json; then
+            git add assets/data/news-live.json
+            git commit -m "chore(news): auto-collect $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            git push
+          else
+            echo "no feed changes"
+          fi

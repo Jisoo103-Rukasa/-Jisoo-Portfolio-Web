@@ -11,6 +11,10 @@ const PAGES = [
     title: 'JISOO 作品档案 · 金智秀 | 在每一帧里，遇见金智秀',
     desc: 'JISOO（金智秀）非官方粉丝作品档案：音乐作品、影视剧集、获奖荣誉、时尚代言、画报瞬间与大事年表。从 BLACKPINK 到 BLISSOO，收藏每一个阶段的她。',
     blocks: ['首屏', '近期焦点', '最新动态', '跑马灯', '关于'] },
+  { key: 'news', file: 'news.html', label: '动态',
+    title: '最新动态 · JISOO 作品档案',
+    desc: 'JISOO 最新公开动态：官方 YouTube、BLISSOO 官网、维基百科与公开新闻源自动采集，去重、翻译、人工审核后发布，支持按分类、来源、时间与关键词筛选。',
+    blocks: ['动态'] },
   { key: 'awards', file: 'awards.html', label: '荣誉', darkTop: true,
     title: '获奖与荣誉 · JISOO 作品档案',
     desc: 'JISOO 的勋章、奖杯与榜单认可：MAMA 大奖、金唱片奖、首尔国际电视节、戛纳国际剧集展 Madame Figaro 新星奖等。',
@@ -44,7 +48,7 @@ const PAGES = [
 const BLOCK_TO_PAGE = {
   '首屏': 'home', '近期焦点': 'home', '最新动态': 'home', '跑马灯': 'home', '关于': 'home',
   '音乐': 'music', '影视': 'acting', '获奖与荣誉': 'awards', '时尚与代言': 'fashion',
-  '画报': 'gallery', '时间线': 'timeline', '留言': 'letters'
+  '画报': 'gallery', '时间线': 'timeline', '留言': 'letters', '动态': 'news'
 };
 
 const src = fs.readFileSync(SRC, 'utf8');

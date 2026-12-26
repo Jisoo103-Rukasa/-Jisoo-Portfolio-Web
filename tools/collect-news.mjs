@@ -1,0 +1,260 @@
+#!/usr/bin/env node
+// ============================================================================
+// JISOO ARCHIVE V1.2 · 静态动态采集器（Node 22，无第三方依赖）
+// 作用：作为 Supabase Edge Function 的「零密钥」备选/回退通道——由 GitHub Actions 每 30 分钟
+//       在云端运行，抓取公开信息源（官方 YouTube RSS、BLISSOO 官网、Wikipedia API、Google News RSS），
+//       去重合并后写入 assets/data/news-live.json；网站前端在数据库不可用或未配置时读取它。
+// 用法：
+//   node tools/collect-news.mjs                 抓取到期来源
+//   node tools/collect-news.mjs --force         忽略间隔，强制抓取全部启用来源
+//   node tools/collect-news.mjs --list          查看当前 feed 中的条目与状态
+//   node tools/collect-news.mjs --approve <id>  审核通过（发布）
+//   node tools/collect-news.mjs --reject <id>   拒绝收录
+//   node tools/collect-news.mjs --feature <id>  置顶 / --unfeature 取消置顶
+// 本地需要代理访问 Google 时：NEWS_PROXY=http://127.0.0.1:9527 node tools/collect-news.mjs
+// ============================================================================
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SOURCES_FILE = path.join(ROOT, 'news-sources.json');
+const FEED_FILE = path.join(ROOT, 'assets', 'data', 'news-live.json');
+const PROXY = process.env.NEWS_PROXY || '';
+const UA = 'JISOO-Archive-NewsBot/1.2 (+https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/)';
+const CATEGORIES = ['官方公告', '社交媒体', '音乐', '影视', '时尚', '舞台', '综艺', '荣誉', '公开行程'];
+
+const nowIso = () => new Date().toISOString();
+const sha = (s, len = 40) => crypto.createHash('sha256').update(String(s)).digest('hex').slice(0, len);
+const stripHtml = (s) => String(s || '')
+  .replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ' ')
+  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+  .replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+  .replace(/\s+/g, ' ').trim();
+const normKey = (s) => String(s || '').toLowerCase().normalize('NFKC').replace(/[\s\p{P}\p{S}]+/gu, '');
+const clip = (s, n) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
+
+function classify(item) {
+  const t = `${item.original_title} ${item.original_text}`;
+  if (/tour|concert|fan ?meeting|meet ?& ?greet|meet and greet|见面会|演唱会|巡演|event|活动|生日|party/i.test(t) && !/music show|mv|album|single|behind/i.test(t)) return '公开行程';
+  if (/album|single|mv|music|song|track|ost|release|comeback|专辑|单曲|新歌|发行|预售|billboard|chart|음원|컴백|앨범|behind/i.test(t)) return '音乐';
+  if (/drama|film|movie|series|netflix|acting|actor|剧|电影|开播|上映|收视|演技|드라마|영화/i.test(t)) return '影视';
+  if (/dior|cartier|vogue|elle|bazaar|w korea|magazine|cover|brand|ambassador|fashion|dress|gown|outfit|styling|met gala|时装|杂志|封面|代言|品牌|画报|红毯|red carpet|campaign/i.test(t)) return '时尚';
+  if (/award|prize|win|honor|奖|颁奖|荣誉|대상|수상/i.test(t)) return '荣誉';
+  if (/variety|mc|host|综艺|主持|예능/i.test(t)) return '舞台';
+  if (item.category_hint && CATEGORIES.includes(item.category_hint)) return item.category_hint;
+  return '公开行程';
+}
+
+async function fetchText(url, timeoutMs = 20000) {
+  if (PROXY) {
+    const out = execFileSync('curl', ['-sS', '-L', '--max-time', String(Math.round(timeoutMs / 1000)), '-x', PROXY, '-A', UA, '-w', '\n__HTTP__%{http_code}', url], { encoding: 'utf8', maxBuffer: 24 * 1024 * 1024 });
+    const m = out.match(/\n__HTTP__(\d+)$/);
+    const status = m ? Number(m[1]) : 0;
+    return { status, text: m ? out.slice(0, m.index) : out };
+  }
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': UA, Accept: '*/*' } });
+    return { status: res.status, text: await res.text() };
+  } finally { clearTimeout(timer); }
+}
+
+// ------------------------------- 适配器 -------------------------------
+async function adaptYoutubeRss(src) {
+  const { status, text } = await fetchText(`https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(src.config.channelId)}`);
+  if (status !== 200) throw new Error(`youtube rss http ${status}`);
+  const filter = src.config.filter ? new RegExp(src.config.filter, 'i') : null;
+  const out = [];
+  for (const m of text.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
+    const b = m[1];
+    const id = (b.match(/<yt:videoId>([^<]+)<\/yt:videoId>/) || [])[1];
+    const title = stripHtml((b.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '');
+    const published = (b.match(/<published>([^<]+)<\/published>/) || [])[1];
+    const desc = stripHtml((b.match(/<media:description>([\s\S]*?)<\/media:description>/) || [])[1] || '');
+    if (!id || !title || !published) continue;
+    if (filter && !filter.test(`${title} ${desc}`)) continue;
+    out.push({ external_id: id, original_title: title, original_text: desc || title, source_url: `https://www.youtube.com/watch?v=${id}`, cover_url: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, published_at: new Date(published).toISOString(), language: 'en', category_hint: '音乐' });
+  }
+  return out.slice(0, 10);
+}
+
+async function adaptBlissooSite(src) {
+  const { status, text } = await fetchText(src.config.url || 'https://blissoo.com/');
+  if (status !== 200) throw new Error(`blissoo http ${status}`);
+  const out = [];
+  for (const m of text.matchAll(/href="([^"]*\/news\/view\/\?name=([a-z0-9\-_]+)[^"]*)"[^>]*class="container-card"[\s\S]*?<img src="([^"]+)"[^>]*>[\s\S]*?<strong[^>]*>([\s\S]*?)<\/strong>([\s\S]{0,240}?)<\/article>/gi)) {
+    const href = m[1].startsWith('http') ? m[1] : `https://blissoo.com${m[1]}`;
+    const title = stripHtml(m[4]);
+    const tail = stripHtml(m[5]);
+    if (!m[2] || !title) continue;
+    const dm = tail.match(/(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\s+(20\d{2})/i);
+    let published = nowIso();
+    if (dm) {
+      const mon = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'].indexOf(dm[1].toUpperCase());
+      published = new Date(Date.UTC(Number(dm[2]), mon, 1, 0, 0, 0)).toISOString();
+    }
+    out.push({ external_id: m[2], original_title: title, original_text: `${title}${dm ? ` · ${tail}` : ''}`, source_url: href, cover_url: m[3] || null, published_at: published, language: 'ko', category_hint: '官方公告' });
+  }
+  return out.slice(0, 12);
+}
+
+async function adaptWikipediaRevision(src) {
+  const lang = src.config.lang || 'en';
+  const title = src.config.title || 'Jisoo';
+  const api = `https://${lang}.wikipedia.org/w/api.php?action=query&prop=revisions&titles=${encodeURIComponent(title)}&rvlimit=1&rvprop=timestamp%7Cids%7Ccomment%7Cuser&format=json&origin=*`;
+  const { status, text } = await fetchText(api);
+  if (status !== 200) throw new Error(`wikipedia http ${status}`);
+  const page = Object.values(JSON.parse(text)?.query?.pages || {})[0];
+  const rev = page?.revisions?.[0];
+  if (!rev?.revid) return [];
+  const comment = stripHtml(rev.comment || '');
+  return [{ external_id: String(rev.revid), original_title: `Wikipedia「${title}」条目更新（${lang.toUpperCase()}）`, original_text: comment || `修订版本 ${rev.revid}`, source_url: `https://${lang}.wikipedia.org/w/index.php?title=${encodeURIComponent(title)}&diff=prev&oldid=${rev.revid}`, cover_url: null, published_at: new Date(rev.timestamp).toISOString(), language: lang === 'ko' ? 'ko' : 'en', category_hint: '公开行程' }];
+}
+
+async function adaptGoogleNewsRss(src) {
+  const q = encodeURIComponent(src.config.query || 'JISOO when:2d');
+  const { status, text } = await fetchText(`https://news.google.com/rss/search?q=${q}&hl=${src.config.hl || 'en-US'}&gl=${src.config.gl || 'US'}&ceid=${src.config.ceid || 'US:en'}`);
+  if (status !== 200) throw new Error(`google news rss http ${status}`);
+  const filter = src.config.filter ? new RegExp(src.config.filter, 'i') : null;
+  const out = [];
+  for (const m of text.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+    const b = m[1];
+    const rawTitle = stripHtml((b.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '');
+    const link = stripHtml((b.match(/<link>([\s\S]*?)<\/link>/) || [])[1] || '');
+    const pub = (b.match(/<pubDate>([\s\S]*?)<\/pubDate>/) || [])[1];
+    const source = stripHtml((b.match(/<source[^>]*>([\s\S]*?)<\/source>/) || [])[1] || 'Google News');
+    if (!rawTitle || !link || !pub) continue;
+    if (filter && !filter.test(`${rawTitle} ${source}`)) continue;
+    const title = rawTitle.replace(/\s+-\s+[^-]+$/, '').trim() || rawTitle;
+    out.push({ external_id: sha(`${normKey(title)}|${source}`, 32), original_title: title, original_text: `${source} 报道：${title}`, source_url: link, cover_url: null, published_at: new Date(pub).toISOString(), language: String(src.config.hl || '').startsWith('ko') ? 'ko' : 'en', category_hint: '公开行程' });
+    if (out.length >= 10) break;
+  }
+  return out;
+}
+
+const ADAPTERS = { youtube_rss: adaptYoutubeRss, blissoo_site: adaptBlissooSite, wikipedia_revision: adaptWikipediaRevision, google_news_rss: adaptGoogleNewsRss };
+
+// ------------------------------- feed 读写 -------------------------------
+function emptyFeed(cfg) {
+  return { version: '1.2', generatedAt: nowIso(), lastCheckedAt: null, lastContentAt: null, mode: 'static-feed', autoPublishOfficial: !!cfg.autoPublishOfficial, sources: [], items: [], logs: [] };
+}
+function loadFeed(cfg) {
+  try { return JSON.parse(fs.readFileSync(FEED_FILE, 'utf8')); } catch (_e) { return emptyFeed(cfg); }
+}
+function saveFeed(feed) {
+  fs.mkdirSync(path.dirname(FEED_FILE), { recursive: true });
+  fs.writeFileSync(FEED_FILE, JSON.stringify(feed, null, 1), 'utf8');
+}
+
+async function collect() {
+  const cfg = JSON.parse(fs.readFileSync(SOURCES_FILE, 'utf8'));
+  const force = process.argv.includes('--force');
+  const feed = loadFeed(cfg);
+  feed.autoPublishOfficial = !!cfg.autoPublishOfficial;
+  feed.generatedAt = nowIso();
+  const now = Date.now();
+  let newCount = 0, mergedCount = 0;
+  for (const src of cfg.sources) {
+    const prev = feed.sources.find((s) => s.id === src.id) || {};
+    const meta = { id: src.id, name: src.name, platform: src.platform, account: src.account, sourceType: src.sourceType, enabled: !!src.enabled, autoPublish: !!src.autoPublish, intervalMinutes: src.intervalMinutes, disabledReason: src.disabledReason || null, lastCheckedAt: prev.lastCheckedAt || null, lastSuccessAt: prev.lastSuccessAt || null, lastContentAt: prev.lastContentAt || null, lastError: prev.lastError || null };
+    if (!src.enabled) {
+      meta.itemCount = feed.items.filter((i) => i.source_id === src.id).length;
+      feed.sources = feed.sources.filter((s) => s.id !== src.id).concat(meta);
+      continue;
+    }
+    const due = force || !prev.lastCheckedAt || now - new Date(prev.lastCheckedAt).getTime() >= Math.max(5, src.intervalMinutes || 30) * 60000;
+    if (!due) { meta.itemCount = feed.items.filter((i) => i.source_id === src.id).length; feed.sources = feed.sources.filter((s) => s.id !== src.id).concat(meta); continue; }
+    const started = Date.now();
+    const log = { source_id: src.id, trigger: 'github_actions', started_at: nowIso(), status: 'success', items_found: 0, items_new: 0, items_merged: 0 };
+    try {
+      const adapter = ADAPTERS[src.adapter];
+      if (!adapter) throw new Error(`adapter ${src.adapter} 未启用（需要配置对应平台的 API 凭据）`);
+      const items = await adapter(src);
+      log.items_found = items.length;
+      for (const it of items) {
+        const dedupeKey = sha(normKey(it.original_title), 40);
+        if (feed.items.some((x) => x.source_id === src.id && x.external_id === it.external_id)) continue;
+        const dup = feed.items.find((x) => x.dedupe_key === dedupeKey || x.source_url === it.source_url);
+        if (dup) {
+          if (dup.source_id !== src.id) {
+            dup.references = Array.isArray(dup.references) ? dup.references : [];
+            if (!dup.references.some((r) => r.source_url === it.source_url)) dup.references.push({ source_platform: src.platform, source_account: src.account, source_url: it.source_url, original_title: it.original_title, published_at: it.published_at });
+            log.items_merged += 1; mergedCount += 1;
+          }
+          continue;
+        }
+        const autoPublish = !!cfg.autoPublishOfficial && src.autoPublish === true && src.sourceType === 'official';
+        const verification = src.sourceType === 'official' ? 'official' : (src.sourceType === 'reference' ? 'verified' : (src.sourceType === 'media' ? 'reported' : 'unverified'));
+        feed.items.push({
+          id: 'lv-' + sha(`${src.id}|${it.external_id}`, 16), source_id: src.id, source_platform: src.platform, source_account: src.account,
+          external_id: it.external_id, original_title: it.original_title, title_zh: it.original_title, original_text: it.original_text,
+          summary_zh: clip(it.original_text || it.original_title, 140), source_url: it.source_url, cover_url: it.cover_url || null,
+          category: classify(it), tags: [], published_at: it.published_at, event_at: it.event_at || null, fetched_at: nowIso(),
+          language: it.language || 'en', verification_status: verification, publish_status: autoPublish ? 'published' : 'pending',
+          is_featured: false, dedupe_key: dedupeKey, translation_status: 'fallback', references: []
+        });
+        log.items_new += 1; newCount += 1;
+      }
+      meta.lastCheckedAt = nowIso(); meta.lastSuccessAt = nowIso(); meta.lastError = null;
+      const newest = items.reduce((m, x) => (!m || x.published_at > m ? x.published_at : m), null);
+      if (log.items_new > 0 && newest) meta.lastContentAt = newest;
+      else if (prev.lastContentAt) meta.lastContentAt = prev.lastContentAt;
+    } catch (err) {
+      log.status = 'error'; log.message = clip(err.message, 300);
+      meta.lastCheckedAt = nowIso(); meta.lastError = log.message;
+    }
+    log.finished_at = nowIso(); log.duration_ms = Date.now() - started;
+    feed.logs = [log, ...(feed.logs || [])].slice(0, 80);
+    meta.itemCount = feed.items.filter((i) => i.source_id === src.id).length;
+    feed.sources = feed.sources.filter((s) => s.id !== src.id).concat(meta);
+    console.log(`[collect] ${src.id}: ${log.status} found=${log.items_found} new=${log.items_new} merged=${log.items_merged}${log.message ? ' err=' + log.message : ''}`);
+  }
+  const checked = feed.sources.map((s) => s.lastCheckedAt).filter(Boolean).sort();
+  feed.lastCheckedAt = checked.length ? checked[checked.length - 1] : null;
+  const published = feed.items.filter((i) => i.publish_status === 'published');
+  const latest = published.map((i) => i.published_at).filter(Boolean).sort();
+  feed.lastContentAt = latest.length ? latest[latest.length - 1] : null;
+  saveFeed(feed);
+  console.log(`[collect] done. items=${feed.items.length} published=${published.length} new=${newCount} merged=${mergedCount}`);
+}
+
+// ------------------------------- 审核 CLI（静态模式） -------------------------------
+function findItem(feed, key) {
+  return feed.items.find((i) => i.id === key || i.external_id === key || i.id === 'lv-' + key);
+}
+function reviewCli() {
+  const cfg = JSON.parse(fs.readFileSync(SOURCES_FILE, 'utf8'));
+  const feed = loadFeed(cfg);
+  const arg = (flag) => { const i = process.argv.indexOf(flag); return i >= 0 ? process.argv[i + 1] : null; };
+  if (process.argv.includes('--list')) {
+    feed.items.slice().sort((a, b) => (b.published_at || '').localeCompare(a.published_at || '')).forEach((i) => console.log(`${i.publish_status.padEnd(9)} | ${i.category} | ${(i.published_at || '').slice(0, 10)} | ${i.id} | ${i.source_id} | ${clip(i.title_zh || i.original_title, 46)}`));
+    console.log(`total=${feed.items.length} published=${feed.items.filter((i) => i.publish_status === 'published').length} pending=${feed.items.filter((i) => i.publish_status === 'pending').length}`);
+    return;
+  }
+  const act = ['--approve', '--reject', '--archive', '--feature', '--unfeature'].find((f) => process.argv.includes(f));
+  if (!act) return;
+  const item = findItem(feed, arg(act));
+  if (!item) { console.error('item not found:', arg(act)); process.exitCode = 1; return; }
+  if (act === '--approve') item.publish_status = 'published';
+  if (act === '--reject') item.publish_status = 'rejected';
+  if (act === '--archive') item.publish_status = 'archived';
+  if (act === '--feature') { item.is_featured = true; if (item.publish_status !== 'published') item.publish_status = 'published'; }
+  if (act === '--unfeature') item.is_featured = false;
+  if (act === '--approve' || act === '--feature') {
+    const t = arg('--title'); const s = arg('--summary'); const c = arg('--category');
+    if (t) item.title_zh = t; if (s) item.summary_zh = s; if (c && CATEGORIES.includes(c)) item.category = c;
+    if (t || s) item.translation_status = 'manual';
+  }
+  feed.lastContentAt = feed.items.filter((i) => i.publish_status === 'published').map((i) => i.published_at).filter(Boolean).sort().pop() || feed.lastContentAt;
+  feed.generatedAt = nowIso();
+  saveFeed(feed);
+  console.log(`[review] ${item.id} -> ${item.publish_status}${item.is_featured ? ' (featured)' : ''}`);
+}
+
+const isReview = process.argv.includes('--list') || ['--approve', '--reject', '--archive', '--feature', '--unfeature'].some((f) => process.argv.includes(f));
+if (isReview) reviewCli();
+else collect().catch((e) => { console.error('[collect] fatal', e.message); process.exitCode = 1; });

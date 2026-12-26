@@ -1,0 +1,402 @@
+/* =========================================================
+   JISOO ARCHIVE V1.2 — 动态审核后台（admin-news.html）
+   · 登录：Supabase Auth 邮箱 + 密码（REST，无第三方依赖）
+   · 读取/写入：只调用数据库 RPC（news_admin_list / news_admin_update /
+     news_admin_logs / news_admin_sources），全部在服务端校验 is_news_admin()；
+     前端隐藏按钮只是体验，不是权限。
+   · 手动采集：POST Edge Function collect-news（Authorization: 管理员 JWT）
+   ========================================================= */
+(() => {
+  'use strict';
+  const CFG = window.JISOO_NEWS || {};
+  const SESSION_KEY = 'jisoo_admin_session_v1';
+  const CATS = ['官方公告', '社交媒体', '音乐', '影视', '时尚', '舞台', '综艺', '荣誉', '公开行程'];
+  const STATUS_LABEL = { pending: '待审核', published: '已发布', rejected: '已拒绝', archived: '已归档' };
+  const VERIFY_LABEL = { official: '官方发布', verified: '已核实', reported: '媒体报道', unverified: '待核实' };
+  const ACT_LABEL = { save: '已保存修改', approve: '已通过并发布', reject: '已拒绝', archive: '已归档', restore: '已退回待审核', feature: '已置顶', unfeature: '已取消置顶' };
+
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
+  const esc = (v = '') => String(v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const base = () => String((CFG.supabase && CFG.supabase.url) || '').replace(/\/+$/, '');
+  const anonKey = () => (CFG.supabase && CFG.supabase.anonKey) || '';
+  const pad2 = (n) => String(n).padStart(2, '0');
+
+  const state = { session: null, view: 'list', status: 'pending', items: [], logs: [], sources: [], run: null, loading: false };
+
+  function fmt(v) {
+    const ms = Date.parse(v || '');
+    if (!ms) return '—';
+    const d = new Date(ms + 8 * 3600000);
+    return `${d.getUTCFullYear()}.${pad2(d.getUTCMonth() + 1)}.${pad2(d.getUTCDate())} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
+  }
+  function toast(text, isErr) {
+    const t = $('#admToast');
+    if (!t) return;
+    t.textContent = text;
+    t.classList.toggle('is-error', !!isErr);
+    t.classList.add('is-show');
+    window.clearTimeout(toast.timer);
+    toast.timer = window.setTimeout(() => t.classList.remove('is-show'), 2800);
+  }
+  function msg(text, type) {
+    const m = $('#admMsg');
+    if (!m) return;
+    m.textContent = text || '';
+    m.className = 'adm-msg' + (type ? ' is-' + type : '');
+  }
+
+  function friendly(err) {
+    const m = String((err && err.message) || err || '');
+    if (/forbidden/i.test(m)) return '当前账号没有审核权限：请让站长把你的邮箱加入 news_admins 表。';
+    if (/session_expired|JWT expired|invalid JWT|Invalid Refresh Token|refresh_token/i.test(m)) return '登录已过期，请重新登录。';
+    if (/Failed to fetch|NetworkError|Load failed|Network request failed/i.test(m)) return '网络请求失败：请检查网络，或确认 Supabase 项目是否正常。';
+    if (/Function not found|Requested function was not found|404/i.test(m)) return 'Edge Function 尚未部署：请先执行 supabase functions deploy collect-news。';
+    if (/does not exist|PGRST202|Could not find the function|schema/i.test(m)) return '数据库还不完整：请先在 Supabase SQL Editor 执行 supabase/schema.sql。';
+    if (/Invalid login credentials/i.test(m)) return '邮箱或密码不正确。';
+    if (/Email not confirmed/i.test(m)) return '该邮箱尚未完成验证：请在 Supabase Authentication → Users 中确认该用户。';
+    return m || '操作失败';
+  }
+
+  /* ---------- session ---------- */
+  function readSession() {
+    try { const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); return s && s.access_token ? s : null; } catch (e) { return null; }
+  }
+  function saveSession(s) {
+    state.session = s;
+    try { if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s)); else localStorage.removeItem(SESSION_KEY); } catch (e) { /* ignore */ }
+  }
+  function authHeaders(auth) {
+    const h = { apikey: anonKey(), Accept: 'application/json' };
+    if (auth !== false && state.session && state.session.access_token) h.Authorization = 'Bearer ' + state.session.access_token;
+    return h;
+  }
+  async function parse(res) {
+    let data = null;
+    const text = await res.text();
+    if (text) { try { data = JSON.parse(text); } catch (e) { data = { message: text }; } }
+    if (!res.ok) {
+      const err = new Error((data && (data.message || data.msg || data.error_description || data.error || data.hint)) || ('HTTP ' + res.status));
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+  async function refreshSession() {
+    const s = state.session;
+    if (!s || !s.refresh_token) throw new Error('session_expired');
+    const res = await fetch(`${base()}/auth/v1/token?grant_type=refresh_token`, { method: 'POST', headers: { apikey: anonKey(), 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.refresh_token }) });
+    const data = await parse(res);
+    saveSession({ access_token: data.access_token, refresh_token: data.refresh_token || s.refresh_token, expires_at: Date.now() + (data.expires_in || 3600) * 1000, email: (data.user && data.user.email) || s.email });
+    return state.session;
+  }
+  async function ensureFresh() {
+    const s = state.session;
+    if (!s) throw new Error('session_expired');
+    if (s.expires_at && s.expires_at - Date.now() < 60000) { try { await refreshSession(); } catch (e) { /* api() will retry and surface */ } }
+  }
+  async function api(path, opts = {}, retry = true) {
+    await ensureFresh();
+    const res = await fetch(base() + path, Object.assign({}, opts, { headers: Object.assign(authHeaders(), opts.headers || {}) }));
+    if (res.status === 401 && retry && state.session && state.session.refresh_token) {
+      try { await refreshSession(); } catch (e) { saveSession(null); throw new Error('session_expired'); }
+      return api(path, opts, false);
+    }
+    return parse(res);
+  }
+  const rpc = (name, args) => api('/rest/v1/rpc/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) });
+
+  async function signIn(email, password) {
+    const res = await fetch(`${base()}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: anonKey(), 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+    const data = await parse(res);
+    if (!data || !data.access_token) throw new Error('login_failed');
+    saveSession({ access_token: data.access_token, refresh_token: data.refresh_token || '', expires_at: Date.now() + (data.expires_in || 3600) * 1000, email: (data.user && data.user.email) || email });
+  }
+  async function signOut() {
+    try { if (state.session) await fetch(`${base()}/auth/v1/logout`, { method: 'POST', headers: Object.assign(authHeaders(), { 'Content-Type': 'application/json' }) }); } catch (e) { /* ignore */ }
+    saveSession(null);
+    state.items = []; state.logs = []; state.sources = [];
+    const box = $('#admRunResult'); if (box) box.hidden = true;
+    msg('');
+    showLogin();
+  }
+
+  /* ---------- views ---------- */
+  function showLogin() {
+    $('#admBoot').hidden = true;
+    $('#admMain').hidden = true;
+    $('#admUser').hidden = true;
+    $('#admLogin').hidden = false;
+  }
+  function showApp() {
+    $('#admBoot').hidden = true;
+    $('#admLogin').hidden = true;
+    $('#admMain').hidden = false;
+    $('#admUser').hidden = false;
+    $('#admEmail').textContent = (state.session && state.session.email) || '';
+  }
+  function syncPanels() {
+    $('#admList').hidden = state.view !== 'list';
+    $('#admLogs').hidden = state.view !== 'logs';
+    $('#admSources').hidden = state.view !== 'sources';
+  }
+
+  async function enterApp() {
+    try {
+      const sources = await rpc(CFG.rpc.adminSources, {});
+      state.sources = Array.isArray(sources) ? sources : [];
+    } catch (err) {
+      saveSession(null);
+      showLogin();
+      const m = $('#admLoginMsg');
+      m.textContent = friendly(err);
+      m.className = 'adm-msg is-error';
+      return;
+    }
+    showApp();
+    await loadView();
+  }
+
+  async function loadView() {
+    syncPanels();
+    if (state.view === 'list') return loadList();
+    if (state.view === 'logs') return loadLogs();
+    if (state.view === 'sources') { renderSources(); return; }
+  }
+
+  async function loadList() {
+    msg('正在读取列表…');
+    try {
+      const rows = await rpc(CFG.rpc.adminList, { p_status: state.status === 'all' ? null : state.status, p_limit: 200, p_offset: 0 });
+      state.items = Array.isArray(rows) ? rows : [];
+      msg(`当前视图共 ${state.items.length} 条`, 'ok');
+      renderList();
+    } catch (err) {
+      state.items = [];
+      renderList();
+      msg(friendly(err), 'error');
+      if (/forbidden|登录已过期/.test(friendly(err))) { saveSession(null); showLogin(); }
+    }
+  }
+  async function loadLogs() {
+    msg('正在读取采集日志…');
+    try {
+      const rows = await rpc(CFG.rpc.adminLogs, { p_limit: 80 });
+      state.logs = Array.isArray(rows) ? rows : [];
+      msg(`最近 ${state.logs.length} 条采集记录`, 'ok');
+      renderLogs();
+    } catch (err) { msg(friendly(err), 'error'); $('#admLogs').innerHTML = `<div class="adm-empty">${esc(friendly(err))}</div>`; }
+  }
+  async function loadSources() {
+    try {
+      const rows = await rpc(CFG.rpc.adminSources, {});
+      state.sources = Array.isArray(rows) ? rows : [];
+      msg(`共 ${state.sources.length} 个信息源`, 'ok');
+      renderSources();
+    } catch (err) { msg(friendly(err), 'error'); }
+  }
+
+  /* ---------- list ---------- */
+  function cardHTML(it) {
+    const st = it.publish_status || 'pending';
+    const verify = it.verification_status || 'unverified';
+    const catOpts = CATS.map((c) => `<option value="${c}"${c === it.category ? ' selected' : ''}>${c}</option>`).join('');
+    const badges = [
+      `<span class="adm-badge adm-badge--${esc(st)}">${STATUS_LABEL[st] || esc(st)}</span>`,
+      `<span class="adm-badge adm-badge--verify">${VERIFY_LABEL[verify] || esc(verify)}</span>`,
+      it.is_featured ? '<span class="adm-badge adm-badge--pin">置顶</span>' : '',
+      it.translation_status === 'fallback' ? '<span class="adm-badge adm-badge--warn">原文未翻译 · 发布前请改写摘要</span>' : '',
+      it.translation_status === 'ai' ? '<span class="adm-badge adm-badge--verify">AI 翻译</span>' : '',
+      `<span>来源：${esc(it.source_id || '—')} · ${esc(it.source_platform || '')}${it.source_account ? ' · ' + esc(it.source_account) : ''}</span>`,
+      `<span>发布：${esc(fmt(it.published_at))} 北京</span>`,
+      it.updated_at ? `<span>更新：${esc(fmt(it.updated_at))}</span>` : ''
+    ].join('');
+    const acts = [];
+    if (st !== 'published') acts.push('<button class="adm-btn adm-btn--ok adm-btn--sm" data-act="approve" type="button">通过并发布</button>');
+    if (st !== 'rejected') acts.push('<button class="adm-btn adm-btn--danger adm-btn--sm" data-act="reject" type="button">拒绝</button>');
+    if (st !== 'archived') acts.push('<button class="adm-btn adm-btn--ghost adm-btn--sm" data-act="archive" type="button">归档</button>');
+    if (st !== 'pending') acts.push('<button class="adm-btn adm-btn--ghost adm-btn--sm" data-act="restore" type="button">退回待审核</button>');
+    acts.push(`<button class="adm-btn adm-btn--ghost adm-btn--sm" data-act="${it.is_featured ? 'unfeature' : 'feature'}" type="button">${it.is_featured ? '取消置顶' : '置顶'}</button>`);
+    const orig = String(it.original_text || '');
+    return `<article class="adm-card${it.is_featured ? ' is-featured' : ''}" data-id="${esc(it.id)}">
+      <div class="adm-card-top">${badges}</div>
+      <div class="adm-card-orig">
+        <b>原文</b><a href="${esc(it.source_url || '#')}" target="_blank" rel="noopener noreferrer">${esc(it.original_title || it.source_url || '（无原文链接）')}</a>
+        ${orig ? `<p>${esc(orig.slice(0, 260))}${orig.length > 260 ? '…' : ''}</p>` : ''}
+      </div>
+      <label class="adm-field">中文标题<input class="f-title" type="text" value="${esc(it.title_zh || it.original_title || '')}" maxlength="180"></label>
+      <label class="adm-field">中文摘要<textarea class="f-summary" maxlength="1000">${esc(it.summary_zh || '')}</textarea></label>
+      <div class="adm-row2">
+        <label class="adm-field">分类<select class="f-cat">${catOpts}</select></label>
+        <label class="adm-field">审核备注（只写入审核日志，可留空）<input class="f-note" type="text" placeholder="例如：已核对官网原文 / 与另一来源合并" maxlength="200"></label>
+      </div>
+      <div class="adm-card-actions">
+        <button class="adm-btn adm-btn--sm" data-act="save" type="button">保存修改</button>
+        ${acts.join('')}
+      </div>
+    </article>`;
+  }
+  function renderList() {
+    const box = $('#admList');
+    if (!box) return;
+    if (!state.items.length) {
+      const hint = state.status === 'pending'
+        ? '目前没有待审核的动态。新的采集结果入库后会出现在这里；也可以点上方「立即采集」手动触发。'
+        : '这个状态下暂时没有动态。';
+      box.innerHTML = `<div class="adm-empty">${hint}</div>`;
+      return;
+    }
+    box.innerHTML = state.items.map(cardHTML).join('');
+  }
+
+  async function onListClick(event) {
+    const btn = event.target.closest('[data-act]');
+    if (!btn) return;
+    const card = btn.closest('.adm-card');
+    if (!card) return;
+    const id = card.dataset.id;
+    const act = btn.dataset.act;
+    const item = state.items.find((x) => x.id === id);
+    if (!item) return;
+    const title = $('.f-title', card).value.trim();
+    const summary = $('.f-summary', card).value.trim();
+    const category = $('.f-cat', card).value;
+    const note = $('.f-note', card).value.trim() || null;
+
+    if ((act === 'save' || act === 'approve') && !title) { toast('请先填写中文标题', true); $('.f-title', card).focus(); return; }
+    if (act === 'approve' && !window.confirm('通过并发布这条动态？\n发布后会立即出现在动态页与首页。')) return;
+    if (act === 'reject' && !window.confirm('拒绝这条动态？\n拒绝后不会出现在前台，可在「已拒绝」里恢复。')) return;
+    if (act === 'archive' && !window.confirm('归档这条动态？\n归档后不会出现在前台。')) return;
+
+    const args = { p_id: id };
+    if (act === 'save' || act === 'approve') {
+      args.p_title_zh = title;
+      args.p_summary_zh = summary || null;
+      args.p_category = category;
+    }
+    if (act === 'approve') args.p_publish_status = 'published';
+    if (act === 'reject') args.p_publish_status = 'rejected';
+    if (act === 'archive') args.p_publish_status = 'archived';
+    if (act === 'restore') args.p_publish_status = 'pending';
+    if (act === 'feature') args.p_is_featured = true;
+    if (act === 'unfeature') args.p_is_featured = false;
+    if (note) args.p_note = note;
+
+    btn.disabled = true;
+    try {
+      const row = await rpc(CFG.rpc.adminUpdate, args);
+      if (row && row.id) {
+        state.items = state.items.map((x) => (x.id === id ? Object.assign({}, x, row) : x));
+        if (state.status !== 'all' && row.publish_status !== state.status) state.items = state.items.filter((x) => x.id !== id);
+      }
+      renderList();
+      toast(ACT_LABEL[act] || '操作成功');
+      msg(`当前视图共 ${state.items.length} 条`, 'ok');
+    } catch (err) {
+      const text = friendly(err);
+      toast(text, true);
+      if (/没有审核权限|登录已过期/.test(text)) { saveSession(null); showLogin(); const m = $('#admLoginMsg'); m.textContent = text; m.className = 'adm-msg is-error'; }
+    }
+    btn.disabled = false;
+  }
+
+  /* ---------- logs & sources ---------- */
+  function renderLogs() {
+    const box = $('#admLogs');
+    if (!box) return;
+    if (!state.logs.length) { box.innerHTML = '<div class="adm-empty">还没有采集日志。部署 Edge Function 或运行 GitHub Actions 采集后会出现记录。</div>'; return; }
+    box.innerHTML = `<table><thead><tr><th>开始时间（北京）</th><th>来源</th><th>触发</th><th>状态</th><th class="num">发现</th><th class="num">新增</th><th class="num">合并</th><th class="num">耗时</th><th>信息</th></tr></thead><tbody>${state.logs.map((l) => `<tr><td>${esc(fmt(l.started_at))}</td><td>${esc(l.source_id || '—')}</td><td>${esc(l.trigger || '')}</td><td>${esc(l.status || '')}</td><td class="num">${l.items_found || 0}</td><td class="num">${l.items_new || 0}</td><td class="num">${l.items_merged || 0}</td><td class="num">${l.duration_ms != null ? l.duration_ms + ' ms' : '—'}</td><td class="${l.status === 'error' ? 'err' : ''}">${esc(l.message || '')}</td></tr>`).join('')}</tbody></table>`;
+  }
+  function renderSources() {
+    const box = $('#admSources');
+    if (!box) return;
+    if (!state.sources.length) { box.innerHTML = '<div class="adm-empty">还没有信息源。请先执行 supabase/schema.sql 里的种子数据。</div>'; return; }
+    box.innerHTML = `<table><thead><tr><th>信息源</th><th>平台 / 账号</th><th>启用</th><th>自动发布</th><th class="num">间隔</th><th>最近检查（北京）</th><th>最近内容</th><th>状态 / 错误</th></tr></thead><tbody>${state.sources.map((s) => `<tr><td><b>${esc(s.name || s.id)}</b><br><small>${esc(s.id)} · ${esc(s.source_type || '')}</small></td><td>${esc(s.platform || '')}${s.account ? ' · ' + esc(s.account) : ''}</td><td>${s.enabled ? '是' : '否'}</td><td>${s.auto_publish ? '是' : '否'}</td><td class="num">${s.interval_minutes || 0} 分钟</td><td>${esc(fmt(s.last_checked_at))}</td><td>${esc(fmt(s.last_content_at))}</td><td class="${s.last_error ? 'err' : ''}">${esc(s.last_error || (s.disabled_reason ? '未启用：' + s.disabled_reason : '正常'))}</td></tr>`).join('')}</tbody></table>`;
+  }
+
+  /* ---------- manual collect ---------- */
+  function renderRun(d) {
+    const box = $('#admRunResult');
+    if (!box) return;
+    box.hidden = false;
+    const rows = (d.results || []).map((r) => `<li><b>${esc(r.source_id || '')}</b>：${esc(r.status || '')} · 发现 ${r.items_found || 0} / 新增 ${r.items_new || 0} / 合并 ${r.items_merged || 0}${r.message ? ' · ' + esc(r.message) : ''}</li>`).join('');
+    box.innerHTML = `<b>采集结果</b>（${esc(d.mode || '')} · ${esc(d.trigger || '')} · run ${esc(String(d.run_id || '').slice(0, 8))}）：检查 ${d.checked || 0} 个来源，跳过 ${d.skipped || 0} 个，新增 ${d.new || 0} 条，合并 ${d.merged || 0} 条，错误 ${d.errors || 0} 个；自动发布官方内容：${d.auto_publish_official ? '开启' : '关闭'}。${rows ? `<ul>${rows}</ul>` : ''}`;
+  }
+  async function runCollect(mode) {
+    if (mode === 'force' && !window.confirm('强制检查全部启用来源？\n会立即调用 Edge Function 采集，可能需要十几秒，期间请勿关闭页面。')) return;
+    const btns = [$('#admRunDue'), $('#admRunForce')];
+    btns.forEach((b) => { if (b) b.disabled = true; });
+    const box = $('#admRunResult');
+    box.hidden = false;
+    box.textContent = `正在调用 collect-news（${mode}）…`;
+    try {
+      await ensureFresh();
+      const res = await fetch((CFG.functionUrl || '') + '?mode=' + encodeURIComponent(mode), { method: 'POST', headers: Object.assign(authHeaders(), { 'Content-Type': 'application/json' }), body: JSON.stringify({ mode }) });
+      const data = await parse(res);
+      state.run = data;
+      renderRun(data);
+      toast(`采集完成：检查 ${data.checked || 0} 个来源，新增 ${data.new || 0} 条，合并 ${data.merged || 0} 条`, !!data.errors);
+      await loadView();
+    } catch (err) {
+      const text = friendly(err);
+      box.innerHTML = `<b>调用失败：</b>${esc(text)}`;
+      toast(text, true);
+    }
+    btns.forEach((b) => { if (b) b.disabled = false; });
+  }
+
+  /* ---------- events & boot ---------- */
+  async function onLogin(event) {
+    event.preventDefault();
+    const email = $('#admLoginEmail').value.trim();
+    const pass = $('#admLoginPass').value;
+    const m = $('#admLoginMsg');
+    m.textContent = '';
+    m.className = 'adm-msg';
+    if (!email || !pass) { m.textContent = '请填写邮箱与密码。'; m.className = 'adm-msg is-error'; return; }
+    const btn = $('#admLoginBtn');
+    btn.disabled = true;
+    btn.textContent = '登录中…';
+    try {
+      await signIn(email, pass);
+      $('#admLoginPass').value = '';
+      await enterApp();
+    } catch (err) {
+      m.textContent = friendly(err);
+      m.className = 'adm-msg is-error';
+    }
+    btn.disabled = false;
+    btn.textContent = '登录';
+  }
+
+  function init() {
+    $('#admLoginForm').addEventListener('submit', onLogin);
+    $('#admLogout').addEventListener('click', signOut);
+    $('#admReload').addEventListener('click', () => loadView());
+    $('#admRunDue').addEventListener('click', () => runCollect('due'));
+    $('#admRunForce').addEventListener('click', () => runCollect('force'));
+    $('#admList').addEventListener('click', onListClick);
+    $('#admTabs').addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-view]');
+      if (!btn) return;
+      state.view = btn.dataset.view;
+      if (btn.dataset.status) state.status = btn.dataset.status;
+      $$('#admTabs button').forEach((b) => b.classList.toggle('is-active', b === btn));
+      msg('');
+      loadView();
+    });
+  }
+
+  async function boot() {
+    init();
+    const s = readSession();
+    if (s && s.access_token) {
+      state.session = s;
+      await enterApp();
+    } else {
+      showLogin();
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

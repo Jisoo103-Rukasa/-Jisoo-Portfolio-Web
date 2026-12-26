@@ -1,0 +1,9 @@
+# Supabase CLI 配置（JISOO ARCHIVE V1.2 动态采集）
+# 部署：supabase functions deploy collect-news --project-ref gvjfefmgdxfmfcgjarcf
+
+project_id = "gvjfefmgdxfmfcgjarcf"
+
+[functions.collect-news]
+# 函数内部自行校验 x-cron-secret（定时任务）或管理员 JWT（后台手动触发）。
+# 因此关闭网关层 JWT 校验，否则 pg_cron 发出的无 JWT 请求会被网关直接拒绝（401）。
+verify_jwt = false
