@@ -2348,7 +2348,7 @@
     if (!el) return;
     if (gb.loading) { el.textContent = '正在读取留言…'; return; }
     if (gb.mode === 'cloud' && gb.error) { el.textContent = `云端连接失败 · ${gb.error}`; return; }
-    const from = gb.mode === 'cloud' ? '来自所有来访的 BLINK' : '本地演示，仅自己可见';
+    const from = gb.mode === 'cloud' ? '来自所有来访的 XIUQI' : '本地演示，仅自己可见';
     el.innerHTML = `共 <b>${gb.notes.length}</b> 条留言 · ${from}`;
   }
 
