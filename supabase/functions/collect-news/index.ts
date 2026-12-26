@@ -109,7 +109,9 @@ function normKey(s: string) {
 }
 function clip(s: string, n: number) {
   const t = String(s || '').replace(/\s+/g, ' ').trim();
-  return t.length > n ? `${t.slice(0, n - 1)}…` : t;
+  // 按码点截断，避免把 emoji 的代理对切成半个字符（会导致 PostgREST 拒绝 JSON）
+  const chars = Array.from(t);
+  return chars.length > n ? `${chars.slice(0, Math.max(0, n - 1)).join('')}…` : t;
 }
 function classify(item: { title: string; text: string; hint?: string; platform: string }) {
   const t = `${item.title} ${item.text}`;

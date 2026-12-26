@@ -36,7 +36,11 @@ const stripHtml = (s) => String(s || '')
   .replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
   .replace(/\s+/g, ' ').trim();
 const normKey = (s) => String(s || '').toLowerCase().normalize('NFKC').replace(/[\s\p{P}\p{S}]+/gu, '');
-const clip = (s, n) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
+const clip = (s, n) => {
+  const t = String(s || '').replace(/\s+/g, ' ').trim();
+  const chars = Array.from(t);
+  return chars.length > n ? `${chars.slice(0, Math.max(0, n - 1)).join('')}…` : t;
+};
 
 function classify(item) {
   const t = `${item.original_title} ${item.original_text}`;
