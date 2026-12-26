@@ -1,7 +1,7 @@
 {
  "version": "1.2",
- "generatedAt": "2026-12-26T19:45:51.503Z",
- "lastCheckedAt": "2026-12-26T19:45:53.050Z",
+ "generatedAt": "2026-12-26T20:14:14.128Z",
+ "lastCheckedAt": "2026-12-26T20:14:14.551Z",
  "lastContentAt": "2026-12-25T21:56:01.000Z",
  "mode": "static-feed",
  "autoPublishOfficial": false,
@@ -16,8 +16,8 @@
    "autoPublish": false,
    "intervalMinutes": 15,
    "disabledReason": null,
-   "lastCheckedAt": "2026-12-26T19:45:51.607Z",
-   "lastSuccessAt": "2026-12-26T19:45:51.607Z",
+   "lastCheckedAt": "2026-12-26T20:14:14.551Z",
+   "lastSuccessAt": "2026-12-26T20:14:14.551Z",
    "lastFailureAt": "2026-12-26T07:10:47.089Z",
    "failureCount": 0,
    "lastContentAt": "2026-12-21T04:00:01.000Z",
@@ -1691,6 +1691,17 @@
  ],
  "logs": [
   {
+   "source_id": "yt_jisoo",
+   "trigger": "github_actions",
+   "started_at": "2026-12-26T20:14:14.128Z",
+   "status": "success",
+   "items_found": 10,
+   "items_new": 0,
+   "items_merged": 0,
+   "finished_at": "2026-12-26T20:14:14.551Z",
+   "duration_ms": 423
+  },
+  {
    "source_id": "wb_echo",
    "trigger": "github_actions",
    "started_at": "2026-12-26T19:45:53.050Z",
@@ -2574,17 +2585,6 @@
    "items_merged": 0,
    "finished_at": "2026-12-26T08:02:13.380Z",
    "duration_ms": 14
-  },
-  {
-   "source_id": "yt_jisoo",
-   "trigger": "github_actions",
-   "started_at": "2026-12-26T08:02:13.107Z",
-   "status": "success",
-   "items_found": 10,
-   "items_new": 0,
-   "items_merged": 0,
-   "finished_at": "2026-12-26T08:02:13.366Z",
-   "duration_ms": 259
   }
  ],
  "lastPublishedAt": "2026-12-25T21:56:01.000Z",
