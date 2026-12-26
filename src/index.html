@@ -40,7 +40,7 @@
   <link rel="preload" href="assets/fonts/cormorant-500-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/noto-serif-sc-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261225z">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261225z2">
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
   <noscript><style>body.is-locked{overflow:auto}.letter-overlay{display:none}.reveal{opacity:1;transform:none}</style></noscript>
 </head>
@@ -169,6 +169,24 @@
       </div>
       <a class="scroll-cue" href="#about" aria-label="向下滚动"><span>SCROLL</span><i></i></a>
     </section>
+
+    <!-- 背景音乐迷你控制器（仅首页显示；控制全站背景音乐：꽃 FLOWER 伴奏，默认 30% 音量） -->
+    <div class="bgm" id="bgmCtl" role="group" aria-label="背景音乐控制器">
+      <span class="bgm-disc" aria-hidden="true">✿</span>
+      <button class="bgm-btn bgm-toggle" id="bgmToggle" type="button" aria-label="暂停背景音乐" aria-pressed="true">
+        <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"></path></svg>
+        <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h2.6v14H8zM13.4 5H16v14h-2.6z"></path></svg>
+      </button>
+      <div class="bgm-meta"><b>꽃 FLOWER</b><small>BGM · 伴奏</small></div>
+      <div class="bgm-vol-wrap">
+        <svg class="bgm-vol-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18V6L7.6 9.5H4z"></path><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"></path></svg>
+        <input class="bgm-vol" id="bgmVol" type="range" min="0" max="100" step="1" value="30" aria-label="背景音乐音量">
+      </div>
+      <button class="bgm-btn bgm-close" id="bgmClose" type="button" aria-label="关闭背景音乐">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+      <button class="bgm-reopen" id="bgmReopen" type="button" aria-label="重新开启背景音乐" title="重新开启背景音乐">✿</button>
+    </div>
 
     <!-- ============ 近期焦点 ============ -->
     <section class="now" aria-label="近期焦点">
@@ -892,8 +910,8 @@
   <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
   <div class="egg-ribbon" id="eggRibbon" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/data.js?v=20261225z"></script>
-  <script src="assets/js/guestbook-config.js?v=20261225z"></script>
-  <script src="assets/js/app.js?v=20261225z"></script>
+  <script src="assets/js/data.js?v=20261225z2"></script>
+  <script src="assets/js/guestbook-config.js?v=20261225z2"></script>
+  <script src="assets/js/app.js?v=20261225z2"></script>
 </body>
 </html>

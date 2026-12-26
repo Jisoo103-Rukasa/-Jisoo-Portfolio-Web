@@ -1956,3 +1956,77 @@ button.tl-tip-news-item:hover { background: rgba(247, 242, 234, .09); border-col
 @media (max-width: 720px) {
   #lightbox.is-open ~ #toast { bottom: 90px; }
 }
+
+/* =========================================================
+   Background music mini controller (home page only)
+   pill with rotating flower disc · play/pause · volume slider · close
+   ========================================================= */
+.bgm {
+  position: fixed; left: 18px; bottom: 18px; z-index: 1400;
+  display: flex; align-items: center; gap: 9px; padding: 8px 10px 8px 12px; border-radius: 999px;
+  background: rgba(24, 15, 16, .9); border: 1px solid rgba(233, 196, 189, .22);
+  box-shadow: 0 18px 44px rgba(8, 3, 4, .38), inset 0 1px 0 rgba(255, 255, 255, .07);
+  color: var(--paper);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
+  transition: transform .45s var(--ease), opacity .35s ease, padding .3s ease, gap .3s ease, bottom .45s var(--ease);
+}
+.bgm[hidden] { display: none; }
+.bgm-disc {
+  flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #c9566a, #6b1f2b 70%); color: #ffe9f1; font-size: 13px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
+}
+.bgm.is-playing .bgm-disc { animation: bgmSpin 6s linear infinite; }
+@keyframes bgmSpin { to { transform: rotate(360deg); } }
+.bgm-btn { width: 30px; height: 30px; border: 0; border-radius: 50%; background: transparent; color: rgba(247, 242, 234, .82); display: grid; place-items: center; transition: background .25s, color .25s, transform .25s; }
+.bgm-btn:hover { background: rgba(247, 242, 234, .1); color: #fff; }
+.bgm-btn:active { transform: scale(.92); }
+.bgm-btn svg { width: 15px; height: 15px; fill: currentColor; }
+.bgm-toggle { width: 34px; height: 34px; background: var(--wine); color: #fbeae2; box-shadow: 0 6px 16px rgba(107, 31, 43, .5); }
+.bgm-toggle:hover { background: #82283a; }
+.bgm-toggle .ic-pause { display: none; }
+.bgm.is-playing .bgm-toggle .ic-play { display: none; }
+.bgm.is-playing .bgm-toggle .ic-pause { display: block; }
+.bgm-meta { display: flex; flex-direction: column; gap: 1px; line-height: 1.25; min-width: 0; }
+.bgm-meta b { font-family: var(--font-serif); font-size: 12px; font-weight: 600; white-space: nowrap; color: #f8ece6; }
+.bgm-meta small { font-size: 8.5px; letter-spacing: .12em; color: rgba(247, 242, 234, .5); white-space: nowrap; }
+.bgm-vol-wrap { display: flex; align-items: center; gap: 5px; padding: 0 2px 0 4px; }
+.bgm-vol-ic { width: 15px; height: 15px; flex: 0 0 auto; color: rgba(247, 242, 234, .62); }
+.bgm-vol-ic path:first-child { fill: currentColor; }
+.bgm-vol-ic path:last-child { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.bgm-vol { -webkit-appearance: none; appearance: none; width: 84px; height: 18px; margin: 0; background: transparent; cursor: pointer; touch-action: none; }
+.bgm-vol:focus-visible { outline: 2px solid var(--rose-soft); outline-offset: 3px; border-radius: 999px; }
+.bgm-vol::-webkit-slider-runnable-track { height: 3px; border-radius: 999px; background: linear-gradient(90deg, #f3d9a4 0%, #f3d9a4 var(--vol, 30%), rgba(247, 242, 234, .22) var(--vol, 30%)); }
+.bgm-vol::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; margin-top: -3.5px; border-radius: 50%; background: #fbeae2; box-shadow: 0 1px 4px rgba(0, 0, 0, .45); }
+.bgm-vol::-moz-range-track { height: 3px; border-radius: 999px; background: rgba(247, 242, 234, .22); }
+.bgm-vol::-moz-range-progress { height: 3px; border-radius: 999px; background: #f3d9a4; }
+.bgm-vol::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: #fbeae2; }
+.bgm-close { width: 26px; height: 26px; color: rgba(247, 242, 234, .5); }
+.bgm-close svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.bgm-close:hover { background: rgba(179, 38, 54, .28); color: #fff; }
+.bgm-reopen {
+  display: none; width: 36px; height: 36px; border-radius: 50%; place-items: center;
+  border: 1px solid rgba(233, 196, 189, .3); background: radial-gradient(circle at 35% 30%, #c9566a, #6b1f2b 70%);
+  color: #ffe9f1; font-size: 16px; box-shadow: 0 8px 20px rgba(0, 0, 0, .35); transition: transform .3s var(--ease);
+}
+.bgm-reopen:hover { transform: scale(1.08) rotate(14deg); }
+.bgm.is-closed { padding: 5px; gap: 0; }
+.bgm.is-closed > :not(.bgm-reopen) { display: none; }
+.bgm.is-closed .bgm-reopen { display: grid; }
+
+/* keep the controller clear of the album player / toast */
+body.has-player .bgm { bottom: 164px; }
+@media (max-width: 1080px) and (min-width: 721px) {
+  body.has-player .toast { bottom: 226px; }
+}
+@media (max-width: 720px) {
+  .bgm { left: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding: 6px 8px 6px 9px; gap: 7px; }
+  .bgm-disc { width: 24px; height: 24px; font-size: 12px; }
+  .bgm-toggle { width: 32px; height: 32px; }
+  .bgm-meta small { display: none; }
+  .bgm-meta b { font-size: 11.5px; }
+  .bgm-vol { width: 62px; }
+  .bgm.is-closed { padding: 4px; }
+  body.has-player .bgm { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
+  body.has-player .toast { bottom: 196px; }
+}

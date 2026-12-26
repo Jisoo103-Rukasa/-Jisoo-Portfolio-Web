@@ -1473,6 +1473,8 @@
     syncVolumeUI();
     $$('.track-row').forEach((row) => row.classList.remove('is-current', 'is-playing'));
     updateProgress();
+    // Resume the background music if it was only paused because an album track was playing.
+    if (bgm.autoPaused && bgm.mode === 'on') { bgm.autoPaused = false; bgmPlay(); }
   }
 
   function syncVolumeUI() {
@@ -1535,7 +1537,7 @@
       volRange.addEventListener('change', () => setVolumeFromInput(volRange.value));
     }
     syncVolumeUI();
-    audio.addEventListener('play', () => { resumeAudioGraph(); syncPlayerUI(); });
+    audio.addEventListener('play', () => { resumeAudioGraph(); bgmPauseByAlbum(); syncPlayerUI(); });
     audio.addEventListener('pause', () => { syncPlayerUI(); if (reduceMotion) drawViz(performance.now()); });
     audio.addEventListener('timeupdate', updateProgress);
     audio.addEventListener('durationchange', updateProgress);
@@ -1558,7 +1560,11 @@
     document.addEventListener('touchstart', wakeAudioGraph, { passive: true });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeAudioGraph(); });
     audio.addEventListener('ended', () => {
-      if (playerState.queue.length <= 1) { syncPlayerUI(); return; }
+      if (playerState.queue.length <= 1) {
+        if (bgm.autoPaused && bgm.mode === 'on') { bgm.autoPaused = false; bgmPlay(); }
+        syncPlayerUI();
+        return;
+      }
       stepTrack(1);
     });
     audio.addEventListener('error', () => {
@@ -1606,6 +1612,163 @@
         navigator.mediaSession.setActionHandler('nexttrack', () => stepTrack(1));
       } catch (err) { /* ignore */ }
     }
+  }
+
+  /* ---------------------------------------------------------
+     Background music — 꽃 (FLOWER) instrumental, home page mini controller
+     · Autoplays at 30% volume (falls back to the first user interaction when
+       the browser blocks autoplay), loops, and keeps playing across pages.
+     · The mini controller lives on the home page only: play / pause, volume
+       slider and close (closes into a small flower that can bring it back).
+     · Playing any album track pauses the BGM; closing the album player (or a
+       single track ending) resumes it if it was only paused for the album.
+     --------------------------------------------------------- */
+  const BGM_SRC = 'assets/audio/bgm-flower-instrumental.mp3';
+  const BGM_STORE = 'jisoo_bgm_v1';
+  const BGM_GESTURES = ['pointerdown', 'touchstart', 'keydown'];
+  const bgmAudio = new Audio(BGM_SRC);
+  bgmAudio.loop = true;
+  bgmAudio.preload = 'none'; // loaded only when the home page actually starts it (no wasted bytes on sub-pages)
+  const bgm = { mode: 'on', volume: 0.3, autoPaused: false, pending: false, failed: false };
+
+  function bgmSave() {
+    try { localStorage.setItem(BGM_STORE, JSON.stringify({ mode: bgm.mode, volume: bgm.volume })); } catch (err) { /* ignore */ }
+  }
+  function bgmLoad() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(BGM_STORE) || 'null');
+      if (raw && typeof raw === 'object') {
+        if (raw.mode === 'on' || raw.mode === 'paused' || raw.mode === 'closed') bgm.mode = raw.mode;
+        if (typeof raw.volume === 'number' && isFinite(raw.volume)) bgm.volume = Math.max(0, Math.min(1, raw.volume));
+      }
+    } catch (err) { /* ignore */ }
+    bgmAudio.volume = bgm.volume;
+  }
+  function bgmAlbumBusy() { return !audio.paused && !audio.ended; }
+
+  function disarmBgmGesture() {
+    BGM_GESTURES.forEach((evt) => window.removeEventListener(evt, bgmGestureStart));
+  }
+  function bgmGestureStart(event) {
+    if (bgm.mode !== 'on' || !bgmAudio.paused || bgm.failed) { disarmBgmGesture(); return; }
+    const t = event.target;
+    // Let the controller's own buttons and album tracks handle their own gestures.
+    if (t && t.closest && (t.closest('#bgmCtl') || t.closest('[data-play-track]'))) return;
+    if (bgmAlbumBusy()) { disarmBgmGesture(); return; }
+    bgmPlay();
+  }
+  function armBgmGesture() {
+    if (bgm.pending) return;
+    bgm.pending = true;
+    BGM_GESTURES.forEach((evt) => window.addEventListener(evt, bgmGestureStart, { passive: true }));
+  }
+  function bgmPlay() {
+    if (bgm.failed) return;
+    if (bgmAlbumBusy()) audio.pause(); // background music takes over from a playing album
+    bgm.autoPaused = false;
+    bgmAudio.volume = bgm.volume;
+    bgmAudio.muted = false;
+    const p = bgmAudio.play();
+    if (p && p.catch) {
+      p.catch((err) => {
+        if (err && err.name === 'NotAllowedError') {
+          // Autoplay blocked by the browser: start on the visitor's first interaction instead.
+          armBgmGesture();
+        } else if (err && err.name !== 'AbortError') {
+          bgm.failed = true;
+        }
+        syncBgmUI();
+      });
+    }
+    syncBgmUI();
+  }
+  function bgmPauseByAlbum() {
+    if (bgmAudio.paused) return;
+    bgm.autoPaused = true;
+    bgmAudio.pause();
+    syncBgmUI();
+  }
+  function bgmToggle() {
+    if (bgm.mode === 'closed') return;
+    if (bgmAudio.paused) {
+      bgm.mode = 'on';
+      bgmSave();
+      bgmPlay();
+    } else {
+      bgm.mode = 'paused';
+      bgm.autoPaused = false;
+      bgmAudio.pause();
+      bgmSave();
+      syncBgmUI();
+    }
+  }
+  function bgmClose() {
+    bgm.mode = 'closed';
+    bgm.autoPaused = false;
+    bgmAudio.pause();
+    try { bgmAudio.currentTime = 0; } catch (err) { /* ignore */ }
+    bgmSave();
+    syncBgmUI();
+  }
+  function bgmReopen() {
+    bgm.mode = 'on';
+    bgm.autoPaused = false;
+    bgmSave();
+    bgmPlay();
+  }
+  function bgmSetVolume(value) {
+    const v = Math.max(0, Math.min(100, Number(value) || 0)) / 100;
+    bgm.volume = v;
+    bgmAudio.volume = v;
+    bgmAudio.muted = false;
+    bgmSave();
+    syncBgmUI();
+  }
+  function syncBgmUI() {
+    const ctl = $('#bgmCtl');
+    if (!ctl) return;
+    const closed = bgm.mode === 'closed';
+    const playing = !closed && !bgmAudio.paused && !bgmAudio.ended;
+    ctl.hidden = bgm.failed;
+    ctl.classList.toggle('is-closed', closed);
+    ctl.classList.toggle('is-playing', playing);
+    ctl.classList.toggle('is-paused', !playing && !closed);
+    const toggle = $('#bgmToggle');
+    if (toggle) {
+      toggle.setAttribute('aria-label', playing ? '暂停背景音乐' : '播放背景音乐');
+      toggle.setAttribute('aria-pressed', String(playing));
+    }
+    const vol = $('#bgmVol');
+    if (vol) {
+      if (document.activeElement !== vol) vol.value = String(Math.round(bgm.volume * 100));
+      vol.style.setProperty('--vol', `${Math.round(bgm.volume * 100)}%`);
+    }
+  }
+  function bindBgmCtl() {
+    const ctl = $('#bgmCtl');
+    if (!ctl || ctl.dataset.bound === '1') return;
+    ctl.dataset.bound = '1';
+    ctl.addEventListener('click', (event) => {
+      if (event.target.closest('#bgmToggle')) { bgmToggle(); return; }
+      if (event.target.closest('#bgmClose')) { bgmClose(); return; }
+      if (event.target.closest('#bgmReopen')) { bgmReopen(); }
+    });
+    ctl.addEventListener('input', (event) => {
+      if (event.target && event.target.id === 'bgmVol') bgmSetVolume(event.target.value);
+    });
+    syncBgmUI();
+  }
+  function bgmMaybeStartOnHome() {
+    if (bgm.mode !== 'on' || bgm.failed) return;
+    if (!bgmAudio.paused || bgm.autoPaused || bgmAlbumBusy()) return;
+    bgmPlay();
+  }
+  function initBgm() {
+    bgmLoad();
+    bgmAudio.addEventListener('playing', () => { bgm.pending = false; disarmBgmGesture(); syncBgmUI(); });
+    bgmAudio.addEventListener('play', syncBgmUI);
+    bgmAudio.addEventListener('pause', syncBgmUI);
+    bgmAudio.addEventListener('error', () => { bgm.failed = true; syncBgmUI(); });
   }
 
   /* ---------------------------------------------------------
@@ -3036,6 +3199,8 @@
       setTimelineView(saved, false);
     }
     if (key === 'letters') initGuestbook();
+    // Background music mini controller lives on the home page only.
+    if (key === 'home') { bindBgmCtl(); bgmMaybeStartOnHome(); }
     observeReveals();
     observeCountUps();
     updateCountdowns();
@@ -3044,6 +3209,7 @@
   function boot() {
     initLetter();
     initPlayer();
+    initBgm();
     buildSearchIndex();
     initScrollUI();
     initBottomBounce();
