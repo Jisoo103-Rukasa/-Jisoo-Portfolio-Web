@@ -204,7 +204,7 @@ node tools/collect-news.mjs --archive <id>     # 归档已发布条目；--featu
 # 受限网络可走本地代理：NEWS_PROXY=http://127.0.0.1:9527 node tools/collect-news.mjs --force
 ```
 
-> 第一版未在 Supabase 侧执行建表 / 部署函数，因此线上当前走「静态快照」通道：`assets/data/news-live.json` 已包含 3 条人工审核通过的动态与 41 条待审核条目，动态页与首页立即可见；按 `supabase/README.md` 完成 6 步后无需改代码即可切换到云端实时通道。
+> 云端通道已在 Supabase 项目 `gvjfefmgdxfmfcgjarcf` 完成部署：7 张表 + RLS + RPC、`collect-news` 函数（v4）、`NEWS_CRON_SECRET`、Vault 密钥与每 15 分钟 `pg_cron` 任务（`jisoo-news-collect`）以及管理员账号（已加入 `news_admins`，邮箱不在此公开）。本地预览打开 `news.html` 已显示「云端数据库 · 实时」；GitHub Pages 线上仍是旧版，合并并推送 `main` 后自动切换，无需再改代码。`assets/data/news-live.json` 继续保留为云端不可用时的静态回退。
 
 ## 首页「近期焦点」事件配置
 
