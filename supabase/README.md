@@ -97,6 +97,7 @@ supabase functions deploy collect-news --project-ref gvjfefmgdxfmfcgjarcf
 | `LLM_API_KEY` | 否 | OpenAI 兼容接口密钥；用于把外文标题与摘要翻译成中文 |
 | `LLM_BASE_URL` | 否 | 默认 `https://api.openai.com/v1`，可换 DeepSeek / 通义 / 硅基流动等兼容端点 |
 | `LLM_MODEL` | 否 | 默认 `gpt-4o-mini` |
+| `YOUTUBE_API_KEY` | 否（推荐） | YouTube Data API v3 密钥；配置后 YouTube 来源优先走官方 Data API（`playlistItems.list`，每次 1 配额单位，免费额度 10,000/天），RSS 仅作降级。RSS 被 YouTube 限流（503）时仍可正常采集 |
 
 `SUPABASE_URL` 与 `SUPABASE_SERVICE_ROLE_KEY` 由平台自动注入，无需配置；`service_role` 密钥只存在于函数运行时，前端只持有 publishable key。
 
@@ -252,6 +253,9 @@ curl -X POST "https://gvjfefmgdxfmfcgjarcf.supabase.co/functions/v1/collect-news
    - YouTube 频道 RSS 失败时自动改用同一频道的「上传列表」官方 RSS（`channel_id=UC…` → `playlist_id=UU…`），两路都带重试
    - 来源成功时清零 `failure_count`、刷新 `last_success_at`；失败时 `failure_count+1`、记录 `last_failure_at`，日志写入「连续失败 N 次」
    - 新列尚未迁移时自动退回旧字段更新，不会把来源误标为失败
+   - 失败日志只把「连续失败 N 次」写进 `message`（`fetch_logs` 没有 `failure_count` 列，避免日志行插入失败）
+   - 配置 `YOUTUBE_API_KEY` 后 YouTube 来源优先走官方 Data API v3，失败退回 RSS
+   - 已于 2026-12-26 12:39–12:44 在项目 `gvjfefmgdxfmfcgjarcf` 执行迁移并部署（当前函数版本 v7，cron 已为 `*/5`）
 3. **前端**：无需配置，随仓库更新生效。
 
 ### 8.2 时间字段口径（前端与后台统一）
@@ -314,5 +318,6 @@ curl -s "https://graph.facebook.com/v21.0/<你的IG专业账号ID>?fields=busine
 ### 8.6 YouTube RSS 503 的处理与 YouTube Data API 评估
 
 - **已实施（代码已编写，需重新部署函数后生效）**：指数退避重试 + 频道 RSS 失败自动切到同一频道的上传列表 RSS（`UU…`）+ 失败次数 / 最近成功时间统计。两个 RSS 都是 YouTube 官方公开 feed，不绕过任何限制。
-- **备选方案：YouTube Data API v3（官方）**：`playlistItems.list`（`part=snippet&playlistId=UU…`，每次 1 配额单位）+ `videos.list` 补全时长/封面；免费配额 10,000 单位/天，按 15 分钟采集一次、每频道每次约 2 单位计算，每天约 200 单位，完全在免费额度内。需要：Google Cloud 项目启用 YouTube Data API v3 → 创建 API Key → 配置 `YOUTUBE_API_KEY`。**当前未实现适配器**（需拿到 Key 后再接入 `ADAPTERS`，并保留 RSS 作为降级）。
+- **官方 Data API 适配器（代码已编写并部署，等待密钥）**：`playlistItems.list`（`part=snippet,contentDetails&playlistId=UU…`，每次 1 配额单位，返回标题 / 描述 / 实际发布时间 / 封面），免费配额 10,000 单位/天，按 15 分钟采集一次、两个频道每天约 192 单位，远低于额度。配置步骤：Google Cloud 控制台新建项目 → 启用 **YouTube Data API v3** → 「凭据」创建 **API 密钥**（建议限制只能调用 YouTube Data API v3）→ Supabase Edge Functions Secrets 写入 `YOUTUBE_API_KEY`。配置后函数自动优先使用 Data API，失败再退回 RSS，无需改代码或重新部署。测试：`curl "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=UURE-097LGtx_Zo7LrHvkycA&maxResults=3&key=$YOUTUBE_API_KEY"`。
+- **实测（2026-12-26 12:40–12:41）**：YouTube RSS 对两个频道（频道 RSS 与上传列表 RSS）均返回 503，本机走代理同样 503，判断为 YouTube 侧限流；`yt_jisoo` 连续失败 2 次已记入 `failure_count` / `last_failure_at`，最近成功时间保持 12:15。配置 `YOUTUBE_API_KEY` 即可绕开 RSS 限流（仍是官方接口）。
 - 503 属于 YouTube RSS 的偶发限流：12:15 的定时任务中 `yt_jisoo` 成功、`yt_blackpink` 503；12:20 前后 `yt_blackpink` 仍未成功，下一次到期会自动重试并累计失败次数。

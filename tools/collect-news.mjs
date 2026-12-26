@@ -23,7 +23,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCES_FILE = path.join(ROOT, 'news-sources.json');
 const FEED_FILE = path.join(ROOT, 'assets', 'data', 'news-live.json');
 const PROXY = process.env.NEWS_PROXY || '';
-const UA = 'JISOO-Archive-NewsBot/1.2 (+https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/)';
+const YT_KEY = process.env.YOUTUBE_API_KEY || '';
+const UA = 'JISOO-Archive-NewsBot/1.3 (+https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/)';
 const CATEGORIES = ['官方公告', '社交媒体', '音乐', '影视', '时尚', '舞台', '综艺', '荣誉', '公开行程'];
 
 const nowIso = () => new Date().toISOString();
@@ -83,9 +84,32 @@ async function fetchText(url, timeoutMs = 20000, retries = 2) {
 }
 
 // ------------------------------- 适配器 -------------------------------
+// 官方 YouTube Data API v3（可选，配置 YOUTUBE_API_KEY 后优先使用；每次 1 配额单位）
+async function adaptYoutubeDataApi(channelId, filter) {
+  const uploads = 'UU' + channelId.slice(2);
+  const api = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&maxResults=15&playlistId=${encodeURIComponent(uploads)}&key=${encodeURIComponent(YT_KEY)}`;
+  const res = await fetchText(api, 15000, 1);
+  if (res.status !== 200) throw new Error(`youtube data api http ${res.status}: ${clip(res.text || '', 140)}`);
+  const data = JSON.parse(res.text);
+  const out = [];
+  for (const it of (data.items || [])) {
+    const sn = it.snippet || {}; const cd = it.contentDetails || {};
+    const id = cd.videoId || (sn.resourceId && sn.resourceId.videoId);
+    const title = stripHtml(sn.title || ''); const desc = stripHtml(sn.description || '');
+    const published = cd.videoPublishedAt || sn.publishedAt;
+    if (!id || !title || !published) continue;
+    if (filter && !filter.test(`${title} ${desc}`)) continue;
+    out.push({ external_id: id, original_title: title, original_text: desc || title, source_url: `https://www.youtube.com/watch?v=${id}`, cover_url: (sn.thumbnails && sn.thumbnails.high && sn.thumbnails.high.url) || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, published_at: new Date(published).toISOString(), language: 'en', category_hint: '音乐' });
+  }
+  return out.slice(0, 10);
+}
 async function adaptYoutubeRss(src) {
   const channelId = String(src.config.channelId || '');
   if (!channelId) throw new Error('missing channelId');
+  const filter = src.config.filter ? new RegExp(src.config.filter, 'i') : null;
+  if (YT_KEY && /^UC/.test(channelId)) {
+    try { const viaApi = await adaptYoutubeDataApi(channelId, filter); if (viaApi.length) return viaApi; } catch (_e) { /* 退回 RSS */ }
+  }
   // 主源：频道 RSS；备用：同一频道的上传列表 RSS（UC… → UU…），仍是 YouTube 官方公开 feed
   const urls = [`https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`];
   if (/^UC/.test(channelId)) urls.push(`https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent('UU' + channelId.slice(2))}`);
@@ -100,7 +124,6 @@ async function adaptYoutubeRss(src) {
     } catch (err) { errors.push(`${kind} rss ${err.message}`); }
   }
   if (!text) throw new Error(`youtube rss unavailable (${errors.join('; ')})`);
-  const filter = src.config.filter ? new RegExp(src.config.filter, 'i') : null;
   const out = [];
   for (const m of text.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
     const b = m[1];

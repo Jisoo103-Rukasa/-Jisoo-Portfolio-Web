@@ -30,6 +30,7 @@ const AUTO_PUBLISH = (Deno.env.get('AUTO_PUBLISH_OFFICIAL') || '').toLowerCase()
 const LLM_KEY = Deno.env.get('LLM_API_KEY') || '';
 const LLM_BASE = (Deno.env.get('LLM_BASE_URL') || 'https://api.openai.com/v1').replace(/\/+$/, '');
 const LLM_MODEL = Deno.env.get('LLM_MODEL') || 'gpt-4o-mini';
+const YT_KEY = Deno.env.get('YOUTUBE_API_KEY') || '';
 
 const rest = (path: string) => `${SUPABASE_URL}/rest/v1/${path}`;
 const svcHeaders = (extra: Record<string, string> = {}) => ({
@@ -132,9 +133,46 @@ type RawItem = {
   category_hint?: string;
 };
 
+// 官方 YouTube Data API v3（可选，优先于 RSS）：需要环境变量 YOUTUBE_API_KEY。
+// 只调用 playlistItems.list（part=snippet,contentDetails），每次 1 个配额单位；
+// 上传列表 ID = 频道 ID 的 UC 前缀换成 UU。免费配额 10,000 单位/天，足够每 15 分钟轮询多个频道。
+async function adaptYoutubeDataApi(channelId: string, filter: RegExp | null): Promise<RawItem[]> {
+  const uploads = 'UU' + channelId.slice(2);
+  const api = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&maxResults=15&playlistId=${encodeURIComponent(uploads)}&key=${encodeURIComponent(YT_KEY)}`;
+  const res = await httpText(api, 15000, 1);
+  if (res.status !== 200) throw new Error(`youtube data api http ${res.status}: ${clip(res.text, 140)}`);
+  const data = JSON.parse(res.text);
+  const out: RawItem[] = [];
+  for (const it of (data.items || [])) {
+    const sn = it.snippet || {};
+    const cd = it.contentDetails || {};
+    const id = cd.videoId || sn.resourceId?.videoId;
+    const title = stripHtml(sn.title || '');
+    const desc = stripHtml(sn.description || '');
+    const published = cd.videoPublishedAt || sn.publishedAt;
+    if (!id || !title || !published) continue;
+    if (filter && !filter.test(`${title} ${desc}`)) continue;
+    out.push({
+      external_id: id, original_title: title, original_text: desc || title,
+      source_url: `https://www.youtube.com/watch?v=${id}`,
+      cover_url: sn.thumbnails?.high?.url || sn.thumbnails?.medium?.url || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+      published_at: new Date(published).toISOString(), language: 'en', category_hint: '音乐'
+    });
+  }
+  return out.slice(0, 10);
+}
+
 async function adaptYoutubeRss(src: any): Promise<RawItem[]> {
   const channelId = String(src.config?.channelId || '');
   if (!channelId) throw new Error('missing channelId');
+  const filter = src.config?.filter ? new RegExp(String(src.config.filter), 'i') : null;
+  // 配置了 YOUTUBE_API_KEY 时优先走官方 Data API；失败再退回 RSS
+  if (YT_KEY && /^UC/.test(channelId)) {
+    try {
+      const viaApi = await adaptYoutubeDataApi(channelId, filter);
+      if (viaApi.length) return viaApi;
+    } catch (_err) { /* 继续尝试 RSS */ }
+  }
   // 主源：频道 RSS；备用：同一频道的「上传列表」RSS（UC… → UU…），仍属 YouTube 官方公开 feed。
   // 频道 RSS 偶发 503 时自动切换，并各自带指数退避重试。
   const urls = [`https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`];
@@ -152,7 +190,6 @@ async function adaptYoutubeRss(src: any): Promise<RawItem[]> {
     }
   }
   if (!text) throw new Error(`youtube rss unavailable (${errors.join('; ')})`);
-  const filter = src.config?.filter ? new RegExp(String(src.config.filter), 'i') : null;
   const out: RawItem[] = [];
   for (const m of text.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
     const b = m[1];
@@ -373,8 +410,8 @@ async function collectSource(src: any, runId: string, trigger: string) {
     log.status = 'error';
     const nowIso = new Date().toISOString();
     const failures = Number(src.failure_count || 0) + 1;
-    log.failure_count = failures;
     const reason = clip(err instanceof Error ? err.message : String(err), 260);
+    // 注意：fetch_logs 没有 failure_count 列，失败次数只写进 message，避免日志行插入失败而丢失记录
     log.message = failures > 1 ? `${reason}（连续失败 ${failures} 次）` : reason;
     try {
       await patchSourceStatus(src.id, { last_checked_at: nowIso, last_error: String(log.message), failure_count: failures, last_failure_at: nowIso }, { last_checked_at: nowIso, last_error: String(log.message) });
