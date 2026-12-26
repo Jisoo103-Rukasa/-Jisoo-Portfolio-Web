@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>动态审核后台 · JISOO 作品档案</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236b1f2b'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-style='italic' font-size='38' font-weight='600' fill='%23f7f2ea' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261226z21">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261226z22">
   <style>
     /* 管理后台独立样式：复用站点调色板与字体，不参与前台 pjax */
     [hidden] { display: none !important; }
@@ -120,22 +120,16 @@
     <div class="adm-empty" id="admBoot">正在检查登录状态…</div>
 
     <section class="adm-login" id="admLogin" hidden>
-      <h1>管理员登录</h1>
-      <p>使用 Supabase Auth 的邮箱与密码登录。只有被加入 <code>news_admins</code> 表的账号才能查看与审核动态；审核、置顶、拒绝等写入全部由数据库函数校验，前端无法绕过。</p>
+      <div class="adm-login-brand" aria-hidden="true"><span class="brand-mark">✿</span></div>
+      <h1>动态管理中心</h1>
+      <p class="adm-login-sub">仅限授权管理员访问</p>
       <form id="admLoginForm" autocomplete="on" novalidate>
-        <label>邮箱<input id="admLoginEmail" type="email" required autocomplete="username" placeholder="you@example.com"></label>
-        <label>密码<input id="admLoginPass" type="password" required autocomplete="current-password" placeholder="至少 6 位"></label>
+        <label>邮箱<input id="admLoginEmail" type="email" required autocomplete="username" placeholder="请输入管理员邮箱"></label>
+        <label>密码<input id="admLoginPass" type="password" required autocomplete="current-password" placeholder="请输入密码"></label>
         <button class="adm-btn adm-btn--primary" type="submit" id="admLoginBtn">登录</button>
         <p class="adm-msg" id="admLoginMsg" role="alert"></p>
       </form>
-      <details class="adm-help">
-        <summary>第一次使用？开通管理员的步骤</summary>
-        <ol>
-          <li>在 Supabase 控制台 <code>Authentication → Users → Add user</code> 创建邮箱 + 密码账号（可关闭邮件确认）。</li>
-          <li>在 SQL Editor 执行 <code>insert into public.news_admins(user_id, email) select id, email from auth.users where email = '你的邮箱' on conflict do nothing;</code></li>
-          <li>回到本页用同一邮箱密码登录即可看到待审核列表；完整部署步骤见仓库 <code>supabase/README.md</code>。</li>
-        </ol>
-      </details>
+      <a class="adm-back" href="news.html">← 返回网站</a>
     </section>
 
     <main class="adm-main" id="admMain" hidden>
@@ -145,6 +139,7 @@
         <button type="button" data-view="list" data-status="rejected">已拒绝</button>
         <button type="button" data-view="list" data-status="archived">已归档</button>
         <button type="button" data-view="list" data-status="all">全部</button>
+        <button type="button" data-view="overview">运行状态</button>
         <button type="button" data-view="logs">采集日志</button>
         <button type="button" data-view="sources">来源状态</button>
       </nav>
@@ -156,13 +151,14 @@
       </div>
       <div class="adm-run" id="admRunResult" hidden></div>
       <div class="adm-list" id="admList"></div>
+      <div class="adm-overview" id="admOverview" hidden></div>
       <div class="adm-table" id="admLogs" hidden></div>
       <div class="adm-table" id="admSources" hidden></div>
     </main>
   </div>
   <div class="adm-toast" id="admToast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/news-config.js?v=20261226z21"></script>
-  <script src="assets/js/admin-news.js?v=20261226z21"></script>
+  <script src="assets/js/news-config.js?v=20261226z22"></script>
+  <script src="assets/js/admin-news.js?v=20261226z22"></script>
 </body>
 </html>

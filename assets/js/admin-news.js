@@ -141,6 +141,8 @@
   }
   function syncPanels() {
     $('#admList').hidden = state.view !== 'list';
+    const ov = $('#admOverview');
+    if (ov) ov.hidden = state.view !== 'overview';
     $('#admLogs').hidden = state.view !== 'logs';
     $('#admSources').hidden = state.view !== 'sources';
   }
@@ -164,8 +166,103 @@
   async function loadView() {
     syncPanels();
     if (state.view === 'list') return loadList();
+    if (state.view === 'overview') return loadOverview();
     if (state.view === 'logs') return loadLogs();
     if (state.view === 'sources') { renderSources(); return; }
+  }
+
+  /* ---------- overview（运行状态：采集通道 / 检查与发布时间 / 来源失败统计 / 定时任务） ---------- */
+  async function loadOverview() {
+    const box = $('#admOverview');
+    if (!box) return;
+    msg('正在读取运行状态…');
+    box.innerHTML = '<div class="adm-empty">正在读取运行状态…</div>';
+    let meta = null;
+    let metaErr = '';
+    if (CFG.rpc && CFG.rpc.adminMeta) {
+      try { meta = await rpc(CFG.rpc.adminMeta, {}); } catch (err) { metaErr = friendly(err); }
+    }
+    if (meta) {
+      try {
+        const logs = await rpc(CFG.rpc.adminLogs, { p_limit: 10 });
+        state.logs = Array.isArray(logs) ? logs : [];
+      } catch (err) { state.logs = []; }
+    } else {
+      // 兼容：news_admin_meta 尚未创建时，用 sources + logs + list 拼出降级视图
+      try {
+        const [srcs, logs, all] = await Promise.all([
+          rpc(CFG.rpc.adminSources, {}),
+          rpc(CFG.rpc.adminLogs, { p_limit: 10 }),
+          rpc(CFG.rpc.adminList, { p_status: null, p_limit: 300, p_offset: 0 })
+        ]);
+        state.sources = Array.isArray(srcs) ? srcs : [];
+        state.logs = Array.isArray(logs) ? logs : [];
+        const items = Array.isArray(all) ? all : [];
+        const pub = items.filter((x) => x.publish_status === 'published');
+        const maxOf = (arr, k) => arr.reduce((m, x) => Math.max(m, Date.parse(x[k] || '') || 0), 0);
+        const iso = (ms) => (ms ? new Date(ms).toISOString() : null);
+        meta = {
+          fallback: true,
+          last_checked_at: iso(maxOf(state.sources, 'last_checked_at')),
+          last_scheduled_check_at: null,
+          last_published_at: iso(maxOf(pub, 'published_at')),
+          last_reviewed_at: iso(maxOf(pub, 'reviewed_at')),
+          last_fetched_at: iso(maxOf(items, 'fetched_at')),
+          last_updated_at: iso(maxOf(items, 'updated_at')),
+          counts: {
+            published: pub.length,
+            pending: items.filter((x) => x.publish_status === 'pending').length,
+            rejected: items.filter((x) => x.publish_status === 'rejected').length,
+            archived: items.filter((x) => x.publish_status === 'archived').length
+          },
+          sources: state.sources,
+          cron: []
+        };
+      } catch (err) {
+        box.innerHTML = `<div class="adm-empty">${esc(metaErr || friendly(err))}</div>`;
+        msg(metaErr || friendly(err), 'error');
+        return;
+      }
+    }
+    if (Array.isArray(meta.sources)) state.sources = meta.sources;
+    renderOverview(meta, metaErr);
+    msg('运行状态已更新', 'ok');
+  }
+  function renderOverview(m, metaErr) {
+    const box = $('#admOverview');
+    if (!box) return;
+    const sources = Array.isArray(m.sources) ? m.sources : [];
+    const enabled = sources.filter((s) => s.enabled).length;
+    const autoOn = sources.filter((s) => s.auto_publish).length;
+    const failing = sources.filter((s) => s.enabled && s.last_error);
+    const counts = m.counts || {};
+    const cron = Array.isArray(m.cron) ? m.cron : [];
+    const cards = [
+      { label: '采集通道', value: 'Supabase Cron → Edge Function', sub: cron.length ? cron.map((c) => `${c.jobname} · ${c.schedule}${c.active ? '' : '（已停用）'}`).join('；') : '未读取到定时任务（需执行 V1.2.1 迁移）', cls: cron.length ? 'ok' : 'warn' },
+      { label: '最近检查（任意来源）', value: fmt(m.last_checked_at), sub: '最近一次定时采集：' + fmt(m.last_scheduled_check_at) },
+      { label: '最近内容发布', value: fmt(m.last_published_at), sub: '已发布内容的原文发布时间 published_at' },
+      { label: '最近人工审核', value: fmt(m.last_reviewed_at), sub: 'reviewed_at · 最近采集 fetched_at：' + fmt(m.last_fetched_at) },
+      { label: '自动发布', value: autoOn ? `${autoOn} 个来源已开启` : '全部关闭', sub: autoOn ? '需同时设置 AUTO_PUBLISH_OFFICIAL=true' : '新内容一律进入待审核', cls: autoOn ? 'warn' : 'off' },
+      { label: '已发布', value: `${counts.published || 0} 条`, sub: `待审核 ${counts.pending || 0} · 已拒绝 ${counts.rejected || 0} · 已归档 ${counts.archived || 0}`, cls: 'ok' },
+      { label: '启用来源', value: `${enabled} / ${sources.length}`, sub: failing.length ? `${failing.length} 个来源最近一次检查失败` : '启用来源最近一次检查均正常', cls: failing.length ? 'warn' : 'ok' },
+      { label: 'AI 翻译', value: '未配置 LLM_API_KEY 时回退原文', sub: '带「原文未翻译」标记的条目请在审核时改写中文摘要', cls: 'off' }
+    ];
+    const srcRows = sources.map((s) => `<tr>
+        <td><b>${esc(s.name || s.id)}</b><br><small>${esc(s.id)} · ${esc(s.platform || '')}${s.account ? ' · ' + esc(s.account) : ''}</small></td>
+        <td>${s.enabled ? '启用' : '未启用'}</td>
+        <td class="num">${s.interval_minutes || 0} 分钟</td>
+        <td>${esc(fmt(s.last_checked_at))}</td>
+        <td>${esc(fmt(s.last_success_at))}</td>
+        <td class="num ${Number(s.failure_count || 0) > 0 ? 'err' : ''}">${Number(s.failure_count || 0) || '—'}</td>
+        <td>${esc(fmt(s.last_content_at))}</td>
+        <td class="${s.last_error ? 'err' : ''}">${esc(s.last_error || (s.disabled_reason ? '未启用：' + s.disabled_reason : '正常'))}</td>
+      </tr>`).join('');
+    const logRows = (state.logs || []).slice(0, 10).map((l) => `<tr><td>${esc(fmt(l.started_at))}</td><td>${esc(l.source_id || '')}</td><td>${esc(l.trigger || '')}</td><td>${esc(l.status || '')}</td><td class="num">${l.items_found || 0}</td><td class="num">${l.items_new || 0}</td><td class="num">${l.items_merged || 0}</td><td class="${l.status === 'error' ? 'err' : ''}">${esc(l.message || '')}</td></tr>`).join('');
+    box.innerHTML = `
+      ${m.fallback ? `<div class="adm-ov-section"><p class="adm-ov-note" style="margin-top:0">提示：数据库函数 <code>news_admin_meta</code> 尚未创建，当前为降级视图；执行 <code>supabase/migrations/20261226_v1.2.1.sql</code> 后可看到定时任务与失败统计。${metaErr ? '（' + esc(metaErr) + '）' : ''}</p></div>` : ''}
+      <div class="adm-ov-grid">${cards.map((c) => `<div class="adm-ov-card adm-ov-card--${c.cls || ''}"><b>${esc(c.label)}</b><em>${esc(c.value)}</em><small>${esc(c.sub)}</small></div>`).join('')}</div>
+      <div class="adm-ov-section"><h3>来源状态</h3><table><thead><tr><th>来源</th><th>启用</th><th class="num">间隔</th><th>最近检查</th><th>最近成功</th><th class="num">连续失败</th><th>最近内容</th><th>状态 / 错误</th></tr></thead><tbody>${srcRows || '<tr><td colspan="8">暂无来源</td></tr>'}</tbody></table></div>
+      <div class="adm-ov-section"><h3>最近 10 次采集日志</h3><table><thead><tr><th>开始时间</th><th>来源</th><th>触发</th><th>状态</th><th class="num">发现</th><th class="num">新增</th><th class="num">合并</th><th>信息</th></tr></thead><tbody>${logRows || '<tr><td colspan="8">暂无日志</td></tr>'}</tbody></table></div>`;
   }
 
   async function loadList() {
@@ -212,8 +309,10 @@
       it.translation_status === 'fallback' ? '<span class="adm-badge adm-badge--warn">原文未翻译 · 发布前请改写摘要</span>' : '',
       it.translation_status === 'ai' ? '<span class="adm-badge adm-badge--verify">AI 翻译</span>' : '',
       `<span>来源：${esc(it.source_id || '—')} · ${esc(it.source_platform || '')}${it.source_account ? ' · ' + esc(it.source_account) : ''}</span>`,
-      `<span>发布：${esc(fmt(it.published_at))} 北京</span>`,
-      it.updated_at ? `<span>更新：${esc(fmt(it.updated_at))}</span>` : ''
+      `<span>发布（原文）：${esc(fmt(it.published_at))} 北京</span>`,
+      it.fetched_at ? `<span>采集：${esc(fmt(it.fetched_at))}</span>` : '',
+      it.reviewed_at ? `<span>审核：${esc(fmt(it.reviewed_at))}</span>` : '',
+      it.updated_at ? `<span>修改：${esc(fmt(it.updated_at))}</span>` : ''
     ].join('');
     const acts = [];
     if (st !== 'published') acts.push('<button class="adm-btn adm-btn--ok adm-btn--sm" data-act="approve" type="button">通过并发布</button>');
@@ -315,7 +414,7 @@
     const box = $('#admSources');
     if (!box) return;
     if (!state.sources.length) { box.innerHTML = '<div class="adm-empty">还没有信息源。请先执行 supabase/schema.sql 里的种子数据。</div>'; return; }
-    box.innerHTML = `<table><thead><tr><th>信息源</th><th>平台 / 账号</th><th>启用</th><th>自动发布</th><th class="num">间隔</th><th>最近检查（北京）</th><th>最近内容</th><th>状态 / 错误</th></tr></thead><tbody>${state.sources.map((s) => `<tr><td><b>${esc(s.name || s.id)}</b><br><small>${esc(s.id)} · ${esc(s.source_type || '')}</small></td><td>${esc(s.platform || '')}${s.account ? ' · ' + esc(s.account) : ''}</td><td>${s.enabled ? '是' : '否'}</td><td>${s.auto_publish ? '是' : '否'}</td><td class="num">${s.interval_minutes || 0} 分钟</td><td>${esc(fmt(s.last_checked_at))}</td><td>${esc(fmt(s.last_content_at))}</td><td class="${s.last_error ? 'err' : ''}">${esc(s.last_error || (s.disabled_reason ? '未启用：' + s.disabled_reason : '正常'))}</td></tr>`).join('')}</tbody></table>`;
+    box.innerHTML = `<table><thead><tr><th>信息源</th><th>平台 / 账号</th><th>启用</th><th>自动发布</th><th class="num">间隔</th><th>最近检查（北京）</th><th>最近成功</th><th class="num">连续失败</th><th>最近内容</th><th>状态 / 错误</th></tr></thead><tbody>${state.sources.map((s) => `<tr><td><b>${esc(s.name || s.id)}</b><br><small>${esc(s.id)} · ${esc(s.source_type || '')}</small></td><td>${esc(s.platform || '')}${s.account ? ' · ' + esc(s.account) : ''}</td><td>${s.enabled ? '是' : '否'}</td><td>${s.auto_publish ? '是' : '否'}</td><td class="num">${s.interval_minutes || 0} 分钟</td><td>${esc(fmt(s.last_checked_at))}</td><td>${esc(fmt(s.last_success_at))}</td><td class="num ${Number(s.failure_count || 0) > 0 ? 'err' : ''}">${Number(s.failure_count || 0) || '—'}</td><td>${esc(fmt(s.last_content_at))}</td><td class="${s.last_error ? 'err' : ''}">${esc(s.last_error || (s.disabled_reason ? '未启用：' + s.disabled_reason : '正常'))}</td></tr>`).join('')}</tbody></table>`;
   }
 
   /* ---------- manual collect ---------- */

@@ -204,6 +204,13 @@ node tools/collect-news.mjs --archive <id>     # 归档已发布条目；--featu
 # 受限网络可走本地代理：NEWS_PROXY=http://127.0.0.1:9527 node tools/collect-news.mjs --force
 ```
 
+**V1.2.1（稳定性与体验）**
+- 动态页自动更新：页面可见时每 4 分钟轻量检查一次（只比对 `news_public_meta`），切回标签页 / 网络恢复也会检查；新增「刷新」按钮与「刚刚更新：新增 N 条动态」提示；只重绘动态区，保留筛选与滚动位置，不重复添加，刷新失败保留现有内容。
+- 普通访客页面只保留：最近更新时间（= 已发布内容里最新一条的 `published_at`）、动态总数、分类 / 来源 / 时间筛选、关键词搜索、标题、摘要、发布时间（北京 / 韩国）、真实来源、原文链接、分享按钮；来源状态、检查时间、采集间隔、报错与未启用原因全部移到管理后台「运行状态」页。
+- 管理后台登录页只保留 Logo、「动态管理中心」、「仅限授权管理员访问」、邮箱、密码、登录、返回网站；新增「运行状态」页（采集通道、最近检查 / 发布 / 审核时间、来源失败统计、最近 10 条日志）。
+- 细节：无封面卡片改为 72px 纸色标签条；没有内容的分类页签自动隐藏；年表「详细」视图改用统一动态模型（新采集动态同步进入年表，旧动态仍可搜索定位）；倒计时 D-N、「还有 N 天」与倒计时数字统一为同一口径（精确剩余时间向下取整）；节日标签跨 KST 零点自动切换；新增卡片分享（`news.html#nw-<id>` 深链定位）。
+- 部署：需执行 [`supabase/migrations/20261226_v1.2.1.sql`](supabase/migrations/20261226_v1.2.1.sql) 并重新部署 `collect-news` 函数（详见 [`supabase/README.md`](supabase/README.md) 第八节）。
+
 > 云端通道已在 Supabase 项目 `gvjfefmgdxfmfcgjarcf` 完成部署：7 张表 + RLS + RPC、`collect-news` 函数（v4）、`NEWS_CRON_SECRET`、Vault 密钥与每 15 分钟 `pg_cron` 任务（`jisoo-news-collect`）以及管理员账号（已加入 `news_admins`，邮箱不在此公开）。本地预览打开 `news.html` 已显示「云端数据库 · 实时」；GitHub Pages 线上仍是旧版，合并并推送 `main` 后自动切换，无需再改代码。`assets/data/news-live.json` 继续保留为云端不可用时的静态回退。
 
 ## 首页「近期焦点」事件配置

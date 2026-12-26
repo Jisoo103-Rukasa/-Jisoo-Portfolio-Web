@@ -7,6 +7,7 @@
      assets/data/news-live.json（由 GitHub Actions 定时采集生成）→ data.js 历史资料。
    ========================================================= */
 window.JISOO_NEWS = {
+  version: '1.2.1',
   supabase: {
     url: 'https://gvjfefmgdxfmfcgjarcf.supabase.co',
     anonKey: 'sb_publishable_ktjV_H_JqlLRk4iW7mg4hA_SS7hZx54'
@@ -24,7 +25,8 @@ window.JISOO_NEWS = {
     adminList: 'news_admin_list',
     adminUpdate: 'news_admin_update',
     adminLogs: 'news_admin_logs',
-    adminSources: 'news_admin_sources'
+    adminSources: 'news_admin_sources',
+    adminMeta: 'news_admin_meta'
   },
   functionUrl: 'https://gvjfefmgdxfmfcgjarcf.supabase.co/functions/v1/collect-news',
   staticFeed: 'assets/data/news-live.json',

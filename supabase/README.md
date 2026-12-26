@@ -102,7 +102,7 @@ supabase functions deploy collect-news --project-ref gvjfefmgdxfmfcgjarcf
 
 不配置 `LLM_*` 也能跑：新条目会保留原文标题/摘要（`translation_status = 'fallback'`），后台会显示「原文未翻译 · 发布前请改写摘要」，审核时手动填中文即可。
 
-### 第 5 步：开启每 15 分钟的定时采集
+### 第 5 步：开启定时采集（V1.2.1 起推荐每 5 分钟一次 tick）
 
 1. **Database → Extensions** 搜索并启用 `pg_cron` 与 `pg_net`（若已启用可跳过）。
 2. 把调用密钥写入 Vault（**SQL Editor**，替换成与第 4 步相同的随机串）：
@@ -114,7 +114,7 @@ select vault.create_secret('请替换为与 NEWS_CRON_SECRET 相同的随机长�
 3. 注册定时任务（把 `<project-ref>` 换成 `gvjfefmgdxfmfcgjarcf`）：
 
 ```sql
-select cron.schedule('jisoo-news-collect', '*/15 * * * *', $$
+select cron.schedule('jisoo-news-collect', '*/5 * * * *', $$
   select net.http_post(
     url := 'https://gvjfefmgdxfmfcgjarcf.supabase.co/functions/v1/collect-news',
     headers := jsonb_build_object(
@@ -127,7 +127,12 @@ select cron.schedule('jisoo-news-collect', '*/15 * * * *', $$
 $$);
 ```
 
-每 15 分钟唤醒一次，函数内部按 `news_sources.interval_minutes` 判断哪些来源到期（JISOO YouTube 15 分钟、BLACKPINK YouTube / BLISSOO 30 分钟、Google News 45 分钟、Wikipedia 1440 分钟），不会每次都全量抓取。
+每 5 分钟唤醒一次，函数内部按 `news_sources.interval_minutes` 判断哪些来源到期（JISOO YouTube 15 分钟、BLACKPINK YouTube / BLISSOO 30 分钟、Google News 45 分钟、Wikipedia 1440 分钟），不会每次都全量抓取。
+
+> **为什么从 15 分钟改成 5 分钟 tick**：tick 间隔等于来源间隔时，只要上次检查落在 tick 之后几秒，下一次 tick 就会因「差几秒未到期」被跳过，15 分钟来源实际变成约 30 分钟一次。已有任务用下面的语句改期（V1.2.1 迁移脚本已包含）：
+> ```sql
+> select cron.alter_job((select jobid from cron.job where jobname = 'jisoo-news-collect'), '*/5 * * * *');
+> ```
 
 查看 / 修改 / 删除定时任务：
 
@@ -197,7 +202,7 @@ curl -X POST "https://gvjfefmgdxfmfcgjarcf.supabase.co/functions/v1/collect-news
 | --- | --- | --- |
 | GitHub Pages | 免费 | 公开仓库静态托管 |
 | GitHub Actions | 免费 | 公开仓库标准 runner 不计分钟数；每 30 分钟一次，每次约 10–30 秒 |
-| Supabase Free | 免费 | 500 MB 数据库、每月 50 万次 Edge Function 调用、5 GB 出网；每 15 分钟一次 cron 约 8.6 万次/月，远低于额度。**注意**：Free 项目连续 7 天无活动会被暂停，cron 本身会产生活动，可避免暂停 |
+| Supabase Free | 免费 | 500 MB 数据库、每月 50 万次 Edge Function 调用、5 GB 出网；每 5 分钟一次 cron 约 26 万次/月，仍在 50 万次额度内（每次 tick 仅 1 次函数调用，且未到期来源直接跳过）。**注意**：Free 项目连续 7 天无活动会被暂停，cron 本身会产生活动，可避免暂停 |
 | Supabase Pro（可选） | 约 $25/月 | 需要更高配额、每日备份或项目不被暂停时再考虑 |
 | LLM 翻译（可选） | 按量，通常每月 < $1 | 以 `gpt-4o-mini` 为例：每天新增约 20–60 条、每条几百 token；不配置则回退原文，费用为 0 |
 | X API | 付费 | Basic 约 $200/月（以官方为准），个人站建议保持禁用 |
@@ -229,3 +234,85 @@ curl -X POST "https://gvjfefmgdxfmfcgjarcf.supabase.co/functions/v1/collect-news
 - 所有写操作走 `SECURITY DEFINER` 函数，函数开头强制 `is_news_admin()`；Edge Function 只接受 `x-cron-secret` 或管理员 JWT。
 - `admin-news.html` 带 `noindex,nofollow`，不加入站点导航与搜索索引；会话令牌只存在该页面来源的 `localStorage`，退出登录即清除。
 - 密钥轮换：修改 Edge Function Secrets 的 `NEWS_CRON_SECRET` 后，同步 `select vault.update_secret((select id from vault.secrets where name = 'news_cron_secret'), '新随机串');`。
+
+---
+
+## 八、V1.2.1 变更（2026-12-26）
+
+### 8.1 需要执行的部署步骤
+
+1. **数据库迁移**：SQL Editor 执行 [`migrations/20261226_v1.2.1.sql`](migrations/20261226_v1.2.1.sql)（幂等、不删数据）：
+   - `news.reviewed_at`（人工审核时间）、`news_sources.failure_count` / `last_failure_at`（失败统计）
+   - `news_public_meta()` 精简为只返回 `last_published_at` / `published_count`（不再向访客暴露来源状态、检查时间、错误信息）
+   - 新增 `news_admin_meta()`（仅管理员：检查 / 发布 / 审核时间、各来源失败统计、cron 任务）
+   - `news_admin_update()` 写入 `reviewed_at`
+   - 定时任务 tick 从 `*/15` 改为 `*/5`（让 15 / 30 / 45 分钟的来源间隔真正生效）
+2. **重新部署 Edge Function**：`supabase functions deploy collect-news --project-ref gvjfefmgdxfmfcgjarcf`（或在控制台粘贴 `functions/collect-news/index.ts`）。新版本包含：
+   - `httpText` 指数退避重试（429 / 408 / 5xx / 网络错误；约 600ms → 1500ms → 3600ms，支持 `Retry-After`，上限 8 秒）
+   - YouTube 频道 RSS 失败时自动改用同一频道的「上传列表」官方 RSS（`channel_id=UC…` → `playlist_id=UU…`），两路都带重试
+   - 来源成功时清零 `failure_count`、刷新 `last_success_at`；失败时 `failure_count+1`、记录 `last_failure_at`，日志写入「连续失败 N 次」
+   - 新列尚未迁移时自动退回旧字段更新，不会把来源误标为失败
+3. **前端**：无需配置，随仓库更新生效。
+
+### 8.2 时间字段口径（前端与后台统一）
+
+| 字段 | 含义 | 用在哪里 |
+| --- | --- | --- |
+| `published_at` | 原文发布时间（来源平台给出的时间） | 卡片「发布时间（北京 / 韩国）」；动态页「最近更新」= 已发布内容里最大的 `published_at` |
+| `fetched_at` | 采集入库时间 | 仅管理后台卡片 |
+| `reviewed_at` | 最近一次人工审核 / 编辑时间 | 仅管理后台卡片与「运行状态」 |
+| `updated_at` | 数据库行最近修改时间 | 仅管理后台卡片 |
+| `last_checked_at` / `last_success_at` / `last_failure_at` / `failure_count` | 来源检查 / 最近成功 / 最近失败 / 连续失败次数 | 仅管理后台「运行状态」「来源状态」 |
+
+> V1.2.0 的「最近内容更新时间」用的是 `greatest(max(published_at), max(updated_at))`，审核动作会让它变成审核时间（例如 11:50），与首条新闻发布时间（05:56）不一致；V1.2.1 起改为只取 `published_at`，审核时间单独在后台显示。
+
+### 8.3 前端实时更新（`assets/js/app.js` → `NW` 模块）
+
+- 首次加载：`db → 静态快照 → data.js` 三级回退；刷新失败时**保留现有内容**，不降级覆盖。
+- 自动检查：页面可见时每 **4 分钟** 一次轻量检查（只调用 `news_public_meta` 比较 `last_published_at` / `published_count`，有变化才重新拉列表）；切回标签页（`visibilitychange`，距上次检查 ≥45 秒）与网络恢复（`online`）也会检查；定时器单例，不重复创建。
+- 手动刷新：动态页状态栏右侧「刷新」按钮；有新内容时显示「✿ 刚刚更新：新增 N 条动态」轻量提示（12 秒自动收起，可点「知道了」）。
+- 不整页刷新：只重绘动态区，保留分类 / 来源 / 时间 / 关键词筛选与滚动位置；按 id 去重，不重复添加。
+- 分享：每张卡片右下角「分享」；触屏设备调用系统分享面板，桌面复制 `news.html#nw-<id>` 链接（打开后自动定位并高亮该卡片）。
+
+### 8.4 后台（`admin-news.html`）
+
+- 登录页只保留：Logo、动态管理中心、仅限授权管理员访问、邮箱、密码、登录、返回网站（所有部署 / SQL / 表结构说明已移出公开页面）。
+- 新增「运行状态」页：采集通道（Supabase Cron → Edge Function）、最近检查 / 最近定时采集 / 最近内容发布 / 最近人工审核、自动发布开关状态、各状态数量、启用来源数、每个来源的最近检查 / 最近成功 / 连续失败 / 最近内容 / 错误、最近 10 条采集日志。
+- 待审核卡片标注：发布（原文）、采集、审核、修改时间。
+- `news_admin_meta` 尚未创建时自动降级为 `sources + logs + list` 拼出的视图，并提示执行迁移。
+
+### 8.5 未启用来源的申请指南（保持禁用，配置前不会产生任何调用或费用）
+
+| 来源 | 官方 API | 申请地址 | 账号要求 | 所需权限 | 费用 | 环境变量（Secrets） | 配置位置 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| X · @officialBLISSOO | X API v2（`GET /2/users/:id/tweets`） | <https://developer.x.com> | X 账号 + 开发者账号（Project / App） | App-only Bearer Token，读取公开帖子 | Free 套餐基本只能写、读取额度极低；读取需 **Basic 付费套餐（约 $200/月，以官方为准）** | `X_BEARER_TOKEN` | `news_sources.config`（`x_blissoo`）填 `userId`；Secrets 写 Token；把 `enabled` 改 `true`；同步 `news-sources.json`；补 `x_api` 适配器（当前仅占位） |
+| Instagram · @sooyaaa__ | Instagram API（Graph API · Business Discovery） | <https://developers.facebook.com> | Instagram **专业账号**（Business / Creator）+ 关联的 Facebook 主页 + Meta 开发者应用 | `instagram_basic`、`pages_show_list`、`pages_read_engagement`（或 Instagram Login 版 `instagram_business_basic`）；对外查询他人账号需通过应用审核 | 免费 | `IG_ACCESS_TOKEN`、`IG_BUSINESS_ACCOUNT_ID` | `news_sources.config`（`ig_sooyaaa`）填 `igUserId`；Secrets 写令牌；`enabled=true`；补 `instagram_graph` 适配器（当前仅占位） |
+| Naver News Search · 지수 | Naver 开放平台 搜索 API（`/v1/search/news.json`） | <https://developers.naver.com> | Naver 账号（实名验证） | 应用注册时勾选「검색（搜索）」，获取 Client ID / Client Secret | 免费（每日 25,000 次） | `NAVER_CLIENT_ID`、`NAVER_CLIENT_SECRET` | `news_sources.config`（`naver_news`，已含 `{"query":"지수"}`）；Secrets 写 ID/Secret；`enabled=true`；补 `naver_search` 适配器（当前仅占位） |
+
+**申请完成后的配置与测试方法**
+
+1. 在 Supabase → Edge Functions → Secrets 写入上表的环境变量；本地调试可写进 `tools/collect-news.mjs` 读取的进程环境变量（不要提交到仓库）。
+2. 在 `supabase/functions/collect-news/index.ts` 的 `ADAPTERS` 中实现对应适配器（返回统一的 `RawItem[]`），本地用 `node --experimental-strip-types` 或 `deno check` 通过后重新部署。
+3. 在 SQL Editor 把对应来源 `enabled` 改为 `true`、补全 `config`，并在 `news-sources.json` 同步（静态快照通道）。
+4. 后台 →「运行状态」→ 点「立即采集（到期来源）」，或直接 curl 测试：
+
+```bash
+# Naver（免费，申请后即可测）
+curl -s "https://openapi.naver.com/v1/search/news.json?query=%EC%A7%80%EC%88%98&sort=date&display=5" \
+  -H "X-Naver-Client-Id: $NAVER_CLIENT_ID" -H "X-Naver-Client-Secret: $NAVER_CLIENT_SECRET"
+
+# X（需要 Bearer Token；先查 user id，再读时间线）
+curl -s "https://api.x.com/2/users/by/username/officialBLISSOO" -H "Authorization: Bearer $X_BEARER_TOKEN"
+curl -s "https://api.x.com/2/users/<id>/tweets?max_results=5&exclude=retweets" -H "Authorization: Bearer $X_BEARER_TOKEN"
+
+# Instagram Graph API（Business Discovery）
+curl -s "https://graph.facebook.com/v21.0/<你的IG专业账号ID>?fields=business_discovery.username(sooyaaa__){media{caption,permalink,timestamp,media_type}}&access_token=$IG_ACCESS_TOKEN"
+```
+
+> 未配置授权前，这三个来源保持 `enabled=false`；`collect-news` 遇到占位适配器会返回明确错误「adapter x_api 未启用」，不会伪造已接入状态，也不会产生任何付费调用。
+
+### 8.6 YouTube RSS 503 的处理与 YouTube Data API 评估
+
+- **已实施（代码已编写，需重新部署函数后生效）**：指数退避重试 + 频道 RSS 失败自动切到同一频道的上传列表 RSS（`UU…`）+ 失败次数 / 最近成功时间统计。两个 RSS 都是 YouTube 官方公开 feed，不绕过任何限制。
+- **备选方案：YouTube Data API v3（官方）**：`playlistItems.list`（`part=snippet&playlistId=UU…`，每次 1 配额单位）+ `videos.list` 补全时长/封面；免费配额 10,000 单位/天，按 15 分钟采集一次、每频道每次约 2 单位计算，每天约 200 单位，完全在免费额度内。需要：Google Cloud 项目启用 YouTube Data API v3 → 创建 API Key → 配置 `YOUTUBE_API_KEY`。**当前未实现适配器**（需拿到 Key 后再接入 `ADAPTERS`，并保留 RSS 作为降级）。
+- 503 属于 YouTube RSS 的偶发限流：12:15 的定时任务中 `yt_jisoo` 成功、`yt_blackpink` 503；12:20 前后 `yt_blackpink` 仍未成功，下一次到期会自动重试并累计失败次数。

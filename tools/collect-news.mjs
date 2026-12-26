@@ -50,7 +50,8 @@ function classify(item) {
   return '公开行程';
 }
 
-async function fetchText(url, timeoutMs = 20000) {
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function fetchOnce(url, timeoutMs = 20000) {
   if (PROXY) {
     const out = execFileSync('curl', ['-sS', '-L', '--max-time', String(Math.round(timeoutMs / 1000)), '-x', PROXY, '-A', UA, '-w', '\n__HTTP__%{http_code}', url], { encoding: 'utf8', maxBuffer: 24 * 1024 * 1024 });
     const m = out.match(/\n__HTTP__(\d+)$/);
@@ -64,11 +65,41 @@ async function fetchText(url, timeoutMs = 20000) {
     return { status: res.status, text: await res.text() };
   } finally { clearTimeout(timer); }
 }
+// 与 Edge Function 对齐：429 / 408 / 5xx / 网络错误按指数退避重试（约 600ms → 1500ms → 3600ms）
+async function fetchText(url, timeoutMs = 20000, retries = 2) {
+  let last = null;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const r = await fetchOnce(url, timeoutMs);
+      const retryable = r.status === 429 || r.status === 408 || r.status >= 500;
+      if (retryable && attempt < retries) { last = r; await sleep(600 * Math.pow(2.4, attempt)); continue; }
+      return r;
+    } catch (err) {
+      if (attempt >= retries) throw err;
+      await sleep(600 * Math.pow(2.4, attempt));
+    }
+  }
+  return last || { status: 0, text: '' };
+}
 
 // ------------------------------- 适配器 -------------------------------
 async function adaptYoutubeRss(src) {
-  const { status, text } = await fetchText(`https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(src.config.channelId)}`);
-  if (status !== 200) throw new Error(`youtube rss http ${status}`);
+  const channelId = String(src.config.channelId || '');
+  if (!channelId) throw new Error('missing channelId');
+  // 主源：频道 RSS；备用：同一频道的上传列表 RSS（UC… → UU…），仍是 YouTube 官方公开 feed
+  const urls = [`https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`];
+  if (/^UC/.test(channelId)) urls.push(`https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent('UU' + channelId.slice(2))}`);
+  const errors = [];
+  let text = '';
+  for (const url of urls) {
+    const kind = url.includes('playlist_id') ? 'uploads' : 'channel';
+    try {
+      const res = await fetchText(url, 20000, 2);
+      if (res.status === 200 && /<entry>/.test(res.text)) { text = res.text; break; }
+      errors.push(`${kind} rss http ${res.status}`);
+    } catch (err) { errors.push(`${kind} rss ${err.message}`); }
+  }
+  if (!text) throw new Error(`youtube rss unavailable (${errors.join('; ')})`);
   const filter = src.config.filter ? new RegExp(src.config.filter, 'i') : null;
   const out = [];
   for (const m of text.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
@@ -142,7 +173,7 @@ const ADAPTERS = { youtube_rss: adaptYoutubeRss, blissoo_site: adaptBlissooSite,
 
 // ------------------------------- feed 读写 -------------------------------
 function emptyFeed(cfg) {
-  return { version: '1.2', generatedAt: nowIso(), lastCheckedAt: null, lastContentAt: null, mode: 'static-feed', autoPublishOfficial: !!cfg.autoPublishOfficial, sources: [], items: [], logs: [] };
+  return { version: '1.2.1', generatedAt: nowIso(), lastCheckedAt: null, lastPublishedAt: null, lastReviewedAt: null, lastContentAt: null, mode: 'static-feed', autoPublishOfficial: !!cfg.autoPublishOfficial, sources: [], items: [], logs: [] };
 }
 function loadFeed(cfg) {
   try { return JSON.parse(fs.readFileSync(FEED_FILE, 'utf8')); } catch (_e) { return emptyFeed(cfg); }
@@ -162,7 +193,7 @@ async function collect() {
   let newCount = 0, mergedCount = 0;
   for (const src of cfg.sources) {
     const prev = feed.sources.find((s) => s.id === src.id) || {};
-    const meta = { id: src.id, name: src.name, platform: src.platform, account: src.account, sourceType: src.sourceType, enabled: !!src.enabled, autoPublish: !!src.autoPublish, intervalMinutes: src.intervalMinutes, disabledReason: src.disabledReason || null, lastCheckedAt: prev.lastCheckedAt || null, lastSuccessAt: prev.lastSuccessAt || null, lastContentAt: prev.lastContentAt || null, lastError: prev.lastError || null };
+    const meta = { id: src.id, name: src.name, platform: src.platform, account: src.account, sourceType: src.sourceType, enabled: !!src.enabled, autoPublish: !!src.autoPublish, intervalMinutes: src.intervalMinutes, disabledReason: src.disabledReason || null, lastCheckedAt: prev.lastCheckedAt || null, lastSuccessAt: prev.lastSuccessAt || null, lastFailureAt: prev.lastFailureAt || null, failureCount: prev.failureCount || 0, lastContentAt: prev.lastContentAt || null, lastError: prev.lastError || null };
     if (!src.enabled) {
       meta.itemCount = feed.items.filter((i) => i.source_id === src.id).length;
       feed.sources = feed.sources.filter((s) => s.id !== src.id).concat(meta);
@@ -201,12 +232,17 @@ async function collect() {
         });
         log.items_new += 1; newCount += 1;
       }
-      meta.lastCheckedAt = nowIso(); meta.lastSuccessAt = nowIso(); meta.lastError = null;
+      meta.lastCheckedAt = nowIso(); meta.lastSuccessAt = nowIso(); meta.lastError = null; meta.failureCount = 0;
       const newest = items.reduce((m, x) => (!m || x.published_at > m ? x.published_at : m), null);
       if (log.items_new > 0 && newest) meta.lastContentAt = newest;
       else if (prev.lastContentAt) meta.lastContentAt = prev.lastContentAt;
     } catch (err) {
-      log.status = 'error'; log.message = clip(err.message, 300);
+      log.status = 'error';
+      meta.failureCount = (meta.failureCount || 0) + 1;
+      meta.lastFailureAt = nowIso();
+      log.failure_count = meta.failureCount;
+      const reason = clip(err.message, 260);
+      log.message = meta.failureCount > 1 ? `${reason}（连续失败 ${meta.failureCount} 次）` : reason;
       meta.lastCheckedAt = nowIso(); meta.lastError = log.message;
     }
     log.finished_at = nowIso(); log.duration_ms = Date.now() - started;
@@ -219,7 +255,10 @@ async function collect() {
   feed.lastCheckedAt = checked.length ? checked[checked.length - 1] : null;
   const published = feed.items.filter((i) => i.publish_status === 'published');
   const latest = published.map((i) => i.published_at).filter(Boolean).sort();
-  feed.lastContentAt = latest.length ? latest[latest.length - 1] : null;
+  feed.lastPublishedAt = latest.length ? latest[latest.length - 1] : null;
+  feed.lastContentAt = feed.lastPublishedAt;
+  const reviewed = published.map((i) => i.reviewed_at).filter(Boolean).sort();
+  feed.lastReviewedAt = reviewed.length ? reviewed[reviewed.length - 1] : (feed.lastReviewedAt || null);
   saveFeed(feed);
   console.log(`[collect] done. items=${feed.items.length} published=${published.length} new=${newCount} merged=${mergedCount}`);
 }
@@ -251,7 +290,12 @@ function reviewCli() {
     if (t) item.title_zh = t; if (s) item.summary_zh = s; if (c && CATEGORIES.includes(c)) item.category = c;
     if (t || s) item.translation_status = 'manual';
   }
-  feed.lastContentAt = feed.items.filter((i) => i.publish_status === 'published').map((i) => i.published_at).filter(Boolean).sort().pop() || feed.lastContentAt;
+  item.reviewed_at = nowIso();
+  item.updated_at = nowIso();
+  const pubTimes = feed.items.filter((i) => i.publish_status === 'published').map((i) => i.published_at).filter(Boolean).sort();
+  feed.lastPublishedAt = pubTimes.length ? pubTimes[pubTimes.length - 1] : null;
+  feed.lastContentAt = feed.lastPublishedAt;
+  feed.lastReviewedAt = nowIso();
   feed.generatedAt = nowIso();
   saveFeed(feed);
   console.log(`[review] ${item.id} -> ${item.publish_status}${item.is_featured ? ' (featured)' : ''}`);

@@ -55,7 +55,9 @@ async function restPatch(path: string, body: unknown) {
   if (!r.ok) throw new Error(`PATCH ${path} -> ${r.status} ${(await r.text()).slice(0, 160)}`);
 }
 
-async function httpText(url: string, timeoutMs = 15000, retries = 1): Promise<{ status: number; text: string }> {
+// 带指数退避的文本抓取：429 / 408 / 5xx 与网络错误自动重试
+// 退避序列约 600ms → 1500ms → 3600ms；服务端返回 Retry-After 时取较大值（上限 8 秒）
+async function httpText(url: string, timeoutMs = 15000, retries = 2): Promise<{ status: number; text: string; attempts: number }> {
   let lastErr: unknown = null;
   for (let attempt = 0; attempt <= retries; attempt++) {
     const ctrl = new AbortController();
@@ -63,16 +65,22 @@ async function httpText(url: string, timeoutMs = 15000, retries = 1): Promise<{ 
     try {
       const res = await fetch(url, {
         signal: ctrl.signal,
-        headers: { 'User-Agent': 'JISOO-Archive-NewsBot/1.2 (+https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/)', Accept: '*/*' }
+        headers: { 'User-Agent': 'JISOO-Archive-NewsBot/1.3 (+https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/)', Accept: '*/*' }
       });
       const text = await res.text();
       clearTimeout(timer);
-      if (res.status >= 500 && attempt < retries) { await new Promise((r) => setTimeout(r, 800)); continue; }
-      return { status: res.status, text };
+      const retryable = res.status === 429 || res.status === 408 || res.status >= 500;
+      if (retryable && attempt < retries) {
+        const ra = Number(res.headers.get('retry-after') || 0);
+        const wait = Math.min(8000, Math.max(600 * Math.pow(2.4, attempt), Number.isFinite(ra) && ra > 0 ? ra * 1000 : 0));
+        await new Promise((r) => setTimeout(r, wait));
+        continue;
+      }
+      return { status: res.status, text, attempts: attempt + 1 };
     } catch (err) {
       clearTimeout(timer);
       lastErr = err;
-      if (attempt < retries) await new Promise((r) => setTimeout(r, 800));
+      if (attempt < retries) await new Promise((r) => setTimeout(r, 600 * Math.pow(2.4, attempt)));
     }
   }
   throw lastErr instanceof Error ? lastErr : new Error('fetch failed');
@@ -127,8 +135,23 @@ type RawItem = {
 async function adaptYoutubeRss(src: any): Promise<RawItem[]> {
   const channelId = String(src.config?.channelId || '');
   if (!channelId) throw new Error('missing channelId');
-  const { status, text } = await httpText(`https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`, 15000, 2);
-  if (status !== 200) throw new Error(`youtube rss http ${status}`);
+  // 主源：频道 RSS；备用：同一频道的「上传列表」RSS（UC… → UU…），仍属 YouTube 官方公开 feed。
+  // 频道 RSS 偶发 503 时自动切换，并各自带指数退避重试。
+  const urls = [`https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`];
+  if (/^UC/.test(channelId)) urls.push(`https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent('UU' + channelId.slice(2))}`);
+  const errors: string[] = [];
+  let text = '';
+  for (const url of urls) {
+    const kind = url.includes('playlist_id') ? 'uploads' : 'channel';
+    try {
+      const res = await httpText(url, 15000, 2);
+      if (res.status === 200 && /<entry>/.test(res.text)) { text = res.text; break; }
+      errors.push(`${kind} rss http ${res.status} after ${res.attempts} tries`);
+    } catch (err) {
+      errors.push(`${kind} rss ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+  if (!text) throw new Error(`youtube rss unavailable (${errors.join('; ')})`);
   const filter = src.config?.filter ? new RegExp(String(src.config.filter), 'i') : null;
   const out: RawItem[] = [];
   for (const m of text.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
@@ -280,6 +303,17 @@ async function translateItem(item: RawItem, hint: string, allowLLM = true): Prom
 // ---------------------------------------------------------------------------
 // 单个来源采集（失败不影响其它来源）
 // ---------------------------------------------------------------------------
+// V1.2.1 新增列（failure_count / last_failure_at）在迁移执行前可能还不存在：
+// 带新字段的 PATCH 失败时退回旧字段，避免把来源状态误标为失败。
+async function patchSourceStatus(id: string, fields: Record<string, unknown>, fallbackFields?: Record<string, unknown>) {
+  try {
+    await restPatch(`news_sources?id=eq.${encodeURIComponent(id)}`, fields);
+  } catch (err) {
+    if (!fallbackFields) throw err;
+    await restPatch(`news_sources?id=eq.${encodeURIComponent(id)}`, fallbackFields);
+  }
+}
+
 async function collectSource(src: any, runId: string, trigger: string) {
   const started = Date.now();
   const startedAt = new Date().toISOString();
@@ -327,14 +361,24 @@ async function collectSource(src: any, runId: string, trigger: string) {
         cursor = item.external_id;
       }
     }
-    await restPatch(`news_sources?id=eq.${encodeURIComponent(src.id)}`, {
-      last_checked_at: new Date().toISOString(), last_success_at: new Date().toISOString(), last_error: null,
+    const nowIso = new Date().toISOString();
+    await patchSourceStatus(src.id, {
+      last_checked_at: nowIso, last_success_at: nowIso, last_error: null, failure_count: 0,
+      ...(newestAt ? { last_content_at: newestAt } : {}), ...(cursor ? { last_cursor: cursor } : {})
+    }, {
+      last_checked_at: nowIso, last_success_at: nowIso, last_error: null,
       ...(newestAt ? { last_content_at: newestAt } : {}), ...(cursor ? { last_cursor: cursor } : {})
     });
   } catch (err) {
     log.status = 'error';
-    log.message = clip(err instanceof Error ? err.message : String(err), 300);
-    try { await restPatch(`news_sources?id=eq.${encodeURIComponent(src.id)}`, { last_checked_at: new Date().toISOString(), last_error: String(log.message) }); } catch (_e) { /* ignore */ }
+    const nowIso = new Date().toISOString();
+    const failures = Number(src.failure_count || 0) + 1;
+    log.failure_count = failures;
+    const reason = clip(err instanceof Error ? err.message : String(err), 260);
+    log.message = failures > 1 ? `${reason}（连续失败 ${failures} 次）` : reason;
+    try {
+      await patchSourceStatus(src.id, { last_checked_at: nowIso, last_error: String(log.message), failure_count: failures, last_failure_at: nowIso }, { last_checked_at: nowIso, last_error: String(log.message) });
+    } catch (_e) { /* ignore */ }
   }
   log.finished_at = new Date().toISOString();
   log.duration_ms = Date.now() - started;

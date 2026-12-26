@@ -28,6 +28,8 @@ create table if not exists public.news_sources (
   disabled_reason text,
   last_checked_at timestamptz,
   last_success_at timestamptz,
+  last_failure_at timestamptz,
+  failure_count integer not null default 0,
   last_content_at timestamptz,
   last_cursor text,
   last_error text,
@@ -57,6 +59,7 @@ create table if not exists public.news (
   event_at timestamptz,
   fetched_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
+  reviewed_at timestamptz,                    -- 最近一次人工审核 / 编辑的时间（news_admin_update 写入）
   language text not null default 'en' check (language in ('zh', 'en', 'ko', 'ja', 'other')),
   verification_status text not null default 'unverified'
     check (verification_status in ('official', 'verified', 'reported', 'unverified')),
@@ -249,7 +252,10 @@ create policy "news admins read self" on public.news_admins
   for select to authenticated using (user_id = auth.uid());
 
 -- ---------------------------------------------------------------------------
--- 10) 前台公开元信息：最近检查时间 / 最近内容更新时间 / 各来源状态（不含敏感字段）
+-- 10) 前台公开元信息（V1.2.1 起只暴露普通访客需要的最小信息）
+--     · last_published_at = 已发布内容里最新一条的「原文发布时间」published_at（不是审核时间、不是采集时间）
+--     · published_count   = 已发布动态总数
+--     来源状态、检查时间、错误信息等全部移到管理端 news_admin_meta()
 -- ---------------------------------------------------------------------------
 create or replace function public.news_public_meta()
 returns jsonb
@@ -259,26 +265,60 @@ security definer
 set search_path = public
 as $$
   select jsonb_build_object(
-    'last_checked_at', (select max(coalesce(finished_at, started_at)) from public.fetch_logs where status in ('success', 'partial')),
-    'last_content_at', greatest(
-      (select max(published_at) from public.news where publish_status = 'published'),
-      (select max(updated_at) from public.news where publish_status = 'published')
-    ),
-    'published_count', (select count(*) from public.news where publish_status = 'published'),
-    'sources', coalesce((
-      select jsonb_agg(jsonb_build_object(
-        'id', id, 'name', name, 'platform', platform, 'account', account,
-        'source_type', source_type, 'enabled', enabled, 'auto_publish', auto_publish,
-        'interval_minutes', interval_minutes, 'disabled_reason', disabled_reason,
-        'last_checked_at', last_checked_at, 'last_success_at', last_success_at,
-        'last_content_at', last_content_at, 'last_error', last_error
-      ) order by id)
-      from public.news_sources
-    ), '[]'::jsonb)
+    'last_published_at', (select max(published_at) from public.news where publish_status = 'published'),
+    'published_count', (select count(*) from public.news where publish_status = 'published')
   );
 $$;
 
 grant execute on function public.news_public_meta() to anon, authenticated;
+
+-- 管理端运行状态总览（仅管理员）：最近检查 / 最近发布 / 最近审核 / 各来源状态 / 定时任务 / 最近日志
+create or replace function public.news_admin_meta()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+declare
+  v_cron jsonb := '[]'::jsonb;
+begin
+  if not public.is_news_admin() then raise exception 'forbidden'; end if;
+  begin
+    select coalesce(jsonb_agg(jsonb_build_object('jobid', jobid, 'jobname', jobname, 'schedule', schedule, 'active', active) order by jobid), '[]'::jsonb)
+      into v_cron from cron.job where jobname like 'jisoo-news%';
+  exception when others then v_cron := '[]'::jsonb;
+  end;
+  return jsonb_build_object(
+    'generated_at', now(),
+    'last_checked_at', (select max(coalesce(finished_at, started_at)) from public.fetch_logs where status in ('success', 'partial')),
+    'last_scheduled_check_at', (select max(coalesce(finished_at, started_at)) from public.fetch_logs where trigger = 'cron' and status in ('success', 'partial')),
+    'last_published_at', (select max(published_at) from public.news where publish_status = 'published'),
+    'last_reviewed_at', (select max(reviewed_at) from public.news where publish_status = 'published' and reviewed_at is not null),
+    'last_fetched_at', (select max(fetched_at) from public.news),
+    'last_updated_at', (select max(updated_at) from public.news),
+    'counts', jsonb_build_object(
+      'published', (select count(*) from public.news where publish_status = 'published'),
+      'pending', (select count(*) from public.news where publish_status = 'pending'),
+      'rejected', (select count(*) from public.news where publish_status = 'rejected'),
+      'archived', (select count(*) from public.news where publish_status = 'archived')
+    ),
+    'sources', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', id, 'name', name, 'platform', platform, 'account', account, 'source_type', source_type,
+        'enabled', enabled, 'auto_publish', auto_publish, 'interval_minutes', interval_minutes,
+        'disabled_reason', disabled_reason, 'last_checked_at', last_checked_at, 'last_success_at', last_success_at,
+        'last_failure_at', last_failure_at, 'failure_count', failure_count,
+        'last_content_at', last_content_at, 'last_error', last_error
+      ) order by id) from public.news_sources
+    ), '[]'::jsonb),
+    'cron', v_cron
+  );
+end;
+$$;
+
+revoke all on function public.news_admin_meta() from public;
+grant execute on function public.news_admin_meta() to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 11) 管理端 RPC（全部校验 is_news_admin）
@@ -369,6 +409,7 @@ begin
     tags = coalesce(p_tags, tags),
     publish_status = coalesce(p_publish_status, publish_status),
     is_featured = coalesce(p_is_featured, is_featured),
+    reviewed_at = now(),
     translation_status = case when p_title_zh is not null or p_summary_zh is not null then 'manual' else translation_status end
   where id = p_id
   returning * into v_after;
@@ -425,7 +466,7 @@ on conflict (id) do update set
 --       select vault.create_secret('请替换为随机长字符串', 'news_cron_secret');
 --     再把下面 <project-ref> 换成你的项目 ref 后执行：
 -- ---------------------------------------------------------------------------
--- select cron.schedule('jisoo-news-collect', '*/15 * * * *', $$
+-- select cron.schedule('jisoo-news-collect', '*/5 * * * *', $$
 --   select net.http_post(
 --     url := 'https://<project-ref>.supabase.co/functions/v1/collect-news',
 --     headers := jsonb_build_object(
@@ -436,8 +477,10 @@ on conflict (id) do update set
 --     timeout_milliseconds := 50000
 --   );
 -- $$);
--- 说明：每 15 分钟唤醒一次，函数内部按 news_sources.interval_minutes 判断每个来源是否到期
+-- 说明（V1.2.1）：每 5 分钟唤醒一次，函数内部按 news_sources.interval_minutes 判断每个来源是否到期
 -- （官方 YouTube 15 分钟、官网 / 媒体 30–45 分钟、Wikipedia 1440 分钟），遵守各平台配额。
+-- 若任务已经创建，可改用：select cron.alter_job((select jobid from cron.job where jobname = 'jisoo-news-collect'), '*/5 * * * *');
+-- （tick 越密，15/30/45 分钟的配置越贴近实际；tick=15 分钟时 15 分钟来源实际会变成约 30 分钟一次。）
 
 -- ---------------------------------------------------------------------------
 -- 14) 设置管理员（先在 Authentication → Users 创建/邀请你的邮箱账号，然后执行）：
