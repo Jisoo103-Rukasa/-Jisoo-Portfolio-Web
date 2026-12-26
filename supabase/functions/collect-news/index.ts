@@ -423,6 +423,53 @@ async function collectSource(src: any, runId: string, trigger: string) {
   return log;
 }
 
+// ---------------------------------------------------------------------------
+// AI 补译：历史「待审核 + fallback」条目 → 用当前 LLM 重新翻译中文标题 / 摘要 / 分类 / 标签
+// 只更新仍为 pending 的条目，不改变发布状态、不写 reviewed_at；未配置 LLM_API_KEY 时返回明确错误
+// ---------------------------------------------------------------------------
+async function translatePending(limit: number, trigger: string) {
+  const started = Date.now();
+  if (!LLM_KEY) return { ok: false, error: 'llm_not_configured', message: '未配置 LLM_API_KEY，无法进行 AI 补译' };
+  const log: Record<string, unknown> = { trigger, source_id: null, started_at: new Date().toISOString(), status: 'success', items_found: 0, items_new: 0, items_merged: 0 };
+  const n = Math.min(Math.max(Math.round(limit) || 10, 1), 25);
+  let rows: any[] = [];
+  try {
+    rows = await restGet(`news?select=id,original_title,original_text,category,language&publish_status=eq.pending&translation_status=eq.fallback&order=published_at.desc&limit=${n}`);
+  } catch (err) {
+    return { ok: false, error: 'query_failed', message: clip(err instanceof Error ? err.message : String(err), 200) };
+  }
+  const results: unknown[] = [];
+  let translated = 0, failed = 0;
+  for (const row of rows) {
+    const item: RawItem = {
+      external_id: String(row.id), original_title: String(row.original_title || ''),
+      original_text: String(row.original_text || row.original_title || ''), source_url: '',
+      published_at: new Date().toISOString(), language: row.language || 'en', category_hint: row.category || '公开行程'
+    };
+    const tr = await translateItem(item, row.category || '公开行程', true);
+    if (tr.status !== 'ai') { failed += 1; results.push({ id: row.id, status: 'fallback' }); continue; }
+    try {
+      await restPatch(`news?id=eq.${encodeURIComponent(row.id)}`, {
+        title_zh: tr.title_zh, summary_zh: tr.summary_zh, category: tr.category, tags: tr.tags,
+        translation_status: 'ai', ai_model: tr.model
+      });
+      translated += 1;
+      results.push({ id: row.id, status: 'ai', title_zh: tr.title_zh, category: tr.category });
+    } catch (err) {
+      failed += 1;
+      results.push({ id: row.id, status: 'error', message: clip(err instanceof Error ? err.message : String(err), 120) });
+    }
+  }
+  log.items_found = rows.length;
+  log.items_new = translated;
+  log.status = rows.length > 0 && translated === 0 ? 'error' : 'success';
+  log.message = clip(`translate pending: translated=${translated} failed=${failed} model=${LLM_MODEL}`, 200);
+  log.finished_at = new Date().toISOString();
+  log.duration_ms = Date.now() - started;
+  try { await restPost('fetch_logs', log, 'return=minimal'); } catch (_e) { /* ignore */ }
+  return { ok: true, mode: 'translate', checked: rows.length, translated, failed, model: LLM_MODEL, results };
+}
+
 async function isAdminRequest(req: Request): Promise<boolean> {
   const auth = req.headers.get('Authorization') || '';
   const token = auth.replace(/^Bearer\s+/i, '').trim();
@@ -452,6 +499,13 @@ Deno.serve(async (req) => {
   const trigger = cronSecret ? 'cron' : 'manual';
   const runId = crypto.randomUUID();
   const now = Date.now();
+
+  // AI 补译：用当前 LLM 配置重新翻译「待审核且未翻译（fallback）」的历史条目（最多 25 条/次）
+  if (payload.mode === 'translate' || payload.translatePending === true) {
+    const limit = Number(payload.limit) > 0 ? Number(payload.limit) : 10;
+    const out = await translatePending(limit, trigger);
+    return json(out, out.ok === false && out.error === 'llm_not_configured' ? 400 : 200);
+  }
 
   let sources: any[] = [];
   try {

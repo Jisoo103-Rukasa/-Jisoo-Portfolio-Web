@@ -321,3 +321,18 @@ curl -s "https://graph.facebook.com/v21.0/<你的IG专业账号ID>?fields=busine
 - **官方 Data API 适配器（代码已编写并部署，等待密钥）**：`playlistItems.list`（`part=snippet,contentDetails&playlistId=UU…`，每次 1 配额单位，返回标题 / 描述 / 实际发布时间 / 封面），免费配额 10,000 单位/天，按 15 分钟采集一次、两个频道每天约 192 单位，远低于额度。配置步骤：Google Cloud 控制台新建项目 → 启用 **YouTube Data API v3** → 「凭据」创建 **API 密钥**（建议限制只能调用 YouTube Data API v3）→ Supabase Edge Functions Secrets 写入 `YOUTUBE_API_KEY`。配置后函数自动优先使用 Data API，失败再退回 RSS，无需改代码或重新部署。测试：`curl "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=UURE-097LGtx_Zo7LrHvkycA&maxResults=3&key=$YOUTUBE_API_KEY"`。
 - **实测（2026-12-26 12:40–12:41）**：YouTube RSS 对两个频道（频道 RSS 与上传列表 RSS）均返回 503，本机走代理同样 503，判断为 YouTube 侧限流；`yt_jisoo` 连续失败 2 次已记入 `failure_count` / `last_failure_at`，最近成功时间保持 12:15。配置 `YOUTUBE_API_KEY` 即可绕开 RSS 限流（仍是官方接口）。
 - 503 属于 YouTube RSS 的偶发限流：12:15 的定时任务中 `yt_jisoo` 成功、`yt_blackpink` 503；12:20 前后 `yt_blackpink` 仍未成功，下一次到期会自动重试并累计失败次数。
+
+### 8.7 AI 翻译与「AI 补译」（V1.2.1 起）
+
+- 采集时：`collect-news` 对**新入库**条目调用 LLM（OpenAI 兼容 `/chat/completions`，`response_format: json_object`），成功写入 `title_zh` / `summary_zh` / `category` / `tags`，并记 `translation_status = 'ai'`、`ai_model`；未配置或调用失败则回退原文（`fallback`），条目仍进「待审核」。
+- 每个来源每次运行最多调用 8 次 LLM，避免超出 Edge Function 时限。
+- **AI 补译**：后台「待审核」上方按钮「AI 补译待审核（最多 10 条）」，或直接调用函数：
+  ```bash
+  curl -X POST "https://gvjfefmgdxfmfcgjarcf.supabase.co/functions/v1/collect-news" \
+    -H "Content-Type: application/json" -H "x-cron-secret: $NEWS_CRON_SECRET" \
+    -d '{"mode":"translate","limit":10}'
+  ```
+  只处理 `publish_status = 'pending' AND translation_status = 'fallback'` 的条目，只改写中文标题 / 摘要 / 分类 / 标签并标记为 `ai`，**不改变发布状态、不写 `reviewed_at`**；未配置 `LLM_API_KEY` 时返回 400 `{"error":"llm_not_configured"}`。
+- **Gemini 配置**（Google AI Studio 密钥）：`LLM_API_KEY=<AIzaSy…>`、`LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`、`LLM_MODEL=gemini-2.5-flash`（或 `gemini-2.0-flash`）。
+  - 注意：Google Cloud 的 API 密钥若设置了「API 限制」，必须在允许列表里加入 **Generative Language API**（或改为不限制），否则会返回 `403 API_KEY_SERVICE_BLOCKED` / `PERMISSION_DENIED`；用 <https://aistudio.google.com/apikey> 直接创建的 Gemini 密钥默认即可用。YouTube 用的密钥可以继续只限制 YouTube Data API v3，两个用途分开更安全。
+- **DeepSeek / OpenAI**：`LLM_API_KEY=<key>`，DeepSeek 另设 `LLM_BASE_URL=https://api.deepseek.com/v1`、`LLM_MODEL=deepseek-chat`；OpenAI 无需设 Base URL，模型如 `gpt-4o-mini`。

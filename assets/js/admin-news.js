@@ -448,6 +448,33 @@
     btns.forEach((b) => { if (b) b.disabled = false; });
   }
 
+  // AI 补译：让 Edge Function 用当前 LLM 配置重新翻译「待审核且未翻译」的历史条目（只改中文标题/摘要/分类，不发布）
+  async function runTranslate() {
+    if (!window.confirm('用 AI 补译最多 10 条「待审核且未翻译」的动态？\n只改写中文标题 / 摘要 / 分类，不会发布，仍需你审核。')) return;
+    const btn = $('#admTranslate');
+    const box = $('#admRunResult');
+    if (btn) btn.disabled = true;
+    if (box) { box.hidden = false; box.textContent = '正在调用 AI 翻译（可能需要 10–40 秒）…'; }
+    try {
+      await ensureFresh();
+      const res = await fetch(CFG.functionUrl, { method: 'POST', headers: Object.assign(authHeaders(), { 'Content-Type': 'application/json' }), body: JSON.stringify({ mode: 'translate', limit: 10 }) });
+      const data = await parse(res);
+      if (data && data.error === 'llm_not_configured') {
+        if (box) box.innerHTML = '<b>调用失败：</b>尚未配置 LLM_API_KEY（Supabase → Edge Functions → Secrets）。';
+        toast('尚未配置 LLM_API_KEY', true);
+      } else {
+        if (box) box.innerHTML = `<b>AI 补译完成</b>：处理 ${data.checked || 0} 条，成功 ${data.translated || 0} 条，失败 / 回退 ${data.failed || 0} 条（模型 ${esc(data.model || '')}）。已翻译条目仍为「待审核」，请逐条确认后发布。`;
+        toast(`AI 补译：成功 ${data.translated || 0} / ${data.checked || 0}`, !!data.failed);
+        await loadView();
+      }
+    } catch (err) {
+      const text = friendly(err);
+      if (box) box.innerHTML = `<b>调用失败：</b>${esc(text)}`;
+      toast(text, true);
+    }
+    if (btn) btn.disabled = false;
+  }
+
   /* ---------- events & boot ---------- */
   async function onLogin(event) {
     event.preventDefault();
@@ -478,6 +505,8 @@
     $('#admReload').addEventListener('click', () => loadView());
     $('#admRunDue').addEventListener('click', () => runCollect('due'));
     $('#admRunForce').addEventListener('click', () => runCollect('force'));
+    const trBtn = $('#admTranslate');
+    if (trBtn) trBtn.addEventListener('click', runTranslate);
     $('#admList').addEventListener('click', onListClick);
     $('#admTabs').addEventListener('click', (event) => {
       const btn = event.target.closest('button[data-view]');
