@@ -117,7 +117,10 @@ for (const page of PAGES) {
   const head = makeHead(base.slice(0, headEnd), page);
   const bodyTop = base.slice(headEnd);
   const scripts = (page.pageScripts || []).map((s) => `\n    <script src="${s}" data-page-script></script>`).join('');
-  const main = `<main id="main" class="page-main" data-page="${page.key}">${blocks.get(page.key)}${pagerHTML(page)}${scripts}\n  `;
+  // 非首页把首屏主标题提升为 h1（每页一个 h1，利于可访问性与搜索收录；样式由 .section-title 控制不变）
+  let pageBlocks = blocks.get(page.key);
+  if (page.key !== 'home') pageBlocks = pageBlocks.replace(/<h2 class="section-title">([\s\S]*?)<\/h2>/, '<h1 class="section-title">$1</h1>');
+  const main = `<main id="main" class="page-main" data-page="${page.key}">${pageBlocks}${pagerHTML(page)}${scripts}\n  `;
   // 站点页脚（品牌 + 全站链接 + 免责声明）只在首页出现：
   // 其它页面直接带 hidden 属性输出（避免首屏闪一下），软导航时由 app.js 的 mountPage 同步显隐。
   const tail = page.key === 'home' ? afterMain : afterMain.replace('<footer class="site-footer">', '<footer class="site-footer" hidden>');

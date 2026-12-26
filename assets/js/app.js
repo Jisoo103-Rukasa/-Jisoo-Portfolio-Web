@@ -983,10 +983,6 @@
   }
   function kstDayStart(ms) { const p = kstParts(ms); return Date.UTC(p.y, p.m - 1, p.d, 0, 0, 0) - KST_MS; }
   function kstDayEnd(ms) { return kstDayStart(ms) + EV_DAY_MS; }
-  function kstDaysBetween(fromMs, toMs) {
-    const a = kstParts(fromMs), b = kstParts(toMs);
-    return Math.round((Date.UTC(b.y, b.m - 1, b.d) - Date.UTC(a.y, a.m - 1, a.d)) / EV_DAY_MS);
-  }
   // 倒计时唯一口径：按精确剩余时间拆成 天 / 时 / 分 / 秒
   function evRemain(now, target) {
     const diff = Math.max(0, target - now);
@@ -1728,15 +1724,6 @@
       if (document.activeElement !== range) range.value = String(Math.round(audio.volume * 100));
       range.style.setProperty('--vol', `${Math.round(audio.volume * 100)}%`);
     }
-  }
-
-  function toggleMute() {
-    audio.muted = !audio.muted;
-    if (!audio.muted && audio.volume === 0) {
-      audio.volume = 0.6;
-      audio.muted = false;
-    }
-    syncVolumeUI();
   }
 
   function setVolumeFromInput(value) {
@@ -3939,10 +3926,6 @@
     if (!ms) return '';
     const p = nwParts(ms, offset);
     return `${p.y}.${pad2(p.m)}.${pad2(p.d)} ${pad2(p.hh)}:${pad2(p.mm)}`;
-  }
-  function nwBothStr(ms) {
-    if (!ms) return '暂无记录';
-    return `${nwDateTimeStr(ms, NW_TZ.cn)} 北京 / ${nwDateTimeStr(ms, NW_TZ.kr)} 韩国`;
   }
   function nwCat(c) {
     const v = String(c || '').trim();
