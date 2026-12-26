@@ -3393,12 +3393,33 @@
     window.clearTimeout(fx.ribbonTimer);
   }
 
+  // 彩蛋收集计数：编号按「发现顺序」动态生成（先触发的就是 1/4，再触发 2/4…），不再固定绑定某个彩蛋
+  const EGG_FOUND_KEY = 'jisoo_eggs_found_v1';
+  const EGG_KINDS = ['flower', 'birthday', 'laugh', 'love'];
+  function eggFoundList() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(EGG_FOUND_KEY) || '[]');
+      return Array.isArray(raw) ? raw.filter((x) => EGG_KINDS.includes(x)) : [];
+    } catch (err) { return []; }
+  }
+  function eggOrdinal(kind) {
+    const list = eggFoundList();
+    let idx = list.indexOf(kind);
+    if (idx < 0) {
+      list.push(kind);
+      try { localStorage.setItem(EGG_FOUND_KEY, JSON.stringify(list)); } catch (err) { /* ignore */ }
+      idx = list.length - 1;
+    }
+    return idx + 1;
+  }
+
   function runEgg(kind) {
+    const eggNo = eggOrdinal(kind);
     if (kind === 'laugh' || kind === 'love') {
       // 徽章 / xiuqi 署名彩蛋：只播一次音频 + 散落花瓣，不弹横幅、不显示音频控制条
       if (kind === 'laugh') playLaugh(); else playLove();
       if (!reduceMotion) startFx('flower');
-      toast(kind === 'laugh' ? '😆 Jisoo 笑了 · 秘密彩蛋（3/4）' : '🥰 Jisoo：我爱你 · 秘密彩蛋（4/4）');
+      toast(kind === 'laugh' ? `😆 Jisoo 笑了 · 秘密彩蛋（${eggNo}/4）` : `🥰 Jisoo：我爱你 · 秘密彩蛋（${eggNo}/4）`);
       return;
     }
     const isFlower = kind === 'flower';
@@ -3415,7 +3436,7 @@
       // Auto-dismiss after a few seconds; any click / tap / Esc dismisses it sooner.
       fx.ribbonTimer = window.setTimeout(hideEggRibbon, 4800);
     }
-    toast(isFlower ? '🌹 FLOWER · 秘密花园已开启（彩蛋 1/4）' : '🎂 0103 · HAPPY JISOO DAY（彩蛋 2/4）');
+    toast(isFlower ? `🌹 FLOWER · 秘密花园已开启（彩蛋 ${eggNo}/4）` : `🎂 0103 · HAPPY JISOO DAY（彩蛋 ${eggNo}/4）`);
     if (!reduceMotion) startFx(kind);
   }
 
