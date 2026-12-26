@@ -247,10 +247,26 @@
       : DATA.gallery.filter((item) => gallerySource(item) === state.galleryFilter);
   }
 
+  // 画报排序：越晚更新越靠上；同一时间（同一条微博 / 同一天）随机打散
+  function galleryTsOf(item) {
+    if (item && item.ts != null && isFinite(Number(item.ts))) return Number(item.ts);
+    const sub = String((item && item.sub) || '');
+    let m = /(20\d{2})\.(\d{1,2})\.(\d{1,2})/.exec(sub);
+    if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3]) / 1000;
+    m = /(20\d{2})\.(\d{1,2})/.exec(sub);
+    if (m) return Date.UTC(+m[1], +m[2] - 1, 1) / 1000;
+    return 0;
+  }
+  function galleryOrdered(list) {
+    // 每条分配一个本次浏览内固定的随机数：同一时间戳的图片每次打开随机排序，同一次浏览内顺序保持稳定
+    list.forEach((item) => { if (item && item._rnd == null) item._rnd = Math.random(); });
+    return list.slice().sort((a, b) => (galleryTsOf(b) - galleryTsOf(a)) || (a._rnd - b._rnd));
+  }
+
   function visibleGallery() {
     const base = galleryBySource();
-    if (state.galleryYear === 'all') return base;
-    return base.filter((item) => galleryYearOf(item) === state.galleryYear);
+    const filtered = state.galleryYear === 'all' ? base : base.filter((item) => galleryYearOf(item) === state.galleryYear);
+    return galleryOrdered(filtered);
   }
 
   // Immersive masonry: 4 columns on wide desktop, 3 on laptop, 2 on tablet, 1 on phone.
@@ -2731,7 +2747,7 @@
     if (SEARCH_STATE.bulkLoaded || SEARCH_STATE.bulkLoading) return;
     if (Array.isArray(window.JISOO_GALLERY_BULK)) { mergeBulkGallery(); addBulkSearchEntries(); return; }
     SEARCH_STATE.bulkLoading = true;
-    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z33']).then(() => {
+    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z37']).then(() => {
       SEARCH_STATE.bulkLoading = false;
       mergeBulkGallery();
       addBulkSearchEntries();

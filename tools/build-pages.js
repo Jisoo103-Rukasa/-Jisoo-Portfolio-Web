@@ -34,7 +34,7 @@ const PAGES = [
   { key: 'gallery', file: 'gallery.html', label: '画报', darkTop: true,
     title: '画报与瞬间 · JISOO 作品档案',
     desc: 'JISOO 高清画报与日常图集：来自官方 Instagram 与微博大粉的 2754 张照片，沉浸式瀑布流浏览，支持按 微博 / Instagram 分类与年份筛选。',
-    blocks: ['画报'], pageScripts: ['assets/js/gallery-bulk.js?v=20261226z33'] },
+    blocks: ['画报'], pageScripts: ['assets/js/gallery-bulk.js?v=20261226z37'] },
   { key: 'timeline', file: 'timeline.html', label: '年表', darkTop: true,
     title: '时间线 · JISOO 作品档案 | 精简与详细',
     desc: '从 2016 年 BLACKPINK 出道到 2027 年首张正规专辑《blur》，JISOO 的关键时刻一览；支持「精简 / 详细」切换，详细模式是带图、带分类与来源链接的消息档案。',
