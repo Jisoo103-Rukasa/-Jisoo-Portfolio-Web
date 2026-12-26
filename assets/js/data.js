@@ -378,6 +378,20 @@ window.JISOO_DATA = {
 
   news: [
     {
+      id: "n-sbs-daejeon-day2-2026", date: "2026.12.26", cat: "舞台",
+      title: "SBS 歌谣大战 30 周年 DAY 2：JISOO 与申惟、云鹤搭档主持，连唱《CLICK》《FLOWER》《ADDICTED》",
+      body: "12 月 25 日，2026 SBS 歌谣大战 30 周年第二天在日山 KINTEX 举行。JISOO 与 TWS 申惟、BOYNEXTDOOR 云鹤共同担任 MC，三人还合作翻唱了 Justin Bieber 的《Mistletoe》。JISOO 当晚带来《CLICK》《FLOWER》《ADDICTED》三曲舞台；韩媒报道歌谣大战连续两天拿下 2049 收视率第一，JISOO 相关片段播放量破百万。",
+      img: null, pos: "center", thumbTitle: "SBS GAYO DAEJEON", thumbSub: "DAY 2 · 2026.12.25",
+      links: [{ label: "Soompi 红毯图集", url: "https://www.soompi.com/article/1900423wpp/stars-celebrate-christmas-on-the-red-carpet-at-2026-sbs-gayo-daejeon-day-2" }]
+    },
+    {
+      id: "n-jisoo-redcarpet-look-2026", date: "2026.12.26", cat: "时尚",
+      title: "红毯造型刷屏：JISOO 全黑挂脖高开衩长裙亮相 SBS 歌谣大战",
+      body: "12 月 25 日下午，JISOO 亮相 2026 SBS 歌谣大战 30 周年 DAY 2 红毯（日山 KINTEX 第 1 展馆）。她身穿全黑长裙：深 V 挂脖设计、胸前水滴形镂空、背部金色链条、丝绒束腰与高开衩褶皱裙摆，搭配黑色尖头细高跟与金色饰品。OSEN、朝鲜日报、Chosunbiz 等多家韩媒跟进报道；礼服品牌与珠宝归属尚待官方确认。",
+      img: null, pos: "center", thumbTitle: "RED CARPET", thumbSub: "SBS GAYO DAEJEON · 2026.12.25",
+      links: [{ label: "OSEN 报道", url: "http://www.osen.co.kr/article/G1112928094" }, { label: "Soompi 红毯图集", url: "https://www.soompi.com/article/1900423wpp/stars-celebrate-christmas-on-the-red-carpet-at-2026-sbs-gayo-daejeon-day-2" }]
+    },
+    {
       id: "n0", date: "2026.12.24", cat: "活动",
       title: "2027 HAPPY JISOO DAY：生日活动「CHU-GETHER PARTY」定档 1 月 3 日",
       body: "BLISSOO 公布 2027 年 JISOO 生日特别活动「CHU-GETHER PARTY」：2027 年 1 月 3 日（周日）13:03（KST）在首尔 BLUE SQUARE Woori WON Banking Hall 举行，着装主题为「STARDUST」——深紫与银色。活动详情与入场方式以官方 App 页面为准。",
@@ -723,7 +737,7 @@ window.JISOO_DATA = {
     { year: "2026", date: "11.06", title: "签约 WME", text: "与全球经纪公司 WME 签约，由其负责个人全球经纪事务。" },
     { year: "2026", date: "11.20", title: "献唱《愤怒的小鸟 3》主题曲《Sun Showers》", text: "为动画电影《愤怒的小鸟 3》演唱主题曲，并参与作词。" },
     { year: "2026", date: "12.24", title: "首张正规专辑《blur》预售开启", text: "官方站点 jisoo.io 同步上线，专辑配置与预购渠道一并公开。" },
-    { year: "2026", date: "12.25", title: "2026 SBS 歌谣大战 MC", text: "时隔 8 年重回 SBS 歌谣大战主持台，与金云鹤、申惟搭档。" },
+    { year: "2026", date: "12.25", title: "2026 SBS 歌谣大战 MC", text: "与 TWS 申惟、BOYNEXTDOOR 云鹤共同主持 2026 SBS 歌谣大战 30 周年 DAY 2；带来《CLICK》《FLOWER》《ADDICTED》三曲舞台，三人还合唱了《Mistletoe》。" },
     /* ---------- 2027 ---------- */
     { year: "2027", date: "01.03", title: "2027 HAPPY JISOO DAY · CHU-GETHER PARTY", text: "生日特别活动在首尔 BLUE SQUARE 举行，着装主题 STARDUST。", future: true },
     { year: "2027", date: "04.02", title: "首张正规专辑《blur》", text: "所有模糊的心绪慢慢对焦，第一张完整故事即将发行。", future: true }
