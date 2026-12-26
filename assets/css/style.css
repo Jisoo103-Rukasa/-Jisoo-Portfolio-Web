@@ -2506,3 +2506,10 @@ html:not(.page-ready) #galleryMore { display: none; }
 .about-seal:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
 .about-seal.is-tap { animation: eggSealTap .36s var(--ease); }
 @keyframes eggSealTap { 0% { transform: rotate(8deg) scale(1); } 35% { transform: rotate(6deg) scale(.92); } 70% { transform: rotate(9deg) scale(1.05); } 100% { transform: rotate(8deg) scale(1); } }
+
+/* 关于区 xiuqi 署名彩蛋：点击区域收紧到署名本身 + 按压反馈 */
+.about-quote cite.about-sign { width: fit-content; margin-left: auto; cursor: pointer; user-select: none; -webkit-user-select: none; transition: transform .28s var(--ease), color .25s; }
+.about-quote cite.about-sign:hover { transform: scale(1.06); color: var(--red); }
+.about-quote cite.about-sign:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; border-radius: 6px; }
+.about-quote cite.about-sign.is-tap { animation: eggCiteTap .36s var(--ease); }
+@keyframes eggCiteTap { 0% { transform: scale(1); } 35% { transform: scale(.9); } 70% { transform: scale(1.06); } 100% { transform: scale(1); } }

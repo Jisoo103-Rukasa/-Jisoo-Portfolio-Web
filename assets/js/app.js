@@ -3253,14 +3253,21 @@
   const laughAudio = new Audio('assets/audio/jisoo-laugh.mp3');
   laughAudio.preload = 'auto';
   laughAudio.volume = 0.95;
-  function playLaugh() {
+  // xiuqi 署名彩蛋（点击 5 次）：播放一次「Jisoo-我爱你」+ 花瓣雨；同样只播声音
+  const loveAudio = new Audio('assets/audio/jisoo-love.mp3');
+  loveAudio.preload = 'auto';
+  loveAudio.volume = 0.95;
+  function playOneShot(audio, other) {
     try {
-      laughAudio.pause();
-      laughAudio.currentTime = 0;
-      const p = laughAudio.play();
+      if (other) other.pause();
+      audio.pause();
+      audio.currentTime = 0;
+      const p = audio.play();
       if (p && p.catch) p.catch(() => { /* 浏览器拦截时忽略 */ });
     } catch (err) { /* ignore */ }
   }
+  function playLaugh() { playOneShot(laughAudio, loveAudio); }
+  function playLove() { playOneShot(loveAudio, laughAudio); }
 
   function fxResize() {
     if (!fxCanvas) return;
@@ -3387,11 +3394,11 @@
   }
 
   function runEgg(kind) {
-    if (kind === 'laugh') {
-      // 徽章彩蛋：只播一次音频 + 散落花瓣，不弹横幅、不显示音频控制条
-      playLaugh();
+    if (kind === 'laugh' || kind === 'love') {
+      // 徽章 / xiuqi 署名彩蛋：只播一次音频 + 散落花瓣，不弹横幅、不显示音频控制条
+      if (kind === 'laugh') playLaugh(); else playLove();
       if (!reduceMotion) startFx('flower');
-      toast('😆 Jisoo 笑了 · 秘密彩蛋（3/3）');
+      toast(kind === 'laugh' ? '😆 Jisoo 笑了 · 秘密彩蛋（3/4）' : '🥰 Jisoo：我爱你 · 秘密彩蛋（4/4）');
       return;
     }
     const isFlower = kind === 'flower';
@@ -3408,7 +3415,7 @@
       // Auto-dismiss after a few seconds; any click / tap / Esc dismisses it sooner.
       fx.ribbonTimer = window.setTimeout(hideEggRibbon, 4800);
     }
-    toast(isFlower ? '🌹 FLOWER · 秘密花园已开启（彩蛋 1/3）' : '🎂 0103 · HAPPY JISOO DAY（彩蛋 2/3）');
+    toast(isFlower ? '🌹 FLOWER · 秘密花园已开启（彩蛋 1/4）' : '🎂 0103 · HAPPY JISOO DAY（彩蛋 2/4）');
     if (!reduceMotion) startFx(kind);
   }
 
@@ -3445,7 +3452,10 @@
   }
 
   function handleEggTap(el) {
-    const kind = el.classList.contains('hero-stamp') ? 'birthday' : (el.classList.contains('about-seal') ? 'laugh' : 'flower');
+    const kind = el.classList.contains('hero-stamp') ? 'birthday'
+      : el.classList.contains('about-seal') ? 'laugh'
+      : el.classList.contains('about-sign') ? 'love'
+      : 'flower';
     const now = performance.now();
     if (eggTaps.kind === kind && now - eggTaps.at < 2600) eggTaps.count += 1;
     else { eggTaps.kind = kind; eggTaps.count = 1; }
@@ -3816,7 +3826,7 @@
         return;
       }
       // fan easter eggs: five quick taps on the hero title / the "BORN 1995 · 01·03" stamp
-      const eggTarget = event.target.closest('.hero-title-main, .hero-stamp, .about-seal');
+      const eggTarget = event.target.closest('.hero-title-main, .hero-stamp, .about-seal, .about-sign');
       if (eggTarget && currentPageKey() === 'home') {
         // 标题彩蛋只认 JISOO 文字本身，右侧空白区域不触发
         if (!eggTarget.classList.contains('hero-title-main') || heroTitleTextHit(event.clientX, event.clientY)) {
@@ -3987,9 +3997,9 @@
       }
     });
 
-    // Rapid clicks on the hero title / birthday stamp / about badge (easter egg taps) must not select text or focus.
+    // Rapid clicks on the hero title / birthday stamp / about badge / xiuqi signature (easter egg taps) must not select text or focus.
     document.addEventListener('mousedown', (event) => {
-      const eggPrevent = event.target.closest && event.target.closest('.hero-title-main, .hero-stamp, .about-seal');
+      const eggPrevent = event.target.closest && event.target.closest('.hero-title-main, .hero-stamp, .about-seal, .about-sign');
       if (!eggPrevent) return;
       if (eggPrevent.classList.contains('hero-title-main') && !heroTitleTextHit(event.clientX, event.clientY)) return;
       event.preventDefault();
@@ -4187,7 +4197,7 @@
         return;
       }
 
-      if ((event.key === 'Enter' || event.key === ' ') && target && target.classList && target.classList.contains('about-seal')) {
+      if ((event.key === 'Enter' || event.key === ' ') && target && target.classList && (target.classList.contains('about-seal') || target.classList.contains('about-sign'))) {
         event.preventDefault();
         handleEggTap(target);
         return;
