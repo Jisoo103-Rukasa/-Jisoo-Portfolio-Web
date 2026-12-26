@@ -40,7 +40,7 @@
   <link rel="preload" href="assets/fonts/cormorant-500-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/noto-serif-sc-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261226z29">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261226z30">
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
   <noscript><style>body.is-locked{overflow:auto}.letter-overlay{display:none}.reveal{opacity:1;transform:none}</style></noscript>
 </head>
@@ -97,7 +97,10 @@
           <button class="timeline-switch-btn" type="button" role="tab" aria-selected="false" data-timeline-view="detail">详细 <small data-tl-count="detail">43</small></button>
         </div>
 
-        <div class="timeline" id="timelineList"></div>
+        <div class="timeline-layout">
+          <nav class="tl-years" id="tlYears" aria-label="按年份快速定位"></nav>
+          <div class="timeline" id="timelineList"></div>
+        </div>
 
         <div class="timeline-detail" id="timelineDetail" hidden>
           <div id="featuredNews" class="reveal"></div>
@@ -328,10 +331,10 @@
   <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
   <div class="egg-ribbon" id="eggRibbon" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/data.js?v=20261226z29"></script>
-  <script src="assets/js/guestbook-config.js?v=20261226z29"></script>
-  <script src="assets/js/search-static.js?v=20261226z29"></script>
-  <script src="assets/js/news-config.js?v=20261226z29"></script>
-  <script src="assets/js/app.js?v=20261226z29"></script>
+  <script src="assets/js/data.js?v=20261226z30"></script>
+  <script src="assets/js/guestbook-config.js?v=20261226z30"></script>
+  <script src="assets/js/search-static.js?v=20261226z30"></script>
+  <script src="assets/js/news-config.js?v=20261226z30"></script>
+  <script src="assets/js/app.js?v=20261226z30"></script>
 </body>
 </html>

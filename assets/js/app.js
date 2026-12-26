@@ -139,7 +139,7 @@
       return `<div class="music-cover">${blurArtHTML('', 'JISOO · 2027')}<span class="music-play" aria-hidden="true">▶</span></div>`;
     }
     return `<div class="music-cover">
-      <img src="${escapeHTML(item.cover)}" alt="JISOO《${escapeHTML(item.title)}》专辑封面" loading="lazy" decoding="async">
+      <img src="${escapeHTML(item.cover)}" alt="JISOO《${escapeHTML(item.title)}》专辑封面" width="600" height="600" loading="lazy" decoding="async">
       <span class="music-play" aria-hidden="true">▶</span>
     </div>`;
   }
@@ -167,7 +167,7 @@
 
     const ost = DATA.ost;
     if (ostStrip) ostStrip.innerHTML = `
-      <img src="${escapeHTML(ost.cover)}" alt="《Sun Showers》单曲封面" loading="lazy" decoding="async">
+      <img src="${escapeHTML(ost.cover)}" alt="《Sun Showers》单曲封面" width="600" height="600" loading="lazy" decoding="async">
       <div>
         <span class="micro-label">${escapeHTML(ost.type)} · ${escapeHTML(ost.date)}</span>
         <h3>${escapeHTML(ost.title)} <span>《愤怒的小鸟 3》主题曲</span></h3>
@@ -179,7 +179,7 @@
     const group = DATA.group;
     if (groupStrip) {
       groupStrip.innerHTML = group ? `
-      <img src="${escapeHTML(group.cover)}" alt="BLACKPINK《${escapeHTML(group.title)}》专辑封面" loading="lazy" decoding="async">
+      <img src="${escapeHTML(group.cover)}" alt="BLACKPINK《${escapeHTML(group.title)}》专辑封面" width="600" height="600" loading="lazy" decoding="async">
       <div>
         <span class="micro-label">${escapeHTML(group.label)} · ${escapeHTML(group.date)}</span>
         <h3>${escapeHTML(group.title)} <span>BLACKPINK</span></h3>
@@ -199,7 +199,7 @@
     grid.innerHTML = DATA.dramas.map((drama, index) => `
       <article class="drama-card reveal" style="--delay:${index * 0.09}s">
         <button class="drama-poster" type="button" data-open-drama="${escapeHTML(drama.id)}" aria-label="查看《${escapeHTML(drama.title)}》详情">
-          <img src="${escapeHTML(drama.poster)}" alt="《${escapeHTML(drama.title)}》剧照，JISOO 饰 ${escapeHTML(drama.role)}" style="object-position:${escapeHTML(drama.posterPos)}" loading="lazy" decoding="async">
+          <img src="${escapeHTML(drama.poster)}" alt="《${escapeHTML(drama.title)}》剧照，JISOO 饰 ${escapeHTML(drama.role)}" width="1200" height="900" style="object-position:${escapeHTML(drama.posterPos)}" loading="lazy" decoding="async">
           <span class="drama-platform">${escapeHTML(drama.platform)} · ${escapeHTML(drama.date.slice(0, 4))}</span>
           <span class="drama-play" aria-hidden="true">▶</span>
         </button>
@@ -647,7 +647,7 @@
       const isLive = it.origin === 'live';
       const dateTxt = isLive ? nwDateStr(it.publishedMs, NW_TZ.cn) : (it.legacyDate || '');
       const thumb = it.cover
-        ? `<div class="news-thumb"><img src="${escapeHTML(it.cover)}" alt="${escapeHTML(it.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>`
+        ? `<div class="news-thumb"><img src="${escapeHTML(it.cover)}" alt="${escapeHTML(it.title)}" width="400" height="400" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>`
         : `<div class="news-thumb news-thumb--text"><b>${escapeHTML(it.thumbTitle || it.category || 'JISOO')}</b><span>${escapeHTML(it.thumbSub || (isLive ? it.sourceName : 'JISOO ARCHIVE'))}</span></div>`;
       const links = isLive ? (it.url ? [{ label: '查看原文', url: it.url }] : []) : (it.refs || []).map((r) => ({ label: r.name, url: r.url }));
       return `
@@ -935,6 +935,67 @@
     if (simpleCount) simpleCount.textContent = String(DATA.timeline.length);
     const detailCount = $('[data-tl-count="detail"]');
     if (detailCount) detailCount.textContent = String((NW && NW.items && NW.items.length) ? NW.items.length : DATA.news.length);
+    renderTimelineYears();
+  }
+
+  /* ---------- 时间线：年份快速定位（左侧吸顶 / 移动端横向条） ---------- */
+  function tlYearOffset() {
+    const h = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 76;
+    return h + 26;
+  }
+  function tlYearButtons() { return $$('#tlYears [data-tl-year]'); }
+  function renderTimelineYears() {
+    const box = $('#tlYears');
+    if (!box) return;
+    const counts = {};
+    DATA.timeline.forEach((t) => { const y = String(t.year); counts[y] = (counts[y] || 0) + 1; });
+    box.innerHTML = Object.keys(counts).map((y) => `<button type="button" class="tl-year-btn" data-tl-year="${escapeHTML(y)}" aria-label="跳到 ${escapeHTML(y)} 年">${escapeHTML(y)}<small>${counts[y]}</small></button>`).join('');
+    const list = $('#timelineList');
+    box.hidden = !!(list && list.hidden);
+    tlSyncYearActive(true);
+  }
+  function tlScrollToYear(year) {
+    const list = $('#timelineList');
+    if (!list) return;
+    const target = $$('.tl-item', list).find((el) => {
+      const d = DATA.timeline[Number(el.dataset.tlIndex)];
+      return d && String(d.year) === String(year);
+    });
+    if (!target) return;
+    const top = target.getBoundingClientRect().top + window.scrollY - tlYearOffset();
+    window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+  function tlSyncYearActive(force) {
+    const box = $('#tlYears');
+    const list = $('#timelineList');
+    if (!box || box.hidden || !list || list.hidden) return;
+    const items = $$('.tl-item', list);
+    if (!items.length) return;
+    const line = tlYearOffset() + 12;
+    let activeYear = '';
+    for (const el of items) {
+      if (el.getBoundingClientRect().top <= line) {
+        const d = DATA.timeline[Number(el.dataset.tlIndex)];
+        if (d) activeYear = String(d.year);
+      } else break;
+    }
+    if (!activeYear) activeYear = String(DATA.timeline[0].year);
+    let changed = false;
+    tlYearButtons().forEach((btn) => {
+      const on = btn.dataset.tlYear === activeYear;
+      if (btn.classList.contains('is-active') !== on) {
+        btn.classList.toggle('is-active', on);
+        if (on) btn.setAttribute('aria-current', 'true'); else btn.removeAttribute('aria-current');
+        changed = true;
+      }
+    });
+    if ((changed || force) && box.scrollWidth > box.clientWidth + 4) {
+      const active = box.querySelector('.tl-year-btn.is-active');
+      if (active) {
+        const left = active.offsetLeft - (box.clientWidth - active.offsetWidth) / 2;
+        box.scrollTo({ left: Math.max(0, left), behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+    }
   }
 
   // 时间线页：精简（时间轴）/ 详细（带图消息档案）切换
@@ -946,6 +1007,8 @@
     const isDetail = view === 'detail';
     state.timelineView = isDetail ? 'detail' : 'simple';
     list.hidden = isDetail;
+    const yearsNav = $('#tlYears');
+    if (yearsNav) yearsNav.hidden = isDetail;
     detail.hidden = !isDetail;
     $$('[data-timeline-view]').forEach((btn) => {
       const on = btn.dataset.timelineView === state.timelineView;
@@ -959,6 +1022,7 @@
       renderOfficialStrip();
     } else {
       observeTimelineLit();
+      tlSyncYearActive(true);
     }
     observeReveals();
     refreshScrollUI();
@@ -3214,6 +3278,7 @@
           progress.style.width = `${max > 0 ? Math.min(100, (y / max) * 100) : 0}%`;
         }
         updateHeroParallax(y);
+        tlSyncYearActive();
         ticking = false;
       });
     };
@@ -3630,6 +3695,13 @@
       const tlView = event.target.closest('[data-timeline-view]');
       if (tlView) {
         setTimelineView(tlView.dataset.timelineView);
+        return;
+      }
+
+      // timeline year quick jump
+      const tlYearBtn = event.target.closest('[data-tl-year]');
+      if (tlYearBtn) {
+        tlScrollToYear(tlYearBtn.dataset.tlYear);
         return;
       }
 
@@ -4387,7 +4459,7 @@
     const isLive = it.origin === 'live';
     // 没有封面时不再铺一整块酒红大图，只留一条轻量的纸色标签条（分类 + 来源）
     const cover = it.cover
-      ? `<div class="nw-cover"><img src="${escapeHTML(it.cover)}" alt="${escapeHTML(it.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>`
+      ? `<div class="nw-cover"><img src="${escapeHTML(it.cover)}" alt="${escapeHTML(it.title)}" width="1600" height="900" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>`
       : `<div class="nw-cover nw-cover--fallback" aria-hidden="true"><span class="nw-fallback-mark">✿</span><span class="nw-fallback-text"><b>${escapeHTML(it.thumbTitle || it.category)}</b><small>${escapeHTML(it.thumbSub || (isLive ? it.sourceName : 'JISOO ARCHIVE'))}</small></span></div>`;
     const times = isLive
       ? `<div class="nw-times"><span><b>发布时间</b>${nwDateTimeStr(it.publishedMs, NW_TZ.cn)} <i>北京时间</i></span><span>${nwDateTimeStr(it.publishedMs, NW_TZ.kr)} <i>韩国时间</i></span></div>`
@@ -4587,16 +4659,19 @@
     initNewsPage();
     if (!NW.ready) {
       nwRenderStatus();
-      grid.innerHTML = `<div class="nw-loading"><span class="nw-spin" aria-hidden="true">✿</span>正在读取最新动态…</div>`;
+      grid.innerHTML = Array.from({ length: 6 }, () => '<div class="nw-skel" aria-hidden="true"><div class="nw-skel-cover"></div><div class="nw-skel-body"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>').join('')
+        + '<div class="nw-loading-line" role="status"><span class="nw-spin" aria-hidden="true">✿</span>正在读取最新动态…</div>';
       loadLiveNews().then(() => {
         if (!$('#newsPageGrid')) return;
         nwRenderAll();
         nwHandleHash();
+        document.documentElement.classList.add('page-ready');
       });
       return;
     }
     nwRenderAll();
     nwHandleHash();
+    document.documentElement.classList.add('page-ready');
   }
 
   // data.js 历史动态先作为兜底数据进入统一模型，采集结果到达后再合并去重
@@ -4659,6 +4734,8 @@
     observeReveals();
     observeCountUps();
     updateCountdowns();
+    // 首屏内容就绪标记：动态页等数据到达后再显示翻页条 / 底部说明，避免异步内容把下方元素顶下去（CLS）
+    document.documentElement.classList.toggle('page-ready', !($('#newsPageGrid') && !NW.ready));
   }
 
   /* ---------------------------------------------------------

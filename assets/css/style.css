@@ -710,6 +710,23 @@ section[id], main[id] { scroll-margin-top: 74px; }
 /* =========================================================
    Timeline
    ========================================================= */
+/* 时间线：年份快速定位（桌面左侧吸顶；≤1024px 变顶部横向条） */
+.timeline-layout { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: clamp(10px, 1.8vw, 26px); align-items: start; }
+.tl-years { position: sticky; top: calc(var(--header-h) + 20px); z-index: 12; display: flex; flex-direction: column; gap: 1px; padding: 6px 0; align-self: start; max-height: calc(100vh - var(--header-h) - 48px); overflow-y: auto; scrollbar-width: none; }
+.tl-years::-webkit-scrollbar { display: none; }
+.tl-year-btn { display: flex; align-items: baseline; gap: 5px; padding: 6px 0 6px 12px; border: 0; border-left: 1px solid rgba(233, 196, 189, .18); background: transparent; color: rgba(247, 242, 234, .42); font-family: var(--font-display); font-size: 20px; font-weight: 600; letter-spacing: .01em; line-height: 1.15; text-align: left; transition: color .25s, border-color .25s, padding .25s; }
+.tl-year-btn small { font-family: var(--font-sans); font-size: 9px; font-weight: 700; letter-spacing: .02em; opacity: .55; }
+.tl-year-btn:hover { color: #f9eee8; }
+.tl-year-btn.is-active { color: #f9eee8; border-left-color: var(--rose-soft); padding-left: 16px; }
+.tl-year-btn.is-active small { opacity: .8; color: var(--rose-soft); }
+.tl-years[hidden] { display: none !important; }
+@media (max-width: 1024px) {
+  .timeline-layout { grid-template-columns: 1fr; gap: 0; }
+  .tl-years { top: calc(var(--header-h) + 6px); flex-direction: row; gap: 6px; max-height: none; overflow-x: auto; overflow-y: hidden; padding: 6px; margin: 0 0 12px; background: rgba(22, 15, 16, .84); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-radius: 999px; border: 1px solid rgba(233, 196, 189, .14); }
+  .tl-year-btn { flex: 0 0 auto; border-left: 0; border: 1px solid rgba(233, 196, 189, .16); border-radius: 999px; padding: 5px 12px; font-size: 16px; white-space: nowrap; }
+  .tl-year-btn.is-active { background: #f9eee8; color: var(--wine); border-color: #f9eee8; padding-left: 12px; }
+  .tl-year-btn.is-active small { color: var(--wine); }
+}
 .timeline { position: relative; padding: 14px 0 4px; }
 .timeline::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: linear-gradient(180deg, rgba(233, 196, 189, 0), rgba(233, 196, 189, .38) 8%, rgba(233, 196, 189, .38) 92%, rgba(233, 196, 189, 0)); }
 .tl-item { position: relative; width: 50%; padding: 0 48px 38px 0; text-align: right; }
@@ -2429,3 +2446,25 @@ body.on-gallery.has-player .bgm { bottom: 244px; }
 .adm-ov-section td.err { color: #9a2c2c; }
 .adm-ov-note { margin-top: 8px; font-size: 11px; color: var(--ink-soft); line-height: 1.7; }
 @media (max-width: 860px) { .adm-ov-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+
+/* 首屏内容就绪前隐藏翻页条与底部说明，避免异步内容插入时把下方元素顶下去（CLS） */
+html:not(.page-ready) .page-main > .page-pager,
+html:not(.page-ready) #newsPageNote,
+html:not(.page-ready) #gallery .section-note,
+html:not(.page-ready) #galleryMore { display: none; }
+
+/* 动态页加载骨架（占位，避免首屏从空到满的跳动） */
+.nw-skel { display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; background: var(--paper-3); border: 1px solid var(--line); min-height: 388px; }
+.nw-skel-cover { height: 72px; background: linear-gradient(120deg, #f3e7de 0%, #fbf5ee 60%, #f1e0d8 100%); border-bottom: 1px dashed var(--line); }
+.nw-skel-body { display: flex; flex-direction: column; gap: 10px; padding: 20px; }
+.nw-skel i { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, rgba(107, 31, 43, .07), rgba(107, 31, 43, .14), rgba(107, 31, 43, .07)); background-size: 200% 100%; animation: nwShimmer 1.5s linear infinite; }
+.nw-skel i:nth-child(1) { width: 34%; height: 18px; }
+.nw-skel i:nth-child(2) { width: 88%; height: 20px; }
+.nw-skel i:nth-child(3) { width: 62%; height: 20px; }
+.nw-skel i:nth-child(4) { width: 100%; }
+.nw-skel i:nth-child(5) { width: 80%; }
+.nw-skel i:nth-child(6) { width: 52%; margin-top: 6px; }
+@keyframes nwShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.nw-loading-line { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 4px 0 2px; color: var(--ink-soft); font-size: 12px; }
+@media (max-width: 600px) { .nw-skel { min-height: 340px; } }
