@@ -789,6 +789,37 @@
   const tlTip = $('#tlTip');
   const tipState = { key: '', pinned: false, anchor: null, hoverNode: null, mode: 'hover', timer: 0, hideTimer: 0, raf: 0, lastX: 0, lastY: 0, w: 0, h: 0, maxH: 0, left: -1, top: -1 };
   const tipCanHover = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  // 年表悬浮判定范围：只在年份 / 日期 / 标题 / 正文的实际文字行附近（外扩 6px）触发，不再用整块 50% 宽 + 内边距的隐形热区
+  let tlHitCache = new WeakMap();
+  function tlHitRects(node) {
+    let rects = tlHitCache.get(node);
+    if (rects) return rects;
+    rects = [];
+    ['.tl-year', '.tl-date', '.tl-title', '.tl-text'].forEach((sel) => {
+      const el = node.querySelector(sel);
+      if (!el) return;
+      try {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const list = range.getClientRects();
+        for (let i = 0; i < list.length; i++) {
+          const r = list[i];
+          if (r.width > 1 && r.height > 1) rects.push(r);
+        }
+      } catch (err) { /* ignore */ }
+    });
+    if (!rects.length) rects.push(node.getBoundingClientRect());
+    tlHitCache.set(node, rects);
+    return rects;
+  }
+  function tlPointNear(node, x, y, pad) {
+    const rects = tlHitRects(node);
+    for (let i = 0; i < rects.length; i++) {
+      const r = rects[i];
+      if (x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad) return true;
+    }
+    return false;
+  }
   const timelineKeyOf = (item) => `${item.year}.${item.date}.${item.title}`;
 
   function timelineTipHTML(item) {
@@ -3411,6 +3442,7 @@
         }
         updateHeroParallax(y);
         tlSyncYearActive();
+        tlHitCache = new WeakMap();
         ticking = false;
       });
     };
@@ -3949,7 +3981,8 @@
       if (!tlTip) return;
       if (event.pointerType === 'touch' || !tipCanHover()) return;
       if (tipState.pinned) return;
-      const node = event.target.closest ? event.target.closest('#timelineList .tl-item') : null;
+      const rawNode = event.target.closest ? event.target.closest('#timelineList .tl-item') : null;
+      const node = rawNode && tlPointNear(rawNode, event.clientX, event.clientY, 6) ? rawNode : null;
       if (node) {
         tipState.lastX = event.clientX;
         tipState.lastY = event.clientY;
@@ -3977,7 +4010,7 @@
       tipState.timer = 0;
       if (tlTip.classList.contains('is-open')) {
         window.clearTimeout(tipState.hideTimer);
-        tipState.hideTimer = window.setTimeout(() => hideTimelineTip(), 140);
+        tipState.hideTimer = window.setTimeout(() => hideTimelineTip(), 200);
       }
     }, { passive: true });
     document.addEventListener('pointerleave', () => {

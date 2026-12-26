@@ -225,9 +225,10 @@ section[id], main[id] { scroll-margin-top: 74px; }
   background-size: 5px 5px, 100% 100%;
   border-radius: 3px; box-shadow: 0 40px 110px rgba(0, 0, 0, .5), 0 2px 0 rgba(255, 255, 255, .5) inset;
   z-index: 2; max-height: calc(100vh - 40px); overflow: auto;
-  animation: letterIn 1s var(--ease) backwards .15s;
+  animation: letterIn .7s ease backwards .1s;
 }
-@keyframes letterIn { from { opacity: 0; transform: translateY(26px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+/* 只用透明度淡入：避免动画过程中 transform/scale 重采样导致文字抖动 */
+@keyframes letterIn { from { opacity: 0; } to { opacity: 1; } }
 .letter-card::before { content: ''; position: absolute; inset: 10px; border: 1px solid rgba(107, 31, 43, .22); pointer-events: none; }
 .letter-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
 .letter-head > span:first-child { font-size: 10px; font-weight: 700; letter-spacing: .24em; color: rgba(107, 31, 43, .72); padding-top: 8px; }
