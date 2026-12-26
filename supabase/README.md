@@ -98,6 +98,7 @@ supabase functions deploy collect-news --project-ref gvjfefmgdxfmfcgjarcf
 | `LLM_BASE_URL` | 否 | 默认 `https://api.openai.com/v1`，可换 DeepSeek / 通义 / 硅基流动等兼容端点 |
 | `LLM_MODEL` | 否 | 默认 `gpt-4o-mini` |
 | `YOUTUBE_API_KEY` | 否（推荐） | YouTube Data API v3 密钥；配置后 YouTube 来源优先走官方 Data API（`playlistItems.list`，每次 1 配额单位，免费额度 10,000/天），RSS 仅作降级。RSS 被 YouTube 限流（503）时仍可正常采集 |
+| `GUESTBOOK_AUTO_APPROVE` | 否 | 留言机器审核自动通过开关；默认 `true`（AI 判断安全的留言自动公开）；设为 `false` 后所有留言都保持待审核，AI 只给建议、全部等人工审核 |
 | `WEIBO_COOKIE` | 是（微博来源） | 已登录微博（weibo.com）的 Cookie 字符串，用于抓取微博用户时间线 `/ajax/statuses/mymblog`。未配置或过期时仅微博来源报错，不影响其它来源；更新方法见 8.8 |
 
 `SUPABASE_URL` 与 `SUPABASE_SERVICE_ROLE_KEY` 由平台自动注入，无需配置；`service_role` 密钥只存在于函数运行时，前端只持有 publishable key。
@@ -348,3 +349,11 @@ curl -s "https://graph.facebook.com/v21.0/<你的IG专业账号ID>?fields=busine
 - 更新 Cookie 方法（约 1 分钟）：在已登录微博的 Chrome 打开 `weibo.com` → F12 → Network → 刷新页面 → 点任意 `weibo.com` 请求 → 复制 Request Headers 里的 `Cookie` 整行（至少包含 `SUB`、`SUBP`）→ 粘贴到 Supabase → Edge Functions → Secrets → `WEIBO_COOKIE` → 保存。Cookie 通常可维持数周；若后台「来源状态」出现微博报错，重新复制一次即可。
 - 静态回退通道（`tools/collect-news.mjs` / GitHub Actions）同样支持：在仓库 Settings → Secrets and variables → Actions 添加 `WEIBO_COOKIE`；未添加时 GitHub Actions 日志里该来源显示 `未配置 WEIBO_COOKIE`，不影响其它来源。
 - 部署步骤：SQL Editor 执行 `migrations/20261226_v1.2.2_weibo.sql`（新增来源行）→ `supabase functions deploy collect-news --project-ref gvjfefmgdxfmfcgjarcf` → 写入 Secret `WEIBO_COOKIE` → 后台点「强制检查全部启用来源」即可看到微博条目进入待审核。
+
+### 8.9 留言墙审核（V1.3 先审后发）
+
+- **数据库迁移**：`migrations/20261227_v1.3_guestbook_moderation.sql`（幂等、不删除历史留言）：`guestbook_notes` 新增 `status`（pending / published / rejected / archived）、`ai_verdict / ai_reason / ai_model / reviewed_at / reviewed_by / review_note`；RLS 改为匿名只读 `status='published'`；`guestbook_add` 写入 `pending`、`guestbook_like` 仅允许已发布；新增 `guestbook_status`（本机查询自己留言的审核状态）与管理员 RPC `guestbook_admin_list / guestbook_admin_update / guestbook_admin_meta`；新增插入触发器 `guestbook_moderation_notify`（pg_net 立即调用审核函数）与 `pg_cron` 兜底任务 `jisoo-guestbook-moderate`（每 2 分钟）；历史留言自动标记为已发布。
+- **Edge Function**：`supabase functions deploy moderate-guestbook --project-ref gvjfefmgdxfmfcgjarcf`（`verify_jwt=false`，函数内校验 `x-cron-secret` 或管理员 JWT）。复用现有 Secrets：`NEWS_CRON_SECRET`、`LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL`；可选 `GUESTBOOK_AUTO_APPROVE=false` 关闭自动通过（默认 `true`：AI 判定 approve 的留言自动公开，reject 自动拒绝，review 留给人工）。
+- **流程**：访客提交 → `guestbook_add` 写入 pending → 前端把留言保存在本机 `localStorage`（`jisoo_gb_pending_v1`），卡片显示「待审核 · 仅自己可见」，其他访客查不到（RLS 拦截）→ 触发器立即调用 `moderate-guestbook`（关键词黑名单 + Gemini 判断）→ 通过则 `status='published'`（所有访客可见），拒绝则 `status='rejected'`（仅留言者本机显示「未通过审核」），拿不准保持 pending → 后台 `admin-news.html` →「留言审核」标签页人工通过 / 拒绝 / 归档 / 退回，可写审核备注，也可点「AI 重新审核待审核留言」。
+- **本机自动刷新**：留言页加载 / 点刷新时会调用 `guestbook_status` 同步本机待审核留言状态；审核通过后自动转为公开卡片并提示，最多自动检查 6 次（每次 15 秒）。
+- **测试**：`curl -X POST "https://gvjfefmgdxfmfcgjarcf.supabase.co/functions/v1/moderate-guestbook" -H "Content-Type: application/json" -H "x-cron-secret: $NEWS_CRON_SECRET" -d '{"mode":"due","limit":10}'`（`mode=force` 可重跑所有 pending）。

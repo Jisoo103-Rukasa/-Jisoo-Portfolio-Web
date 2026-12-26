@@ -25,7 +25,8 @@ window.JISOO_GUESTBOOK = {
   rpc: {
     add: 'guestbook_add',
     like: 'guestbook_like',
-    remove: 'guestbook_delete'
+    remove: 'guestbook_delete',
+    status: 'guestbook_status'
   },
   limit: 120      // 一次最多读取多少条最新留言（1–200）
 };

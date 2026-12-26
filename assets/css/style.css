@@ -2468,3 +2468,13 @@ html:not(.page-ready) #galleryMore { display: none; }
 @keyframes nwShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 .nw-loading-line { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 4px 0 2px; color: var(--ink-soft); font-size: 12px; }
 @media (max-width: 600px) { .nw-skel { min-height: 340px; } }
+
+/* =========================================================
+   V1.3 留言审核：本机可见的待审核 / 未通过留言
+   ========================================================= */
+.note.is-review:nth-child(n) { background: rgba(253, 241, 216, .62); border-style: dashed; border-color: #e6cf9c; }
+.note.is-review.is-rejected:nth-child(n) { background: rgba(154, 44, 44, .05); border-color: rgba(154, 44, 44, .3); }
+.note.is-review:hover { transform: translateY(-2px) rotate(0deg); }
+.note-review { display: inline-flex; align-items: center; margin-bottom: 9px; padding: 3px 9px; border-radius: 999px; font-size: 9.5px; font-weight: 700; letter-spacing: .04em; }
+.note-review--pending { background: #fdf1d8; color: #7a5410; border: 1px solid #ecd29a; }
+.note-review--rejected { background: rgba(154, 44, 44, .09); color: #9a2c2c; border: 1px solid rgba(154, 44, 44, .25); }

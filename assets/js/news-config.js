@@ -26,9 +26,13 @@ window.JISOO_NEWS = {
     adminUpdate: 'news_admin_update',
     adminLogs: 'news_admin_logs',
     adminSources: 'news_admin_sources',
-    adminMeta: 'news_admin_meta'
+    adminMeta: 'news_admin_meta',
+    gbAdminList: 'guestbook_admin_list',
+    gbAdminUpdate: 'guestbook_admin_update',
+    gbAdminMeta: 'guestbook_admin_meta'
   },
   functionUrl: 'https://gvjfefmgdxfmfcgjarcf.supabase.co/functions/v1/collect-news',
+  gbFunctionUrl: 'https://gvjfefmgdxfmfcgjarcf.supabase.co/functions/v1/moderate-guestbook',
   staticFeed: 'assets/data/news-live.json',
   pageSize: 12,
   // 第一版默认关闭自动对外发布：即使 Edge Function 配置了 AUTO_PUBLISH_OFFICIAL=true，

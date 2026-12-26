@@ -41,7 +41,7 @@ const PAGES = [
     blocks: ['时间线'] },
   { key: 'letters', file: 'letters.html', label: '留言',
     title: '留言簿 · JISOO 作品档案',
-    desc: '写一句想对智秀说的话，贴到留言墙上。',
+    desc: '写一句想对智秀说的话，贴到留言墙上；留言经机器 + 人工审核后公开。',
     blocks: ['留言'] }
 ];
 

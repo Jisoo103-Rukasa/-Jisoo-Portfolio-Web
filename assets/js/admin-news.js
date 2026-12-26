@@ -22,7 +22,7 @@
   const anonKey = () => (CFG.supabase && CFG.supabase.anonKey) || '';
   const pad2 = (n) => String(n).padStart(2, '0');
 
-  const state = { session: null, view: 'list', status: 'pending', items: [], logs: [], sources: [], run: null, loading: false };
+  const state = { session: null, view: 'list', status: 'pending', items: [], logs: [], sources: [], run: null, loading: false, gbStatus: 'pending', gbItems: [], gbMeta: null };
 
   function fmt(v) {
     const ms = Date.parse(v || '');
@@ -117,6 +117,7 @@
     // 先在本地立即退出并回到登录页，再通知服务端吊销会话（网络慢也不影响退出体验）
     saveSession(null);
     state.items = []; state.logs = []; state.sources = [];
+    state.gbItems = []; state.gbMeta = null;
     const box = $('#admRunResult'); if (box) box.hidden = true;
     msg('');
     showLogin();
@@ -143,6 +144,8 @@
     $('#admList').hidden = state.view !== 'list';
     const ov = $('#admOverview');
     if (ov) ov.hidden = state.view !== 'overview';
+    const gb = $('#admGuestbook');
+    if (gb) gb.hidden = state.view !== 'guestbook';
     $('#admLogs').hidden = state.view !== 'logs';
     $('#admSources').hidden = state.view !== 'sources';
   }
@@ -167,8 +170,133 @@
     syncPanels();
     if (state.view === 'list') return loadList();
     if (state.view === 'overview') return loadOverview();
+    if (state.view === 'guestbook') return loadGuestbook();
     if (state.view === 'logs') return loadLogs();
     if (state.view === 'sources') { renderSources(); return; }
+  }
+
+  /* ---------- 留言审核（先审后发：待审核 / 已公开 / 已拒绝 / 已归档） ---------- */
+  const GB_STATUS_LABEL = { pending: '待审核', published: '已公开', rejected: '已拒绝', archived: '已归档' };
+  const GB_AI_LABEL = { approve: 'AI 建议通过', reject: 'AI 建议拒绝', review: 'AI 建议人工复核' };
+
+  async function loadGuestbook() {
+    const box = $('#admGuestbook');
+    if (!box) return;
+    msg('正在读取留言…');
+    box.innerHTML = '<div class="adm-empty">正在读取留言…</div>';
+    try {
+      const [meta, rows] = await Promise.all([
+        rpc(CFG.rpc.gbAdminMeta || 'guestbook_admin_meta', {}),
+        rpc(CFG.rpc.gbAdminList || 'guestbook_admin_list', { p_status: state.gbStatus === 'all' ? null : state.gbStatus, p_limit: 200, p_offset: 0 })
+      ]);
+      state.gbMeta = meta || null;
+      state.gbItems = Array.isArray(rows) ? rows : [];
+      renderGuestbook();
+      msg(`留言审核：当前视图 ${state.gbItems.length} 条`, 'ok');
+    } catch (err) {
+      const text = friendly(err);
+      box.innerHTML = `<div class="adm-empty">${esc(text)}</div>`;
+      msg(text, 'error');
+      if (/没有审核权限|登录已过期/.test(text)) { saveSession(null); showLogin(); }
+    }
+  }
+
+  function gbCardHTML(n) {
+    const st = n.status || 'pending';
+    const ai = n.ai_verdict || '';
+    const badges = [
+      `<span class="adm-badge adm-badge--${esc(st)}">${GB_STATUS_LABEL[st] || esc(st)}</span>`,
+      ai ? `<span class="adm-badge adm-badge--verify">${esc(GB_AI_LABEL[ai] || ai)}</span>` : '',
+      `<span>提交：${esc(fmt(n.created_at))} 北京</span>`,
+      n.reviewed_at ? `<span>审核：${esc(fmt(n.reviewed_at))}${n.reviewed_by ? ' · ' + esc(n.reviewed_by) : ''}</span>` : '',
+      `<span>点赞 ${Number(n.likes) || 0}</span>`
+    ].join('');
+    const aiLine = (n.ai_reason || n.ai_model) ? `<p class="adm-gb-ai"><b>机器审核：</b>${esc(n.ai_reason || '—')}${n.ai_model ? `（模型 ${esc(n.ai_model)}）` : ''}</p>` : '';
+    const noteLine = n.review_note ? `<p class="adm-gb-ai"><b>人工备注：</b>${esc(n.review_note)}</p>` : '';
+    const acts = [];
+    if (st !== 'published') acts.push('<button class="adm-btn adm-btn--ok adm-btn--sm" data-gb-act="published" type="button">通过并公开</button>');
+    if (st !== 'rejected') acts.push('<button class="adm-btn adm-btn--danger adm-btn--sm" data-gb-act="rejected" type="button">拒绝</button>');
+    if (st !== 'archived') acts.push('<button class="adm-btn adm-btn--ghost adm-btn--sm" data-gb-act="archived" type="button">归档</button>');
+    if (st !== 'pending') acts.push('<button class="adm-btn adm-btn--ghost adm-btn--sm" data-gb-act="pending" type="button">退回待审核</button>');
+    return `<article class="adm-gb-card${st === 'pending' ? ' is-review' : ''}" data-gb-id="${esc(n.id)}">
+      <div class="adm-card-top">${badges}</div>
+      <div class="adm-gb-who"><span aria-hidden="true">${esc(n.stamp || '🌸')}</span><b>${esc(n.name || '匿名')}</b></div>
+      <div class="adm-gb-body">${esc(n.body || '')}</div>
+      ${aiLine}${noteLine}
+      <div class="adm-card-actions">
+        <input class="adm-note f-gb-note" type="text" placeholder="审核备注（只写入后台，可留空）" maxlength="200">
+        ${acts.join('')}
+      </div>
+    </article>`;
+  }
+
+  function renderGuestbook() {
+    const box = $('#admGuestbook');
+    if (!box) return;
+    const counts = (state.gbMeta && state.gbMeta.counts) || {};
+    const ai = (state.gbMeta && state.gbMeta.ai) || {};
+    const filters = [['pending', '待审核'], ['published', '已公开'], ['rejected', '已拒绝'], ['archived', '已归档'], ['all', '全部']]
+      .map(([k, label]) => {
+        const n = k === 'all' ? counts.total : counts[k];
+        return `<button type="button" data-gb-filter="${k}" class="${state.gbStatus === k ? 'is-active' : ''}">${label}${n != null ? ' ' + n : ''}</button>`;
+      }).join('');
+    const stats = `共 <b>${counts.total || 0}</b> 条 · 待审核 <b>${counts.pending || 0}</b> · 已公开 <b>${counts.published || 0}</b> · 已拒绝 <b>${counts.rejected || 0}</b>`
+      + (ai.auto_published || ai.auto_rejected ? ` · AI 自动通过 ${ai.auto_published || 0} / 自动拒绝 ${ai.auto_rejected || 0}` : '')
+      + (ai.flagged ? ` · AI 标记待复核 ${ai.flagged}` : '')
+      + (ai.model ? ` · 模型 ${esc(ai.model)}` : '');
+    const list = state.gbItems.length ? state.gbItems.map(gbCardHTML).join('')
+      : `<div class="adm-empty">${state.gbStatus === 'pending' ? '目前没有待审核的留言。访客提交留言后会先出现在这里；机器审核拿不准的会留给人工复核，明确违规的会被自动拒绝。' : '这个状态下暂时没有留言。'}</div>`;
+    box.innerHTML = `<div class="adm-gb-head">
+        <div class="adm-gb-stats">${stats}</div>
+        <div class="adm-gb-filters">${filters}</div>
+        <button class="adm-btn adm-btn--ghost adm-btn--sm" id="admGbAi" type="button">AI 重新审核待审核留言</button>
+      </div>${list}`;
+  }
+
+  async function onGuestbookClick(event) {
+    const filter = event.target.closest('[data-gb-filter]');
+    if (filter) { state.gbStatus = filter.dataset.gbFilter; await loadGuestbook(); return; }
+    if (event.target.closest('#admGbAi')) { runGbModerate(); return; }
+    const btn = event.target.closest('[data-gb-act]');
+    if (!btn) return;
+    const card = btn.closest('[data-gb-id]');
+    if (!card) return;
+    const id = card.dataset.gbId;
+    const status = btn.dataset.gbAct;
+    const noteEl = $('.f-gb-note', card);
+    const note = noteEl && noteEl.value.trim() ? noteEl.value.trim() : null;
+    if (status === 'published' && !window.confirm('通过并公开这条留言？\n通过后所有访客都能在留言墙看到。')) return;
+    if (status === 'rejected' && !window.confirm('拒绝这条留言？\n拒绝后不会公开展示，留言者本机会看到「未通过审核」。')) return;
+    btn.disabled = true;
+    try {
+      await rpc(CFG.rpc.gbAdminUpdate || 'guestbook_admin_update', { p_id: id, p_status: status, p_note: note });
+      toast({ published: '已通过并公开', rejected: '已拒绝', archived: '已归档', pending: '已退回待审核' }[status] || '操作成功');
+      await loadGuestbook();
+    } catch (err) {
+      const text = friendly(err);
+      toast(text, true);
+      if (/没有审核权限|登录已过期/.test(text)) { saveSession(null); showLogin(); }
+    }
+    btn.disabled = false;
+  }
+
+  async function runGbModerate() {
+    const url = CFG.gbFunctionUrl || String(CFG.functionUrl || '').replace(/collect-news$/, 'moderate-guestbook');
+    const btn = $('#admGbAi');
+    if (btn) btn.disabled = true;
+    msg('正在调用 AI 审核待审核留言…');
+    try {
+      await ensureFresh();
+      const res = await fetch(url, { method: 'POST', headers: Object.assign(authHeaders(), { 'Content-Type': 'application/json' }), body: JSON.stringify({ mode: 'force', limit: 10 }) });
+      const data = await parse(res);
+      toast(`AI 审核完成：检查 ${data.checked || 0} 条，通过 ${data.approved || 0}，拒绝 ${data.rejected || 0}，需人工 ${data.flagged || 0}`, !!data.failed);
+      await loadGuestbook();
+    } catch (err) {
+      const text = friendly(err);
+      toast(text, true);
+      msg(text, 'error');
+    }
+    if (btn) btn.disabled = false;
   }
 
   /* ---------- overview（运行状态：采集通道 / 检查与发布时间 / 来源失败统计 / 定时任务） ---------- */
@@ -516,6 +644,8 @@
     const trBtn = $('#admTranslate');
     if (trBtn) trBtn.addEventListener('click', runTranslate);
     $('#admList').addEventListener('click', onListClick);
+    const gbBox = $('#admGuestbook');
+    if (gbBox) gbBox.addEventListener('click', onGuestbookClick);
     $('#admTabs').addEventListener('click', (event) => {
       const btn = event.target.closest('button[data-view]');
       if (!btn) return;

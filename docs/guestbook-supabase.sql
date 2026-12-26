@@ -1,3 +1,6 @@
+-- 注意：V1.3 起留言墙启用「先审后发」，执行完本脚本后请再执行
+-- supabase/migrations/20261227_v1.3_guestbook_moderation.sql（新增审核字段 / 机器审核触发器 / 管理员 RPC）。
+--
 -- ============================================================
 -- JISOO ARCHIVE · 匿名留言墙（Supabase / PostgreSQL）
 -- 用法：Supabase 控制台 → SQL Editor → New query → 粘贴全部 → Run

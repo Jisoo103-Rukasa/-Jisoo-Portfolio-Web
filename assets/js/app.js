@@ -2165,11 +2165,11 @@
     url: '',
     anonKey: '',
     table: 'guestbook_notes',
-    rpc: { add: 'guestbook_add', like: 'guestbook_like', remove: 'guestbook_delete' },
+    rpc: { add: 'guestbook_add', like: 'guestbook_like', remove: 'guestbook_delete', status: 'guestbook_status' },
     limit: 120
   }, window.JISOO_GUESTBOOK || {});
-  const GB_KEYS = { token: 'jisoo_gb_token_v1', mine: 'jisoo_gb_mine_v1', liked: 'jisoo_gb_liked_v1' };
-  const gb = { mode: 'local', notes: [], loading: false, error: '', token: '', mine: [], liked: [], submitting: false };
+  const GB_KEYS = { token: 'jisoo_gb_token_v1', mine: 'jisoo_gb_mine_v1', liked: 'jisoo_gb_liked_v1', pending: 'jisoo_gb_pending_v1' };
+  const gb = { mode: 'local', notes: [], pending: [], loading: false, error: '', token: '', mine: [], liked: [], submitting: false, syncingPending: false, pendingTimer: 0, pendingTries: 0 };
 
   function todayString() {
     const d = new Date();
@@ -2283,6 +2283,58 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(gb.notes)); return true; } catch (err) { return false; }
   }
 
+  // ---- 留言审核：待审核 / 未通过留言只保存在本机（localStorage），其他访客不可见 ----
+  function gbSavePending() {
+    try { localStorage.setItem(GB_KEYS.pending, JSON.stringify(gb.pending)); } catch (err) { /* ignore */ }
+  }
+  function gbPendingActive() {
+    return gb.mode === 'cloud' && gb.pending.some((n) => n && n.id && n.status !== 'rejected');
+  }
+  function gbSyncPending() {
+    if (gb.mode !== 'cloud' || gb.syncingPending) return Promise.resolve(false);
+    const ids = gb.pending.map((n) => n && n.id).filter(Boolean);
+    if (!ids.length) return Promise.resolve(false);
+    gb.syncingPending = true;
+    return gbRpc(GB_CFG.rpc.status || 'guestbook_status', { p_ids: ids }).then((rows) => {
+      const map = {};
+      (Array.isArray(rows) ? rows : []).forEach((r) => { if (r && r.id) map[r.id] = r.status; });
+      let publishedNow = false, rejectedNow = false;
+      gb.pending = gb.pending.filter((n) => {
+        const st = map[n.id];
+        if (st === 'published') { publishedNow = true; return false; }
+        if (st === 'rejected' || st === 'archived') { if (n.status !== 'rejected') rejectedNow = true; n.status = 'rejected'; return true; }
+        if (!st) return false;
+        n.status = 'pending';
+        return true;
+      });
+      gbSavePending();
+      gb.syncingPending = false;
+      if (rejectedNow) toast('有一条留言未通过审核（仅自己可见）');
+      if (publishedNow) {
+        toast('你的留言已通过审核，所有访客都能看见了');
+        return gbLoad(false).then(() => true);
+      }
+      gbRenderAll();
+      return false;
+    }).catch(() => { gb.syncingPending = false; return false; });
+  }
+  function gbSchedulePendingCheck() {
+    if (gb.mode !== 'cloud') return;
+    if (!gbPendingActive()) return;
+    if (gb.pendingTimer) return;
+    gb.pendingTries = 0;
+    const tick = () => {
+      gb.pendingTimer = 0;
+      if (!gbPendingActive()) return;
+      if (document.hidden) { gb.pendingTimer = window.setTimeout(tick, 15000); return; }
+      gbSyncPending().then(() => {
+        gb.pendingTries += 1;
+        if (gb.pendingTries < 6 && gbPendingActive()) gb.pendingTimer = window.setTimeout(tick, 15000);
+      });
+    };
+    gb.pendingTimer = window.setTimeout(tick, 12000);
+  }
+
   function gbLoad(manual) {
     if (!gbCloudReady()) {
       gb.mode = 'local'; gb.loading = false; gb.error = '';
@@ -2304,6 +2356,7 @@
       gb.loading = false;
       gbRenderAll();
       if (manual) toast(gb.error ? gb.error : '留言墙已刷新');
+      if (gb.mode === 'cloud' && !gb.error && gb.pending.length) gbSyncPending();
     });
   }
 
@@ -2316,13 +2369,13 @@
     if (gb.mode === 'cloud') {
       if (gb.error) { pill.classList.add('is-error'); text.textContent = '云端连接失败'; }
       else if (gb.loading) { pill.classList.add('is-local'); text.textContent = '连接云端中'; }
-      else { pill.classList.add('is-live'); text.textContent = '云端共享 · 实时同步'; }
+      else { pill.classList.add('is-live'); text.textContent = '云端共享 · 审核后公开'; }
     } else {
       pill.classList.add('is-local'); text.textContent = '本地演示 · 未连接云端';
     }
     if (hint) {
       hint.textContent = gb.mode === 'cloud'
-        ? '留言会公开展示在云端留言墙上，所有访客都能看见；昵称与内容会保存到云端数据库，请勿填写个人隐私。删除权限只绑定当前浏览器。'
+        ? '留言提交后会先进入审核（机器自动审核 + 人工复核），通过后才会展示给所有访客；审核期间只有你自己能看到。昵称与内容会保存到云端，请勿填写个人隐私；删除权限只绑定当前浏览器。'
         : '当前为本地演示模式：留言只保存在这台设备的浏览器里，其他访客看不到。在 assets/js/guestbook-config.js 填入云端地址与公开密钥后，即可开启所有人共享的云端留言墙。';
     }
   }
@@ -2339,22 +2392,42 @@
     if (gb.loading) { el.textContent = '正在读取留言…'; return; }
     if (gb.mode === 'cloud' && gb.error) { el.textContent = `云端连接失败 · ${gb.error}`; return; }
     const from = gb.mode === 'cloud' ? '来自所有来访的 XIUQI' : '本地演示，仅自己可见';
-    el.innerHTML = `共 <b>${gb.notes.length}</b> 条留言 · ${from}`;
+    const pendingCount = gb.mode === 'cloud' ? gb.pending.filter((n) => n && n.status !== 'rejected').length : 0;
+    el.innerHTML = `共 <b>${gb.notes.length}</b> 条公开留言${pendingCount ? ` · <b>${pendingCount}</b> 条待审核（仅自己可见）` : ''} · ${from}`;
   }
 
   function gbRenderWall() {
     const wall = $('#notesWall');
     if (!wall) return;
-    if (gb.loading && !gb.notes.length) { wall.innerHTML = gbSkeleton(); return; }
+    if (gb.loading && !gb.notes.length && !gb.pending.length) { wall.innerHTML = gbSkeleton(); return; }
     if (gb.mode === 'cloud' && gb.error) {
       wall.innerHTML = `<div class="notes-state"><b>留言墙暂时没有连上云端</b><p>${escapeHTML(gb.error)}<br>你写好的留言不会丢，稍后重新连接再贴一次就好。</p><button class="btn btn--ghost btn--sm" type="button" id="notesRetry">重新连接</button></div>`;
       return;
     }
-    if (!gb.notes.length) {
-      wall.innerHTML = `<div class="notes-state"><b>还没有留言</b><p>来写下第一句想对智秀说的话吧。</p></div>`;
-      return;
-    }
-    wall.innerHTML = gb.notes.map((note) => `
+    const publishedIds = {};
+    gb.notes.forEach((n) => { publishedIds[n.id] = true; });
+    // 仅本机可见：待审核 / 未通过审核的留言（不会从云端读回给其他访客）
+    const localPending = gb.mode === 'cloud' ? gb.pending.filter((n) => n && n.id && !publishedIds[n.id]) : [];
+    const pendingHTML = localPending.map((note) => {
+      const rejected = note.status === 'rejected';
+      return `
+      <article class="note is-review${rejected ? ' is-rejected' : ''}${note.id === state.newNoteId ? ' is-new' : ''}" data-note-id="${escapeHTML(note.id)}">
+        <span class="note-stamp" aria-hidden="true">${escapeHTML(note.stamp)}</span>
+        <span class="note-review ${rejected ? 'note-review--rejected' : 'note-review--pending'}">${rejected ? '未通过审核 · 仅自己可见' : '待审核 · 仅自己可见'}</span>
+        <p class="note-text">${escapeHTML(note.text)}</p>
+        <div class="note-foot">
+          <div class="note-who">
+            <span class="note-name">${escapeHTML(note.name)}</span>
+            <span class="note-date">${escapeHTML(note.date)}</span>
+            <span class="note-mine">我的留言</span>
+          </div>
+          <div class="note-actions">
+            <button class="note-del" type="button" data-delete-note="${escapeHTML(note.id)}">删除</button>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+    const publishedHTML = gb.notes.map((note) => `
       <article class="note${note.id === state.newNoteId ? ' is-new' : ''}">
         <span class="note-stamp" aria-hidden="true">${escapeHTML(note.stamp)}</span>
         <p class="note-text">${escapeHTML(note.text)}</p>
@@ -2371,6 +2444,11 @@
         </div>
       </article>
     `).join('');
+    if (!pendingHTML && !publishedHTML) {
+      wall.innerHTML = `<div class="notes-state"><b>还没有留言</b><p>来写下第一句想对智秀说的话吧。</p></div>`;
+      return;
+    }
+    wall.innerHTML = pendingHTML + publishedHTML;
     state.newNoteId = null;
   }
 
@@ -2397,13 +2475,20 @@
       btn.textContent = gb.mode === 'cloud' ? '正在贴到云端…' : '正在贴上…';
     }
 
-    const finish = (ok, note, message) => {
+    const finish = (ok, note, message, isPending) => {
       gb.submitting = false;
       if (btn) { btn.disabled = false; btn.innerHTML = btn.dataset.label || '贴到留言墙 <span>✿</span>'; }
       if (!ok) { toast(message); return; }
-      gb.notes.unshift(note);
-      state.newNoteId = note.id;
-      if (gb.mode !== 'cloud') gbLocalSave();
+      if (isPending) {
+        gb.pending.unshift(note);
+        gbSavePending();
+        state.newNoteId = note.id;
+        gbSchedulePendingCheck();
+      } else {
+        gb.notes.unshift(note);
+        state.newNoteId = note.id;
+        if (gb.mode !== 'cloud') gbLocalSave();
+      }
       textInput.value = '';
       if (countEl) countEl.textContent = '0';
       gbRenderAll();
@@ -2420,7 +2505,8 @@
         const note = gbNormalize(saved);
         note.mine = true;
         gb.mine.push(note.id); gbSave(GB_KEYS.mine, gb.mine);
-        finish(true, note, '已贴到云端留言墙 · 所有访客都能看见');
+        const pendingNote = { id: note.id, name: note.name, text: note.text, stamp: note.stamp, date: note.date, createdAt: saved.created_at || new Date().toISOString(), status: 'pending' };
+        finish(true, pendingNote, '已提交 · 审核通过后所有访客可见（当前仅自己可见）', true);
       }).catch((err) => {
         finish(false, null, gbFriendlyError(err));
       });
@@ -2454,11 +2540,13 @@
   }
 
   function gbDelete(id) {
-    const note = gb.notes.find((n) => n.id === id);
-    if (!note || !note.mine) return;
+    const note = gb.notes.find((n) => n.id === id) || gb.pending.find((n) => n.id === id);
+    if (!note) return;
+    if (!(note.mine || gb.pending.some((n) => n.id === id))) return;
     if (!window.confirm('删除这条留言？删除后无法恢复。')) return;
     const done = (message) => {
       gb.notes = gb.notes.filter((n) => n.id !== id);
+      gb.pending = gb.pending.filter((n) => n.id !== id); gbSavePending();
       gb.mine = gb.mine.filter((x) => x !== id); gbSave(GB_KEYS.mine, gb.mine);
       if (gb.mode !== 'cloud') gbLocalSave();
       gbRenderAll();
@@ -2478,7 +2566,14 @@
     gb.token = '';
     gb.mine = gbStore(GB_KEYS.mine, []); if (!Array.isArray(gb.mine)) gb.mine = [];
     gb.liked = gbStore(GB_KEYS.liked, []); if (!Array.isArray(gb.liked)) gb.liked = [];
+    gb.pending = gbStore(GB_KEYS.pending, []);
+    if (!Array.isArray(gb.pending)) gb.pending = [];
+    // 只保留 7 天内、结构完整的本机待审核记录
+    const keepAfter = Date.now() - 7 * 86400000;
+    gb.pending = gb.pending.filter((n) => n && n.id && n.text && (!n.createdAt || Date.parse(n.createdAt) > keepAfter));
+    gbSavePending();
     gb.notes = []; gb.error = ''; gb.loading = false; gb.submitting = false;
+    gb.syncingPending = false; gb.pendingTimer = 0; gb.pendingTries = 0;
     renderStampPicker();
 
     const form = $('#letterForm');

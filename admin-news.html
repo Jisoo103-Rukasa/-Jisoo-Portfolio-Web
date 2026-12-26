@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex,nofollow">
-  <title>动态审核后台 · JISOO 作品档案</title>
+  <title>内容审核后台 · JISOO 作品档案</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236b1f2b'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-style='italic' font-size='38' font-weight='600' fill='%23f7f2ea' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261226z33">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261226z34">
   <style>
     /* 管理后台独立样式：复用站点调色板与字体，不参与前台 pjax */
     [hidden] { display: none !important; }
@@ -94,6 +94,20 @@
     .adm-toast.is-show { opacity: 1; transform: translate(-50%, 0); }
     .adm-toast.is-error { background: #7e1f1f; }
 
+    .adm-gb-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-bottom: 12px; }
+    .adm-gb-stats { font-size: 11px; line-height: 1.8; color: var(--ink-soft); }
+    .adm-gb-stats b { color: var(--wine); }
+    .adm-gb-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .adm-gb-filters button { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; font-size: 11px; font-weight: 600; color: var(--ink-soft); }
+    .adm-gb-filters button.is-active { background: var(--wine); border-color: var(--wine); color: #fbeae2; }
+    .adm-gb { display: grid; gap: 14px; }
+    .adm-gb-card { padding: 16px 18px; border-radius: 20px; background: var(--paper-3); border: 1px solid var(--line); box-shadow: 0 10px 26px rgba(60, 30, 25, .05); }
+    .adm-gb-card.is-review { border-style: dashed; border-color: #e6cf9c; }
+    .adm-gb-who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 8px; font-size: 11px; color: var(--ink-soft); }
+    .adm-gb-who b { color: var(--wine); font-size: 12px; }
+    .adm-gb-body { margin: 0 0 10px; padding: 12px 14px; border-radius: 14px; background: #fffdf9; border: 1px solid var(--line); font-family: var(--font-serif); font-size: 14px; line-height: 1.85; color: var(--ink); word-break: break-word; }
+    .adm-gb-ai { margin: 0 0 8px; font-size: 11px; line-height: 1.7; color: var(--ink-soft); }
+    .adm-gb-ai b { color: var(--wine); }
     @media (max-width: 680px) {
       .adm { padding-top: 16px; }
       .adm-login { padding: 24px 18px; margin-top: 16px; }
@@ -108,7 +122,7 @@
     <header class="adm-head">
       <div class="adm-brand">
         <span class="brand-mark" aria-hidden="true">✿</span>
-        <div><strong>JISOO ARCHIVE</strong><small>动态审核后台 · V1.2 · 仅管理员可用</small></div>
+        <div><strong>JISOO ARCHIVE</strong><small>内容审核后台 · V1.3 · 仅管理员可用</small></div>
       </div>
       <div class="adm-head-right" id="admUser" hidden>
         <span id="admEmail"></span>
@@ -139,6 +153,7 @@
         <button type="button" data-view="list" data-status="rejected">已拒绝</button>
         <button type="button" data-view="list" data-status="archived">已归档</button>
         <button type="button" data-view="list" data-status="all">全部</button>
+        <button type="button" data-view="guestbook">留言审核</button>
         <button type="button" data-view="overview">运行状态</button>
         <button type="button" data-view="logs">采集日志</button>
         <button type="button" data-view="sources">来源状态</button>
@@ -152,6 +167,7 @@
       </div>
       <div class="adm-run" id="admRunResult" hidden></div>
       <div class="adm-list" id="admList"></div>
+      <div class="adm-gb" id="admGuestbook" hidden></div>
       <div class="adm-overview" id="admOverview" hidden></div>
       <div class="adm-table" id="admLogs" hidden></div>
       <div class="adm-table" id="admSources" hidden></div>
@@ -159,7 +175,7 @@
   </div>
   <div class="adm-toast" id="admToast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/news-config.js?v=20261226z33"></script>
-  <script src="assets/js/admin-news.js?v=20261226z33"></script>
+  <script src="assets/js/news-config.js?v=20261226z34"></script>
+  <script src="assets/js/admin-news.js?v=20261226z34"></script>
 </body>
 </html>
