@@ -1779,11 +1779,11 @@ body.has-player .gallery-float { bottom: 152px; }
   background: linear-gradient(165deg, rgba(42, 24, 28, .985), rgba(20, 12, 13, .985));
   border: 1px solid rgba(233, 196, 189, .26);
   box-shadow: 0 32px 74px rgba(0, 0, 0, .58), inset 0 1px 0 rgba(255, 255, 255, .07);
-  color: var(--paper); opacity: 0; visibility: hidden; transform: translateY(6px) scale(.98);
-  transition: opacity .2s ease, transform .24s var(--ease), visibility .2s;
-  pointer-events: none; overscroll-behavior: contain;
+  color: var(--paper); opacity: 0; visibility: hidden; transform: translate3d(-9999px, 0, 0);
+  transition: opacity .16s ease, visibility .16s;
+  will-change: transform; pointer-events: none; overscroll-behavior: contain;
 }
-.tl-tip.is-open { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+.tl-tip.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
 .tl-tip::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(62% 50% at 100% 0%, rgba(179, 38, 54, .3), transparent 70%); }
 .tl-tip > * { position: relative; }
 .tl-tip-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 9px; }

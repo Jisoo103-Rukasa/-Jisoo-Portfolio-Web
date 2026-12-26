@@ -730,7 +730,7 @@
   }
 
   const tlTip = $('#tlTip');
-  const tipState = { key: '', pinned: false, anchor: null, mode: 'hover', timer: 0, hideTimer: 0, raf: 0, lastX: 0, lastY: 0 };
+  const tipState = { key: '', pinned: false, anchor: null, hoverNode: null, mode: 'hover', timer: 0, hideTimer: 0, raf: 0, lastX: 0, lastY: 0, w: 0, h: 0, maxH: 0, left: -1, top: -1 };
   const tipCanHover = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const timelineKeyOf = (item) => `${item.year}.${item.date}.${item.title}`;
 
@@ -760,6 +760,22 @@
     `;
   }
 
+  // The card is measured once per content change (never inside the pointer-move path), so
+  // following the cursor only writes a composited transform — no layout reads in the hot loop.
+  function measureTimelineTip() {
+    if (!tlTip) return;
+    const prev = tlTip.style.transform;
+    tlTip.style.maxHeight = '';
+    tlTip.style.transform = 'translate3d(-9999px, 0, 0)';
+    const rect = tlTip.getBoundingClientRect();
+    tipState.w = rect.width || 382;
+    tipState.h = rect.height || 220;
+    tipState.maxH = 0;
+    tipState.left = -1;
+    tipState.top = -1;
+    tlTip.style.transform = prev || 'translate3d(-9999px, 0, 0)';
+  }
+
   // Keeps the card next to the cursor (flipping sides / shrinking to the roomier
   // side when space runs out) or anchored below / above the node for keyboard + touch.
   function placeTimelineTip(x, y, anchor) {
@@ -768,24 +784,24 @@
     const gap = 18;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    tlTip.style.maxHeight = '';
-    const rect = tlTip.getBoundingClientRect();
-    const tw = rect.width || 360;
-    let th = rect.height || 220;
-    const cssMax = Math.min(vh * 0.64, 480);
+    if (!tipState.w || !tipState.h) measureTimelineTip();
+    const tw = tipState.w || 382;
+    const natural = tipState.h || 220;
+    let th = tipState.maxH ? Math.min(natural, tipState.maxH) : natural;
     let left;
     let top;
+    let wantMax = 0;
     if (anchor) {
       const r = anchor.getBoundingClientRect();
       left = r.left + r.width / 2 - tw / 2;
       const below = vh - r.bottom - 10 - pad;
       const above = r.top - 10 - pad;
-      if (th <= below || below >= above) {
+      if (natural <= below || below >= above) {
         top = r.bottom + 10;
-        if (th > below) tlTip.style.maxHeight = `${Math.max(160, Math.min(cssMax, below))}px`;
+        if (natural > below) wantMax = Math.max(160, below);
       } else {
-        tlTip.style.maxHeight = `${Math.max(160, Math.min(cssMax, above))}px`;
-        th = tlTip.getBoundingClientRect().height;
+        wantMax = Math.max(160, above);
+        th = Math.min(natural, wantMax);
         top = r.top - 10 - th;
       }
     } else {
@@ -793,25 +809,43 @@
       if (left + tw > vw - pad) left = x - tw - gap;
       const below = vh - y - gap - pad;
       const above = y - gap - pad;
-      const preferBelow = below >= Math.min(th, 240) || below >= above;
+      const preferBelow = below >= Math.min(natural, 240) || below >= above;
       const avail = Math.max(160, preferBelow ? below : above);
-      if (th > avail) {
-        tlTip.style.maxHeight = `${Math.min(cssMax, avail)}px`;
-        th = tlTip.getBoundingClientRect().height;
-      }
+      if (natural > avail) wantMax = Math.min(Math.min(vh * 0.64, 480), avail);
+      th = wantMax ? Math.min(natural, wantMax) : (tipState.maxH ? Math.min(natural, tipState.maxH) : natural);
       top = preferBelow ? y + gap : y - th - gap;
+    }
+    // Only touch max-height when it really changes (quantised) so moving the mouse never reflows the card.
+    wantMax = wantMax ? Math.floor(wantMax / 8) * 8 : 0;
+    const curMax = tipState.maxH;
+    const shouldApply = (wantMax === 0 && curMax !== 0) || (wantMax > 0 && (curMax === 0 || Math.abs(wantMax - curMax) >= 24));
+    if (shouldApply) {
+      tipState.maxH = wantMax;
+      tlTip.style.maxHeight = wantMax ? `${wantMax}px` : '';
+      th = wantMax ? Math.min(natural, wantMax) : natural;
+      if (!anchor) {
+        const below = vh - y - gap - pad;
+        const above = y - gap - pad;
+        const preferBelow = below >= Math.min(natural, 240) || below >= above;
+        top = preferBelow ? y + gap : y - th - gap;
+      }
     }
     left = Math.max(pad, Math.min(vw - tw - pad, left));
     top = Math.max(pad, Math.min(vh - th - pad, top));
-    tlTip.style.left = `${Math.round(left)}px`;
-    tlTip.style.top = `${Math.round(top)}px`;
+    const nx = Math.round(left);
+    const ny = Math.round(top);
+    if (nx !== tipState.left || ny !== tipState.top) {
+      tipState.left = nx;
+      tipState.top = ny;
+      tlTip.style.transform = `translate3d(${nx}px, ${ny}px, 0)`;
+    }
   }
 
-  function scheduleTipPlace(x, y) {
+  function scheduleTipPlace() {
     if (tipState.raf) return;
     tipState.raf = window.requestAnimationFrame(() => {
       tipState.raf = 0;
-      placeTimelineTip(x, y, null);
+      if (tlTip && tlTip.classList.contains('is-open') && tipState.mode === 'hover') placeTimelineTip(tipState.lastX, tipState.lastY, null);
     });
   }
 
@@ -822,9 +856,11 @@
       tlTip.innerHTML = timelineTipHTML(item);
       tipState.key = key;
       tlTip.scrollTop = 0;
+      measureTimelineTip();
     }
     if (tipState.anchor && tipState.anchor !== anchor) tipState.anchor.classList.remove('is-tip-on');
     tipState.anchor = anchor || null;
+    if (anchor) tipState.hoverNode = null;
     tipState.mode = mode || (anchor ? 'pin' : 'hover');
     if (anchor) anchor.classList.add('is-tip-on');
     tlTip.classList.add('is-open');
@@ -843,7 +879,11 @@
     tlTip.setAttribute('aria-hidden', 'true');
     if (tipState.anchor) tipState.anchor.classList.remove('is-tip-on');
     tipState.anchor = null;
+    tipState.hoverNode = null;
     tipState.key = '';
+    tipState.left = -1;
+    tipState.top = -1;
+    tipState.maxH = 0;
   }
 
   function openNewsInTimeline(id) {
@@ -912,9 +952,24 @@
      --------------------------------------------------------- */
   const countdownTargets = {
     blur: new Date(DATA.dates.blurRelease).getTime(),
-    sbs: new Date(DATA.dates.sbsStart).getTime(),
     party: new Date(DATA.dates.chugether).getTime()
   };
+
+  // JISOO's birthday — every January 3 (KST, UTC+9). The target is always the next upcoming
+  // January 3 00:00 KST: once this year's date has arrived, it rolls over to next year by itself.
+  const BIRTHDAY_MONTH = 0; // January
+  const BIRTHDAY_DAY = 3;
+  function nextBirthdayTarget(nowMs) {
+    const kst = new Date(nowMs + 9 * 3600000);
+    const year = kst.getUTCFullYear();
+    let target = Date.UTC(year, BIRTHDAY_MONTH, BIRTHDAY_DAY, 0, 0, 0) - 9 * 3600000;
+    if (nowMs >= target) target = Date.UTC(year + 1, BIRTHDAY_MONTH, BIRTHDAY_DAY, 0, 0, 0) - 9 * 3600000;
+    return target;
+  }
+  function countdownTargetOf(key, now) {
+    if (key === 'birthday') return nextBirthdayTarget(now);
+    return countdownTargets[key];
+  }
 
   // Each digit lives in its own span; only digits that actually change get the
   // slot-style "roll in" animation, so the countdown never snaps harshly.
@@ -942,7 +997,7 @@
   function updateCountdowns() {
     const now = Date.now();
     $$('[data-countdown]').forEach((box) => {
-      const target = countdownTargets[box.dataset.countdown];
+      const target = countdownTargetOf(box.dataset.countdown, now);
       if (!target) return;
       let diff = Math.max(0, target - now);
       const days = Math.floor(diff / 86400000); diff -= days * 86400000;
@@ -956,18 +1011,16 @@
       box.classList.toggle('is-done', target - now <= 0);
     });
 
-    const dday = $('[data-dday="sbs"]');
+    // Birthday badge: D-N days (KST) until the next January 3 — automatically counts to next year after Jan 3.
+    const dday = $('[data-dday="birthday"]');
     if (dday) {
-      const target = new Date(DATA.dates.sbsStart).getTime();
+      const target = nextBirthdayTarget(now);
       const kstNow = new Date(now + 9 * 3600000);
       const kstEvent = new Date(target + 9 * 3600000);
       const dayNow = Date.UTC(kstNow.getUTCFullYear(), kstNow.getUTCMonth(), kstNow.getUTCDate());
       const dayEvent = Date.UTC(kstEvent.getUTCFullYear(), kstEvent.getUTCMonth(), kstEvent.getUTCDate());
-      const days = Math.round((dayEvent - dayNow) / 86400000);
-      if (now > target + 5 * 3600000) dday.textContent = 'ENDED';
-      else if (days > 0) dday.textContent = `D-${days}`;
-      else if (days === 0) dday.textContent = 'TODAY';
-      else dday.textContent = 'ENDED';
+      const days = Math.max(0, Math.round((dayEvent - dayNow) / 86400000));
+      dday.textContent = `D-${days}`;
     }
   }
 
@@ -3084,13 +3137,15 @@
         window.clearTimeout(tipState.hideTimer);
         const data = DATA.timeline[Number(node.dataset.tlIndex)];
         if (!data) return;
-        if (tipState.key && tipState.anchor === node && tlTip.classList.contains('is-open')) {
-          scheduleTipPlace(tipState.lastX, tipState.lastY);
+        // Already showing this node's hover card → just move it with the cursor (rAF, transform only).
+        if (tipState.hoverNode === node && tipState.mode === 'hover' && tlTip.classList.contains('is-open')) {
+          scheduleTipPlace();
           return;
         }
         if (tipState.timer) return;
         tipState.timer = window.setTimeout(() => {
           tipState.timer = 0;
+          tipState.hoverNode = node;
           showTimelineTip(data, null, tipState.lastX, tipState.lastY, 'hover');
         }, 110);
         return;
@@ -3136,6 +3191,12 @@
     });
     window.addEventListener('scroll', () => {
       if (!tlTip || !tlTip.classList.contains('is-open')) return;
+      if (tipState.mode === 'hover') { hideTimelineTip(); return; }
+      if (tipState.anchor) placeTimelineTip(0, 0, tipState.anchor);
+    }, { passive: true });
+    window.addEventListener('resize', () => {
+      if (!tlTip || !tlTip.classList.contains('is-open')) return;
+      measureTimelineTip();
       if (tipState.mode === 'hover') { hideTimelineTip(); return; }
       if (tipState.anchor) placeTimelineTip(0, 0, tipState.anchor);
     }, { passive: true });
