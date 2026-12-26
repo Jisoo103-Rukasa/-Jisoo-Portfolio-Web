@@ -298,7 +298,7 @@ section[id], main[id] { scroll-margin-top: 74px; }
 .header-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: #e88e8e; box-shadow: 0 0 0 3px rgba(232, 142, 142, .22); animation: pulseDot 2.2s ease-in-out infinite; }
 @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
 .menu-btn { display: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-strong); background: transparent; align-items: center; justify-content: center; flex-direction: column; gap: 5px; }
-.menu-btn span { width: 15px; height: 1.5px; background: var(--ink); display: block; }
+.menu-btn span { display: block; flex: 0 0 auto; width: 16px; height: 2px; border-radius: 2px; background: var(--ink); }
 
 /* =========================================================
    Hero
@@ -2303,9 +2303,9 @@ body.on-gallery.has-player .bgm { bottom: 244px; }
 .footer-link-btn:hover { color: #fff; transform: translateX(3px); }
 
 /* ---- Acting: cameo film strip ---- */
-.film-strip--cameo { margin-top: 14px; background: linear-gradient(135deg, #fbf6f0 0%, #f4ebe4 100%); }
-.film-strip--cameo .film-icon { background: rgba(107, 31, 43, .1); color: var(--wine); box-shadow: none; }
-.film-tag--cameo { background: rgba(107, 31, 43, .08); color: var(--wine); border-color: rgba(107, 31, 43, .22); }
+.film-strip--cameo { margin-top: 14px; background: linear-gradient(120deg, #241a1e 0%, #1b1414 55%, #2c1a22 100%); }
+.film-strip--cameo .film-icon { background: rgba(233, 196, 189, .12); color: #f3d9a4; box-shadow: none; border: 1px solid rgba(233, 196, 189, .3); }
+.film-tag--cameo { background: rgba(243, 217, 164, .1); color: #f3d9a4; border-color: rgba(243, 217, 164, .35); }
 
 /* ---- Music page: auto-calculated stats strip ---- */
 .music-stats { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin: 0 0 26px; }
