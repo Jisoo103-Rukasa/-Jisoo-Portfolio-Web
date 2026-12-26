@@ -349,14 +349,13 @@ async function adaptWeiboAjax(src: any): Promise<RawItem[]> {
       if (filter && !filter.test(textRaw)) continue;
       if (!textRaw && !pics.length) continue;
       const cleanTitle = clip(textRaw.replace(/#[^#\s]{1,30}#?/g, ' ').replace(/\s+/g, ' ').trim(), 80) || '微博动态';
-      const pageInfo = post.page_info || {};
-      const videoPic = pageInfo?.page_pic ? String(pageInfo.page_pic).replace(/^http:/, 'https:') : '';
       out.push({
         external_id: `weibo:${id}`,
         original_title: cleanTitle,
         original_text: textRaw || cleanTitle,
         source_url: `https://weibo.com/${uid}/${id}`,
-        cover_url: pics[0] || videoPic || null,
+        // 微博图片有防盗链（跨站直连会被拦截），前端用纸色标签条兜底，不写 cover_url
+        cover_url: null,
         published_at: created.toISOString(),
         language: 'zh',
         category_hint: '社交媒体'

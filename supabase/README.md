@@ -343,6 +343,7 @@ curl -s "https://graph.facebook.com/v21.0/<你的IG专业账号ID>?fields=busine
 ### 8.8 微博来源（@金智秀_KimJisooEcho）
 
 - 适配器 `weibo_ajax`：抓取 `https://weibo.com/ajax/statuses/mymblog?uid=3977696020&page=1&feature=0`（用户主页时间线），只收集 `maxAgeDays`（默认 2 天）内的帖子，默认包含转帖（`config.includeRetweets=false` 可关闭）；分类固定为「社交媒体」，核验级别 `unverified`（待核实，粉丝账号整理内容），仍需人工审核后发布。
+- 微博图片有防盗链（跨站直连会被 403 / ORB 拦截），所以微博条目不带封面图，前端显示纸色标签条（分类 + 来源），点「查看原文」可到微博看原图。
 - **依赖 Secret：`WEIBO_COOKIE`**（weibo.com 登录后的 Cookie 字符串）。未配置或 Cookie 失效时，该来源会报明确错误（`weibo http 403（Cookie 可能已失效…）`），其它来源不受影响。
 - 更新 Cookie 方法（约 1 分钟）：在已登录微博的 Chrome 打开 `weibo.com` → F12 → Network → 刷新页面 → 点任意 `weibo.com` 请求 → 复制 Request Headers 里的 `Cookie` 整行（至少包含 `SUB`、`SUBP`）→ 粘贴到 Supabase → Edge Functions → Secrets → `WEIBO_COOKIE` → 保存。Cookie 通常可维持数周；若后台「来源状态」出现微博报错，重新复制一次即可。
 - 静态回退通道（`tools/collect-news.mjs` / GitHub Actions）同样支持：在仓库 Settings → Secrets and variables → Actions 添加 `WEIBO_COOKIE`；未添加时 GitHub Actions 日志里该来源显示 `未配置 WEIBO_COOKIE`，不影响其它来源。
