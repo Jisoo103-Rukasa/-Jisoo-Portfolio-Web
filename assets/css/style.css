@@ -373,7 +373,7 @@ section[id], main[id] { scroll-margin-top: 74px; }
   position: absolute; z-index: 5; width: 116px; padding: 6px 6px 7px; background: #fffdf9; border-radius: 10px;
   box-shadow: 0 16px 36px rgba(40, 20, 20, .22); transition: transform .5s var(--ease);
 }
-.hero-mini img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 6px; }
+.hero-mini img { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 6px; }
 .hero-mini figcaption { margin-top: 5px; text-align: center; font-size: 7.5px; font-weight: 700; letter-spacing: .14em; color: var(--ink-soft); }
 .hero-mini--vogue { top: 58px; right: -34px; transform: rotate(6.5deg); }
 .hero-mini--vogue img { object-position: center 26%; }
