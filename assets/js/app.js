@@ -551,13 +551,14 @@
     lb.setAttribute('aria-hidden', 'false');
     syncBodyLock();
   }
-  // 首页两张小画框：单张模式打开当前照片（无上下翻页；点照片或空白关闭）
-  function openHeroMiniLightbox(fig) {
+  // 首页小画框 / 关于区小照片：单张模式打开当前照片（无上下翻页；点照片或空白关闭）
+  function openFigureLightbox(fig) {
     if (!fig) return;
     const img = fig.querySelector('img');
     if (!img || !img.getAttribute('src')) return;
     const cap = (fig.querySelector('figcaption')?.textContent || '').trim();
-    const item = { img: img.getAttribute('src'), title: img.alt || cap || 'JISOO', credit: `JISOO ARCHIVE${cap ? ' · ' + cap : ''}` };
+    const credit = fig.dataset.credit || `JISOO ARCHIVE${cap ? ' · ' + cap : ''}`;
+    const item = { img: img.getAttribute('src'), title: img.alt || cap || 'JISOO', credit };
     state.lightboxList = [item];
     state.lightboxIndex = 0;
     const figEl = $('.lb-figure');
@@ -3926,9 +3927,9 @@
         return;
       }
 
-      // home hero mini polaroid → single-photo lightbox (no prev/next)
-      const heroMiniFig = event.target.closest('.hero-mini');
-      if (heroMiniFig) { openHeroMiniLightbox(heroMiniFig); return; }
+      // home hero mini polaroid / about small photos → single-photo lightbox (no prev/next)
+      const zoomFig = event.target.closest('.hero-mini, .about-photo--still, .about-photo--daily');
+      if (zoomFig) { openFigureLightbox(zoomFig); return; }
 
       // search
       if (event.target.closest('#searchBtn')) { openSearch(); return; }
@@ -4160,9 +4161,9 @@
         return;
       }
 
-      if ((event.key === 'Enter' || event.key === ' ') && target && target.classList && target.classList.contains('hero-mini')) {
+      if ((event.key === 'Enter' || event.key === ' ') && target && target.classList && target.matches && target.matches('.hero-mini, .about-photo--still, .about-photo--daily')) {
         event.preventDefault();
-        openHeroMiniLightbox(target);
+        openFigureLightbox(target);
         return;
       }
 

@@ -2491,3 +2491,11 @@ html:not(.page-ready) #galleryMore { display: none; }
 .hero-mini { cursor: zoom-in; }
 .hero-mini:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
 .lightbox.is-single .lb-nav, .lightbox.is-single .lb-count { visibility: hidden; pointer-events: none; }
+
+/* 关于区两张小拍立得：悬停放大 + 点击查看单张照片 */
+.about-photo--still, .about-photo--daily { cursor: zoom-in; transition: transform .45s var(--ease), box-shadow .45s; }
+.about-photo--still:focus-visible, .about-photo--daily:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) {
+  .about-photo--still:hover, .about-photo--daily:hover { transform: rotate(0deg) translateY(-8px) scale(1.28); z-index: 12; box-shadow: 0 30px 66px rgba(40, 20, 20, .32); }
+  .about-photo--still:hover img, .about-photo--daily:hover img { transform: scale(1.04); }
+}
