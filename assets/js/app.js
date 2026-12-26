@@ -93,27 +93,29 @@
      Opening letter
      --------------------------------------------------------- */
   const letterOverlay = $('#letterOverlay');
-  const LETTER_SEEN_KEY = 'jisoo_letter_seen_v1';
+  const LETTER_SEEN_KEY = 'jisoo_letter_seen_v2';
   function letterSeen() {
-    try { return localStorage.getItem(LETTER_SEEN_KEY) === '1' || sessionStorage.getItem('jisoo_letter_seen') === '1'; } catch (err) { return false; }
+    try { return localStorage.getItem(LETTER_SEEN_KEY) === '1' || sessionStorage.getItem(LETTER_SEEN_KEY) === '1'; } catch (err) { return false; }
   }
-  function markLetterSeen() {
-    try { localStorage.setItem(LETTER_SEEN_KEY, '1'); } catch (err) { /* ignore */ }
-    try { sessionStorage.setItem('jisoo_letter_seen', '1'); } catch (err) { /* ignore */ }
+  // persist=true：长期记住（伴随音乐 / 安静进入）；persist=false：只记本次会话（跳过 / Esc，下次打开会再出现）
+  function markLetterSeen(persist) {
+    try { sessionStorage.setItem(LETTER_SEEN_KEY, '1'); } catch (err) { /* ignore */ }
+    if (persist) { try { localStorage.setItem(LETTER_SEEN_KEY, '1'); } catch (err) { /* ignore */ } }
   }
-  // choice: 'music' 伴随音乐进入 · 'quiet' 安静进入 · undefined 跳过（不改变音乐偏好）
+  // choice: 'music' 伴随音乐进入 · 'quiet' 安静进入 · 其它（跳过 / Esc）只本次会话隐藏
   function closeLetter(choice) {
     if (!letterOverlay) return;
     if (letterOverlay.contains(document.activeElement)) document.activeElement.blur();
     letterOverlay.classList.add('is-hidden');
-    markLetterSeen();
-    if (choice === 'music') bgmChooseMusic();
-    else if (choice === 'quiet') bgmChooseQuiet();
+    if (choice === 'music') { markLetterSeen(true); bgmChooseMusic(); }
+    else if (choice === 'quiet') { markLetterSeen(true); bgmChooseQuiet(); }
+    else { markLetterSeen(false); }
     syncBodyLock();
     window.setTimeout(() => { letterOverlay.setAttribute('aria-hidden', 'true'); }, 850);
   }
   function openLetter() {
     if (!letterOverlay) return;
+    document.documentElement.removeAttribute('data-letter-seen');
     letterOverlay.classList.remove('is-hidden');
     letterOverlay.setAttribute('aria-hidden', 'false');
     syncBodyLock();
@@ -123,11 +125,14 @@
   function initLetter() {
     if (!letterOverlay) { syncBodyLock(); return; }
     if (letterSeen()) {
+      document.documentElement.setAttribute('data-letter-seen', '');
       letterOverlay.classList.add('is-hidden');
       letterOverlay.setAttribute('aria-hidden', 'true');
+    } else {
+      document.documentElement.removeAttribute('data-letter-seen');
     }
     syncBodyLock();
-    const skip = $('#letterSkip'); if (skip) skip.addEventListener('click', () => closeLetter());
+    const skip = $('#letterSkip'); if (skip) skip.addEventListener('click', () => closeLetter('skip'));
     const quiet = $('#letterOpen'); if (quiet) quiet.addEventListener('click', () => closeLetter('quiet'));
     const music = $('#letterMusic'); if (music) music.addEventListener('click', () => closeLetter('music'));
   }
@@ -3917,7 +3922,7 @@
         if ($('#lightbox').classList.contains('is-open')) { closeLightbox(); return; }
         if (modal.classList.contains('is-open')) { closeModal(); return; }
         if ($('#mobileNav').classList.contains('is-open')) { closeMobileNav(); return; }
-        if (letterOverlay && !letterOverlay.classList.contains('is-hidden')) { closeLetter(); return; }
+        if (letterOverlay && !letterOverlay.classList.contains('is-hidden')) { closeLetter('skip'); return; }
       }
 
       if ($('#lightbox').classList.contains('is-open')) {

@@ -40,7 +40,17 @@
   <link rel="preload" href="assets/fonts/cormorant-500-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/noto-serif-sc-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261226z22">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261226z23">
+  <script>
+    /* 开场信预判：已读过的访客在首屏绘制前就隐藏遮罩，避免刷新时闪一下再淡出（键名与 app.js 保持一致） */
+    (function () {
+      try {
+        if (localStorage.getItem('jisoo_letter_seen_v2') === '1' || sessionStorage.getItem('jisoo_letter_seen_v2') === '1') {
+          document.documentElement.setAttribute('data-letter-seen', '');
+        }
+      } catch (err) { /* 隐私模式等场景忽略 */ }
+    })();
+  </script>
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
   <noscript><style>body.is-locked{overflow:auto}.letter-overlay{display:none}.reveal{opacity:1;transform:none}</style></noscript>
 </head>
@@ -333,10 +343,10 @@
   <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
   <div class="egg-ribbon" id="eggRibbon" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/data.js?v=20261226z22"></script>
-  <script src="assets/js/guestbook-config.js?v=20261226z22"></script>
-  <script src="assets/js/search-static.js?v=20261226z22"></script>
-  <script src="assets/js/news-config.js?v=20261226z22"></script>
-  <script src="assets/js/app.js?v=20261226z22"></script>
+  <script src="assets/js/data.js?v=20261226z23"></script>
+  <script src="assets/js/guestbook-config.js?v=20261226z23"></script>
+  <script src="assets/js/search-static.js?v=20261226z23"></script>
+  <script src="assets/js/news-config.js?v=20261226z23"></script>
+  <script src="assets/js/app.js?v=20261226z23"></script>
 </body>
 </html>
