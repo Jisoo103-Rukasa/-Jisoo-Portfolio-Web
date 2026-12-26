@@ -193,8 +193,6 @@ section[id], main[id] { scroll-margin-top: 74px; }
   transition: opacity .8s ease, visibility .8s ease;
 }
 .letter-overlay.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-/* 已读过开场信的访客：首屏绘制前就整块不渲染，避免刷新时闪一下再淡出（由 head 内联脚本设置） */
-html[data-letter-seen] .letter-overlay { display: none; }
 .letter-sky { position: absolute; inset: 0; pointer-events: none; }
 .letter-sky::before {
   content: ''; position: absolute; inset: 0;

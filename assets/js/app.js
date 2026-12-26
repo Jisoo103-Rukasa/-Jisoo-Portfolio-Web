@@ -91,31 +91,23 @@
 
   /* ---------------------------------------------------------
      Opening letter
+     每次打开网站首页都会展示这封信，由访客选择「伴随音乐进入 / 安静进入 / 跳过」，
+     不再读取或写入任何“已看过”本地标记。
      --------------------------------------------------------- */
   const letterOverlay = $('#letterOverlay');
-  const LETTER_SEEN_KEY = 'jisoo_letter_seen_v2';
-  function letterSeen() {
-    try { return localStorage.getItem(LETTER_SEEN_KEY) === '1' || sessionStorage.getItem(LETTER_SEEN_KEY) === '1'; } catch (err) { return false; }
-  }
-  // persist=true：长期记住（伴随音乐 / 安静进入）；persist=false：只记本次会话（跳过 / Esc，下次打开会再出现）
-  function markLetterSeen(persist) {
-    try { sessionStorage.setItem(LETTER_SEEN_KEY, '1'); } catch (err) { /* ignore */ }
-    if (persist) { try { localStorage.setItem(LETTER_SEEN_KEY, '1'); } catch (err) { /* ignore */ } }
-  }
-  // choice: 'music' 伴随音乐进入 · 'quiet' 安静进入 · 其它（跳过 / Esc）只本次会话隐藏
+  // choice: 'music' 伴随音乐进入 · 'quiet' 安静进入 · 其它（跳过 / Esc）：沿用上次记住的音乐偏好
   function closeLetter(choice) {
     if (!letterOverlay) return;
     if (letterOverlay.contains(document.activeElement)) document.activeElement.blur();
     letterOverlay.classList.add('is-hidden');
-    if (choice === 'music') { markLetterSeen(true); bgmChooseMusic(); }
-    else if (choice === 'quiet') { markLetterSeen(true); bgmChooseQuiet(); }
-    else { markLetterSeen(false); }
+    if (choice === 'music') bgmChooseMusic();
+    else if (choice === 'quiet') bgmChooseQuiet();
+    else bgmMaybeStart();
     syncBodyLock();
     window.setTimeout(() => { letterOverlay.setAttribute('aria-hidden', 'true'); }, 850);
   }
   function openLetter() {
     if (!letterOverlay) return;
-    document.documentElement.removeAttribute('data-letter-seen');
     letterOverlay.classList.remove('is-hidden');
     letterOverlay.setAttribute('aria-hidden', 'false');
     syncBodyLock();
@@ -124,13 +116,8 @@
   }
   function initLetter() {
     if (!letterOverlay) { syncBodyLock(); return; }
-    if (letterSeen()) {
-      document.documentElement.setAttribute('data-letter-seen', '');
-      letterOverlay.classList.add('is-hidden');
-      letterOverlay.setAttribute('aria-hidden', 'true');
-    } else {
-      document.documentElement.removeAttribute('data-letter-seen');
-    }
+    letterOverlay.classList.remove('is-hidden');
+    letterOverlay.setAttribute('aria-hidden', 'false');
     syncBodyLock();
     const skip = $('#letterSkip'); if (skip) skip.addEventListener('click', () => closeLetter('skip'));
     const quiet = $('#letterOpen'); if (quiet) quiet.addEventListener('click', () => closeLetter('quiet'));
@@ -2082,6 +2069,8 @@
   }
   function bgmMaybeStart() {
     if (bgm.mode !== 'on' || bgm.failed) return;
+    // 开场信还开着时先不自动播放，等访客在信里选「伴随音乐进入 / 安静进入」
+    if (letterOverlay && !letterOverlay.classList.contains('is-hidden')) return;
     if (!bgmAudio.paused || bgm.autoPaused || bgmAlbumBusy()) return;
     bgmPlay();
   }
