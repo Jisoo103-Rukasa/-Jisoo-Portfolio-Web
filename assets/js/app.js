@@ -3398,6 +3398,31 @@
     else if (/0103$/.test(eggBuffer)) { eggBuffer = ''; runEgg('birthday'); }
   }
 
+  // 彩蛋点击范围：只认 JISOO 文字实际字形所在范围（外扩 6px），标题右侧/上下空白区域不再触发
+  function heroTitleTextHit(x, y) {
+    const el = document.querySelector('.hero-title-main');
+    if (!el) return false;
+    const box = el.getBoundingClientRect();
+    if (x < box.left - 6 || x > box.right + 6 || y < box.top - 8 || y > box.bottom + 8) return false;
+    const rects = [];
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const list = range.getClientRects();
+      for (let i = 0; i < list.length; i++) {
+        const r = list[i];
+        if (r.width > 1 && r.height > 1) rects.push(r);
+      }
+    } catch (err) { /* ignore */ }
+    if (!rects.length) rects.push(box);
+    const pad = 6;
+    for (let i = 0; i < rects.length; i++) {
+      const r = rects[i];
+      if (x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad) return true;
+    }
+    return false;
+  }
+
   function handleEggTap(el) {
     const kind = el.classList.contains('hero-stamp') ? 'birthday' : 'flower';
     const now = performance.now();
@@ -3771,7 +3796,13 @@
       }
       // fan easter eggs: five quick taps on the hero title / the "BORN 1995 · 01·03" stamp
       const eggTarget = event.target.closest('.hero-title-main, .hero-stamp');
-      if (eggTarget && currentPageKey() === 'home') { handleEggTap(eggTarget); return; }
+      if (eggTarget && currentPageKey() === 'home') {
+        // 标题彩蛋只认 JISOO 文字本身，右侧空白区域不触发
+        if (!eggTarget.classList.contains('hero-title-main') || heroTitleTextHit(event.clientX, event.clientY)) {
+          handleEggTap(eggTarget);
+          return;
+        }
+      }
 
       // timeline detail popover: related-news card → jump to 详细 view; click on a node pins / unpins
       const tipNews = event.target.closest('[data-tip-news]');
@@ -3937,7 +3968,10 @@
 
     // Rapid clicks on the hero title / birthday stamp (easter egg taps) must not select text or focus.
     document.addEventListener('mousedown', (event) => {
-      if (event.target.closest && event.target.closest('.hero-title-main, .hero-stamp')) event.preventDefault();
+      const eggPrevent = event.target.closest && event.target.closest('.hero-title-main, .hero-stamp');
+      if (!eggPrevent) return;
+      if (eggPrevent.classList.contains('hero-title-main') && !heroTitleTextHit(event.clientX, event.clientY)) return;
+      event.preventDefault();
     });
 
     // Search input
