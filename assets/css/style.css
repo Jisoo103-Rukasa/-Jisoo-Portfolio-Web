@@ -2484,3 +2484,8 @@ html:not(.page-ready) #galleryMore { display: none; }
 .note-review { display: inline-flex; align-items: center; margin-bottom: 9px; padding: 3px 9px; border-radius: 999px; font-size: 9.5px; font-weight: 700; letter-spacing: .04em; }
 .note-review--pending { background: #fdf1d8; color: #7a5410; border: 1px solid #ecd29a; }
 .note-review--rejected { background: rgba(154, 44, 44, .09); color: #9a2c2c; border: 1px solid rgba(154, 44, 44, .25); }
+
+/* 首页小画框：可点击放大查看（单张模式灯箱，无翻页按钮） */
+.hero-mini { cursor: zoom-in; }
+.hero-mini:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
+.lightbox.is-single .lb-nav, .lightbox.is-single .lb-count { visibility: hidden; pointer-events: none; }

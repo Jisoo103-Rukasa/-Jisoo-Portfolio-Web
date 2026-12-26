@@ -529,15 +529,36 @@
     lbStepToken += 1;
     renderLightbox();
     preloadLightboxNeighbors();
-    $('#lightbox').classList.add('is-open');
-    $('#lightbox').setAttribute('aria-hidden', 'false');
+    const lb = $('#lightbox');
+    lb.classList.remove('is-single');
+    lb.classList.add('is-open');
+    lb.setAttribute('aria-hidden', 'false');
+    syncBodyLock();
+  }
+  // 首页两张小画框：单张模式打开当前照片（无上下翻页；点照片或空白关闭）
+  function openHeroMiniLightbox(fig) {
+    if (!fig) return;
+    const img = fig.querySelector('img');
+    if (!img || !img.getAttribute('src')) return;
+    const cap = (fig.querySelector('figcaption')?.textContent || '').trim();
+    const item = { img: img.getAttribute('src'), title: img.alt || cap || 'JISOO', credit: `JISOO ARCHIVE${cap ? ' · ' + cap : ''}` };
+    state.lightboxList = [item];
+    state.lightboxIndex = 0;
+    const figEl = $('.lb-figure');
+    if (figEl) figEl.classList.remove('is-in-next', 'is-in-prev', 'is-out-next', 'is-out-prev');
+    lbStepToken += 1;
+    renderLightbox();
+    const lb = $('#lightbox');
+    lb.classList.add('is-open', 'is-single');
+    lb.setAttribute('aria-hidden', 'false');
     syncBodyLock();
   }
   function closeLightbox() {
     window.clearTimeout(lbSwapTimer);
     lbStepToken += 1;
-    $('#lightbox').classList.remove('is-open');
-    $('#lightbox').setAttribute('aria-hidden', 'true');
+    const lb = $('#lightbox');
+    lb.classList.remove('is-open', 'is-single');
+    lb.setAttribute('aria-hidden', 'true');
     syncBodyLock();
   }
   function goLightbox(nextIndex, delta) {
@@ -572,7 +593,7 @@
   let lbStepToken = 0;
   function stepLightbox(delta) {
     const list = state.lightboxList;
-    if (!list.length) return;
+    if (list.length < 2) return;
     const len = list.length;
     const nextIndex = (state.lightboxIndex + delta + len) % len;
     const item = list[nextIndex];
@@ -3814,10 +3835,21 @@
       if (event.target.closest('#lbNext')) { stepLightbox(1); return; }
       const lbRoot = event.target.closest('#lightbox');
       if (lbRoot) {
-        // 点击图片本身或保存按钮不关闭；点空白区域（含图注、四周暗色背景）关闭
-        if (!event.target.closest('#lbImg') && !event.target.closest('#lbSave') && Date.now() - Number(lbRoot.dataset.swipeAt || 0) > 500) closeLightbox();
+        const justSwiped = Date.now() - Number(lbRoot.dataset.swipeAt || 0) <= 500;
+        if (event.target.closest('#lbSave') || justSwiped) return;
+        if (event.target.closest('#lbImg')) {
+          // 单张模式（首页小画框）：再点一下照片即关闭；画廊多图模式点图片不关闭
+          if (lbRoot.classList.contains('is-single')) closeLightbox();
+          return;
+        }
+        // 点空白区域（含图注、四周暗色背景）关闭
+        closeLightbox();
         return;
       }
+
+      // home hero mini polaroid → single-photo lightbox (no prev/next)
+      const heroMiniFig = event.target.closest('.hero-mini');
+      if (heroMiniFig) { openHeroMiniLightbox(heroMiniFig); return; }
 
       // search
       if (event.target.closest('#searchBtn')) { openSearch(); return; }
@@ -4042,6 +4074,12 @@
       if ((event.key === 'Enter' || event.key === ' ') && target && target.classList && target.classList.contains('track-row') && target.dataset.playTrack) {
         event.preventDefault();
         playTrack(target.dataset.playTrack);
+        return;
+      }
+
+      if ((event.key === 'Enter' || event.key === ' ') && target && target.classList && target.classList.contains('hero-mini')) {
+        event.preventDefault();
+        openHeroMiniLightbox(target);
         return;
       }
 
