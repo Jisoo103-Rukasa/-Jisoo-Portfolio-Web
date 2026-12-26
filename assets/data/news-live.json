@@ -1,7 +1,7 @@
 {
  "version": "1.2",
- "generatedAt": "2026-12-26T04:56:33.774Z",
- "lastCheckedAt": "2026-12-26T04:56:36.085Z",
+ "generatedAt": "2026-12-26T05:51:43.971Z",
+ "lastCheckedAt": "2026-12-26T05:51:50.534Z",
  "lastContentAt": "2026-12-25T21:56:01.000Z",
  "mode": "static-feed",
  "autoPublishOfficial": false,
@@ -16,10 +16,12 @@
    "autoPublish": false,
    "intervalMinutes": 15,
    "disabledReason": null,
-   "lastCheckedAt": "2026-12-26T04:56:34.074Z",
+   "lastCheckedAt": "2026-12-26T05:51:48.585Z",
    "lastSuccessAt": "2026-12-26T03:09:42.737Z",
+   "lastFailureAt": "2026-12-26T05:51:48.585Z",
+   "failureCount": 1,
    "lastContentAt": "2026-12-21T04:00:01.000Z",
-   "lastError": "youtube rss http 503",
+   "lastError": "youtube rss unavailable (channel rss http 503; uploads rss http 503)",
    "itemCount": 10
   },
   {
@@ -32,10 +34,12 @@
    "autoPublish": false,
    "intervalMinutes": 30,
    "disabledReason": null,
-   "lastCheckedAt": "2026-12-26T04:56:34.117Z",
-   "lastSuccessAt": "2026-12-26T03:09:43.227Z",
+   "lastCheckedAt": "2026-12-26T05:51:48.616Z",
+   "lastSuccessAt": "2026-12-26T05:51:48.616Z",
+   "lastFailureAt": null,
+   "failureCount": 0,
    "lastContentAt": "2026-08-17T09:00:25.000Z",
-   "lastError": "youtube rss http 503",
+   "lastError": null,
    "itemCount": 10
   },
   {
@@ -48,8 +52,10 @@
    "autoPublish": false,
    "intervalMinutes": 30,
    "disabledReason": null,
-   "lastCheckedAt": "2026-12-26T04:56:35.381Z",
-   "lastSuccessAt": "2026-12-26T04:56:35.381Z",
+   "lastCheckedAt": "2026-12-26T05:51:49.798Z",
+   "lastSuccessAt": "2026-12-26T05:51:49.798Z",
+   "lastFailureAt": null,
+   "failureCount": 0,
    "lastContentAt": "2026-11-01T00:00:00.000Z",
    "lastError": null,
    "itemCount": 3
@@ -66,6 +72,8 @@
    "disabledReason": null,
    "lastCheckedAt": "2026-12-26T03:09:45.539Z",
    "lastSuccessAt": "2026-12-26T03:09:45.539Z",
+   "lastFailureAt": null,
+   "failureCount": 0,
    "lastContentAt": "2026-12-25T00:16:26.000Z",
    "lastError": null,
    "itemCount": 1
@@ -80,8 +88,10 @@
    "autoPublish": false,
    "intervalMinutes": 45,
    "disabledReason": null,
-   "lastCheckedAt": "2026-12-26T04:56:35.738Z",
-   "lastSuccessAt": "2026-12-26T04:56:35.738Z",
+   "lastCheckedAt": "2026-12-26T05:51:50.203Z",
+   "lastSuccessAt": "2026-12-26T05:51:50.203Z",
+   "lastFailureAt": null,
+   "failureCount": 0,
    "lastContentAt": "2026-12-25T23:37:59.000Z",
    "lastError": null,
    "itemCount": 10
@@ -96,11 +106,13 @@
    "autoPublish": false,
    "intervalMinutes": 45,
    "disabledReason": null,
-   "lastCheckedAt": "2026-12-26T04:56:36.085Z",
-   "lastSuccessAt": "2026-12-26T04:56:36.085Z",
-   "lastContentAt": "2026-12-26T04:33:09.000Z",
+   "lastCheckedAt": "2026-12-26T05:51:50.534Z",
+   "lastSuccessAt": "2026-12-26T05:51:50.534Z",
+   "lastFailureAt": null,
+   "failureCount": 0,
+   "lastContentAt": "2026-12-26T04:59:25.000Z",
    "lastError": null,
-   "itemCount": 15
+   "itemCount": 17
   },
   {
    "id": "x_blissoo",
@@ -114,6 +126,8 @@
    "disabledReason": "需要 X API v2 Bearer Token（付费套餐或免费额度），未配置密钥前保持禁用",
    "lastCheckedAt": null,
    "lastSuccessAt": null,
+   "lastFailureAt": null,
+   "failureCount": 0,
    "lastContentAt": null,
    "lastError": null,
    "itemCount": 0
@@ -130,6 +144,8 @@
    "disabledReason": "需要 Instagram Graph API / Business Discovery 权限与长期令牌，未配置前保持禁用",
    "lastCheckedAt": null,
    "lastSuccessAt": null,
+   "lastFailureAt": null,
+   "failureCount": 0,
    "lastContentAt": null,
    "lastError": null,
    "itemCount": 0
@@ -146,6 +162,8 @@
    "disabledReason": "需要 Naver 开放平台 Search API 的 Client ID / Secret（个人可免费申请），未配置前保持禁用",
    "lastCheckedAt": null,
    "lastSuccessAt": null,
+   "lastFailureAt": null,
+   "failureCount": 0,
    "lastContentAt": null,
    "lastError": null,
    "itemCount": 0
@@ -1376,9 +1394,116 @@
    "dedupe_key": "35daca82d303db867753826dbe42b5acc720bfa4",
    "translation_status": "fallback",
    "references": []
+  },
+  {
+   "id": "lv-cc4ae07545222a74",
+   "source_id": "google_news_ko",
+   "source_platform": "news_rss",
+   "source_account": "news.google.com",
+   "external_id": "10e2b1e45c71d95383fb689d58f3b405",
+   "original_title": "블랙핑크 지수는 베트남 미녀들이 선호하는 디자인의 이브닝 가운을 입었다.",
+   "title_zh": "블랙핑크 지수는 베트남 미녀들이 선호하는 디자인의 이브닝 가운을 입었다.",
+   "original_text": "Vietnam.vn 报道：블랙핑크 지수는 베트남 미녀들이 선호하는 디자인의 이브닝 가운을 입었다.",
+   "summary_zh": "Vietnam.vn 报道：블랙핑크 지수는 베트남 미녀들이 선호하는 디자인의 이브닝 가운을 입었다.",
+   "source_url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQSVI3X0lOUjBtWnN4dW4xN1MtYzF3VGhMY3h6czRnLXBzbU4zTEthTWpGS2lidXdXU0tnd3VvVEJzbl9jOFNwWXZWMjhKcWpQN1RtY0xYMDNZTkhvLU84Tk1uR1M0OEhXTlRKbzJIdXZFdGd1RUxNaHlWTDdoZThRWXppWEFISVMtLWFNVkktcGtFN1BIQmlqRm8wZ043TkZySHdnOQ?oc=5",
+   "cover_url": null,
+   "category": "公开行程",
+   "tags": [],
+   "published_at": "2026-12-26T04:59:25.000Z",
+   "event_at": null,
+   "fetched_at": "2026-12-26T05:51:50.533Z",
+   "language": "ko",
+   "verification_status": "reported",
+   "publish_status": "pending",
+   "is_featured": false,
+   "dedupe_key": "96340a33c0acb8ba8a364545e26f2c5db7c903ea",
+   "translation_status": "fallback",
+   "references": []
+  },
+  {
+   "id": "lv-88f79b4408199378",
+   "source_id": "google_news_ko",
+   "source_platform": "news_rss",
+   "source_account": "news.google.com",
+   "external_id": "2e2075e2b7d7706f6a5c0a02aa21c018",
+   "original_title": "블랙핑크 지수는 과거 여러 베트남 미녀들이 입었던 이브닝드레스를 착용했다.",
+   "title_zh": "블랙핑크 지수는 과거 여러 베트남 미녀들이 입었던 이브닝드레스를 착용했다.",
+   "original_text": "Vietnam.vn 报道：블랙핑크 지수는 과거 여러 베트남 미녀들이 입었던 이브닝드레스를 착용했다.",
+   "summary_zh": "Vietnam.vn 报道：블랙핑크 지수는 과거 여러 베트남 미녀들이 입었던 이브닝드레스를 착용했다.",
+   "source_url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPOUJ4RDNLRzU2NFI2QmZrX0tJTExXV0h4QjBwTG9UOXYtdWNsSHAzRUlNVmd6VjRiUTFWUmpCajhodlpWTzVUMVd0d0dBYjYwVWhiZTVZeEpqRWRCNDFVOHZ0RVIyR2t3TGNiSDNWQWcwWHBKcEo0ZTRiWDdFR043anBwTmgxZUtkd0Q1WlZDbWx0dkdhSHQxR1JjR0tzckxLZU9MaS1Dcw?oc=5",
+   "cover_url": null,
+   "category": "时尚",
+   "tags": [],
+   "published_at": "2026-12-26T04:11:39.000Z",
+   "event_at": null,
+   "fetched_at": "2026-12-26T05:51:50.534Z",
+   "language": "ko",
+   "verification_status": "reported",
+   "publish_status": "pending",
+   "is_featured": false,
+   "dedupe_key": "53b8826639881699b5915041620368708bd940f7",
+   "translation_status": "fallback",
+   "references": []
   }
  ],
  "logs": [
+  {
+   "source_id": "google_news_ko",
+   "trigger": "github_actions",
+   "started_at": "2026-12-26T05:51:50.203Z",
+   "status": "success",
+   "items_found": 8,
+   "items_new": 2,
+   "items_merged": 0,
+   "finished_at": "2026-12-26T05:51:50.534Z",
+   "duration_ms": 331
+  },
+  {
+   "source_id": "google_news_en",
+   "trigger": "github_actions",
+   "started_at": "2026-12-26T05:51:49.798Z",
+   "status": "success",
+   "items_found": 10,
+   "items_new": 0,
+   "items_merged": 0,
+   "finished_at": "2026-12-26T05:51:50.203Z",
+   "duration_ms": 405
+  },
+  {
+   "source_id": "blissoo_site",
+   "trigger": "github_actions",
+   "started_at": "2026-12-26T05:51:48.617Z",
+   "status": "success",
+   "items_found": 6,
+   "items_new": 0,
+   "items_merged": 0,
+   "finished_at": "2026-12-26T05:51:49.798Z",
+   "duration_ms": 1181
+  },
+  {
+   "source_id": "yt_blackpink",
+   "trigger": "github_actions",
+   "started_at": "2026-12-26T05:51:48.586Z",
+   "status": "success",
+   "items_found": 10,
+   "items_new": 0,
+   "items_merged": 0,
+   "finished_at": "2026-12-26T05:51:48.616Z",
+   "duration_ms": 30
+  },
+  {
+   "source_id": "yt_jisoo",
+   "trigger": "github_actions",
+   "started_at": "2026-12-26T05:51:43.972Z",
+   "status": "error",
+   "items_found": 0,
+   "items_new": 0,
+   "items_merged": 0,
+   "failure_count": 1,
+   "message": "youtube rss unavailable (channel rss http 503; uploads rss http 503)",
+   "finished_at": "2026-12-26T05:51:48.585Z",
+   "duration_ms": 4613
+  },
   {
    "source_id": "google_news_ko",
    "trigger": "github_actions",
@@ -1502,5 +1627,7 @@
    "finished_at": "2026-12-26T03:09:42.737Z",
    "duration_ms": 450
   }
- ]
+ ],
+ "lastPublishedAt": "2026-12-25T21:56:01.000Z",
+ "lastReviewedAt": null
 }
