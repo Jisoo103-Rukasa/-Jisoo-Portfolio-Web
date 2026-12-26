@@ -981,7 +981,7 @@
   }
 
   /* ---------------------------------------------------------
-     Home focus events (data.js → events): countdowns, status, KST / UTC+8, ICS
+     Home focus events (data.js → events): countdowns, status, KST / UTC+8
      --------------------------------------------------------- */
   const KST_MS = 9 * 3600000;
   const EV_DAY_MS = 86400000;
@@ -1099,7 +1099,6 @@
     } else if (primary) {
       btns.push(link(primary, solid));
     }
-    if (ev.calendar) btns.push(`<button class="btn ${ghost} btn--sm" type="button" data-add-calendar="${escapeHTML(ev.id)}">添加至日历</button>`);
     const src = ev.source;
     if (src && (!primary || src.url !== primary.url)) btns.push(link({ label: `来源 · ${src.label}`, url: src.url }, ghost));
     return btns.join('');
@@ -1146,7 +1145,7 @@
         <h3 class="now-mini-title">${escapeHTML(ev.title)}</h3>
         <p class="now-mini-kicker">${escapeHTML(ev.kicker || '')}</p>
         <p class="now-mini-date">${escapeHTML(tt.main)} <span>${escapeHTML(tt.sub)}</span></p>
-        <div class="now-mini-count" data-ev-countdown="compact"></div>
+        <div class="countdown now-mini-countdown" data-ev-countdown="big" aria-live="off"><span class="cd-unit"><b data-cd="d">--</b><span>DAYS</span></span><span class="cd-unit"><b data-cd="h">--</b><span>HRS</span></span><span class="cd-unit"><b data-cd="m">--</b><span>MIN</span></span><span class="cd-unit"><b data-cd="s">--</b><span>SEC</span></span></div>
         <div class="now-mini-foot">
           <span class="now-mini-state" data-ev-state></span>
           <div class="now-mini-actions" data-ev-actions></div>
@@ -1207,28 +1206,13 @@
       const cd = $('[data-ev-countdown]', card);
       if (cd) {
         const show = !!st.target && st.target > now;
-        const rem = st.target ? evRemain(now, st.target) : null;
-        if (cd.dataset.evCountdown === 'big') {
-          cd.hidden = !show;
-          if (show) {
-            setCdNumber($('[data-cd="d"]', cd), String(rem.days).padStart(2, '0'));
-            setCdNumber($('[data-cd="h"]', cd), pad2(rem.hours));
-            setCdNumber($('[data-cd="m"]', cd), pad2(rem.minutes));
-            setCdNumber($('[data-cd="s"]', cd), pad2(rem.seconds));
-          }
-        } else {
-          let text = '';
-          if (show) {
-            text = `${rem.days} 天 ${pad2(rem.hours)}:${pad2(rem.minutes)}:${pad2(rem.seconds)}`;
-          } else if (ev.kind === 'birthday') {
-            text = 'HAPPY JISOO DAY · 今天';
-          } else if (st.phase === 'live') {
-            text = '正在进行';
-          } else if (st.phase === 'after') {
-            text = ev.kind === 'album' ? '已发行' : '已结束';
-          }
-          cd.hidden = !text;
-          if (cd.textContent !== text) cd.textContent = text;
+        cd.hidden = !show;
+        if (show) {
+          const rem = evRemain(now, st.target);
+          setCdNumber($('[data-cd="d"]', cd), String(rem.days).padStart(2, '0'));
+          setCdNumber($('[data-cd="h"]', cd), pad2(rem.hours));
+          setCdNumber($('[data-cd="m"]', cd), pad2(rem.minutes));
+          setCdNumber($('[data-cd="s"]', cd), pad2(rem.seconds));
         }
       }
       const act = $('[data-ev-actions]', card);
@@ -1237,40 +1221,6 @@
         act.innerHTML = eventActionsHTML(ev, st, mini);
       }
     });
-  }
-
-  /* ---------- ICS calendar download ---------- */
-  function icsEsc(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
-  function icsUTC(ms) { return new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z'); }
-  function icsDateKST(ms) { const q = kstParts(ms); return `${q.y}${pad2(q.m)}${pad2(q.d)}`; }
-  function downloadEventICS(ev) {
-    if (!ev) return;
-    const now = Date.now();
-    const st = eventState(ev, now);
-    const title = ev.kind === 'birthday' ? `JISOO 生日 · ${ev.title}` : (ev.kind === 'album' ? `JISOO《${ev.title}》发行` : ev.title);
-    const desc = [ev.kicker, ev.note, ev.source ? `来源：${ev.source.label}` : ''].filter(Boolean).join(' / ');
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//JISOO ARCHIVE//Fan Calendar//CN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT', `UID:jisoo-${ev.id}-${st.start}@jisoo-archive`, `DTSTAMP:${icsUTC(now)}`];
-    if (ev.precision === 'datetime') {
-      const start = st.start;
-      const end = st.end > start ? st.end : start + 3600000;
-      lines.push(`DTSTART:${icsUTC(start)}`, `DTEND:${icsUTC(end)}`);
-    } else {
-      lines.push(`DTSTART;VALUE=DATE:${icsDateKST(st.start)}`, `DTEND;VALUE=DATE:${icsDateKST(st.start + EV_DAY_MS)}`);
-    }
-    lines.push(`SUMMARY:${icsEsc(title)}`, `DESCRIPTION:${icsEsc(desc)}`);
-    if (ev.place) lines.push(`LOCATION:${icsEsc(ev.place)}`);
-    if (ev.links && ev.links[0]) lines.push(`URL:${ev.links[0].url}`);
-    lines.push('BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(title)}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR');
-    const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `jisoo-${ev.id}.ics`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-    toast('已生成日历文件 · 打开即可添加到日历');
   }
 
   /* ---------------------------------------------------------
@@ -3614,10 +3564,6 @@
         navigateTo('timeline.html', () => window.setTimeout(() => setTimelineView('detail', false), 240));
         return;
       }
-      // add to calendar (.ics download)
-      const calBtn = event.target.closest('[data-add-calendar]');
-      if (calBtn) { downloadEventICS(eventById(calBtn.dataset.addCalendar)); return; }
-
       // fan easter eggs: five quick taps on the hero title / the "BORN 1995 · 01·03" stamp
       const eggTarget = event.target.closest('.hero-title-main, .hero-stamp');
       if (eggTarget && currentPageKey() === 'home') { handleEggTap(eggTarget); return; }
