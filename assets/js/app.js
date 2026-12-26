@@ -4063,10 +4063,16 @@
       return { name: plat + (r.source_account ? ' ' + r.source_account : ''), url: r.source_url, title: r.original_title || '' };
     });
   }
+  // 公开元信息不再返回来源列表，这里用与 news-sources.json 一致的展示名兜底（数据库模式下来源名称不再显示成原始 ID）
+  const NW_SOURCE_NAMES = {
+    yt_jisoo: 'JISOO 官方 YouTube', yt_blackpink: 'BLACKPINK 官方 YouTube', blissoo_site: 'BLISSOO 官方网站',
+    wikipedia_en: 'Wikipedia · Jisoo (EN)', google_news_en: 'Google News · JISOO (EN)', google_news_ko: 'Google News · 지수 (KO)',
+    x_blissoo: 'X · @officialBLISSOO', ig_sooyaaa: 'Instagram · @sooyaaa__', naver_news: 'Naver News Search · 지수'
+  };
   function nwNormLive(raw, srcMap) {
     const src = srcMap[raw.source_id] || {};
     const platform = String(raw.source_platform || src.platform || '').toLowerCase();
-    const sourceName = raw.source_name || src.name || raw.source_id || '未知来源';
+    const sourceName = raw.source_name || src.name || NW_SOURCE_NAMES[raw.source_id] || raw.source_id || '未知来源';
     const title = raw.title_zh || raw.original_title || '（无标题）';
     const summary = raw.summary_zh || raw.original_text || '';
     const url = raw.source_url || '';
@@ -4493,6 +4499,38 @@
       </div>
     </article>`;
   }
+
+  // 外链封面图加载失败（如 YouTube 缩略图 i.ytimg.com 在部分网络不可达）→ 回退成纸色标签条，不显示破图
+  function nwSwapBrokenCover(img) {
+    if (!img || img.tagName !== 'IMG') return;
+    const nwBox = img.closest ? img.closest('.nw-cover') : null;
+    if (nwBox) {
+      const card = img.closest('.nw-card');
+      if (!card || nwBox.dataset.fallback === '1') return;
+      nwBox.dataset.fallback = '1';
+      const cat = (card.querySelector('.nw-tag') || {}).textContent || 'JISOO';
+      const src = (card.querySelector('.nw-src') || {}).textContent || (card.classList.contains('is-archive') ? 'JISOO ARCHIVE' : 'JISOO');
+      const fb = document.createElement('div');
+      fb.className = 'nw-cover nw-cover--fallback';
+      fb.setAttribute('aria-hidden', 'true');
+      fb.innerHTML = `<span class="nw-fallback-mark">✿</span><span class="nw-fallback-text"><b>${escapeHTML(cat)}</b><small>${escapeHTML(src)}</small></span>`;
+      nwBox.replaceWith(fb);
+      return;
+    }
+    const hnBox = img.closest ? img.closest('.hn-thumb') : null;
+    if (hnBox) {
+      const card = img.closest('.hn-card');
+      if (!card || hnBox.dataset.fallback === '1') return;
+      hnBox.dataset.fallback = '1';
+      const cat = (card.querySelector('.tag--light') || {}).textContent || 'JISOO';
+      const src = (card.querySelector('.hn-src') || {}).textContent || '';
+      const fb = document.createElement('span');
+      fb.className = 'hn-thumb hn-thumb--text';
+      fb.innerHTML = `<b>${escapeHTML(cat)}</b><small>${escapeHTML(src)}</small>`;
+      hnBox.replaceWith(fb);
+    }
+  }
+  document.addEventListener('error', (event) => { nwSwapBrokenCover(event.target); }, true);
 
   function nwRenderGrid() {
     const grid = $('#newsPageGrid');
