@@ -1402,7 +1402,7 @@
             <span class="name">${escapeHTML(t.name)}</span>
             <span class="len">${escapeHTML(t.len)}</span>
           </div>`;
-        }).join('')}</div>${item.tracks.some((t) => t.audio) ? `<p class="track-note">点击任意曲目即可试听：切换页面、关闭弹窗或看大图时播放不会中断，可在屏幕底部的悬浮播放器里暂停、切歌或拖动进度。<br>音频为本地收藏文件，仅供试听；除 Hugs &amp; Kisses 的 .m4a 为 90 秒片段外，其余均为完整版。</p>` : ''}`
+        }).join('')}</div>${item.tracks.some((t) => t.audio) ? `<p class="track-note">点击任意曲目即可试听：切换页面、关闭弹窗或看大图时播放不会中断，可在屏幕底部的悬浮播放器里暂停、切歌或拖动进度。<br>音频为本地收藏文件，仅供试听；除Hugs&amp;Kisses 为90秒片段外，其余均为完整版。</p>` : ''}`
       : `<div class="track-empty">${escapeHTML(item.trackNote || '曲目列表待官方公布。')}</div>`;
 
     let videoSection = '';
