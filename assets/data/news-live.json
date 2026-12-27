@@ -1,7 +1,7 @@
 {
  "version": "1.2",
- "generatedAt": "2026-12-27T22:47:18.551Z",
- "lastCheckedAt": "2026-12-27T22:47:20.775Z",
+ "generatedAt": "2026-12-27T23:16:05.466Z",
+ "lastCheckedAt": "2026-12-27T23:16:05.567Z",
  "lastContentAt": "2026-12-25T21:56:01.000Z",
  "mode": "static-feed",
  "autoPublishOfficial": false,
@@ -16,8 +16,8 @@
    "autoPublish": false,
    "intervalMinutes": 15,
    "disabledReason": null,
-   "lastCheckedAt": "2026-12-27T22:47:18.861Z",
-   "lastSuccessAt": "2026-12-27T22:47:18.861Z",
+   "lastCheckedAt": "2026-12-27T23:16:05.567Z",
+   "lastSuccessAt": "2026-12-27T23:16:05.567Z",
    "lastFailureAt": "2026-12-27T07:09:18.852Z",
    "failureCount": 0,
    "lastContentAt": "2026-12-21T04:00:01.000Z",
@@ -1916,6 +1916,17 @@
  ],
  "logs": [
   {
+   "source_id": "yt_jisoo",
+   "trigger": "github_actions",
+   "started_at": "2026-12-27T23:16:05.466Z",
+   "status": "success",
+   "items_found": 10,
+   "items_new": 0,
+   "items_merged": 0,
+   "finished_at": "2026-12-27T23:16:05.567Z",
+   "duration_ms": 101
+  },
+  {
    "source_id": "wb_echo",
    "trigger": "github_actions",
    "started_at": "2026-12-27T22:47:20.775Z",
@@ -2811,19 +2822,6 @@
    "items_merged": 0,
    "finished_at": "2026-12-27T12:16:23.535Z",
    "duration_ms": 293
-  },
-  {
-   "source_id": "wb_echo",
-   "trigger": "github_actions",
-   "started_at": "2026-12-27T11:24:30.461Z",
-   "status": "error",
-   "items_found": 0,
-   "items_new": 0,
-   "items_merged": 0,
-   "failure_count": 25,
-   "message": "未配置 WEIBO_COOKIE（微博采集需要登录 Cookie）（连续失败 25 次）",
-   "finished_at": "2026-12-27T11:24:30.461Z",
-   "duration_ms": 0
   }
  ],
  "lastPublishedAt": "2026-12-25T21:56:01.000Z",
