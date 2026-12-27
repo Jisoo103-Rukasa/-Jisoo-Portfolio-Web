@@ -32,6 +32,7 @@
     { key: 'awards', file: 'awards.html', label: '荣誉' },
     { key: 'fashion', file: 'fashion.html', label: '时尚' },
     { key: 'gallery', file: 'gallery.html', label: '画报' },
+    { key: 'magazine', file: 'magazine.html', label: '杂志' },
     { key: 'timeline', file: 'timeline.html', label: '年表' },
     { key: 'letters', file: 'letters.html', label: '留言' }
   ];
@@ -50,6 +51,7 @@
     galleryPageSize: 0,
     galleryPageItems: [],
     galleryCols: 0,
+    magazineFilter: 'all',
     newsFilter: '全部',
     timelineView: 'simple',
     lightboxList: [],
@@ -464,6 +466,98 @@
     renderGalleryPager(target, totalPages, list.length);
     updateGalleryFloat(target, totalPages, list.length);
     observeGalleryPager();
+  }
+
+  /* ---------------------------------------------------------
+     Magazine archive（杂志页，数据源 assets/js/magazine-data.js → window.JISOO_MAGAZINE）
+     --------------------------------------------------------- */
+  function magazineItems() {
+    const raw = window.JISOO_MAGAZINE || {};
+    return (Array.isArray(raw.items) ? raw.items : []).filter((it) => it && Array.isArray(it.images) && it.images.length);
+  }
+  function visibleMagazine() {
+    const list = magazineItems();
+    if (state.magazineFilter === 'all') return list;
+    return list.filter((it) => (it.magazine || '杂志') === state.magazineFilter);
+  }
+  function renderMagazine() {
+    const grid = $('#magazineGrid');
+    if (!grid) return;
+    const all = magazineItems();
+    const toolbar = $('#magazineToolbar');
+    const filters = $('#magazineFilters');
+    const note = $('#magazineNote');
+    if (!all.length) {
+      if (toolbar) toolbar.hidden = true;
+      if (filters) filters.innerHTML = '';
+      if (note) note.hidden = true;
+      grid.innerHTML = `<div class="magazine-empty reveal">
+        <span class="magazine-empty-mark" aria-hidden="true">✿</span>
+        <span class="magazine-empty-kicker">MAGAZINE ARCHIVE · COMING SOON</span>
+        <h3>杂志档案正在整理中</h3>
+        <p>已收集的杂志封面与内页大片正在逐条筛选，确认后会在「杂志」栏目陆续上架。</p>
+        <a class="btn btn--ghost" href="gallery.html">先去看看画报与瞬间</a>
+      </div>`;
+      return;
+    }
+    const names = [...new Set(all.map((it) => it.magazine || '杂志'))];
+    if (state.magazineFilter !== 'all' && !names.includes(state.magazineFilter)) state.magazineFilter = 'all';
+    if (filters) {
+      filters.innerHTML = [
+        `<button class="chip${state.magazineFilter === 'all' ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.magazineFilter === 'all'}" data-magazine-filter="all">全部 <span style="opacity:.55;font-size:10px">${all.length}</span></button>`,
+        ...names.map((name) => {
+          const count = all.filter((it) => (it.magazine || '杂志') === name).length;
+          return `<button class="chip${state.magazineFilter === name ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.magazineFilter === name}" data-magazine-filter="${escapeHTML(name)}">${escapeHTML(name)} <span style="opacity:.55;font-size:10px">${count}</span></button>`;
+        })
+      ].join('');
+    }
+    if (toolbar) toolbar.hidden = false;
+    if (note) note.hidden = false;
+    const list = visibleMagazine();
+    grid.innerHTML = list.map((it, idx) => {
+      const cover = it.cover || it.images[0].img;
+      const count = it.images.length;
+      const meta = [it.issue, it.date].filter(Boolean).join(' · ');
+      return `<article class="magazine-card reveal" data-magazine-card="${idx}">
+        <button class="magazine-cover" type="button" data-magazine-open="${idx}" aria-label="查看《${escapeHTML(it.title || it.magazine || '杂志')}》全部 ${count} 张">
+          <img src="${escapeHTML(cover)}" alt="${escapeHTML(it.title || ((it.magazine || '杂志') + ' 杂志封面'))}" loading="lazy" decoding="async">
+          <span class="magazine-count">${count} 张</span>
+        </button>
+        <div class="magazine-body">
+          <span class="magazine-name">${escapeHTML(it.magazine || '杂志')}</span>
+          <h3 class="magazine-title">${escapeHTML(it.title || '')}</h3>
+          ${meta ? `<p class="magazine-issue">${escapeHTML(meta)}</p>` : ''}
+          ${it.text ? `<p class="magazine-text">${escapeHTML(it.text)}</p>` : ''}
+          <div class="magazine-actions">
+            <button class="btn btn--ghost btn--sm" type="button" data-magazine-open="${idx}">查看全部 ${count} 张</button>
+            ${it.sourceUrl ? `<a class="magazine-src" href="${escapeHTML(it.sourceUrl)}" target="_blank" rel="noopener noreferrer">原微博 ↗</a>` : ''}
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+    observeReveals();
+  }
+  function openMagazineLightbox(idx) {
+    const list = visibleMagazine();
+    const item = list[idx];
+    if (!item || !item.images || !item.images.length) return;
+    const credit = item.credit || `${item.magazine || '杂志'}${item.issue ? ' · ' + item.issue : ''}`;
+    state.lightboxList = item.images.map((im, i) => ({
+      img: im.img,
+      title: item.title || `${item.magazine || '杂志'} 杂志图`,
+      credit: `${credit} · ${i + 1}/${item.images.length}`
+    }));
+    state.lightboxIndex = 0;
+    const fig = $('.lb-figure');
+    if (fig) fig.classList.remove('is-in-next', 'is-in-prev', 'is-out-next', 'is-out-prev');
+    lbStepToken += 1;
+    renderLightbox();
+    preloadLightboxNeighbors();
+    const lb = $('#lightbox');
+    lb.classList.remove('is-single');
+    lb.classList.add('is-open');
+    lb.setAttribute('aria-hidden', 'false');
+    syncBodyLock();
   }
 
   function renderLightbox() {
@@ -2802,11 +2896,13 @@
       awards: ['荣誉', '获奖与荣誉', '奖项', '获奖记录', 'Awards', 'Honors'],
       fashion: ['时尚', '时尚与代言', '代言', '品牌', 'Fashion', 'Ambassadors'], music: ['音乐', '音乐作品', '专辑', '歌曲', 'Music', 'Albums'],
       acting: ['影视', '影视作品', '剧集', '电视剧', '电影', 'Acting', 'Dramas', 'Films'], gallery: ['画报', '画报与瞬间', '图集', '照片', 'Gallery', 'Photos'],
+      magazine: ['杂志', '杂志封面', '封面', '内页', '封面大片', '杂志大片', 'Magazine', 'Magazines', 'Covers'],
       timeline: ['年表', '时间线', '大事年表', 'Timeline'], letters: ['留言', '留言簿', '留言墙', 'Letters', 'Guestbook']
     };
     const pageSubs = {
       home: '首屏 · 近期焦点 · 关于智秀', news: '自动采集 · 人工审核 · 官方与媒体来源', awards: '勋章、获奖、提名、一位与榜单', fashion: '品牌大使与时尚足迹',
       music: '专辑、单曲、OST 与翻唱', acting: '剧集与电影作品', gallery: '2754 张高清图集 · 舞台 / 画报 / 日常',
+      magazine: '杂志封面与内页大片 · VOGUE / ELLE / BAZAAR / W Korea…',
       timeline: '2016 — 2027 · 精简年表与详细动态', letters: '云端共享留言墙'
     };
     PAGES.forEach((p) => {
@@ -3911,6 +4007,19 @@
         $$('.video-tab', modalContent).forEach((t) => t.classList.toggle('is-active', t === videoTab));
         const slot = $('#videoSlot');
         if (slot) slot.innerHTML = videoBlockHTML(videoTab.dataset.bvid, videoTab.dataset.label);
+        return;
+      }
+
+      // magazine filters / open magazine gallery lightbox
+      const magFilter = event.target.closest('[data-magazine-filter]');
+      if (magFilter) {
+        state.magazineFilter = magFilter.dataset.magazineFilter;
+        renderMagazine();
+        return;
+      }
+      const magOpen = event.target.closest('[data-magazine-open]');
+      if (magOpen) {
+        openMagazineLightbox(Number(magOpen.dataset.magazineOpen));
         return;
       }
 
@@ -5019,6 +5128,7 @@
     renderMusic();
     renderDramas();
     renderGallery();
+    renderMagazine();
     renderFeaturedNews();
     renderNews();
     renderOfficialStrip();

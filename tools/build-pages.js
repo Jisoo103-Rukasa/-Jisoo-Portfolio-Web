@@ -35,6 +35,10 @@ const PAGES = [
     title: '画报与瞬间 · JISOO 作品档案',
     desc: 'JISOO 高清画报与日常图集：来自官方 Instagram 与微博大粉的 2754 张照片，沉浸式瀑布流浏览，支持按 微博 / Instagram 分类与年份筛选。',
     blocks: ['画报'], pageScripts: ['assets/js/gallery-bulk.js?v=20261226z37'] },
+  { key: 'magazine', file: 'magazine.html', label: '杂志',
+    title: '杂志封面 · JISOO 作品档案',
+    desc: 'JISOO 杂志封面与内页大片合集：VOGUE、ELLE、BAZAAR、W Korea、GQ、Dazed 等，记录每一次登封与定格。',
+    blocks: ['杂志'], pageScripts: ['assets/js/magazine-data.js?v=20261226z46'] },
   { key: 'timeline', file: 'timeline.html', label: '年表', darkTop: true,
     title: '时间线 · JISOO 作品档案 | 精简与详细',
     desc: '从 2016 年 BLACKPINK 出道到 2027 年首张正规专辑《blur》，JISOO 的关键时刻一览；支持「精简 / 详细」切换，详细模式是带图、带分类与来源链接的消息档案。',
@@ -48,7 +52,7 @@ const PAGES = [
 const BLOCK_TO_PAGE = {
   '首屏': 'home', '近期焦点': 'home', '最新动态': 'home', '跑马灯': 'home', '关于': 'home',
   '音乐': 'music', '影视': 'acting', '获奖与荣誉': 'awards', '时尚与代言': 'fashion',
-  '画报': 'gallery', '时间线': 'timeline', '留言': 'letters', '动态': 'news'
+  '画报': 'gallery', '杂志': 'magazine', '时间线': 'timeline', '留言': 'letters', '动态': 'news'
 };
 
 const src = fs.readFileSync(SRC, 'utf8');
