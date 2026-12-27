@@ -38,7 +38,7 @@ const PAGES = [
   { key: 'magazine', file: 'magazine.html', label: '杂志',
     title: '杂志封面 · JISOO 作品档案',
     desc: 'JISOO 杂志封面与内页大片合集：VOGUE、ELLE、BAZAAR、W Korea、GQ、Dazed 等，记录每一次登封与定格。',
-    blocks: ['杂志'], pageScripts: ['assets/js/magazine-data.js?v=20261226z46'] },
+    blocks: ['杂志'], pageScripts: ['assets/js/magazine-data.js?v=20261226z47'] },
   { key: 'timeline', file: 'timeline.html', label: '年表', darkTop: true,
     title: '时间线 · JISOO 作品档案 | 精简与详细',
     desc: '从 2016 年 BLACKPINK 出道到 2027 年首张正规专辑《blur》，JISOO 的关键时刻一览；支持「精简 / 详细」切换，详细模式是带图、带分类与来源链接的消息档案。',

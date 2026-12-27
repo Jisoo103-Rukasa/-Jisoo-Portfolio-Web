@@ -2552,3 +2552,17 @@ html:not(.page-ready) #galleryMore { display: none; }
   .magazine-grid { grid-template-columns: 1fr; }
   .magazine-toolbar .filter-chips { justify-content: flex-start; }
 }
+
+/* 杂志页 v2：按年份分组 + 摘要卡片 */
+.magazine-toolbar { flex-direction: column; align-items: center; gap: 10px; }
+.magazine-list { display: block; }
+.magazine-year { margin-bottom: 36px; }
+.magazine-year-head { display: flex; align-items: baseline; gap: 12px; margin: 4px 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.magazine-year-num { font-family: var(--font-display); font-size: 34px; font-weight: 600; line-height: 1; letter-spacing: .02em; color: var(--wine); }
+.magazine-year-sub { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); }
+.magazine-top { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; }
+.magazine-issue { margin: 0; font-size: 10.5px; font-weight: 600; letter-spacing: .02em; color: var(--ink-soft); }
+.magazine-title { font-size: 16px; line-height: 1.5; }
+.magazine-meta { margin: 2px 0 0; font-size: 10.5px; color: var(--ink-soft); opacity: .85; }
+.magazine-text { -webkit-line-clamp: 4; }
+@media (max-width: 640px) { .magazine-toolbar .filter-chips { justify-content: flex-start; } .magazine-year-num { font-size: 28px; } }

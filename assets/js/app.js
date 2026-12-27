@@ -52,6 +52,7 @@
     galleryPageItems: [],
     galleryCols: 0,
     magazineFilter: 'all',
+    magazineYear: 'all',
     newsFilter: '全部',
     timelineView: 'simple',
     lightboxList: [],
@@ -477,8 +478,11 @@
   }
   function visibleMagazine() {
     const list = magazineItems();
-    if (state.magazineFilter === 'all') return list;
-    return list.filter((it) => (it.magazine || '杂志') === state.magazineFilter);
+    return list.filter((it) => {
+      if (state.magazineYear !== 'all' && String(it.year || (it.date || '').slice(0, 4)) !== state.magazineYear) return false;
+      if (state.magazineFilter !== 'all' && (it.magazine || '杂志') !== state.magazineFilter) return false;
+      return true;
+    });
   }
   function renderMagazine() {
     const grid = $('#magazineGrid');
@@ -486,10 +490,12 @@
     const all = magazineItems();
     const toolbar = $('#magazineToolbar');
     const filters = $('#magazineFilters');
+    const yearsBox = $('#magazineYears');
     const note = $('#magazineNote');
     if (!all.length) {
       if (toolbar) toolbar.hidden = true;
       if (filters) filters.innerHTML = '';
+      if (yearsBox) yearsBox.innerHTML = '';
       if (note) note.hidden = true;
       grid.innerHTML = `<div class="magazine-empty reveal">
         <span class="magazine-empty-mark" aria-hidden="true">✿</span>
@@ -500,46 +506,81 @@
       </div>`;
       return;
     }
-    const names = [...new Set(all.map((it) => it.magazine || '杂志'))];
+    const yearCounts = new Map();
+    all.forEach((it) => { const y = String(it.year || (it.date || '').slice(0, 4)); yearCounts.set(y, (yearCounts.get(y) || 0) + 1); });
+    const years = [...yearCounts.keys()].sort((a, b) => b.localeCompare(a));
+    if (state.magazineYear !== 'all' && !yearCounts.has(state.magazineYear)) state.magazineYear = 'all';
+    if (yearsBox) {
+      yearsBox.innerHTML = [
+        `<button class="chip chip--sm${state.magazineYear === 'all' ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.magazineYear === 'all'}" data-magazine-year="all">全部年份 <span style="opacity:.55;font-size:10px">${all.length}</span></button>`,
+        ...years.map((y) => `<button class="chip chip--sm${state.magazineYear === y ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.magazineYear === y}" data-magazine-year="${escapeHTML(y)}">${escapeHTML(y)} <span style="opacity:.55;font-size:10px">${yearCounts.get(y)}</span></button>`)
+      ].join('');
+    }
+    const names = [...new Set(all.map((it) => it.magazine || '杂志'))].sort((a, b) => all.filter((it) => (it.magazine || '杂志') === b).length - all.filter((it) => (it.magazine || '杂志') === a).length);
     if (state.magazineFilter !== 'all' && !names.includes(state.magazineFilter)) state.magazineFilter = 'all';
     if (filters) {
       filters.innerHTML = [
-        `<button class="chip${state.magazineFilter === 'all' ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.magazineFilter === 'all'}" data-magazine-filter="all">全部 <span style="opacity:.55;font-size:10px">${all.length}</span></button>`,
+        `<button class="chip chip--sm${state.magazineFilter === 'all' ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.magazineFilter === 'all'}" data-magazine-filter="all">全部杂志</button>`,
         ...names.map((name) => {
           const count = all.filter((it) => (it.magazine || '杂志') === name).length;
-          return `<button class="chip${state.magazineFilter === name ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.magazineFilter === name}" data-magazine-filter="${escapeHTML(name)}">${escapeHTML(name)} <span style="opacity:.55;font-size:10px">${count}</span></button>`;
+          return `<button class="chip chip--sm${state.magazineFilter === name ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.magazineFilter === name}" data-magazine-filter="${escapeHTML(name)}">${escapeHTML(name)} <span style="opacity:.55;font-size:10px">${count}</span></button>`;
         })
       ].join('');
     }
     if (toolbar) toolbar.hidden = false;
     if (note) note.hidden = false;
     const list = visibleMagazine();
-    grid.innerHTML = list.map((it, idx) => {
+    if (!list.length) {
+      grid.innerHTML = `<div class="magazine-empty reveal"><h3>这个筛选下暂时没有杂志条目</h3><p>换一个年份或杂志筛选试试。</p></div>`;
+      return;
+    }
+    const groups = new Map();
+    list.forEach((it) => {
+      const y = String(it.year || (it.date || '').slice(0, 4));
+      if (!groups.has(y)) groups.set(y, []);
+      groups.get(y).push(it);
+    });
+    const sortedYears = [...groups.keys()].sort((a, b) => b.localeCompare(a));
+    const cardHTML = (it) => {
       const cover = it.cover || it.images[0].img;
       const count = it.images.length;
       const meta = [it.issue, it.date].filter(Boolean).join(' · ');
-      return `<article class="magazine-card reveal" data-magazine-card="${idx}">
-        <button class="magazine-cover" type="button" data-magazine-open="${idx}" aria-label="查看《${escapeHTML(it.title || it.magazine || '杂志')}》全部 ${count} 张">
+      return `<article class="magazine-card reveal" data-magazine-card="${escapeHTML(it.id)}">
+        <button class="magazine-cover" type="button" data-magazine-open="${escapeHTML(it.id)}" aria-label="查看《${escapeHTML(it.title || it.magazine || '杂志')}》全部 ${count} 张">
           <img src="${escapeHTML(cover)}" alt="${escapeHTML(it.title || ((it.magazine || '杂志') + ' 杂志封面'))}" loading="lazy" decoding="async">
           <span class="magazine-count">${count} 张</span>
         </button>
         <div class="magazine-body">
-          <span class="magazine-name">${escapeHTML(it.magazine || '杂志')}</span>
+          <div class="magazine-top">
+            <span class="magazine-name">${escapeHTML(it.magazine || '杂志')}</span>
+            ${it.issue ? `<span class="magazine-issue">${escapeHTML(it.issue)}</span>` : ''}
+          </div>
           <h3 class="magazine-title">${escapeHTML(it.title || '')}</h3>
-          ${meta ? `<p class="magazine-issue">${escapeHTML(meta)}</p>` : ''}
-          ${it.text ? `<p class="magazine-text">${escapeHTML(it.text)}</p>` : ''}
+          ${(it.summary || it.text) ? `<p class="magazine-text">${escapeHTML(it.summary || it.text)}</p>` : ''}
+          <p class="magazine-meta">${escapeHTML([it.date, it.credit ? it.credit.replace(/^微博\s*/, '') : ''].filter(Boolean).join(' · '))}</p>
           <div class="magazine-actions">
-            <button class="btn btn--ghost btn--sm" type="button" data-magazine-open="${idx}">查看全部 ${count} 张</button>
+            <button class="btn btn--ghost btn--sm" type="button" data-magazine-open="${escapeHTML(it.id)}">查看全部 ${count} 张</button>
             ${it.sourceUrl ? `<a class="magazine-src" href="${escapeHTML(it.sourceUrl)}" target="_blank" rel="noopener noreferrer">原微博 ↗</a>` : ''}
           </div>
         </div>
       </article>`;
+    };
+    grid.innerHTML = sortedYears.map((y) => {
+      const group = groups.get(y);
+      const imgTotal = group.reduce((n, it) => n + it.images.length, 0);
+      return `<section class="magazine-year" data-mag-year="${escapeHTML(y)}">
+        <div class="magazine-year-head reveal">
+          <span class="magazine-year-num">${escapeHTML(y)}</span>
+          <span class="magazine-year-sub">${group.length} 条 · 共 ${imgTotal} 张原图</span>
+        </div>
+        <div class="magazine-grid">${group.map(cardHTML).join('')}</div>
+      </section>`;
     }).join('');
     observeReveals();
   }
-  function openMagazineLightbox(idx) {
+  function openMagazineLightbox(id) {
     const list = visibleMagazine();
-    const item = list[idx];
+    const item = list.find((it) => String(it.id) === String(id));
     if (!item || !item.images || !item.images.length) return;
     const credit = item.credit || `${item.magazine || '杂志'}${item.issue ? ' · ' + item.issue : ''}`;
     state.lightboxList = item.images.map((im, i) => ({
@@ -4011,6 +4052,12 @@
       }
 
       // magazine filters / open magazine gallery lightbox
+      const magYear = event.target.closest('[data-magazine-year]');
+      if (magYear) {
+        state.magazineYear = magYear.dataset.magazineYear;
+        renderMagazine();
+        return;
+      }
       const magFilter = event.target.closest('[data-magazine-filter]');
       if (magFilter) {
         state.magazineFilter = magFilter.dataset.magazineFilter;
@@ -4019,7 +4066,7 @@
       }
       const magOpen = event.target.closest('[data-magazine-open]');
       if (magOpen) {
-        openMagazineLightbox(Number(magOpen.dataset.magazineOpen));
+        openMagazineLightbox(magOpen.dataset.magazineOpen);
         return;
       }
 
