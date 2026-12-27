@@ -619,12 +619,24 @@
     syncBodyLock();
   }
 
+  let lbImgToken = 0;
   function renderLightbox() {
     const item = state.lightboxList[state.lightboxIndex];
     if (!item) return;
     const img = $('#lbImg');
+    const lb = $('#lightbox');
+    const token = ++lbImgToken;
+    const reveal = () => { if (token === lbImgToken) lb.classList.remove('is-img-loading'); };
+    // 切换图集（如 画报 → 杂志）时，浏览器在新图解码完成前仍会显示旧图：
+    // 先隐藏图片，等新图 load / decode 完成再淡入，避免闪出上一张。
+    lb.classList.add('is-img-loading');
+    img.onload = reveal;
+    img.onerror = reveal;
     img.src = item.img;
     img.alt = item.title;
+    if (img.complete && img.naturalWidth > 0) {
+      if (img.decode) img.decode().then(reveal, reveal); else reveal();
+    }
     $('#lbCredit').textContent = `图源：${item.credit} · 版权归原权利人所有`;
     $('#lbCount').textContent = `${state.lightboxIndex + 1} / ${state.lightboxList.length}`;
     const save = $('#lbSave');
@@ -2947,7 +2959,7 @@
     if (SEARCH_STATE.bulkLoaded || SEARCH_STATE.bulkLoading) return;
     if (Array.isArray(window.JISOO_GALLERY_BULK)) { mergeBulkGallery(); addBulkSearchEntries(); return; }
     SEARCH_STATE.bulkLoading = true;
-    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z55']).then(() => {
+    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z56']).then(() => {
       SEARCH_STATE.bulkLoading = false;
       mergeBulkGallery();
       addBulkSearchEntries();
