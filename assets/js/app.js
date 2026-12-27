@@ -789,7 +789,10 @@
 
   const tlTip = $('#tlTip');
   const tipState = { key: '', pinned: false, anchor: null, hoverNode: null, mode: 'hover', timer: 0, hideTimer: 0, raf: 0, lastX: 0, lastY: 0, w: 0, h: 0, maxH: 0, left: -1, top: -1 };
+  // 触屏手势起点：用于区分「轻点打开悬浮窗」与「滑动页面」，减少误触
+  let tlTouchStart = null;
   const tipCanHover = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const tipIsTouch = () => window.matchMedia('(hover: none), (pointer: coarse)').matches;
   // 年表悬浮判定范围：只在年份 / 日期 / 标题 / 正文的实际文字行附近（外扩 6px）触发，不再用整块 50% 宽 + 内边距的隐形热区
   let tlHitCache = new WeakMap();
   function tlHitRects(node) {
@@ -830,14 +833,15 @@
     const cat = timelineCategory(item);
     const dateLabel = String(item.date).split('.').join(' · ');
     // Touch devices tap nodes instead of hovering: point them at other years rather than at a mouse.
-    const footText = window.matchMedia('(hover: none), (pointer: coarse)').matches
-      ? '点击其他年份的节点，看看都发生了什么。'
+    const footText = tipIsTouch()
+      ? '点击其他年份的节点，看看都发生了什么；向下滑动页面或点右上角 × 可关闭。'
       : (related.length ? '点击图文卡片，跳到「详细」年表并定位这条动态。' : '把鼠标移到其它年份的节点，看看那一天还发生了什么。');
     return `
       <div class="tl-tip-head">
         <span class="tl-tip-year">${escapeHTML(item.year)}</span>
         <span class="tl-tip-date">${escapeHTML(dateLabel)}</span>
         <span class="tl-tip-cat">${escapeHTML(cat)}${item.future ? ' · 即将发生' : ''}</span>
+        <button class="tl-tip-close" type="button" data-tip-close aria-label="关闭悬浮窗" title="关闭">×</button>
       </div>
       <h4 class="tl-tip-title">${escapeHTML(item.title)}</h4>
       <p class="tl-tip-text">${escapeHTML(item.text)}</p>
@@ -3856,11 +3860,17 @@
         }
       }
 
-      // timeline detail popover: related-news card → jump to 详细 view; click on a node pins / unpins
+      // timeline detail popover: close button / related-news card / node tap
+      if (event.target.closest('[data-tip-close]')) { hideTimelineTip(true); return; }
       const tipNews = event.target.closest('[data-tip-news]');
       if (tipNews) { openNewsInTimeline(tipNews.dataset.tipNews); return; }
       const tlNode = event.target.closest('#timelineList .tl-item');
       if (tlNode) {
+        // 触屏：只在文字附近轻点才打开；刚滑动过页面（手指移动 > 12px）不触发，避免误触
+        if (tipIsTouch()) {
+          if (tlTouchStart && (Math.abs(event.clientX - tlTouchStart.x) > 12 || Math.abs(event.clientY - tlTouchStart.y) > 12)) return;
+          if (!tlPointNear(tlNode, event.clientX, event.clientY, 10)) return;
+        }
         const tlData = DATA.timeline[Number(tlNode.dataset.tlIndex)];
         if (tlData) {
           const samePinned = tipState.pinned && tipState.anchor === tlNode;
@@ -4062,6 +4072,22 @@
       }, { passive: true });
     }
 
+    // 触屏手势：记录起点；悬浮窗打开时在页面其它位置滑动 → 立即关闭（在悬浮窗内部滚动不关闭）
+    document.addEventListener('touchstart', (event) => {
+      const t = event.touches && event.touches[0];
+      tlTouchStart = t ? { x: t.clientX, y: t.clientY, at: Date.now() } : null;
+    }, { passive: true });
+    document.addEventListener('touchmove', (event) => {
+      if (!tlTip || !tlTip.classList.contains('is-open')) return;
+      if (event.target.closest && event.target.closest('#tlTip')) {
+        // 悬浮窗内部：内容可滚动时允许内部滚动；内容没有溢出时，上下滑动视为滚动页面 → 关闭悬浮窗
+        if (tlTip.scrollHeight > tlTip.clientHeight + 2) return;
+        hideTimelineTip(true);
+        return;
+      }
+      hideTimelineTip(true);
+    }, { passive: true });
+
     // Timeline popover: pointer-follow on hover devices, anchored on keyboard focus
     document.addEventListener('pointermove', (event) => {
       if (!tlTip) return;
@@ -4106,6 +4132,8 @@
       const t = event.target;
       if (!t || !t.closest) return;
       if (t.closest('#tlTip')) { window.clearTimeout(tipState.hideTimer); return; }
+      // 触屏轻点条目也会让 tabindex 元素获得焦点：交给 click 处理（只在文字附近才打开），避免点空白误触
+      if (tlTouchStart && Date.now() - tlTouchStart.at < 900) return;
       const node = t.closest('#timelineList .tl-item');
       if (!node) return;
       const data = DATA.timeline[Number(node.dataset.tlIndex)];
@@ -4129,8 +4157,8 @@
     });
     window.addEventListener('scroll', () => {
       if (!tlTip || !tlTip.classList.contains('is-open')) return;
-      if (tipState.mode === 'hover') { hideTimelineTip(); return; }
-      if (tipState.anchor) placeTimelineTip(0, 0, tipState.anchor);
+      // 悬浮窗打开时页面上下滚动 → 默认关闭（触屏滑动 / 鼠标滚轮 / 键盘滚动都一样）
+      hideTimelineTip(true);
     }, { passive: true });
     window.addEventListener('resize', () => {
       if (!tlTip || !tlTip.classList.contains('is-open')) return;

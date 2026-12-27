@@ -1759,10 +1759,14 @@ body.has-player .gallery-float { bottom: 152px; }
 .tl-tip.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
 .tl-tip::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(62% 50% at 100% 0%, rgba(179, 38, 54, .3), transparent 70%); }
 .tl-tip > * { position: relative; }
-.tl-tip-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 9px; }
+.tl-tip-head { position: relative; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 9px; padding-right: 40px; }
 .tl-tip-year { font-family: var(--font-display); font-size: 30px; font-weight: 500; line-height: 1; letter-spacing: -.02em; color: var(--rose-soft); }
 .tl-tip-date { font-size: 10px; font-weight: 700; letter-spacing: .16em; color: rgba(247, 242, 234, .55); }
 .tl-tip-cat { margin-left: auto; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(233, 196, 189, .32); font-size: 9.5px; font-weight: 700; letter-spacing: .12em; color: var(--rose-soft); }
+.tl-tip-close { position: absolute; top: -6px; right: -6px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid rgba(233, 196, 189, .32); background: rgba(247, 242, 234, .06); color: var(--rose-soft); font-family: var(--font-sans); font-size: 19px; font-weight: 400; line-height: 1; cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .2s; }
+.tl-tip-close:hover { background: rgba(233, 196, 189, .2); border-color: rgba(233, 196, 189, .6); color: #fff3ec; }
+.tl-tip-close:active { transform: scale(.92); }
+.tl-tip-close:focus-visible { outline: 2px solid var(--rose-soft); outline-offset: 2px; }
 .tl-tip-title { margin-bottom: 6px; font-family: var(--font-serif); font-size: 17px; font-weight: 600; line-height: 1.55; color: #fbf1ea; }
 .tl-tip-text { font-size: 12.5px; line-height: 1.9; color: rgba(247, 242, 234, .7); }
 .tl-tip-news { margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(233, 196, 189, .18); }
@@ -1778,6 +1782,8 @@ button.tl-tip-news-item:hover { background: rgba(247, 242, 234, .09); border-col
 .tl-tip-empty { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(233, 196, 189, .18); font-size: 11px; line-height: 1.75; color: rgba(247, 242, 234, .45); }
 @media (max-width: 720px) {
   .tl-tip { max-height: 56vh; padding: 15px 15px 13px; border-radius: 18px; }
+  .tl-tip-head { padding-right: 42px; }
+  .tl-tip-close { top: -4px; right: -4px; width: 36px; height: 36px; font-size: 21px; }
   .tl-tip-year { font-size: 26px; }
   .tl-tip-title { font-size: 15.5px; }
 }
