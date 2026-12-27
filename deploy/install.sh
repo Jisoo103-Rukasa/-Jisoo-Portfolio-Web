@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# JISOO ARCHIVE · 阿里云 ECS（Ubuntu / Debian）一键部署脚本
+# JISOO ARCHIVE · 腾讯云香港轻量服务器（Ubuntu / Debian）一键部署脚本
 # 用法（在服务器上以 root 执行）：
 #   bash install.sh <域名或IP> [站点文件目录，默认 /tmp/jisoo-site]
 # 只负责静态站点；采集、Supabase、翻译、Actions 均保持在云端不变。
@@ -32,7 +32,7 @@ rsync -a --delete \
   "$SITE_DIR"/ "$WEBROOT"/
 chown -R www-data:www-data "$WEBROOT"
 
-echo "==> 3/6 写入 Nginx 站点配置（80 / 8080）"
+echo "==> 3/6 写入 Nginx 站点配置（80）"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 if [ -f "$SCRIPT_DIR/nginx-jisoo.conf" ]; then
   sed "s/__DOMAIN__/${DOMAIN}/g" "$SCRIPT_DIR/nginx-jisoo.conf" > "$CONF_DST"
@@ -64,7 +64,6 @@ echo "==> 5/6 防火墙（若启用了 ufw）"
 if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q "Status: active"; then
   ufw allow 22/tcp >/dev/null 2>&1 || true
   ufw allow 80/tcp >/dev/null 2>&1 || true
-  ufw allow 8080/tcp >/dev/null 2>&1 || true
 fi
 
 echo "==> 6/6 自检"
@@ -73,4 +72,4 @@ echo "站点文件: $(find "$WEBROOT" -type f | wc -l) 个文件, $(du -sh "$WEB
 echo "首页: $(curl -s -o /dev/null -w '%{http_code}' -H "Host: $DOMAIN" http://127.0.0.1/)"
 echo "动态页: $(curl -s -o /dev/null -w '%{http_code}' -H "Host: $DOMAIN" http://127.0.0.1/news.html)"
 echo "快照: $(curl -s -o /dev/null -w '%{http_code}' -H "Host: $DOMAIN" http://127.0.0.1/assets/data/news-live.json) ($(wc -c < "$WEBROOT/assets/data/news-live.json" 2>/dev/null || echo 0) bytes)"
-echo "完成。接下来：确认安全组放行 22 / 80 / 8080；域名解析 A 记录指向本机公网 IP。"
+echo "完成。接下来：确认防火墙放行 22 / 80 / 443；域名 A 记录指向本机公网 IP 后执行 certbot --nginx 申请 HTTPS。"
