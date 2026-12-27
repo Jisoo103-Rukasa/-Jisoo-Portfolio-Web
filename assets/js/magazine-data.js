@@ -1,9 +1,12 @@
 /* =========================================================
    JISOO ARCHIVE · 杂志档案数据（assets/js/magazine-data.js）
    ---------------------------------------------------------
-   来源：微博 @Perisoo_小球（UID 7823397282）已筛选的 98 条杂志相关微博；
+   来源：微博 @Perisoo_小球（UID 7823397282）已筛选的 98 条杂志相关微博
+        + @逻辑画像 2026-01-01 15:18《Jisoo 2026年杂志封面汇总》「封面 / 数字刊封面」链接（去重后 25 条 / 74 图）
+        + @逻辑画像 2025-04-05 10:30《Jisoo 2025年杂志封面合集》「韩国 / 海外 / 数字刊 / 内页」链接（去重后 22 条 / 115 图）
+        + @逻辑画像 2024-11-15 15:57《Jisoo 2024年杂志封面汇总合集》「封面」分区链接 + 2023-11-03 15:53《Jisoo 22年刊物封面汇总》「单人封面」分区链接（去重后 12 条 / 74 图）；
    转发帖均取被转发原微博的原图与原文，文字为本站整理摘要；原图保留原始分辨率与画质。
-   共 98 条 / 1010 张图（去重后 760 个原图文件）。
+   共 157 条 / 1273 张图。
    ========================================================= */
 window.JISOO_MAGAZINE = {
  "updatedAt": "2026-12-27",
@@ -419,6 +422,146 @@ window.JISOO_MAGAZINE = {
    ]
   },
   {
+   "id": "5363676174618521",
+   "magazine": "VOGUE",
+   "issue": "VOGUE 服饰与美容 2026 年 11 月号",
+   "date": "2026-11-10",
+   "year": "2026",
+   "title": "VOGUE 服饰与美容 2026 年 11 月号 · 首登封面与内页",
+   "summary": "VOGUE 服饰与美容 2026 年 11 月号：JISOO 首登 VOGUE 中国版封面，张家诚掌镜，烟熏妆大片与长访谈谈《CLICK》《ADDICTED》及演员身份。",
+   "credit": "微博 @VOGUE服饰与美容 / @金智秀_KimJisooEcho · VOGUE",
+   "sourceUrl": "https://weibo.com/1765870915/5363676174618521",
+   "postUrl": "https://weibo.com/1765870915/5363676174618521",
+   "cover": "assets/img/magazine/thumbs/5363676174618521.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/001VvpGXly1iisgv5lsxlj61jk1xg4qq02.jpg",
+     "w": 2000,
+     "h": 2500
+    },
+    {
+     "img": "assets/img/magazine/orig/001VvpGXly1iisgv18mypj61jk1xgkjl02.jpg",
+     "w": 2000,
+     "h": 2500
+    },
+    {
+     "img": "assets/img/magazine/orig/001VvpGXly1iisgvbsmv1j61xg1dmu0y02.jpg",
+     "w": 2048,
+     "h": 1463
+    },
+    {
+     "img": "assets/img/magazine/orig/001VvpGXly1iisgv8eah0j61xg1g3hdt02.jpg",
+     "w": 2048,
+     "h": 1536
+    },
+    {
+     "img": "assets/img/magazine/orig/001VvpGXly1iisgvafecvj61xg1dmx6p02.jpg",
+     "w": 2048,
+     "h": 1463
+    },
+    {
+     "img": "assets/img/magazine/orig/001VvpGXly1iisgv24f91j61xg14bkjl02.jpg",
+     "w": 2048,
+     "h": 1188
+    },
+    {
+     "img": "assets/img/magazine/orig/001VvpGXly1iisgv4egloj61xg1dl1ky02.jpg",
+     "w": 2048,
+     "h": 1462
+    },
+    {
+     "img": "assets/img/magazine/orig/001VvpGXly1iisgv3dj2mj61xg1dm7wi02.jpg",
+     "w": 2048,
+     "h": 1463
+    },
+    {
+     "img": "assets/img/magazine/orig/001VvpGXly1iisgv9fq90j61xg1dmkjl02.jpg",
+     "w": 2048,
+     "h": 1463
+    },
+    {
+     "img": "assets/img/magazine/orig/001VvpGXly1iisgv6j93aj61xg1dmkjl02.jpg",
+     "w": 2048,
+     "h": 1463
+    },
+    {
+     "img": "assets/img/magazine/orig/001VvpGXly1iisgvd4v6oj61jk1xge8102.jpg",
+     "w": 2000,
+     "h": 2500
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1iix0tjqvymj20u00ha41g.jpg",
+     "w": 1080,
+     "h": 622
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1iix0tokpxhj20u00lan3z.jpg",
+     "w": 1080,
+     "h": 766
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1iix0tji3jaj20xi119gsd.jpg",
+     "w": 1206,
+     "h": 1341
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1iix0tk0vbyj20xi0rwjvi.jpg",
+     "w": 1206,
+     "h": 1004
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1iix0tkacm9j20xi0ywdll.jpg",
+     "w": 1206,
+     "h": 1256
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1iix0tkljyej20xi0tidl5.jpg",
+     "w": 1206,
+     "h": 1062
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1iix0tkw147j20xi0wd0yc.jpg",
+     "w": 1206,
+     "h": 1165
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1iix0tl6kysj20xi0radka.jpg",
+     "w": 1206,
+     "h": 982
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1iix0tli63oj20xi0u5gqu.jpg",
+     "w": 1206,
+     "h": 1085
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1iix0tmc1gej20xi0xydm7.jpg",
+     "w": 1206,
+     "h": 1222
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1iix0tmlc49j20xi0la0vl.jpg",
+     "w": 1206,
+     "h": 766
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1iix0tmux8ej20xi0tuq7v.jpg",
+     "w": 1206,
+     "h": 1074
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1iix0tn6lcij20xi0v7q8n.jpg",
+     "w": 1206,
+     "h": 1123
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1iix0tnjfduj20xi0t5n1v.jpg",
+     "w": 1206,
+     "h": 1049
+    }
+   ]
+  },
+  {
    "id": "5363675101661162",
    "magazine": "VOGUE",
    "issue": "VOGUE 2026 年 11 月号",
@@ -540,6 +683,31 @@ window.JISOO_MAGAZINE = {
      "img": "assets/img/magazine/orig/008xsb18gy1iiscyvid36j30u011ijzq.jpg",
      "w": 1080,
      "h": 1350
+    }
+   ]
+  },
+  {
+   "id": "5356902296849892",
+   "magazine": "DAZED",
+   "issue": "Dazed × Salomon 联名限量杂志",
+   "date": "2026-10-22",
+   "year": "2026",
+   "title": "Dazed × Salomon 联名杂志 · 封面",
+   "summary": "英国 Dazed 与 Salomon 联名限量杂志：智秀以 Salomon 全球品牌代言人身份登封，杂志于指定门店限量发放。",
+   "credit": "微博 @金智秀_KimJisooEcho · DAZED",
+   "sourceUrl": "https://weibo.com/3977696020/5356902296849892",
+   "postUrl": "https://weibo.com/3977696020/5356902296849892",
+   "cover": "assets/img/magazine/thumbs/5356902296849892.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1iibctbnbpuj210o1t6n8k.jpg",
+     "w": 1320,
+     "h": 2346
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1iibe5hlgy6j20wr1hzjzb.jpg",
+     "w": 1179,
+     "h": 1943
     }
    ]
   },
@@ -844,6 +1012,26 @@ window.JISOO_MAGAZINE = {
    ]
   },
   {
+   "id": "5339367621263851",
+   "magazine": "T Magazine",
+   "issue": "《T》中文版 2026 年 9 月刊风格读本（别册）",
+   "date": "2026-09-04",
+   "year": "2026",
+   "title": "《T》中文版 2026 年 9 月刊别册 · 封面",
+   "summary": "《T》中文版 2026 年 9 月刊风格读本别册封面：智秀以 Tommy Hilfiger 全球代言人身份，谈多重身份与“本色”表达。",
+   "credit": "微博 @T中文版 · T Magazine",
+   "sourceUrl": "https://weibo.com/5769294690/5339367621263851",
+   "postUrl": "https://weibo.com/5769294690/5339367621263851",
+   "cover": "assets/img/magazine/thumbs/5339367621263851.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/006irn6aly1igrey0m5axj327e2n54qs.jpg",
+     "w": 2048,
+     "h": 2454
+    }
+   ]
+  },
+  {
    "id": "5336012105449798",
    "magazine": "综合",
    "issue": "Ins 头像回顾",
@@ -945,6 +1133,31 @@ window.JISOO_MAGAZINE = {
      "img": "assets/img/magazine/orig/008xsb18gy1i64xampm1jj30u00u0wi2.jpg",
      "w": 1080,
      "h": 1080
+    }
+   ]
+  },
+  {
+   "id": "5330367407986385",
+   "magazine": "W Korea",
+   "issue": "W Korea Vol.9",
+   "date": "2026-08-10",
+   "year": "2026",
+   "title": "W Korea Vol.9 · 三封面",
+   "summary": "W Korea Vol.9 三封面：智秀以自信、鲜明的姿态出镜，充满力量感的轮廓与利落动作捕捉她大胆的一面。",
+   "credit": "微博 @金智秀_KimJisooEcho · W Korea",
+   "sourceUrl": "https://weibo.com/3977696020/5330367407986385",
+   "postUrl": "https://weibo.com/3977696020/5330367407986385",
+   "cover": "assets/img/magazine/thumbs/5330367407986385.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1ifypco9l5tj22du35s1ky.jpg",
+     "w": 2048,
+     "h": 2714
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1ifypcpcidsj22du35su0x.jpg",
+     "w": 2048,
+     "h": 2714
     }
    ]
   },
@@ -1055,6 +1268,31 @@ window.JISOO_MAGAZINE = {
      "img": "assets/img/magazine/orig/008xsb18gy1ie7ep6376cj30u011iwk5.jpg",
      "w": 1080,
      "h": 1350
+    }
+   ]
+  },
+  {
+   "id": "5303463605961397",
+   "magazine": "K! WORLD",
+   "issue": "K! WORLD 假日特刊 / 第 52 期",
+   "date": "2026-06-14",
+   "year": "2026",
+   "title": "法国 K! WORLD 假日特刊 · 封面",
+   "summary": "法国杂志《K! WORLD》假日特刊及第 52 期封面：智秀以《订阅男友》造型主题登封，这是她 2026 年拿下的第 26 个杂志封面。",
+   "credit": "微博 @秀的Kitty猫 / @KimJisoo金智秀_StarDust · K! WORLD",
+   "sourceUrl": "https://weibo.com/6369760984/5303463605961397",
+   "postUrl": "https://weibo.com/6369760984/5303463605961397",
+   "cover": "assets/img/magazine/thumbs/5303463605961397.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/006X4ROogy1idkuzgc11lj30u011i0ye.jpg",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "img": "assets/img/magazine/orig/005FpW6Agy1ie58dhxaycj30fr0m8gp9.jpg",
+     "w": 567,
+     "h": 800
     }
    ]
   },
@@ -1190,6 +1428,81 @@ window.JISOO_MAGAZINE = {
      "img": "assets/img/magazine/orig/008xsb18gy1idr7buaw3zj30u011ijxr.jpg",
      "w": 1080,
      "h": 1350
+    }
+   ]
+  },
+  {
+   "id": "5304995926770551",
+   "magazine": "LE MAGAZiNE",
+   "issue": "LE MAGAZiNE 第 40 期（2026 年 4 月刊）",
+   "date": "2026-06-01",
+   "year": "2026",
+   "title": "LE MAGAZiNE 第 40 期 · 封面",
+   "summary": "法国《LE MAGAZiNE》第 40 期（2026 年 4 月刊）封面：为庆祝智秀亮相 Canneseries，她成为该杂志首位登封的亚洲名人。",
+   "credit": "微博 @金智秀_KimJisooEcho · LE MAGAZiNE",
+   "sourceUrl": "https://weibo.com/3977696020/5304995926770551",
+   "postUrl": "https://weibo.com/3977696020/5304995926770551",
+   "cover": "assets/img/magazine/thumbs/5304995926770551.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1idprgntxbxj20nl0xcq72.jpg",
+     "w": 849,
+     "h": 1200
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1idprgob3s6j20k00qoq5r.jpg",
+     "w": 720,
+     "h": 960
+    }
+   ]
+  },
+  {
+   "id": "5296255712625273",
+   "magazine": "V中文版",
+   "issue": "V 中文版 2026 年 6 月刊",
+   "date": "2026-05-28",
+   "year": "2026",
+   "title": "V 中文版 2026 年 6 月刊 · 封面",
+   "summary": "V 中文版 2026 年 6 月刊封面（中美联动）：智秀在舞池中央自由律动，从时尚到山野，展现安静却始终在场的力量。",
+   "credit": "微博 @V中文版 · V中文版",
+   "sourceUrl": "https://weibo.com/2330641977/5296255712625273",
+   "postUrl": "https://weibo.com/2330641977/5296255712625273",
+   "cover": "assets/img/magazine/thumbs/5296255712625273.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/8aeac639gy1icxvjojnx5j23n84uze89.jpg",
+     "w": 2048,
+     "h": 2730
+    },
+    {
+     "img": "assets/img/magazine/orig/8aeac639ly1idk5b1f6zkj25gv7ah4r4.jpg",
+     "w": 2048,
+     "h": 2730
+    }
+   ]
+  },
+  {
+   "id": "5296216755667605",
+   "magazine": "V Magazine",
+   "issue": "V Magazine V160 2026 夏季刊",
+   "date": "2026-05-28",
+   "year": "2026",
+   "title": "V Magazine V160 2026 夏季刊 · 双封面",
+   "summary": "V Magazine V160 2026 夏季刊双封面：智秀以“如月亮般稳定存在”的姿态登封，另推出 Álvaro Beamud Cortés 掌镜的夏季特别版。",
+   "credit": "微博 @金智秀_KimJisooEcho · V Magazine",
+   "sourceUrl": "https://weibo.com/3977696020/5296216755667605",
+   "postUrl": "https://weibo.com/3977696020/5296216755667605",
+   "cover": "assets/img/magazine/thumbs/5296216755667605.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1icxrceib32j20u0140e4z.jpg",
+     "w": 1080,
+     "h": 1440
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1idl95eo0njj21401hctrh.jpg",
+     "w": 1440,
+     "h": 1920
     }
    ]
   },
@@ -1349,6 +1662,101 @@ window.JISOO_MAGAZINE = {
    ]
   },
   {
+   "id": "5295848292617636",
+   "magazine": "V Magazine",
+   "issue": "V Magazine V160 2026 夏季特别版",
+   "date": "2026-05-07",
+   "year": "2026",
+   "title": "V Magazine V160 2026 夏季特别版 · 封面",
+   "summary": "V Magazine 2026 夏季刊 V160 特别版封面：智秀身穿 Dior 创意总监 Jonathan Anderson 设计造型，演绎“JISOO OWNS THE NIGHT”。",
+   "credit": "微博 @金智秀_KimJisooEcho · V Magazine",
+   "sourceUrl": "https://weibo.com/3977696020/5295848292617636",
+   "postUrl": "https://weibo.com/3977696020/5295848292617636",
+   "cover": "assets/img/magazine/thumbs/5295848292617636.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1icwkvyw7lqj20u0140430.jpg",
+     "w": 1080,
+     "h": 1440
+    }
+   ]
+  },
+  {
+   "id": "5293000226769382",
+   "magazine": "BAZAAR",
+   "issue": "Harper's BAZAAR HK WAVE 2026 年 5 月特刊",
+   "date": "2026-04-29",
+   "year": "2026",
+   "title": "Harper's BAZAAR HK WAVE 2026 年 5 月特刊 · 封面",
+   "summary": "Harper's BAZAAR Hong Kong WAVE 2026 年 5 月特刊封面：智秀以 Tommy Hilfiger 造型亮相，再添一张港版芭莎封面。",
+   "credit": "微博 @BenjaFLY / @KimJisoo金智秀_StarDust · BAZAAR",
+   "sourceUrl": "https://weibo.com/3580137505/5293000226769382",
+   "postUrl": "https://weibo.com/3580137505/5293000226769382",
+   "cover": "assets/img/magazine/thumbs/5293000226769382.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/d5649021gy1icnhrizyxbj219i1kwh14.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/005FpW6Agy1icnknpmednj30nc0u00xq.jpg",
+     "w": 840,
+     "h": 1080
+    }
+   ]
+  },
+  {
+   "id": "5288241248863773",
+   "magazine": "K-SOCIETY",
+   "issue": "K-SOCIETY 第 27 期",
+   "date": "2026-04-16",
+   "year": "2026",
+   "title": "法国 K-SOCIETY 第 27 期 · 封面",
+   "summary": "法国杂志《NEW K-SOCIETY》第 27 期封面，智秀登上封面并带来多张内页大片。",
+   "credit": "微博 @金智秀_KimJisooEcho · K-SOCIETY",
+   "sourceUrl": "https://weibo.com/3977696020/5288241248863773",
+   "postUrl": "https://weibo.com/3977696020/5288241248863773",
+   "cover": "assets/img/magazine/thumbs/5288241248863773.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1ic8b5qhlcbj20k00omn0i.jpg",
+     "w": 720,
+     "h": 886
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1ic8b6siqchj20w013dq8e.jpg",
+     "w": 1152,
+     "h": 1417
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1ic8b6s5sa4j20nf0rtwiv.jpg",
+     "w": 843,
+     "h": 1001
+    }
+   ]
+  },
+  {
+   "id": "5287965532358519",
+   "magazine": "BAZAAR",
+   "issue": "Harper's BAZAAR Malaysia 2026 年 4 月数码封面",
+   "date": "2026-04-15",
+   "year": "2026",
+   "title": "Harper's BAZAAR Malaysia 2026 年 4 月数码封面",
+   "summary": "Harper's BAZAAR Malaysia 2026 年 4 月数码封面：智秀再以 Tommy Hilfiger 造型登封，连续收割多版芭莎封面。",
+   "credit": "微博 @BenjaFLY · BAZAAR",
+   "sourceUrl": "https://weibo.com/3580137505/5287965532358519",
+   "postUrl": "https://weibo.com/3580137505/5287965532358519",
+   "cover": "assets/img/magazine/thumbs/5287965532358519.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/d5649021gy1ic7fdcihv8j21401e041k.jpg",
+     "w": 1440,
+     "h": 1800
+    }
+   ]
+  },
+  {
    "id": "5287227501579151",
    "magazine": "BAZAAR",
    "issue": "时尚芭莎 2026 年 4 月刊电子版",
@@ -1415,6 +1823,91 @@ window.JISOO_MAGAZINE = {
      "img": "assets/img/magazine/orig/9dc1a827ly1ic3wxug1anj222x2k3x6t.jpg",
      "w": 2048,
      "h": 2517
+    }
+   ]
+  },
+  {
+   "id": "5287226653021438",
+   "magazine": "BAZAAR",
+   "issue": "Harper's BAZAAR Singapore 2026 年 4 月电子刊",
+   "date": "2026-04-13",
+   "year": "2026",
+   "title": "Harper's BAZAAR Singapore 2026 年 4 月电子刊 · 封面",
+   "summary": "Harper's BAZAAR Singapore 2026 年 4 月电子刊封面：智秀以 Tommy Hilfiger 造型登封，解锁新加坡版芭莎电子刊。",
+   "credit": "微博 @金智秀_KimJisooEcho · BAZAAR",
+   "sourceUrl": "https://weibo.com/3977696020/5287226653021438",
+   "postUrl": "https://weibo.com/3977696020/5287226653021438",
+   "cover": "assets/img/magazine/thumbs/5287226653021438.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1ic52o729d2j20u011iadl.jpg",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1ic52o7awopj20u011iq4s.jpg",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1ic52o7vyu0j20u011iwgv.jpg",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1ic52o8ccazj20u011iwh7.jpg",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1ic52o6uhcjj20u011i77a.jpg",
+     "w": 1080,
+     "h": 1350
+    }
+   ]
+  },
+  {
+   "id": "5286110217640250",
+   "magazine": "BAZAAR",
+   "issue": "Harper's BAZAAR Australia 2026 年 4 月刊",
+   "date": "2026-04-10",
+   "year": "2026",
+   "title": "Harper's BAZAAR Australia 2026 年 4 月刊 · 封面",
+   "summary": "Harper's BAZAAR Australia 2026 年 4 月刊封面：智秀以 Tommy Hilfiger 造型登封，第二次解锁澳版芭莎封面。",
+   "credit": "微博 @金智秀_KimJisooEcho · BAZAAR",
+   "sourceUrl": "https://weibo.com/3977696020/5286110217640250",
+   "postUrl": "https://weibo.com/3977696020/5286110217640250",
+   "cover": "assets/img/magazine/thumbs/5286110217640250.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1ic1ihcd8tqj20qo0xcjwh.jpg",
+     "w": 960,
+     "h": 1200
+    }
+   ]
+  },
+  {
+   "id": "5281128841740709",
+   "magazine": "BAZAAR",
+   "issue": "Harper's BAZAAR Korea 特别版",
+   "date": "2026-03-27",
+   "year": "2026",
+   "title": "Harper's BAZAAR Korea 特别版 · 三封面",
+   "summary": "Harper's BAZAAR Korea 特别版三封面，智秀以全新造型登上特刊封面。",
+   "credit": "微博 @KimJisoo金智秀_StarDust · BAZAAR",
+   "sourceUrl": "https://weibo.com/5192675496/5281128841740709",
+   "postUrl": "https://weibo.com/5192675496/5281128841740709",
+   "cover": "assets/img/magazine/thumbs/5281128841740709.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/005FpW6Agy1iblmdeco6aj31401ge153.jpg",
+     "w": 1440,
+     "h": 1886
+    },
+    {
+     "img": "assets/img/magazine/orig/005FpW6Agy1iblmdeqecsj30v914sady.jpg",
+     "w": 1125,
+     "h": 1468
     }
    ]
   },
@@ -1619,6 +2112,221 @@ window.JISOO_MAGAZINE = {
    ]
   },
   {
+   "id": "5273591478488738",
+   "magazine": "Billboard",
+   "issue": "Billboard Brasil 2026 年 3 月刊",
+   "date": "2026-03-06",
+   "year": "2026",
+   "title": "Billboard Brasil 2026 年 3 月刊 · 封面",
+   "summary": "Billboard Brasil 2026 年 3 月刊封面（Billboard AR / Brasil / France 合作发布）：智秀谈职业生涯的成熟阶段、创立个人公司的创作自由，以及 Netflix 新作《订阅男友》。",
+   "credit": "微博 @金智秀_KimJisooEcho · Billboard",
+   "sourceUrl": "https://weibo.com/3977696020/5273591478488738",
+   "postUrl": "https://weibo.com/3977696020/5273591478488738",
+   "cover": "assets/img/magazine/thumbs/5273591478488738.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1iaxkq7cjjgj20u012ugr7.jpg",
+     "w": 1080,
+     "h": 1398
+    }
+   ]
+  },
+  {
+   "id": "5270874841678111",
+   "magazine": "Esquire",
+   "issue": "Esquire Korea 特别版 The Big Black Book",
+   "date": "2026-02-27",
+   "year": "2026",
+   "title": "Esquire Korea 特别版《The Big Black Book》· 三封面",
+   "summary": "Esquire Korea 特别版年刊《The Big Black Book》三封面，智秀以 Cartier 全球品牌大使身份出镜。",
+   "credit": "微博 @金智秀_KimJisooEcho · Esquire",
+   "sourceUrl": "https://weibo.com/3977696020/5270874841678111",
+   "postUrl": "https://weibo.com/3977696020/5270874841678111",
+   "cover": "assets/img/magazine/thumbs/5270874841678111.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1iaowpy4penj20zu17ldmg.jpg",
+     "w": 1290,
+     "h": 1569
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1iaowpytyavj20zu18247z.jpg",
+     "w": 1290,
+     "h": 1586
+    }
+   ]
+  },
+  {
+   "id": "5262193290381573",
+   "magazine": "VOGUE",
+   "issue": "VOGUE Singapore 2026 年 1/2 月数码封面",
+   "date": "2026-02-03",
+   "year": "2026",
+   "title": "VOGUE Singapore 2026 年 1/2 月数码封面",
+   "summary": "VOGUE Singapore 2026 年 1/2 月合刊数码封面：智秀出镜 Tommy Hilfiger 新年胶囊系列广告大片，Yoon Ji Yong 掌镜。",
+   "credit": "微博 @BenjaFLY · VOGUE",
+   "sourceUrl": "https://weibo.com/3580137505/5262193290381573",
+   "postUrl": "https://weibo.com/3580137505/5262193290381573",
+   "cover": "assets/img/magazine/thumbs/5262193290381573.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/d5649021gy1i9x7mdnh1dj21401e079g.jpg",
+     "w": 1440,
+     "h": 1800
+    }
+   ]
+  },
+  {
+   "id": "5258592917127215",
+   "magazine": "ELLE",
+   "issue": "ELLE Australia 2026 年 1 月数码封面",
+   "date": "2026-01-24",
+   "year": "2026",
+   "title": "ELLE Australia 2026 年 1 月数码封面",
+   "summary": "ELLE Australia 2026 年 1 月数码封面：Dior 2026 春夏系列大片持续刷屏，智秀成为 Dior 与 ELLE 的“双料女王”。",
+   "credit": "微博 @HauteCouture_Style / @逻辑画像 · ELLE",
+   "sourceUrl": "https://weibo.com/7727992005/5258592917127215",
+   "postUrl": "https://weibo.com/7727992005/5258592917127215",
+   "cover": "assets/img/magazine/thumbs/5258592917127215.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/008qZRKlgy1i9lq4lpoexj33c03h07wj.jpg",
+     "w": 2048,
+     "h": 2133
+    },
+    {
+     "img": "assets/img/magazine/orig/008qZRKlgy1i9lq4kd7n6j33si3y84qr.jpg",
+     "w": 2048,
+     "h": 2133
+    },
+    {
+     "img": "assets/img/magazine/orig/008qZRKlgy1i9lq4n62uqj32802s0x6p.jpg",
+     "w": 2048,
+     "h": 2560
+    },
+    {
+     "img": "assets/img/magazine/orig/008qZRKlgy1i9lq4mea84j32j01kw1kx.jpg",
+     "w": 2048,
+     "h": 1280
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i9kvr8yc89j31kv1kvqgv.jpg",
+     "w": 2047,
+     "h": 2047
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i9kvr3etwkj31kw1kwqie.jpg",
+     "w": 2048,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i9hbbrm0cpj31401hc1j6.jpg",
+     "w": 1440,
+     "h": 1920
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i9hbbslmnxj30wp1z44bc.jpg",
+     "w": 1177,
+     "h": 2560
+    }
+   ]
+  },
+  {
+   "id": "5257998249230518",
+   "magazine": "ELLE",
+   "issue": "ELLE Vietnam 2026 年 2 月刊",
+   "date": "2026-01-22",
+   "year": "2026",
+   "title": "ELLE Vietnam 2026 年 2 月刊 · 双封面",
+   "summary": "ELLE Vietnam 2026 年 2 月刊双封面：智秀以 Dior 2026 春夏系列出镜，完成个人第五次登封 ELLE Vietnam。",
+   "credit": "微博 @BenjaFLY · ELLE",
+   "sourceUrl": "https://weibo.com/3580137505/5257998249230518",
+   "postUrl": "https://weibo.com/3580137505/5257998249230518",
+   "cover": "assets/img/magazine/thumbs/5257998249230518.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/d5649021gy1i9juaidew5j219i1kwdr0.jpg",
+     "w": 1638,
+     "h": 2048
+    }
+   ]
+  },
+  {
+   "id": "5257846407038895",
+   "magazine": "ELLE",
+   "issue": "ELLE Hong Kong 2026 年 2 月刊",
+   "date": "2026-01-22",
+   "year": "2026",
+   "title": "ELLE Hong Kong 2026 年 2 月刊 · 四封面",
+   "summary": "ELLE Hong Kong 2026 年 2 月刊四封面：智秀身穿 Dior by Jonathan Anderson 2026 春夏系列，该组大片三个月内横扫七个版本 ELLE 封面。",
+   "credit": "微博 @BenjaFLY · ELLE",
+   "sourceUrl": "https://weibo.com/3580137505/5257846407038895",
+   "postUrl": "https://weibo.com/3580137505/5257846407038895",
+   "cover": "assets/img/magazine/thumbs/5257846407038895.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/d5649021gy1i9jk7s36ipj21401e0wup.jpg",
+     "w": 1440,
+     "h": 1800
+    },
+    {
+     "img": "assets/img/magazine/orig/d5649021gy1i9jk7tw4kjj21401e0gx5.jpg",
+     "w": 1440,
+     "h": 1800
+    }
+   ]
+  },
+  {
+   "id": "5255295171298064",
+   "magazine": "Citta Bella",
+   "issue": "Citta Bella Malaysia 2026 年 1 月刊",
+   "date": "2026-01-15",
+   "year": "2026",
+   "title": "Citta Bella Malaysia 2026 年 1 月刊 · 封面",
+   "summary": "马来西亚《Citta Bella》2026 年 1 月刊封面：智秀以 Tommy Hilfiger 造型出镜，品牌助力解锁全新杂志封面。",
+   "credit": "微博 @BenjaFLY · Citta Bella",
+   "sourceUrl": "https://weibo.com/3580137505/5255295171298064",
+   "postUrl": "https://weibo.com/3580137505/5255295171298064",
+   "cover": "assets/img/magazine/thumbs/5255295171298064.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/d5649021gy1i9b7c9ct9gj21401e0whw.jpg",
+     "w": 1440,
+     "h": 1800
+    }
+   ]
+  },
+  {
+   "id": "5252767721460537",
+   "magazine": "ELLE",
+   "issue": "ELLE Taiwan Digital Cover 2026 年 1 月",
+   "date": "2026-01-08",
+   "year": "2026",
+   "title": "ELLE Taiwan 2026 年 1 月数码封面 · 五封面",
+   "summary": "ELLE Taiwan 2026 年 1 月数码封面（韩版 Reprint）：智秀以 Dior 造型演绎五款电子版封面。",
+   "credit": "微博 @金智秀_KimJisooEcho · ELLE",
+   "sourceUrl": "https://weibo.com/3977696020/5252767721460537",
+   "postUrl": "https://weibo.com/3977696020/5252767721460537",
+   "cover": "assets/img/magazine/thumbs/5252767721460537.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1i9355du3rij20u011itaw.jpg",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1i9355da1ejj20u011itaj.jpg",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1i93580wgvvj20u011idhh.jpg",
+     "w": 1080,
+     "h": 1350
+    }
+   ]
+  },
+  {
    "id": "5251735660528915",
    "magazine": "综合",
    "issue": "2026 年 1 月封面盘点",
@@ -1660,6 +2368,26 @@ window.JISOO_MAGAZINE = {
      "img": "assets/img/magazine/orig/005XdLa2gy1i8zu27bfpsj311i1awn26.jpg",
      "w": 1350,
      "h": 1688
+    }
+   ]
+  },
+  {
+   "id": "5251653125013687",
+   "magazine": "VOGUE",
+   "issue": "VOGUE Hong Kong 2026 年 1 月数码封面",
+   "date": "2026-01-05",
+   "year": "2026",
+   "title": "VOGUE Hong Kong 2026 年 1 月数码封面 · 双封",
+   "summary": "VOGUE Hong Kong 2026 年 1 月数码封面人物：智秀率先演绎 Tommy Hilfiger 农历新年胶囊系列，皮革棒球外套与迷你衬衫裙。",
+   "credit": "微博 @KimJisoo金智秀_StarDust · VOGUE",
+   "sourceUrl": "https://weibo.com/5192675496/5251653125013687",
+   "postUrl": "https://weibo.com/5192675496/5251653125013687",
+   "cover": "assets/img/magazine/thumbs/5251653125013687.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/005FpW6Agy1i8zl553lnvj31401dztdo.jpg",
+     "w": 1440,
+     "h": 1799
     }
    ]
   },
@@ -1735,6 +2463,26 @@ window.JISOO_MAGAZINE = {
      "img": "assets/img/magazine/orig/008xsb18ly1hkwzapy2w5j319x1kwq9p.jpg",
      "w": 1653,
      "h": 2048
+    }
+   ]
+  },
+  {
+   "id": "5243530496706892",
+   "magazine": "常春藤英语杂志",
+   "issue": "常春藤英语杂志 2026 年 1 月号",
+   "date": "2025-12-13",
+   "year": "2025",
+   "title": "常春藤英语杂志 2026 年 1 月号 · 封面",
+   "summary": "中国台湾《常春藤英语杂志》2026 年 1 月号封面：JISOO 合作曲《EYES CLOSED》登上封面，该刊为当地订阅量最大的英语学习杂志。",
+   "credit": "微博 @金智秀_KimJisooEcho · 常春藤英语杂志",
+   "sourceUrl": "https://weibo.com/3977696020/5243530496706892",
+   "postUrl": "https://weibo.com/3977696020/5243530496706892",
+   "cover": "assets/img/magazine/thumbs/5243530496706892.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1i89o9r9dzsj20vt0j6mz3.jpg",
+     "w": 1145,
+     "h": 690
     }
    ]
   },
@@ -1889,6 +2637,136 @@ window.JISOO_MAGAZINE = {
    ]
   },
   {
+   "id": "5232842386704609",
+   "magazine": "VOGUE",
+   "issue": "VOGUE 服饰与美容 2025 年 10 月刊别册",
+   "date": "2025-11-17",
+   "year": "2025",
+   "title": "VOGUE 服饰与美容 2025 年 10 月刊别册 · 封面与封底",
+   "summary": "VOGUE 服饰与美容 2025 年 10 月刊广告别册封面+封底：智秀出镜 Tommy Hilfiger 2025 秋冬广告，另投放正刊内页。",
+   "credit": "微博 @逻辑画像 / @金智秀_KimJisooEcho · VOGUE",
+   "sourceUrl": "https://weibo.com/7825562081/5232842386704609",
+   "postUrl": "https://weibo.com/7825562081/5232842386704609",
+   "cover": "assets/img/magazine/thumbs/5232842386704609.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i7bkiqivl3j31401hcnh8.jpg",
+     "w": 1440,
+     "h": 1920
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i7bkqglvv1j30yi16dgx6.jpg",
+     "w": 1242,
+     "h": 1525
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i7bon403zzj30ev0m8jsb.jpg",
+     "w": 535,
+     "h": 800
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1i7bp5fpzejj20st12tgwp.jpg",
+     "w": 1037,
+     "h": 1397
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1i7bp5fawrtj21400t1wqa.jpg",
+     "w": 1440,
+     "h": 1045
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1i7bp54ysayj20su11f45o.jpg",
+     "w": 1038,
+     "h": 1347
+    },
+    {
+     "img": "assets/img/magazine/orig/006GDDZGly1i7fjwg5fu5j32w43y8x6q.jpg",
+     "w": 2048,
+     "h": 2797
+    },
+    {
+     "img": "assets/img/magazine/orig/006GDDZGly1i7fjwi8ockj31ns2bc4qp.jpg",
+     "w": 2048,
+     "h": 2855
+    },
+    {
+     "img": "assets/img/magazine/orig/006GDDZGly1i7fjwiii6dj30tw0kh0va.jpg",
+     "w": 1076,
+     "h": 737
+    },
+    {
+     "img": "assets/img/magazine/orig/006GDDZGly1i7fjwj8ipqj33y82osx6p.jpg",
+     "w": 2048,
+     "h": 1393
+    },
+    {
+     "img": "assets/img/magazine/orig/006GDDZGly1i7fjwk7j5tj33y82q8hdt.jpg",
+     "w": 2048,
+     "h": 1414
+    }
+   ]
+  },
+  {
+   "id": "5233678093389343",
+   "magazine": "VOGUE",
+   "issue": "VOGUE 服饰与美容 2025 年 10 月刊",
+   "date": "2025-11-16",
+   "year": "2025",
+   "title": "VOGUE 服饰与美容 2025 年 10 月刊 · Tommy 秋季广告",
+   "summary": "VOGUE 服饰与美容 2025 年 10 月刊：Tommy Hilfiger 2025 秋冬广告纸媒投放详情，含 12 页广告别册与正刊内页。",
+   "credit": "微博 @逻辑画像 · VOGUE",
+   "sourceUrl": "https://weibo.com/7825562081/5233678093389343",
+   "postUrl": "https://weibo.com/7825562081/5233678093389343",
+   "cover": "assets/img/magazine/thumbs/5233678093389343.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i7e8k6b7oij32dc35se82.jpg",
+     "w": 2048,
+     "h": 2730
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i7e8l1nbz7j32dc35su0x.jpg",
+     "w": 2048,
+     "h": 2730
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i7e8lppa1pj335s2dce81.jpg",
+     "w": 2048,
+     "h": 1536
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i7e8nhfvisj335s2dcu0x.jpg",
+     "w": 2048,
+     "h": 1536
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i7e8odzm2sj335s2dckjm.jpg",
+     "w": 2048,
+     "h": 1536
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i7e8pacv82j335s2dcx6p.jpg",
+     "w": 2048,
+     "h": 1536
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i7e8pxkqy3j335s2dcnpd.jpg",
+     "w": 2048,
+     "h": 1536
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i7e8qlv6f5j335s2dcu0x.jpg",
+     "w": 2048,
+     "h": 1536
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i7e8mr2ux4j32dc35skjl.jpg",
+     "w": 2048,
+     "h": 2730
+    }
+   ]
+  },
+  {
    "id": "5233355679598256",
    "magazine": "ELLE",
    "issue": "ELLE Korea 2024 年 12 月刊",
@@ -1945,6 +2823,131 @@ window.JISOO_MAGAZINE = {
      "img": "assets/img/magazine/orig/ed16d314gy1hvmlmibgt8j20hs0m8tcc.jpg",
      "w": 640,
      "h": 800
+    }
+   ]
+  },
+  {
+   "id": "5232922967673020",
+   "magazine": "VOGUE",
+   "issue": "VOGUE Japan 2025 年 11 月刊",
+   "date": "2025-11-14",
+   "year": "2025",
+   "title": "VOGUE Japan 2025 年 11 月刊 · Tommy 秋季广告内页",
+   "summary": "VOGUE Japan 2025 年 11 月刊内页：智秀出镜 Tommy Hilfiger 2025 秋冬广告。",
+   "credit": "微博 @金智秀_KimJisooEcho · VOGUE",
+   "sourceUrl": "https://weibo.com/3977696020/5232922967673020",
+   "postUrl": "https://weibo.com/3977696020/5232922967673020",
+   "cover": "assets/img/magazine/thumbs/5232922967673020.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1i7btw13dmqj20zk0o7q5u.jpg",
+     "w": 1280,
+     "h": 871
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1i7btw0t7j7j20zk1c9qco.jpg",
+     "w": 1280,
+     "h": 1737
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1i7btw19qo7j20zk1c977t.jpg",
+     "w": 1280,
+     "h": 1737
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1i7btw25bvoj20zk1c90xk.jpg",
+     "w": 1280,
+     "h": 1737
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1i7btw2d3e5j20zk1c9jvq.jpg",
+     "w": 1280,
+     "h": 1737
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1i7btw2k8f1j20zk1c9jyc.jpg",
+     "w": 1280,
+     "h": 1737
+    }
+   ]
+  },
+  {
+   "id": "5232860652900421",
+   "magazine": "BAZAAR",
+   "issue": "Harper's BAZAAR HK 2025 年 4 月刊别册",
+   "date": "2025-11-14",
+   "year": "2025",
+   "title": "Harper's BAZAAR HK 2025 年 4 月刊别册 · 封面",
+   "summary": "Harper's BAZAAR 香港 2025 年 4 月刊广告别册封面：智秀演绎 Tommy Hilfiger 2025 春季广告大片。",
+   "credit": "微博 @逻辑画像 · BAZAAR",
+   "sourceUrl": "https://weibo.com/7825562081/5232860652900421",
+   "postUrl": "https://weibo.com/7825562081/5232860652900421",
+   "cover": "assets/img/magazine/thumbs/5232860652900421.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i7bmocarimj31401e0wnp.jpg",
+     "w": 1440,
+     "h": 1800
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i7bmoda1gfj30yi0rj7az.jpg",
+     "w": 1242,
+     "h": 991
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i7bmodw54fj30yi0rkq9k.jpg",
+     "w": 1242,
+     "h": 992
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i7bmoejqoij30yi0rhdna.jpg",
+     "w": 1242,
+     "h": 989
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i7bmobd20mj30yi0rfdn0.jpg",
+     "w": 1242,
+     "h": 987
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i7bmof36y3j30yi0rh45g.jpg",
+     "w": 1242,
+     "h": 989
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i7bmog0mpjj30yi0rhdn0.jpg",
+     "w": 1242,
+     "h": 989
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i7bmogp6yyj30yi0rhdla.jpg",
+     "w": 1242,
+     "h": 989
+    }
+   ]
+  },
+  {
+   "id": "5226750940546754",
+   "magazine": "WWD",
+   "issue": "WWD 2025 年 10 月刊",
+   "date": "2025-10-28",
+   "year": "2025",
+   "title": "WWD 2025 年 10 月刊 · Tommy 假日广告内页",
+   "summary": "WWD 2025 年 10 月刊内页：刊登智秀出镜的 Tommy Hilfiger 2025 假日广告。",
+   "credit": "微博 @次方CF-Copycat · WWD",
+   "sourceUrl": "https://weibo.com/7588755292/5226750940546754",
+   "postUrl": "https://weibo.com/7588755292/5226750940546754",
+   "cover": "assets/img/magazine/thumbs/5226750940546754.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/008hzDUUgy1i6s55zr0mxj30wi1b7kd7.jpg",
+     "w": 1170,
+     "h": 1699
+    },
+    {
+     "img": "assets/img/magazine/orig/008hzDUUgy1i6s55ysmf4j30wi1a714o.jpg",
+     "w": 1170,
+     "h": 1663
     }
    ]
   },
@@ -2030,6 +3033,61 @@ window.JISOO_MAGAZINE = {
      "img": "assets/img/magazine/orig/ed16d314gy1i6fi845vd9j20u011jgqa.jpg",
      "w": 1080,
      "h": 1351
+    }
+   ]
+  },
+  {
+   "id": "5222062094026421",
+   "magazine": "GQ",
+   "issue": "GQ Korea 2025 年 11 月刊",
+   "date": "2025-10-15",
+   "year": "2025",
+   "title": "GQ Korea 2025 年 11 月刊 · 四封面",
+   "summary": "GQ Korea 2025 年 11 月刊四封面（Cartier 推封）：时隔两年多再度合作，智秀以更成熟深邃的状态出镜，展现演员与音乐人的新篇章。",
+   "credit": "微博 @KimJisoo金智秀_StarDust / @金智秀_KimJisooEcho · GQ",
+   "sourceUrl": "https://weibo.com/5192675496/5222062094026421",
+   "postUrl": "https://weibo.com/5192675496/5222062094026421",
+   "cover": "assets/img/magazine/thumbs/5222062094026421.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/005FpW6Agy1i6d6ndzvuaj31qp2enh73.jpg",
+     "w": 2048,
+     "h": 2830
+    },
+    {
+     "img": "assets/img/magazine/orig/005FpW6Agy1i6d6np6r5vj31qp2ene0j.jpg",
+     "w": 2048,
+     "h": 2830
+    },
+    {
+     "img": "assets/img/magazine/orig/005FpW6Agy1i6d6nqdt1aj31qp2enqk5.jpg",
+     "w": 2048,
+     "h": 2830
+    },
+    {
+     "img": "assets/img/magazine/orig/005FpW6Agy1i6d6nr2ek9j31qp2en7ik.jpg",
+     "w": 2048,
+     "h": 2830
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1i6d6aveujej20u011idk2.jpg",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1i6d6avpnnij20u011i0wq.jpg",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1i6d6av0d3zj20u011itc9.jpg",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1i6d6aw1emrj20u011i776.jpg",
+     "w": 1080,
+     "h": 1350
     }
    ]
   },
@@ -2135,6 +3193,156 @@ window.JISOO_MAGAZINE = {
      "img": "assets/img/magazine/orig/008xsb18gy1i64xampm1jj30u00u0wi2.jpg",
      "w": 1080,
      "h": 1080
+    }
+   ]
+  },
+  {
+   "id": "5217688604382477",
+   "magazine": "Madame Figaro",
+   "issue": "Madame Figaro 费加罗 2025 年 9 月刊",
+   "date": "2025-10-03",
+   "year": "2025",
+   "title": "Madame Figaro 费加罗 2025 年 9 月刊 · 内页广告",
+   "summary": "《Madame Figaro 费加罗》2025 年 9 月刊内页：刊登智秀演绎的 Self-Portrait 2025 秋冬广告。",
+   "credit": "微博 @一碗甜雪粥 · Madame Figaro",
+   "sourceUrl": "https://weibo.com/5455377017/5217688604382477",
+   "postUrl": "https://weibo.com/5455377017/5217688604382477",
+   "cover": "assets/img/magazine/thumbs/5217688604382477.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/005XccLTgy1i5z8d2omnvj33b04eox6r.jpg",
+     "w": 2048,
+     "h": 2730
+    }
+   ]
+  },
+  {
+   "id": "5216901702615436",
+   "magazine": "VOGUE",
+   "issue": "VOGUE Singapore 2025 年 10 月数字封面",
+   "date": "2025-10-01",
+   "year": "2025",
+   "title": "VOGUE Singapore 2025 年 10 月数字封面",
+   "summary": "VOGUE Singapore 2025 年 10 月数字封面：智秀刷新纪录，成为拥有最多杂志封面的 K-pop 偶像（共 159 本个人封面）。",
+   "credit": "微博 @金智秀_KimJisooEcho / @顶级神颜 · VOGUE",
+   "sourceUrl": "https://weibo.com/3977696020/5216901702615436",
+   "postUrl": "https://weibo.com/3977696020/5216901702615436",
+   "cover": "assets/img/magazine/thumbs/5216901702615436.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1i5wpwp0durj20u011jn6c.jpg",
+     "w": 1080,
+     "h": 1351
+    },
+    {
+     "img": "assets/img/magazine/orig/0076VKCdgy1i5wrfe70eij30iw0scq75.jpg",
+     "w": 680,
+     "h": 1020
+    },
+    {
+     "img": "assets/img/magazine/orig/0076VKCdgy1i5wrfejz4ej30iw0scwg6.jpg",
+     "w": 680,
+     "h": 1020
+    },
+    {
+     "img": "assets/img/magazine/orig/0076VKCdgy1i5wrfd2wkij30iw0cmzl4.jpg",
+     "w": 680,
+     "h": 454
+    },
+    {
+     "img": "assets/img/magazine/orig/0076VKCdgy1i5wrfezin5j30iw0sc40l.jpg",
+     "w": 680,
+     "h": 1020
+    },
+    {
+     "img": "assets/img/magazine/orig/0076VKCdgy1i5wrffgq7gj30iw0scq4t.jpg",
+     "w": 680,
+     "h": 1020
+    },
+    {
+     "img": "assets/img/magazine/orig/0076VKCdgy1i5wrfh2cqhj30iw0scn3b.jpg",
+     "w": 680,
+     "h": 1020
+    }
+   ]
+  },
+  {
+   "id": "5206881711947860",
+   "magazine": "VOGUE",
+   "issue": "VOGUE Hong Kong 2025 年 9 月副刊",
+   "date": "2025-09-05",
+   "year": "2025",
+   "title": "VOGUE Hong Kong 2025 年 9 月副刊 · 双封面（TH 四十周年专辑）",
+   "summary": "VOGUE Hong Kong 2025 年 9 月副刊双封面（Tommy Hilfiger 四十周年专辑）：智秀在巡演首场后立刻投入拍摄，分享对经典与自我表达的理解。",
+   "credit": "微博 @金智秀_KimJisooEcho · VOGUE",
+   "sourceUrl": "https://weibo.com/3977696020/5206881711947860",
+   "postUrl": "https://weibo.com/3977696020/5206881711947860",
+   "cover": "assets/img/magazine/thumbs/5206881711947860.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1i50qsmbs02j22322jk4qr.jpg",
+     "w": 2048,
+     "h": 2498
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1i50qsjhmztj223i2jk7wj.jpg",
+     "w": 2048,
+     "h": 2483
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1i52v6iqkwlj20u0136q9b.jpg",
+     "w": 1080,
+     "h": 1410
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1i52v6j7srqj20u0136gqr.jpg",
+     "w": 1080,
+     "h": 1410
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1i52v6homjqj20u012z78u.jpg",
+     "w": 1080,
+     "h": 1403
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1i52v6jmzk0j20u012z77q.jpg",
+     "w": 1080,
+     "h": 1403
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1i52v6jydlnj20u012zdji.jpg",
+     "w": 1080,
+     "h": 1403
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1i52v6kskn0j20u012zguq.jpg",
+     "w": 1080,
+     "h": 1403
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1i52v6ljjjdj20u0136djb.jpg",
+     "w": 1080,
+     "h": 1410
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1i52v6lwupwj20u012zwl2.jpg",
+     "w": 1080,
+     "h": 1403
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1i52v6n3hwqj20u012z77p.jpg",
+     "w": 1080,
+     "h": 1403
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1i52v6njf2xj20u012zgor.jpg",
+     "w": 1080,
+     "h": 1403
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1i52v6nti6cj20u012zwgk.jpg",
+     "w": 1080,
+     "h": 1403
     }
    ]
   },
@@ -2269,6 +3477,71 @@ window.JISOO_MAGAZINE = {
    ]
   },
   {
+   "id": "5194818997456331",
+   "magazine": "ELLE",
+   "issue": "ELLE Malaysia 2025 年 8 月刊",
+   "date": "2025-08-01",
+   "year": "2025",
+   "title": "ELLE Malaysia 2025 年 8 月刊 · 封面",
+   "summary": "ELLE Malaysia 2025 年 8 月刊 Reprint 封面：智秀强势刷封，VOGUE、BAZAAR、ELLE 三刊均推出 Reprint 封面。",
+   "credit": "微博 @金智秀_KimJisooEcho · ELLE",
+   "sourceUrl": "https://weibo.com/3977696020/5194818997456331",
+   "postUrl": "https://weibo.com/3977696020/5194818997456331",
+   "cover": "assets/img/magazine/thumbs/5194818997456331.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1i3y9euzkc1j20u011idn4.jpg",
+     "w": 1080,
+     "h": 1350
+    }
+   ]
+  },
+  {
+   "id": "5189098312570453",
+   "magazine": "maquia",
+   "issue": "maquia 2025 年 8 月刊",
+   "date": "2025-07-16",
+   "year": "2025",
+   "title": "maquia 2025 年 8 月刊 · Dior Forever 广告内页",
+   "summary": "日本美妆杂志《maquia》2025 年 8 月刊内页：刊登智秀出镜的 Dior Forever 蜜粉饼与粉底液广告。",
+   "credit": "微博 @逻辑画像 · maquia",
+   "sourceUrl": "https://weibo.com/7825562081/5189098312570453",
+   "postUrl": "https://weibo.com/7825562081/5189098312570453",
+   "cover": "assets/img/magazine/thumbs/5189098312570453.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i3g0tkktfij30yi0p7jzu.jpg",
+     "w": 1242,
+     "h": 907
+    }
+   ]
+  },
+  {
+   "id": "5182153899377404",
+   "magazine": "VOGUE",
+   "issue": "Vogue Thailand 2025 年 6 月刊",
+   "date": "2025-06-27",
+   "year": "2025",
+   "title": "Vogue Thailand 2025 年 6 月刊 · 双封面",
+   "summary": "Vogue Thailand 2025 年 6 月刊双封面：智秀拿下泰版 VOGUE 封面，同期还登封 VOGUE Korea、VOGUE Hong Kong 与 VOGUE Singapore 数字刊。",
+   "credit": "微博 @金智秀_KimJisooEcho · VOGUE",
+   "sourceUrl": "https://weibo.com/3977696020/5182153899377404",
+   "postUrl": "https://weibo.com/3977696020/5182153899377404",
+   "cover": "assets/img/magazine/thumbs/5182153899377404.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1i2tv9lwxcpj219i1kwano.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1i2tv9lfhxtj219i1kwwx6.jpg",
+     "w": 1638,
+     "h": 2048
+    }
+   ]
+  },
+  {
    "id": "5180447778147332",
    "magazine": "ELLE",
    "issue": "ELLE 2020 年 6 月",
@@ -2319,6 +3592,31 @@ window.JISOO_MAGAZINE = {
    ]
   },
   {
+   "id": "5175981818252384",
+   "magazine": "VOGUE",
+   "issue": "VOGUE Singapore 2025 年 6 月数字封面",
+   "date": "2025-06-10",
+   "year": "2025",
+   "title": "VOGUE Singapore 2025 年 6 月数字封面 · 双封",
+   "summary": "VOGUE Singapore 2025 年 6 月数字封面双封：智秀同期登上 VOGUE Korea 4 月刊、VOGUE Hong Kong 与 VOGUE Singapore 数字刊。",
+   "credit": "微博 @金智秀_KimJisooEcho · VOGUE",
+   "sourceUrl": "https://weibo.com/3977696020/5175981818252384",
+   "postUrl": "https://weibo.com/3977696020/5175981818252384",
+   "cover": "assets/img/magazine/thumbs/5175981818252384.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1i2a6ckw69wj20u011kdq3.jpg",
+     "w": 1080,
+     "h": 1352
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1i2a6clibfej20u011kgql.jpg",
+     "w": 1080,
+     "h": 1352
+    }
+   ]
+  },
+  {
    "id": "5175718352259889",
    "magazine": "VOGUE",
    "issue": "VOGUE Hong Kong 2024 年 6 月刊",
@@ -2355,6 +3653,76 @@ window.JISOO_MAGAZINE = {
      "img": "assets/img/magazine/orig/008xsb18ly1hqjgo25q10j31e01kwka7.jpg",
      "w": 1800,
      "h": 2048
+    }
+   ]
+  },
+  {
+   "id": "5175009481591801",
+   "magazine": "ELLE",
+   "issue": "ELLE 世界时装之苑 2025 年 6 月刊",
+   "date": "2025-06-07",
+   "year": "2025",
+   "title": "ELLE 世界时装之苑 2025 年 6 月刊 · 内页",
+   "summary": "《ELLE 世界时装之苑》2025 年 6 月刊内页提及智秀（澳门版）。",
+   "credit": "微博 @秀的Kitty猫 · ELLE",
+   "sourceUrl": "https://weibo.com/6369760984/5175009481591801",
+   "postUrl": "https://weibo.com/6369760984/5175009481591801",
+   "cover": "assets/img/magazine/thumbs/5175009481591801.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/006X4ROoly1i272ja3jo5j30z01az7kc.jpg",
+     "w": 1260,
+     "h": 1691
+    }
+   ]
+  },
+  {
+   "id": "5171325163539463",
+   "magazine": "VOGUE",
+   "issue": "VOGUE Hong Kong 第 84 期数字封面（2025 年 6 月）",
+   "date": "2025-05-28",
+   "year": "2025",
+   "title": "VOGUE Hong Kong 第 84 期数字封面 · 七封",
+   "summary": "VOGUE Hong Kong 第 84 期数字封面（2025 年 6 月）：智秀担任封面人物，一口气推出七款数字封面。",
+   "credit": "微博 @KimJisoo金智秀_StarDust · VOGUE",
+   "sourceUrl": "https://weibo.com/5192675496/5171325163539463",
+   "postUrl": "https://weibo.com/5192675496/5171325163539463",
+   "cover": "assets/img/magazine/thumbs/5171325163539463.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/005FpW6Agy1i1vciy07zij30u011h44j.jpg",
+     "w": 1080,
+     "h": 1349
+    },
+    {
+     "img": "assets/img/magazine/orig/005FpW6Agy1i1vcghdcvcj30u011in1y.jpg",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "img": "assets/img/magazine/orig/005FpW6Agy1i1vcgi59luj30u011h101.jpg",
+     "w": 1080,
+     "h": 1349
+    },
+    {
+     "img": "assets/img/magazine/orig/005FpW6Agy1i1vcgiios3j30u011hagc.jpg",
+     "w": 1080,
+     "h": 1349
+    },
+    {
+     "img": "assets/img/magazine/orig/005FpW6Agy1i1vcgjjgtjj30u011hq7y.jpg",
+     "w": 1080,
+     "h": 1349
+    },
+    {
+     "img": "assets/img/magazine/orig/005FpW6Agy1i1vcgh0tqxj30u011hdqb.jpg",
+     "w": 1080,
+     "h": 1349
+    },
+    {
+     "img": "assets/img/magazine/orig/005FpW6Agy1i1vcgjwvgkj30u011hqbh.jpg",
+     "w": 1080,
+     "h": 1349
     }
    ]
   },
@@ -2435,6 +3803,131 @@ window.JISOO_MAGAZINE = {
      "img": "assets/img/magazine/orig/ed16d314gy1i1g3qygt2zj20sa11ignu.jpg",
      "w": 1018,
      "h": 1350
+    }
+   ]
+  },
+  {
+   "id": "5166559451939410",
+   "magazine": "Dior Beauty",
+   "issue": "日本杂志内页（2025）",
+   "date": "2025-05-15",
+   "year": "2025",
+   "title": "Dior Forever 锁妆气垫广告 · 日本杂志内页",
+   "summary": "智秀出镜的 Dior Forever 锁妆气垫 2025 广告投放至日本杂志内页，含 2024 纸媒投放记录。",
+   "credit": "微博 @逻辑画像 · Dior Beauty",
+   "sourceUrl": "https://weibo.com/7825562081/5166559451939410",
+   "postUrl": "https://weibo.com/7825562081/5166559451939410",
+   "cover": "assets/img/magazine/thumbs/5166559451939410.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i1g481kpeqj30yi19s48i.jpg",
+     "w": 1242,
+     "h": 1648
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i1g486tbw8j319z0yigsl.jpg",
+     "w": 1655,
+     "h": 1242
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i1g4bx45zkj30yi19ztif.jpg",
+     "w": 1242,
+     "h": 1655
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i1g4823wp3j31401hcgv3.jpg",
+     "w": 1440,
+     "h": 1920
+    }
+   ]
+  },
+  {
+   "id": "5162206292085161",
+   "magazine": "Noblesse",
+   "issue": "Noblesse 2025 年 4 月刊",
+   "date": "2025-05-03",
+   "year": "2025",
+   "title": "Noblesse 2025 年 4 月刊 · 内页（时装周）",
+   "summary": "韩国《Noblesse》2025 年 4 月刊内页：收录智秀时装周相关造型。",
+   "credit": "微博 @逻辑画像 · Noblesse",
+   "sourceUrl": "https://weibo.com/7825562081/5162206292085161",
+   "postUrl": "https://weibo.com/7825562081/5162206292085161",
+   "cover": "assets/img/magazine/thumbs/5162206292085161.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i128b8w3oaj30yi1fvqg9.jpg",
+     "w": 1242,
+     "h": 1867
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i128b9fmxuj30p00xctbr.jpg",
+     "w": 900,
+     "h": 1200
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i128ba2ksij30p00xcq6p.jpg",
+     "w": 900,
+     "h": 1200
+    }
+   ]
+  },
+  {
+   "id": "5160575710003980",
+   "magazine": "Cartier",
+   "issue": "365 a year of Cartier 2024 年鉴",
+   "date": "2025-04-29",
+   "year": "2025",
+   "title": "365 a year of Cartier 2024 年鉴 · 封面与内页",
+   "summary": "卡地亚 2024 年鉴《365 a year of Cartier》：智秀出镜 Cartier Trinity 系列 100 周年广告，登上年鉴封面，数字年鉴另有三篇相关内容。",
+   "credit": "微博 @逻辑画像 · Cartier",
+   "sourceUrl": "https://weibo.com/7825562081/5160575710003980",
+   "postUrl": "https://weibo.com/7825562081/5160575710003980",
+   "cover": "assets/img/magazine/thumbs/5160575710003980.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i0x100tvrkj31401heqks.jpg",
+     "w": 1440,
+     "h": 1922
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i0x1007g48j31401hc189.jpg",
+     "w": 1440,
+     "h": 1920
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i0x1isxnbwj328f2z87wj.jpg",
+     "w": 2048,
+     "h": 2730
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i0x1iylkdxj327y2ylqv6.jpg",
+     "w": 2048,
+     "h": 2730
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i0x2am4u5jj30n01dswj8.jpg",
+     "w": 828,
+     "h": 1792
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i0x2an7cfkj30n01dsk0y.jpg",
+     "w": 828,
+     "h": 1792
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i0x2ammfu9j30n01dsacw.jpg",
+     "w": 828,
+     "h": 1792
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i0x2alopwlj30n0125gop.jpg",
+     "w": 828,
+     "h": 1373
+    },
+    {
+     "img": "assets/img/magazine/orig/008xBgbfgy1i0x2al929cj30n018aq7d.jpg",
+     "w": 828,
+     "h": 1594
     }
    ]
   },
@@ -2600,6 +4093,181 @@ window.JISOO_MAGAZINE = {
      "img": "assets/img/magazine/orig/008qZRKlgy1i0i4cbtmv3j32s52s5e82.jpg",
      "w": 2048,
      "h": 2048
+    }
+   ]
+  },
+  {
+   "id": "5153515367040201",
+   "magazine": "BAZAAR",
+   "issue": "Harper's BAZAAR Thailand 2025 年 4 月数字刊",
+   "date": "2025-04-09",
+   "year": "2025",
+   "title": "Harper's BAZAAR Thailand 2025 年 4 月数字刊 · 封面",
+   "summary": "Harper's BAZAAR Thailand 2025 年 4 月数字刊封面：智秀以 Tommy Hilfiger 造型出镜，品牌推封版图再添泰国版。",
+   "credit": "微博 @金智秀_KimJisooPrimal · BAZAAR",
+   "sourceUrl": "https://weibo.com/6989355551/5153515367040201",
+   "postUrl": "https://weibo.com/6989355551/5153515367040201",
+   "cover": "assets/img/magazine/thumbs/5153515367040201.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1i0ai4h462uj319i1kwqfu.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1i0ai4hplejj319i1kwthu.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1i0ai4ic19xj319i1kwamu.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1i0ai4iytwzj319i1kwn5a.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1i0ai4lxl9rj319i1kw11u.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1i0ai4mi9raj319i1kw11m.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1i0ai4ght2bj319i1kwh1z.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1i0ai4lc31bj319i1kwk8v.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1i0ai4k4222j319i1kw7dg.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1i0ai4kng4rj319i1kwwno.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1i0ai4n48whj319i1kw7e6.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1i0ai4ns59zj319i1kwjwm.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1i0ai4jl98hj319i1kw7gx.jpg",
+     "w": 1638,
+     "h": 2048
+    }
+   ]
+  },
+  {
+   "id": "5151721082324379",
+   "magazine": "BAZAAR",
+   "issue": "Harper's BAZAAR Singapore 2025 年 4 月数字刊",
+   "date": "2025-04-04",
+   "year": "2025",
+   "title": "Harper's BAZAAR Singapore 2025 年 4 月数字刊 · 封面",
+   "summary": "Harper's BAZAAR Singapore 2025 年 4 月数字刊封面：智秀以 Tommy Hilfiger 造型登封，解锁新马版芭莎数字刊。",
+   "credit": "微博 @金智秀_KimJisooPrimal · BAZAAR",
+   "sourceUrl": "https://weibo.com/6989355551/5151721082324379",
+   "postUrl": "https://weibo.com/6989355551/5151721082324379",
+   "cover": "assets/img/magazine/thumbs/5151721082324379.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1i04rrjdkhlj30u011igo5.jpg",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1i04rrk7aw0j30u011itat.jpg",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1i04rriu8hrj30u011iwgo.jpg",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1i04rrl3gbvj30u011i0u9.jpg",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1i04rrlj6jej30u011ijt1.jpg",
+     "w": 1080,
+     "h": 1350
+    }
+   ]
+  },
+  {
+   "id": "5148471955295368",
+   "magazine": "Dior Magazine",
+   "issue": "Dior Magazine 2025 春季刊",
+   "date": "2025-03-26",
+   "year": "2025",
+   "title": "Dior Magazine 2025 春季刊 · 封面",
+   "summary": "Dior Magazine 2025 春季刊封面：智秀为 Dior Forever Hydra Glow Cushion 2025 全球广告出镜，内页还刊登 Dior Addict Lip Glow 广告。",
+   "credit": "微博 @金智秀_KimJisooPrimal · Dior Magazine",
+   "sourceUrl": "https://weibo.com/6989355551/5148471955295368",
+   "postUrl": "https://weibo.com/6989355551/5148471955295368",
+   "cover": "assets/img/magazine/thumbs/5148471955295368.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1i0aimbc14zj31401hcduq.jpg",
+     "w": 1440,
+     "h": 1920
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1i0cx5yhj09j30yi0y9495.jpg",
+     "w": 1242,
+     "h": 1233
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9ly1hzuerph1a0j30p00v9dhu.jpg",
+     "w": 900,
+     "h": 1125
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9ly1hzuerpslmpj30p00xcn3l.jpg",
+     "w": 900,
+     "h": 1200
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9ly1hzuerqezsyj31400u0dje.jpg",
+     "w": 1440,
+     "h": 1080
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9ly1hzuerp8r8ej30zk0qoad4.jpg",
+     "w": 1280,
+     "h": 960
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1i0cx5w7mdyj30yi0yc7ev.jpg",
+     "w": 1242,
+     "h": 1236
+    },
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1i0cx5x1vh7j30yi0y97dq.jpg",
+     "w": 1242,
+     "h": 1233
     }
    ]
   },
@@ -2805,6 +4473,31 @@ window.JISOO_MAGAZINE = {
      "img": "assets/img/magazine/orig/008xsb18ly1hnt9azvpb8j30n00wbwgx.jpg",
      "w": 828,
      "h": 1163
+    }
+   ]
+  },
+  {
+   "id": "5140041475556733",
+   "magazine": "BAZAAR",
+   "issue": "Harper's BAZAAR Korea 2025 春季刊",
+   "date": "2025-03-03",
+   "year": "2025",
+   "title": "Harper's BAZAAR Korea 2025 春季刊 · 双封面",
+   "summary": "Harper's BAZAAR Korea 2025 春季刊双封面：智秀以 Tommy Hilfiger 全球代言人身份登封。",
+   "credit": "微博 @金智秀_KimJisooEcho · BAZAAR",
+   "sourceUrl": "https://weibo.com/3977696020/5140041475556733",
+   "postUrl": "https://weibo.com/3977696020/5140041475556733",
+   "cover": "assets/img/magazine/thumbs/5140041475556733.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hz3ipxt4w6j219i1kwaob.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hz3ipzoqykj219i1kw46a.jpg",
+     "w": 1638,
+     "h": 2048
     }
    ]
   },
@@ -3094,6 +4787,26 @@ window.JISOO_MAGAZINE = {
    ]
   },
   {
+   "id": "5110880180897844",
+   "magazine": "ELLE",
+   "issue": "ELLE Japan 2025 年 1 月特别刊（封底广告）",
+   "date": "2024-12-12",
+   "year": "2024",
+   "title": "ELLE Japan 2025 年 1 月特别刊 · Dior Lady 广告",
+   "summary": "ELLE Japan 2025 年 1 月特别刊封底：智秀出镜 Dior Lady 全球广告，展现 Dior 全球品牌大使的排面。",
+   "credit": "微博 @金智秀_KimJisooPrimal · ELLE",
+   "sourceUrl": "https://weibo.com/6989355551/5110880180897844",
+   "postUrl": "https://weibo.com/6989355551/5110880180897844",
+   "cover": "assets/img/magazine/thumbs/5110880180897844.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/007D0CF9gy1hwihhmwvzej30yi1p8wtk.jpg",
+     "w": 1242,
+     "h": 2204
+    }
+   ]
+  },
+  {
    "id": "5110835837930968",
    "magazine": "VOGUE",
    "issue": "VOGUE Korea 2021 年 12 月",
@@ -3230,6 +4943,71 @@ window.JISOO_MAGAZINE = {
      "img": "assets/img/magazine/orig/007m2UHvly1hwbjjpzdafj32bc1hok48.jpg",
      "w": 2048,
      "h": 1318
+    }
+   ]
+  },
+  {
+   "id": "5105954292499263",
+   "magazine": "ELLE",
+   "issue": "ELLE Korea 2024 年 12 月刊",
+   "date": "2024-11-29",
+   "year": "2024",
+   "title": "ELLE Korea 2024 年 12 月刊 · 内页与花絮",
+   "summary": "ELLE Korea 2024 年 12 月刊闭年刊：智秀化身“圣诞精灵”，公开多组内页大片、高清内页合集与花絮。",
+   "credit": "微博 @金智秀_KimJisooEcho · ELLE",
+   "sourceUrl": "https://weibo.com/3977696020/5105954292499263",
+   "postUrl": "https://weibo.com/3977696020/5105954292499263",
+   "cover": "assets/img/magazine/thumbs/5105954292499263.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hw2rsobhycj20xc15odq8.jpg",
+     "w": 1200,
+     "h": 1500
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hw2rsov4fgj20xc15o49w.jpg",
+     "w": 1200,
+     "h": 1500
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hw2rsr29plj20xc15owox.jpg",
+     "w": 1200,
+     "h": 1500
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hw2rsrmtqij20xc15ok1l.jpg",
+     "w": 1200,
+     "h": 1500
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hw2rss2k5sj20xc15otdt.jpg",
+     "w": 1200,
+     "h": 1500
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hw2rsnbzr6j20xc15ogr6.jpg",
+     "w": 1200,
+     "h": 1500
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hw2rssi9snj20xc15owkc.jpg",
+     "w": 1200,
+     "h": 1500
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hw2rstyojpj20xc15o433.jpg",
+     "w": 1200,
+     "h": 1500
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hw2rsukebcj20xc15otg0.jpg",
+     "w": 1200,
+     "h": 1500
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1hw1729m5g1j20zu17z7fi.jpg",
+     "w": 1290,
+     "h": 1583
     }
    ]
   },
@@ -3699,6 +5477,61 @@ window.JISOO_MAGAZINE = {
    ]
   },
   {
+   "id": "5069541702636688",
+   "magazine": "Marie Claire",
+   "issue": "Marie Claire Korea 2024 年 9 月刊",
+   "date": "2024-09-03",
+   "year": "2024",
+   "title": "Marie Claire Korea 2024 年 9 月刊 · 数字封面与花絮",
+   "summary": "Marie Claire Korea 2024 年 9 月刊数字限量封面：为 BLINK 独家推出的数字版封面，另有幕后花絮陆续公开。",
+   "credit": "微博 @金智秀_KimJisooEcho · Marie Claire",
+   "sourceUrl": "https://weibo.com/3977696020/5069541702636688",
+   "postUrl": "https://weibo.com/3977696020/5069541702636688",
+   "cover": "assets/img/magazine/thumbs/5069541702636688.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1hsulxatjo3j21401cwdmc.jpg",
+     "w": 1440,
+     "h": 1760
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hsz7vyuk9gj20u010pgso.jpg",
+     "w": 1080,
+     "h": 1321
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hsz7vzjrkej20u010pdmp.jpg",
+     "w": 1080,
+     "h": 1321
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1ht0dimr5nbj20u010pagi.jpg",
+     "w": 1080,
+     "h": 1321
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1ht0din9bv9j20u010pq88.jpg",
+     "w": 1080,
+     "h": 1321
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1ht91ngfztpj20u010pjyv.jpg",
+     "w": 1080,
+     "h": 1321
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1ht91ngwpxqj20u010p0yz.jpg",
+     "w": 1080,
+     "h": 1321
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1htas3h35vgj21401cwwtl.jpg",
+     "w": 1440,
+     "h": 1760
+    }
+   ]
+  },
+  {
    "id": "5071740285490408",
    "magazine": "Marie Claire",
    "issue": "Marie Claire Korea 2024 年 9 月刊",
@@ -3730,6 +5563,51 @@ window.JISOO_MAGAZINE = {
      "img": "assets/img/magazine/orig/008xsb18gy1ht4dzp50fkj30t913g41o.jpg",
      "w": 1053,
      "h": 1420
+    }
+   ]
+  },
+  {
+   "id": "5067561945007932",
+   "magazine": "Marie Claire",
+   "issue": "Marie Claire Korea 2024 年 9 月刊",
+   "date": "2024-08-24",
+   "year": "2024",
+   "title": "Marie Claire Korea 2024 年 9 月刊 · 三封面与内页",
+   "summary": "Marie Claire Korea 2024 年 9 月刊金九刊：Dior Beauty 推封，智秀演绎三款封面，并公开多组内页大片。",
+   "credit": "微博 @金智秀_KimJisooEcho · Marie Claire",
+   "sourceUrl": "https://weibo.com/3977696020/5067561945007932",
+   "postUrl": "https://weibo.com/3977696020/5067561945007932",
+   "cover": "assets/img/magazine/thumbs/5067561945007932.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1hsoe4og4ezj22l435s1ky.jpg",
+     "w": 2048,
+     "h": 2502
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1hsoe4pmydwj22l435skjl.jpg",
+     "w": 2048,
+     "h": 2502
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1hsoe4rc2qdj22l435snpd.jpg",
+     "w": 2048,
+     "h": 2502
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hsyn3jo8dmj20u010ptf4.jpg",
+     "w": 1080,
+     "h": 1321
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hsyn3k7mapj20u010pgs8.jpg",
+     "w": 1080,
+     "h": 1321
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hsyn3j8gstj20u010p0zj.jpg",
+     "w": 1080,
+     "h": 1321
     }
    ]
   },
@@ -5254,6 +7132,86 @@ window.JISOO_MAGAZINE = {
    ]
   },
   {
+   "id": "4991135360224555",
+   "magazine": "Dazed",
+   "issue": "Dazed Korea 2024 年 2 月刊",
+   "date": "2024-01-24",
+   "year": "2024",
+   "title": "Dazed Korea 2024 年 2 月刊 · 四封面与内页",
+   "summary": "Dazed Korea 2024 年 2 月刊：智秀以四款封面出镜，Dior 推封，同期公开多组内页大片。",
+   "credit": "微博 @金智秀_KimJisooEcho · Dazed",
+   "sourceUrl": "https://weibo.com/3977696020/4991135360224555",
+   "postUrl": "https://weibo.com/3977696020/4991135360224555",
+   "cover": "assets/img/magazine/thumbs/4991135360224555.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hlwh2es93zj20j60pkgu8.jpg",
+     "w": 690,
+     "h": 920
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hm3qjt57gsj219i1kw46w.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hm3qjtho1rj219i1kwjxl.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hm3qju0l9xj219i1kwjvv.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hm3qjv20ppj219i1kw43x.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hm3qjvossuj219i1kw7cj.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hm3qjwwyitj219i1kwjya.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hm3qjxaqhaj219i1kwdn7.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hm3qjwbffrj219i1kwgsi.jpg",
+     "w": 1638,
+     "h": 2048
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hm4f7j2cfoj20mz0sfdh5.jpg",
+     "w": 827,
+     "h": 1023
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hm4f7jeu84j20n40sfgmp.jpg",
+     "w": 832,
+     "h": 1023
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hm4f7isr5wj20u011h79v.jpg",
+     "w": 1080,
+     "h": 1349
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1hm4f7jyml7j20u011i0v3.jpg",
+     "w": 1080,
+     "h": 1350
+    }
+   ]
+  },
+  {
    "id": "4992952065596828",
    "magazine": "W Korea",
    "issue": "W Korea 2021 年 2 月刊",
@@ -6525,6 +8483,251 @@ window.JISOO_MAGAZINE = {
      "img": "assets/img/magazine/orig/008xsb18ly1hj3vmgfxgwj30pa0jg447.jpg",
      "w": 910,
      "h": 700
+    }
+   ]
+  },
+  {
+   "id": "4769439135042550",
+   "magazine": "BAZAAR",
+   "issue": "Harper's BAZAAR Thailand 2022 年 5 月数字刊",
+   "date": "2022-05-15",
+   "year": "2022",
+   "title": "Harper's BAZAAR Thailand 2022 年 5 月数字刊 · 双封面",
+   "summary": "Harper's BAZAAR Thailand 2022 年 5 月数字刊双封面：智秀登上泰版芭莎数字版封面。",
+   "credit": "微博 @金智秀_KimJisooEcho · BAZAAR",
+   "sourceUrl": "https://weibo.com/3977696020/4769439135042550",
+   "postUrl": "https://weibo.com/3977696020/4769439135042550",
+   "cover": "assets/img/magazine/thumbs/4769439135042550.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1h297mn5xi1j20u011itdf.jpg",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1h29ausku3sj20u011i0xo.jpg",
+     "w": 1080,
+     "h": 1350
+    }
+   ]
+  },
+  {
+   "id": "4766035591039739",
+   "magazine": "BAZAAR",
+   "issue": "Harper's BAZAAR Malaysia 2022 年 5 月刊",
+   "date": "2022-05-06",
+   "year": "2022",
+   "title": "Harper's BAZAAR Malaysia 2022 年 5 月刊 · 封面",
+   "summary": "Harper's BAZAAR Malaysia 2022 年 5 月刊封面：智秀登上马来西亚版芭莎五月刊。",
+   "credit": "微博 @金智秀_KimJisooEcho · BAZAAR",
+   "sourceUrl": "https://weibo.com/3977696020/4766035591039739",
+   "postUrl": "https://weibo.com/3977696020/4766035591039739",
+   "cover": "assets/img/magazine/thumbs/4766035591039739.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1h1ycqd1ndxj20yi16btgj.jpg",
+     "w": 1242,
+     "h": 1523
+    }
+   ]
+  },
+  {
+   "id": "4762627353872155",
+   "magazine": "BAZAAR",
+   "issue": "Harper's BAZAAR Vietnam 2022 年 5 月刊",
+   "date": "2022-04-26",
+   "year": "2022",
+   "title": "Harper's BAZAAR Vietnam 2022 年 5 月刊 · 封面",
+   "summary": "Harper's BAZAAR Vietnam 2022 年 5 月刊封面：智秀登上越南版芭莎五月刊。",
+   "credit": "微博 @金智秀_KimJisooEcho · BAZAAR",
+   "sourceUrl": "https://weibo.com/3977696020/4762627353872155",
+   "postUrl": "https://weibo.com/3977696020/4762627353872155",
+   "cover": "assets/img/magazine/thumbs/4762627353872155.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1h1nh8x9kypj20zk198juk.jpg",
+     "w": 1280,
+     "h": 1628
+    }
+   ]
+  },
+  {
+   "id": "4761046855714978",
+   "magazine": "BAZAAR",
+   "issue": "Harper's BAZAAR Indonesia 2022 年 5 月刊",
+   "date": "2022-04-22",
+   "year": "2022",
+   "title": "Harper's BAZAAR Indonesia 2022 年 5 月刊 · 双封面",
+   "summary": "Harper's BAZAAR Indonesia 2022 年 5 月刊双封面：智秀成为首位登上印尼版芭莎单人封面的 K-pop 明星。",
+   "credit": "微博 @金智秀_KimJisooEcho · BAZAAR",
+   "sourceUrl": "https://weibo.com/3977696020/4761046855714978",
+   "postUrl": "https://weibo.com/3977696020/4761046855714978",
+   "cover": "assets/img/magazine/thumbs/4761046855714978.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1h1ifs5arnyj20jg0jgmzb.jpg",
+     "w": 700,
+     "h": 700
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1h1ifs4m6slj20jg0jgtaw.jpg",
+     "w": 700,
+     "h": 700
+    }
+   ]
+  },
+  {
+   "id": "4746953823621894",
+   "magazine": "BAZAAR",
+   "issue": "Harper's BAZAAR Japan 2022 年 5 月刊",
+   "date": "2022-03-14",
+   "year": "2022",
+   "title": "Harper's BAZAAR Japan 2022 年 5 月刊 · 内页",
+   "summary": "Harper's BAZAAR Japan 2022 年 5 月刊：该组为同系列内页大片（封面已在杂志档案中）。",
+   "credit": "微博 @金智秀_KimJisooEcho · BAZAAR",
+   "sourceUrl": "https://weibo.com/3977696020/4746953823621894",
+   "postUrl": "https://weibo.com/3977696020/4746953823621894",
+   "cover": "assets/img/magazine/thumbs/4746953823621894.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1h09h87ew7vj20c10g0mxo.jpg",
+     "w": 433,
+     "h": 576
+    }
+   ]
+  },
+  {
+   "id": "4715428478452729",
+   "magazine": "Dazed",
+   "issue": "Dazed Korea 2022 年 1 月刊",
+   "date": "2021-12-17",
+   "year": "2021",
+   "title": "Dazed Korea 2022 年 1 月刊 · 六封面",
+   "summary": "Dazed Korea 2022 年 1 月刊开年刊：智秀一口气推出六款开年封面。",
+   "credit": "微博 @金智秀_KimJisooEcho · Dazed",
+   "sourceUrl": "https://weibo.com/3977696020/4715428478452729",
+   "postUrl": "https://weibo.com/3977696020/4715428478452729",
+   "cover": "assets/img/magazine/thumbs/4715428478452729.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1gxgwl8qvmyj20u011iwil.jpg",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1gxgwlbi30mj20mz0sgtaq.jpg",
+     "w": 827,
+     "h": 1024
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1gxgwl9dyh1j20u011i437.jpg",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1gxgwlaxpqqj20mt0sg40k.jpg",
+     "w": 821,
+     "h": 1024
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1gxgwl80h85j20n00shjtz.jpg",
+     "w": 828,
+     "h": 1025
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1gxgwla0fyvj20mn0soju8.jpg",
+     "w": 815,
+     "h": 1032
+    }
+   ]
+  },
+  {
+   "id": "4593655522530332",
+   "magazine": "W Korea",
+   "issue": "W Korea 2021 年 2 月刊",
+   "date": "2021-01-22",
+   "year": "2021",
+   "title": "W Korea 2021 年 2 月刊 · 封面与内页",
+   "summary": "W Korea 2021 年 2 月刊：智秀演绎“early in the spring”三款封面（红唇、蓝调、白裙），并公开多组 Dior 美妆内页与花絮（原汇总帖该组链接实际指向 2021 年 2 月刊）。",
+   "credit": "微博 @金智秀_KimJisooEcho · W Korea",
+   "sourceUrl": "https://weibo.com/3977696020/4593655522530332",
+   "postUrl": "https://weibo.com/3977696020/4593655522530332",
+   "cover": "assets/img/magazine/thumbs/4593655522530332.webp",
+   "images": [
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1gmof5iftqqj20u011idl7.jpg",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1gmof5j136kj20u011igr8.jpg",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1gmof5hvb9hj20u011i0zv.jpg",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1gmbux6w7fij20lj0abdih.jpg",
+     "w": 775,
+     "h": 371
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1gmbux5uqv9j20u00u00x1.jpg",
+     "w": 1080,
+     "h": 1080
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1gmbux64xidj20u00u0go6.jpg",
+     "w": 1080,
+     "h": 1080
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1gmbux6c9j8j20u00u0whx.jpg",
+     "w": 1080,
+     "h": 1080
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1gmbux51m9uj20u00u0tcr.jpg",
+     "w": 1080,
+     "h": 1080
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314ly1gmbux6m038j20iw0iwjtu.jpg",
+     "w": 680,
+     "h": 680
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1gmwldn3efoj20u011gn1w.jpg",
+     "w": 1080,
+     "h": 1348
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1gmwldnyanaj20u011gdll.jpg",
+     "w": 1080,
+     "h": 1348
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1gmwldmebprj20u011idju.jpg",
+     "w": 1080,
+     "h": 1350
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1gmwldoqyppj20u011gwj8.jpg",
+     "w": 1080,
+     "h": 1348
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1gmwldpjmz7j20u011gjvc.jpg",
+     "w": 1080,
+     "h": 1348
+    },
+    {
+     "img": "assets/img/magazine/orig/ed16d314gy1gmwldq942oj20qo0xcwk3.jpg",
+     "w": 960,
+     "h": 1200
     }
    ]
   }

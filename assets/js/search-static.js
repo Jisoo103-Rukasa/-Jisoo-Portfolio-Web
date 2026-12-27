@@ -1,6 +1,6 @@
 /* 由 tools/build-pages.js 自动生成（源：src/index.html 的「获奖与荣誉」「时尚与代言」区块），请勿手动修改 */
 window.JISOO_SEARCH_STATIC = {
- "generatedAt": "2026-12-26",
+ "generatedAt": "2026-12-27",
  "awards": [
   {
    "k": "medal",

@@ -26,15 +26,15 @@
 
   const PAGES = [
     { key: 'home', file: 'index.html', label: '首页' },
-    { key: 'news', file: 'news.html', label: '动态' },
     { key: 'music', file: 'music.html', label: '音乐' },
-    { key: 'acting', file: 'acting.html', label: '影视' },
-    { key: 'awards', file: 'awards.html', label: '荣誉' },
-    { key: 'fashion', file: 'fashion.html', label: '时尚' },
-    { key: 'gallery', file: 'gallery.html', label: '画报' },
     { key: 'magazine', file: 'magazine.html', label: '杂志' },
+    { key: 'fashion', file: 'fashion.html', label: '时尚' },
+    { key: 'acting', file: 'acting.html', label: '影视' },
+    { key: 'gallery', file: 'gallery.html', label: '画报' },
+    { key: 'awards', file: 'awards.html', label: '荣誉' },
     { key: 'timeline', file: 'timeline.html', label: '年表' },
-    { key: 'letters', file: 'letters.html', label: '留言' }
+    { key: 'letters', file: 'letters.html', label: '留言' },
+    { key: 'news', file: 'news.html', label: '动态' }
   ];
   const PAGE_FILE_BY_KEY = Object.fromEntries(PAGES.map((p) => [p.key, p.file]));
   const currentPageKey = () => { const m = $('#main'); return (m && m.dataset.page) || 'home'; };
@@ -53,6 +53,7 @@
     galleryCols: 0,
     magazineFilter: 'all',
     magazineYear: 'all',
+    magazineBrandsOpen: false,
     newsFilter: '全部',
     timelineView: 'simple',
     lightboxList: [],
@@ -484,6 +485,27 @@
       return true;
     });
   }
+  // 品牌筛选：杂志数量多（30+），默认只展示条目最多的前几个，其余收进「更多杂志」，移动端更紧凑
+  const magBrandLimit = () => (window.matchMedia('(max-width: 640px)').matches ? 5 : 8);
+  function magazineBrandChipsHTML(all) {
+    const names = [...new Set(all.map((it) => it.magazine || '杂志'))].sort((a, b) => all.filter((it) => (it.magazine || '杂志') === b).length - all.filter((it) => (it.magazine || '杂志') === a).length);
+    if (state.magazineFilter !== 'all' && !names.includes(state.magazineFilter)) state.magazineFilter = 'all';
+    const limit = magBrandLimit();
+    const open = !!state.magazineBrandsOpen;
+    let shown = open ? names : names.slice(0, limit);
+    if (!open && state.magazineFilter !== 'all' && !shown.includes(state.magazineFilter)) shown = [...shown, state.magazineFilter];
+    const chips = [
+      `<button class="chip chip--sm${state.magazineFilter === 'all' ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.magazineFilter === 'all'}" data-magazine-filter="all">全部杂志</button>`,
+      ...shown.map((name) => {
+        const count = all.filter((it) => (it.magazine || '杂志') === name).length;
+        return `<button class="chip chip--sm${state.magazineFilter === name ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.magazineFilter === name}" data-magazine-filter="${escapeHTML(name)}">${escapeHTML(name)} <span style="opacity:.55;font-size:10px">${count}</span></button>`;
+      })
+    ];
+    if (names.length > limit) {
+      chips.push(`<button class="chip chip--sm chip--more${open ? ' is-open' : ''}" type="button" data-magazine-more aria-expanded="${open}">${open ? '收起 ▴' : `更多杂志 +${names.length - limit} ▾`}</button>`);
+    }
+    return chips.join('');
+  }
   function renderMagazine() {
     const grid = $('#magazineGrid');
     if (!grid) return;
@@ -511,24 +533,20 @@
     const years = [...yearCounts.keys()].sort((a, b) => b.localeCompare(a));
     if (state.magazineYear !== 'all' && !yearCounts.has(state.magazineYear)) state.magazineYear = 'all';
     if (yearsBox) {
+      const prevScroll = yearsBox.scrollLeft;
       yearsBox.innerHTML = [
         `<button class="chip chip--sm${state.magazineYear === 'all' ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.magazineYear === 'all'}" data-magazine-year="all">全部年份 <span style="opacity:.55;font-size:10px">${all.length}</span></button>`,
         ...years.map((y) => `<button class="chip chip--sm${state.magazineYear === y ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.magazineYear === y}" data-magazine-year="${escapeHTML(y)}">${escapeHTML(y)} <span style="opacity:.55;font-size:10px">${yearCounts.get(y)}</span></button>`)
       ].join('');
+      // 移动端年份条可横向滚动：重渲染后保持原来的滚动位置，避免选中项跳到屏外
+      if (prevScroll) yearsBox.scrollLeft = prevScroll;
     }
-    const names = [...new Set(all.map((it) => it.magazine || '杂志'))].sort((a, b) => all.filter((it) => (it.magazine || '杂志') === b).length - all.filter((it) => (it.magazine || '杂志') === a).length);
-    if (state.magazineFilter !== 'all' && !names.includes(state.magazineFilter)) state.magazineFilter = 'all';
-    if (filters) {
-      filters.innerHTML = [
-        `<button class="chip chip--sm${state.magazineFilter === 'all' ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.magazineFilter === 'all'}" data-magazine-filter="all">全部杂志</button>`,
-        ...names.map((name) => {
-          const count = all.filter((it) => (it.magazine || '杂志') === name).length;
-          return `<button class="chip chip--sm${state.magazineFilter === name ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.magazineFilter === name}" data-magazine-filter="${escapeHTML(name)}">${escapeHTML(name)} <span style="opacity:.55;font-size:10px">${count}</span></button>`;
-        })
-      ].join('');
-    }
+    if (filters) filters.innerHTML = magazineBrandChipsHTML(all);
     if (toolbar) toolbar.hidden = false;
-    if (note) note.hidden = false;
+    if (note) {
+      note.hidden = false;
+      note.textContent = `共 ${all.length} 条杂志微博 / ${all.reduce((n, it) => n + it.images.length, 0)} 张原图，整理自微博 @Perisoo_小球、@逻辑画像 等公开内容（转发帖取原博原图与原文），文字为本站整理摘要，按年份分类；原图保留原始分辨率，仅作非商业粉丝展示，版权归原杂志与原权利人所有。`;
+    }
     const list = visibleMagazine();
     if (!list.length) {
       grid.innerHTML = `<div class="magazine-empty reveal"><h3>这个筛选下暂时没有杂志条目</h3><p>换一个年份或杂志筛选试试。</p></div>`;
@@ -923,7 +941,7 @@
   }
 
   const tlTip = $('#tlTip');
-  const tipState = { key: '', pinned: false, anchor: null, hoverNode: null, mode: 'hover', timer: 0, hideTimer: 0, raf: 0, lastX: 0, lastY: 0, w: 0, h: 0, maxH: 0, left: -1, top: -1 };
+  const tipState = { key: '', pinned: false, anchor: null, hoverNode: null, pendingNode: null, mode: 'hover', timer: 0, hideTimer: 0, raf: 0, lastX: 0, lastY: 0, w: 0, h: 0, maxH: 0, left: -1, top: -1 };
   // 触屏手势起点：用于区分「轻点打开悬浮窗」与「滑动页面」，减少误触
   let tlTouchStart = null;
   const tipCanHover = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -1092,7 +1110,16 @@
     tipState.mode = mode || (anchor ? 'pin' : 'hover');
     if (anchor) anchor.classList.add('is-tip-on');
     tlTip.classList.add('is-open');
+    // 悬停模式不拦截鼠标（悬浮窗跟随光标、不遮挡下方条目）；固定 / 键盘聚焦模式可交互
+    tlTip.classList.toggle('is-hover', tipState.mode === 'hover');
     tlTip.setAttribute('aria-hidden', 'false');
+    const foot = tlTip.querySelector('.tl-tip-foot');
+    if (foot) {
+      const hasNews = !!tlTip.querySelector('.tl-tip-news');
+      if (tipIsTouch()) foot.textContent = '点击其他年份的节点，看看都发生了什么；向下滑动页面或点右上角 × 可关闭。';
+      else if (tipState.mode === 'hover') foot.textContent = hasNews ? '点击条目可固定悬浮窗，再点图文卡片查看完整档案。' : '把鼠标移到其它年份的节点，看看那一天还发生了什么；点击条目可固定悬浮窗。';
+      else foot.textContent = hasNews ? '点击图文卡片，跳到「详细」年表并定位这条动态；点右上角 × 或空白处关闭。' : '点右上角 × 或空白处关闭。';
+    }
     placeTimelineTip(x, y, anchor);
   }
 
@@ -1104,10 +1131,12 @@
     tipState.timer = 0;
     if (tipState.raf) { window.cancelAnimationFrame(tipState.raf); tipState.raf = 0; }
     tlTip.classList.remove('is-open');
+    tlTip.classList.remove('is-hover');
     tlTip.setAttribute('aria-hidden', 'true');
     if (tipState.anchor) tipState.anchor.classList.remove('is-tip-on');
     tipState.anchor = null;
     tipState.hoverNode = null;
+    tipState.pendingNode = null;
     tipState.key = '';
     tipState.left = -1;
     tipState.top = -1;
@@ -2912,13 +2941,13 @@
     addGallerySearchEntries(state.searchItems, bulk);
   }
 
-  // The 2734 Weibo / Instagram captions live in gallery-bulk.js (635 KB). They are appended to the
+  // The 2752 Weibo / Instagram captions live in gallery-bulk.js (635 KB). They are appended to the
   // index only when the visitor actually searches, so other pages never pay for that download.
   function ensureBulkSearchEntries() {
     if (SEARCH_STATE.bulkLoaded || SEARCH_STATE.bulkLoading) return;
     if (Array.isArray(window.JISOO_GALLERY_BULK)) { mergeBulkGallery(); addBulkSearchEntries(); return; }
     SEARCH_STATE.bulkLoading = true;
-    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z37']).then(() => {
+    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z54']).then(() => {
       SEARCH_STATE.bulkLoading = false;
       mergeBulkGallery();
       addBulkSearchEntries();
@@ -2942,7 +2971,7 @@
     };
     const pageSubs = {
       home: '首屏 · 近期焦点 · 关于智秀', news: '自动采集 · 人工审核 · 官方与媒体来源', awards: '勋章、获奖、提名、一位与榜单', fashion: '品牌大使与时尚足迹',
-      music: '专辑、单曲、OST 与翻唱', acting: '剧集与电影作品', gallery: '2754 张高清图集 · 舞台 / 画报 / 日常',
+      music: '专辑、单曲、OST 与翻唱', acting: '剧集与电影作品', gallery: '2772 张高清图集 · 舞台 / 画报 / 日常',
       magazine: '杂志封面与内页大片 · VOGUE / ELLE / BAZAAR / W Korea…',
       timeline: '2016 — 2027 · 精简年表与详细动态', letters: '云端共享留言墙'
     };
@@ -3653,6 +3682,13 @@
       window.requestAnimationFrame(() => {
         const y = window.scrollY || window.pageYOffset;
         if (header) header.classList.toggle('is-scrolled', y > 24);
+        // 杂志筛选条吸顶状态（滚动到列表中部时加强投影/描边，让悬浮条更明显）
+        const magBar = document.getElementById('magazineToolbar');
+        if (magBar && !magBar.hidden) {
+          const hh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 76;
+          const r = magBar.getBoundingClientRect();
+          magBar.classList.toggle('is-stuck', r.height > 0 && r.top <= hh - 1);
+        }
         if (toTop) toTop.classList.toggle('is-show', y > 720);
         if (progress) {
           const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -4056,12 +4092,26 @@
       if (magYear) {
         state.magazineYear = magYear.dataset.magazineYear;
         renderMagazine();
+        // 移动端年份条横向滑动：把当前选中的年份滚到可见区域中间
+        const activeYear = document.querySelector('#magazineYears .is-active');
+        if (activeYear && activeYear.scrollIntoView) activeYear.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
         return;
       }
       const magFilter = event.target.closest('[data-magazine-filter]');
       if (magFilter) {
         state.magazineFilter = magFilter.dataset.magazineFilter;
+        state.magazineBrandsOpen = false; // 选完品牌自动收起，保持筛选条紧凑（选中项会保留显示）
         renderMagazine();
+        // 移动端品牌条横向滑动：把选中的品牌滚到可见区域中间
+        const activeBrand = document.querySelector('#magazineFilters .is-active');
+        if (activeBrand && activeBrand.scrollIntoView) activeBrand.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+        return;
+      }
+      const magMore = event.target.closest('[data-magazine-more]');
+      if (magMore) {
+        state.magazineBrandsOpen = !state.magazineBrandsOpen;
+        const box = $('#magazineFilters');
+        if (box) box.innerHTML = magazineBrandChipsHTML(magazineItems());
         return;
       }
       const magOpen = event.target.closest('[data-magazine-open]');
@@ -4249,36 +4299,65 @@
       if (!tlTip) return;
       if (event.pointerType === 'touch' || !tipCanHover()) return;
       if (tipState.pinned) return;
+      tipState.lastX = event.clientX;
+      tipState.lastY = event.clientY;
       const rawNode = event.target.closest ? event.target.closest('#timelineList .tl-item') : null;
       const node = rawNode && tlPointNear(rawNode, event.clientX, event.clientY, 6) ? rawNode : null;
+      const hoverOpen = tipState.mode === 'hover' && tlTip.classList.contains('is-open');
       if (node) {
-        tipState.lastX = event.clientX;
-        tipState.lastY = event.clientY;
         window.clearTimeout(tipState.hideTimer);
-        const data = DATA.timeline[Number(node.dataset.tlIndex)];
-        if (!data) return;
+        tipState.hideTimer = 0;
         // Already showing this node's hover card → just move it with the cursor (rAF, transform only).
-        if (tipState.hoverNode === node && tipState.mode === 'hover' && tlTip.classList.contains('is-open')) {
+        if (tipState.hoverNode === node && hoverOpen) {
           scheduleTipPlace();
           return;
         }
-        if (tipState.timer) return;
-        tipState.timer = window.setTimeout(() => {
+        const data = DATA.timeline[Number(node.dataset.tlIndex)];
+        if (!data) return;
+        if (hoverOpen) {
+          // 悬浮窗已打开时切换到另一个条目：立即换内容，不再等待防抖，避免"卡一下"才更新
+          window.clearTimeout(tipState.timer);
           tipState.timer = 0;
+          tipState.pendingNode = null;
           tipState.hoverNode = node;
           showTimelineTip(data, null, tipState.lastX, tipState.lastY, 'hover');
+          return;
+        }
+        // 从关闭状态首次打开：保留 110ms 防抖，避免鼠标划过时闪烁；计时器触发时总是取最新的节点
+        if (tipState.timer) return;
+        tipState.pendingNode = node;
+        tipState.timer = window.setTimeout(() => {
+          tipState.timer = 0;
+          const n = tipState.pendingNode;
+          tipState.pendingNode = null;
+          if (!n || !document.contains(n)) return;
+          const d = DATA.timeline[Number(n.dataset.tlIndex)];
+          if (!d) return;
+          if (tipState.pinned) return;
+          tipState.hoverNode = n;
+          showTimelineTip(d, null, tipState.lastX, tipState.lastY, 'hover');
         }, 110);
         return;
       }
-      if (event.target.closest && event.target.closest('#tlTip')) {
-        window.clearTimeout(tipState.hideTimer);
-        return;
-      }
+      // 未命中文字行：取消尚未触发的打开计时
       window.clearTimeout(tipState.timer);
       tipState.timer = 0;
-      if (tlTip.classList.contains('is-open')) {
+      tipState.pendingNode = null;
+      if (!hoverOpen) return;
+      // 鼠标仍在年表列表内（只是穿过条目之间的空隙）：保持悬浮窗并继续跟随光标
+      const inList = event.target.closest ? event.target.closest('#timelineList') : null;
+      if (inList) {
         window.clearTimeout(tipState.hideTimer);
-        tipState.hideTimer = window.setTimeout(() => hideTimelineTip(), 200);
+        tipState.hideTimer = 0;
+        scheduleTipPlace();
+        return;
+      }
+      // 离开列表：稍作停留再关闭，避免边缘抖动
+      if (!tipState.hideTimer) {
+        tipState.hideTimer = window.setTimeout(() => {
+          tipState.hideTimer = 0;
+          hideTimelineTip();
+        }, 140);
       }
     }, { passive: true });
     document.addEventListener('pointerleave', () => {
@@ -4312,11 +4391,14 @@
       }, 160);
     });
     window.addEventListener('scroll', () => {
+      // 滚动后缓存的文字命中区域会过期，先清掉，下次悬停重新测量
+      tlHitCache = new WeakMap();
       if (!tlTip || !tlTip.classList.contains('is-open')) return;
       // 悬浮窗打开时页面上下滚动 → 默认关闭（触屏滑动 / 鼠标滚轮 / 键盘滚动都一样）
       hideTimelineTip(true);
     }, { passive: true });
     window.addEventListener('resize', () => {
+      tlHitCache = new WeakMap();
       if (!tlTip || !tlTip.classList.contains('is-open')) return;
       measureTimelineTip();
       if (tipState.mode === 'hover') { hideTimelineTip(); return; }
@@ -4541,7 +4623,7 @@
       account: raw.source_account || src.account || '',
       verify: raw.verification_status || 'unverified',
       url, uKey: nwUrlKey(url), tKey: nwTitleKey(title),
-      refs: nwRefs(raw), cover: raw.cover_url || '',
+      refs: nwRefs(raw), cover: (window.JISOO_NEWS_COVERS || {})[String(raw.id)] || raw.cover_url || '',
       publishedMs: Date.parse(raw.published_at || '') || Date.parse(raw.fetched_at || '') || 0,
       fetchedMs: Date.parse(raw.fetched_at || '') || 0,
       updatedMs: Date.parse(raw.updated_at || '') || 0,
@@ -4921,12 +5003,16 @@
     sel.value = NW.state.source;
   }
 
-  function nwCardHTML(it) {
+  function nwCardHTML(it, opts) {
     const isLive = it.origin === 'live';
-    // 没有封面时不再铺一整块酒红大图，只留一条轻量的纸色标签条（分类 + 来源）
+    const hero = !!(opts && opts.hero);
+    const cat = it.category || 'JISOO';
+    const dateStr = isLive ? nwDateTimeStr(it.publishedMs, NW_TZ.cn).slice(0, 10) : (it.legacyDate || '');
+    const badge = hero ? '<span class="nw-hero-badge"><i>✦</i>本期头条 · LATEST</span>' : '';
+    // 没有封面时用纸色/酒红的编辑风格占位（分类 + 来源 + 日期），不再是一整块重复的粉色标签条
     const cover = it.cover
-      ? `<div class="nw-cover"><img src="${escapeHTML(it.cover)}" alt="${escapeHTML(it.title)}" width="1600" height="900" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>`
-      : `<div class="nw-cover nw-cover--fallback" aria-hidden="true"><span class="nw-fallback-mark">✿</span><span class="nw-fallback-text"><b>${escapeHTML(it.thumbTitle || it.category)}</b><small>${escapeHTML(it.thumbSub || (isLive ? it.sourceName : 'JISOO ARCHIVE'))}</small></span></div>`;
+      ? `<div class="nw-cover">${badge}<img src="${escapeHTML(it.cover)}" alt="${escapeHTML(it.title)}" width="1600" height="900" loading="${hero ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer"></div>`
+      : `<div class="nw-cover nw-cover--fallback" data-cat="${escapeHTML(cat)}" aria-hidden="true">${badge}<span class="nw-fallback-wm">JISOO</span><span class="nw-fallback-kicker">JISOO ARCHIVE · ${isLive ? 'DAILY NEWS' : 'ARCHIVE'}</span><span class="nw-fallback-text"><b>${escapeHTML(cat)}</b><small>${escapeHTML(it.sourceName || 'JISOO ARCHIVE')}${dateStr ? ' · ' + escapeHTML(dateStr) : ''}</small></span></div>`;
     const times = isLive
       ? `<div class="nw-times"><span><b>发布时间</b>${nwDateTimeStr(it.publishedMs, NW_TZ.cn)} <i>北京时间</i></span><span>${nwDateTimeStr(it.publishedMs, NW_TZ.kr)} <i>韩国时间</i></span></div>`
       : `<div class="nw-times"><span><b>发布日期</b>${escapeHTML(it.legacyDate)}</span><span class="nw-times-note">历史资料仅记录日期</span></div>`;
@@ -4939,7 +5025,7 @@
       ? `<span class="nw-src">${escapeHTML(it.sourceName)}${it.account ? ' · ' + escapeHTML(it.account) : ''}</span>`
       : `<span class="nw-src">${escapeHTML(it.sourceName)}</span>`;
     const share = `<button class="nw-share" type="button" data-nw-share="${escapeHTML(it.id)}" aria-label="分享这条动态"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4"></path><path d="M8 7.5L12 3.5l4 4"></path><path d="M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12"></path></svg><span>分享</span></button>`;
-    return `<article class="nw-card${it.featured ? ' is-featured' : ''}${isLive ? '' : ' is-archive'}" data-nw-id="${escapeHTML(it.id)}">
+    return `<article class="nw-card${hero ? ' is-hero' : ''}${it.featured ? ' is-featured' : ''}${isLive ? '' : ' is-archive'}" data-nw-id="${escapeHTML(it.id)}">
       ${cover}
       <div class="nw-body">
         <div class="nw-meta">
@@ -4968,8 +5054,9 @@
       const src = (card.querySelector('.nw-src') || {}).textContent || (card.classList.contains('is-archive') ? 'JISOO ARCHIVE' : 'JISOO');
       const fb = document.createElement('div');
       fb.className = 'nw-cover nw-cover--fallback';
+      fb.setAttribute('data-cat', cat);
       fb.setAttribute('aria-hidden', 'true');
-      fb.innerHTML = `<span class="nw-fallback-mark">✿</span><span class="nw-fallback-text"><b>${escapeHTML(cat)}</b><small>${escapeHTML(src)}</small></span>`;
+      fb.innerHTML = `<span class="nw-fallback-wm">JISOO</span><span class="nw-fallback-kicker">JISOO ARCHIVE · ${card.classList.contains('is-archive') ? 'ARCHIVE' : 'DAILY NEWS'}</span><span class="nw-fallback-text"><b>${escapeHTML(cat)}</b><small>${escapeHTML(src)}</small></span>`;
       nwBox.replaceWith(fb);
       return;
     }
@@ -4998,7 +5085,17 @@
       grid.innerHTML = `<div class="nw-empty"><b>没有符合条件的动态</b><span>试试切换分类、放宽时间范围，或清空关键词。</span><button class="btn btn--ghost" type="button" data-nw-reset>重置筛选</button></div>`;
       return;
     }
-    grid.innerHTML = list.slice(0, shown).map(nwCardHTML).join('')
+    const heroView = NW.state.tab === '全部' && NW.state.source === 'all' && NW.state.date === 'all' && !String(NW.state.kw || '').trim();
+    const slice = list.slice(0, shown);
+    let heroId = '';
+    if (heroView && slice.length) {
+      // 头条优先选带封面的最新一条，保证首屏视觉冲击力；若本页都没有封面则用第一条
+      const heroIdx = slice.findIndex((it) => !!it.cover);
+      const pick = heroIdx > 0 ? heroIdx : 0;
+      if (pick > 0) { const [h] = slice.splice(pick, 1); slice.unshift(h); }
+      heroId = slice[0].id;
+    }
+    grid.innerHTML = slice.map((it) => nwCardHTML(it, { hero: heroView && it.id === heroId })).join('')
       + (list.length > shown ? `<div class="nw-more-wrap"><button class="btn btn--ghost nw-more" type="button" data-nw-more>显示更多（还有 ${list.length - shown} 条）</button></div>` : '');
   }
 
@@ -5125,7 +5222,7 @@
     initNewsPage();
     if (!NW.ready) {
       nwRenderStatus();
-      grid.innerHTML = Array.from({ length: 6 }, () => '<div class="nw-skel" aria-hidden="true"><div class="nw-skel-cover"></div><div class="nw-skel-body"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>').join('')
+      grid.innerHTML = Array.from({ length: 6 }, (_, i) => `<div class="nw-skel${i === 0 ? ' is-hero' : ''}" aria-hidden="true"><div class="nw-skel-cover"></div><div class="nw-skel-body"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>`).join('')
         + '<div class="nw-loading-line" role="status"><span class="nw-spin" aria-hidden="true">✿</span>正在读取最新动态…</div>';
       loadLiveNews().then(() => {
         if (!$('#newsPageGrid')) return;
