@@ -357,3 +357,22 @@ curl -s "https://graph.facebook.com/v21.0/<你的IG专业账号ID>?fields=busine
 - **流程**：访客提交 → `guestbook_add` 写入 pending → 前端把留言保存在本机 `localStorage`（`jisoo_gb_pending_v1`），卡片显示「待审核 · 仅自己可见」，其他访客查不到（RLS 拦截）→ 触发器立即调用 `moderate-guestbook`（关键词黑名单 + Gemini 判断）→ 通过则 `status='published'`（所有访客可见），拒绝则 `status='rejected'`（仅留言者本机显示「未通过审核」），拿不准保持 pending → 后台 `admin-news.html` →「留言审核」标签页人工通过 / 拒绝 / 归档 / 退回，可写审核备注，也可点「AI 重新审核待审核留言」。
 - **本机自动刷新**：留言页加载 / 点刷新时会调用 `guestbook_status` 同步本机待审核留言状态；审核通过后自动转为公开卡片并提示，最多自动检查 6 次（每次 15 秒）。
 - **测试**：`curl -X POST "https://gvjfefmgdxfmfcgjarcf.supabase.co/functions/v1/moderate-guestbook" -H "Content-Type: application/json" -H "x-cron-secret: $NEWS_CRON_SECRET" -d '{"mode":"due","limit":10}'`（`mode=force` 可重跑所有 pending）。
+
+### 8.10 动态 AI 审核（V1.3.1）
+
+- **数据库迁移**：`migrations/20261227_v1.3.1_news_moderation.sql`（幂等）：`news` 新增 `ai_verdict`（`approve` / `reject` / `review`）、`ai_reason`、`ai_moderated_at` 三个字段与索引；历史条目保持 NULL，不影响展示。
+- **采集时自动审核**（`collect-news` v14+，仅云端数据库通道）：新条目在入库前经过
+  1. **关键词限制**：广告引流、辱骂、威胁、诈骗等（`NEWS_BLOCK_RULES`）命中 → `publish_status='rejected'`，不进入公开区，也不消耗 AI 调用；
+  2. **人工审核关键词**：标题 / 正文 / 译文含 `blackpink`、`블랙핑크`、`블핑`、`粉墨` 或成员名 `jennie` / `lisa` / `rosé`（`HOLD_RE`）→ 保持 `pending`，`ai_verdict='review'`，理由「含 BLACKPINK / 人工审核关键词，转人工审核」；
+  3. **AI 审核**：翻译与审核在同一次 LLM 调用完成（返回 `moderation.decision / reason`）——`approve` → `published`（自动公开）；`reject` → `rejected`；`review` 或 AI 不可用 → 保持 `pending`。
+  - 可用 Secrets 调整：`NEWS_AI_MODERATE=false` 关闭自动发布（全部回待审核）；`NEWS_HOLD_KEYWORDS=关键词1,关键词2` 追加人工审核词；`NEWS_BLOCK_KEYWORDS=词1,词2` 追加直接拒绝词。
+  - LLM 调用（翻译与审核）遇到 429 / 5xx 会按 `Retry-After` 或 2s / 4s 退避重试最多 2 次；仍失败则该条留在待审核。
+- **历史待审核补跑**：后台「待审核」上方按钮「AI 审核待审核动态（最多 10 条）」，或
+  ```bash
+  curl -X POST "https://gvjfefmgdxfmfcgjarcf.supabase.co/functions/v1/collect-news" \
+    -H "Content-Type: application/json" -H "x-cron-secret: $NEWS_CRON_SECRET" \
+    -d '{"mode":"moderate","limit":10}'
+  ```
+  默认只处理 `publish_status='pending' AND ai_verdict IS NULL` 的条目（`"force":true` 可重跑全部待审核）；规则与 AI 判定同上，结果写入 `ai_verdict / ai_reason / ai_moderated_at` 并更新 `publish_status`。
+- **后台展示**：`admin-news.html` 动态卡片新增「AI 审核通过 / AI 审核拒绝 / AI 转人工审核」徽标与「AI 审核：理由 · 时间」一行；人工通过 / 拒绝 / 归档仍按原逻辑写入 `reviewed_at` 与审核日志，AI 结论保留作参考。
+- **2026-12-27 实测**：49 条历史待审核 → 26 条 AI 通过自动发布、23 条留待人工（19 条 BLACKPINK 关键词 + 4 条 AI 拿不准）；临时 RSS 来源实测采集入库：无关内容被 AI 拒绝、正常 JISOO 资讯自动发布、BLACKPINK 条目留待人工，测后测试数据已清理。

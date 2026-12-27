@@ -194,7 +194,7 @@ node serve.js          # 端口 8787，根目录指向项目文件夹
 
 **已启用来源（7 个）**：JISOO 官方 YouTube（15 分钟）、BLACKPINK 官方 YouTube（30 分钟，仅 JISOO 相关）、BLISSOO 官网（30 分钟）、Wikipedia（每日）、Google News 英文 / 韩文检索（45 分钟）、微博大粉 @金智秀_KimJisooEcho（30 分钟，需配置 Edge Function Secret `WEIBO_COOKIE`，Cookie 失效时仅该来源报错）。**未启用（3 个）**：X（需 X API v2 付费 Bearer Token）、Instagram（需 Graph API / Business Discovery 权限与长期令牌）、Naver News（需开放平台 Search API 密钥，可免费申请）；后台「来源状态」会如实标注启用 / 未启用原因。
 
-**默认关闭自动发布**：`news-sources.json` → `autoPublishOfficial: false`，Edge Function 的 `AUTO_PUBLISH_OFFICIAL` 保持不设置。新条目一律 `pending`，只有人工「通过并发布」的才会出现在 `news.html`、首页最新 6 条与全站搜索中。
+**AI 审核 + 人工复核（V1.3.1 起）**：云端采集入库时自动审核——① 关键词限制命中（广告引流 / 辱骂 / 威胁 / 诈骗）直接拒绝（`rejected`，不公开）；② 含 **BLACKPINK** 相关关键词（团体名、成员名，可用 `NEWS_HOLD_KEYWORDS` 追加）或 AI 拿不准 / AI 不可用 → 保持 `pending` 留在后台等人工审核；③ 其余条目由 AI 判断（与 JISOO 相关、内容正常 → `approve` 自动发布 `published`；明确无关 / 广告软文 → `reject`）。后台「待审核」卡片显示 AI 判定与理由，可人工通过 / 拒绝 / 归档；上方「AI 审核待审核动态（最多 10 条）」按钮可对历史待审核条目补跑审核。环境变量 `NEWS_AI_MODERATE=false` 可整体关闭自动发布（全部回到待审核）。静态快照（`tools/collect-news.mjs`）仍默认全部待审核、命令行审核。
 
 **常用命令**
 

@@ -14,6 +14,7 @@
   const STATUS_LABEL = { pending: '待审核', published: '已发布', rejected: '已拒绝', archived: '已归档' };
   const VERIFY_LABEL = { official: '官方发布', verified: '已核实', reported: '媒体报道', unverified: '待核实' };
   const ACT_LABEL = { save: '已保存修改', approve: '已通过并发布', reject: '已拒绝', archive: '已归档', restore: '已退回待审核', feature: '已置顶', unfeature: '已取消置顶' };
+  const AI_VERDICT_LABEL = { approve: 'AI 审核通过', reject: 'AI 审核拒绝', review: 'AI 转人工审核' };
 
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
@@ -444,6 +445,7 @@
       it.is_featured ? '<span class="adm-badge adm-badge--pin">置顶</span>' : '',
       it.translation_status === 'fallback' ? '<span class="adm-badge adm-badge--warn">原文未翻译 · 发布前请改写摘要</span>' : '',
       it.translation_status === 'ai' ? '<span class="adm-badge adm-badge--verify">AI 翻译</span>' : '',
+      it.ai_verdict ? `<span class="adm-badge adm-badge--${it.ai_verdict === 'approve' ? 'published' : (it.ai_verdict === 'reject' ? 'rejected' : 'pending')}">${AI_VERDICT_LABEL[it.ai_verdict] || esc(it.ai_verdict)}</span>` : '',
       `<span>来源：${esc(it.source_id || '—')} · ${esc(it.source_platform || '')}${it.source_account ? ' · ' + esc(it.source_account) : ''}</span>`,
       `<span>发布（原文）：${esc(fmt(it.published_at))} 北京</span>`,
       it.fetched_at ? `<span>采集：${esc(fmt(it.fetched_at))}</span>` : '',
@@ -457,12 +459,16 @@
     if (st !== 'pending') acts.push('<button class="adm-btn adm-btn--ghost adm-btn--sm" data-act="restore" type="button">退回待审核</button>');
     acts.push(`<button class="adm-btn adm-btn--ghost adm-btn--sm" data-act="${it.is_featured ? 'unfeature' : 'feature'}" type="button">${it.is_featured ? '取消置顶' : '置顶'}</button>`);
     const orig = String(it.original_text || '');
+    const aiLine = (it.ai_verdict || it.ai_reason)
+      ? `<p class="adm-ai-line"><b>AI 审核：</b>${esc(it.ai_reason || AI_VERDICT_LABEL[it.ai_verdict] || '—')}${it.ai_moderated_at ? ` · ${esc(fmt(it.ai_moderated_at))}` : ''}</p>`
+      : '';
     return `<article class="adm-card${it.is_featured ? ' is-featured' : ''}" data-id="${esc(it.id)}">
       <div class="adm-card-top">${badges}</div>
       <div class="adm-card-orig">
         <b>原文</b><a href="${esc(it.source_url || '#')}" target="_blank" rel="noopener noreferrer">${esc(it.original_title || it.source_url || '（无原文链接）')}</a>
         ${orig ? `<p>${esc(orig.slice(0, 260))}${orig.length > 260 ? '…' : ''}</p>` : ''}
       </div>
+      ${aiLine}
       <label class="adm-field">中文标题<input class="f-title" type="text" value="${esc(it.title_zh || it.original_title || '')}" maxlength="180"></label>
       <label class="adm-field">中文摘要<textarea class="f-summary" maxlength="1000">${esc(it.summary_zh || '')}</textarea></label>
       <div class="adm-row2">
@@ -611,6 +617,33 @@
     if (btn) btn.disabled = false;
   }
 
+  // AI 审核：对「待审核」动态执行关键词规则 + AI 判定（通过自动发布 / 拒绝 / 拿不准或 BLACKPINK 相关留待人工）
+  async function runModerate() {
+    if (!window.confirm('用 AI 审核最多 10 条「待审核」动态？\n规则：关键词违规直接拒绝；含 BLACKPINK 等关键词或 AI 拿不准的留在后台；其余 AI 通过后直接发布。')) return;
+    const btn = $('#admModerate');
+    const box = $('#admRunResult');
+    if (btn) btn.disabled = true;
+    if (box) { box.hidden = false; box.textContent = '正在调用 AI 审核（可能需要 10–40 秒）…'; }
+    try {
+      await ensureFresh();
+      const res = await fetch(CFG.functionUrl, { method: 'POST', headers: Object.assign(authHeaders(), { 'Content-Type': 'application/json' }), body: JSON.stringify({ mode: 'moderate', limit: 10 }) });
+      const data = await parse(res);
+      if (data && data.error === 'llm_not_configured') {
+        if (box) box.innerHTML = '<b>调用失败：</b>尚未配置 LLM_API_KEY（Supabase → Edge Functions → Secrets）。';
+        toast('尚未配置 LLM_API_KEY', true);
+      } else {
+        if (box) box.innerHTML = `<b>AI 审核完成</b>：检查 ${data.checked || 0} 条，通过并发布 ${data.approved || 0} 条，拒绝 ${data.rejected || 0} 条，留待人工 ${data.flagged || 0} 条，失败 ${data.failed || 0} 条（模型 ${esc(data.model || '')}）。`;
+        toast(`AI 审核：通过 ${data.approved || 0} · 拒绝 ${data.rejected || 0} · 人工 ${data.flagged || 0}`, !!data.failed);
+        await loadView();
+      }
+    } catch (err) {
+      const text = friendly(err);
+      if (box) box.innerHTML = `<b>调用失败：</b>${esc(text)}`;
+      toast(text, true);
+    }
+    if (btn) btn.disabled = false;
+  }
+
   /* ---------- events & boot ---------- */
   async function onLogin(event) {
     event.preventDefault();
@@ -643,6 +676,8 @@
     $('#admRunForce').addEventListener('click', () => runCollect('force'));
     const trBtn = $('#admTranslate');
     if (trBtn) trBtn.addEventListener('click', runTranslate);
+    const modBtn = $('#admModerate');
+    if (modBtn) modBtn.addEventListener('click', runModerate);
     $('#admList').addEventListener('click', onListClick);
     const gbBox = $('#admGuestbook');
     if (gbBox) gbBox.addEventListener('click', onGuestbookClick);

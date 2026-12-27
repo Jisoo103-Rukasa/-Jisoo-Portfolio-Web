@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>内容审核后台 · JISOO 作品档案</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236b1f2b'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-style='italic' font-size='38' font-weight='600' fill='%23f7f2ea' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261226z41">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261226z42">
   <style>
     /* 管理后台独立样式：复用站点调色板与字体，不参与前台 pjax */
     [hidden] { display: none !important; }
@@ -73,6 +73,8 @@
     .adm-card-orig b { display: inline-block; margin-right: 6px; font-size: 9.5px; letter-spacing: .12em; color: var(--wine); }
     .adm-card-orig a { color: var(--wine); border-bottom: 1px solid rgba(107, 31, 43, .35); word-break: break-all; }
     .adm-card-orig p { margin-top: 4px; }
+    .adm-ai-line { margin: 0 0 10px; font-size: 11px; line-height: 1.7; color: var(--ink-soft); }
+    .adm-ai-line b { color: var(--wine); }
     .adm-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; font-size: 10px; font-weight: 700; letter-spacing: .1em; color: var(--ink-soft); }
     .adm-field input, .adm-field textarea, .adm-field select { padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line-strong); background: #fff; font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--ink); outline: none; font-family: inherit; transition: border-color .25s, box-shadow .25s; }
     .adm-field textarea { min-height: 76px; resize: vertical; line-height: 1.7; }
@@ -162,6 +164,7 @@
         <button type="button" class="adm-btn" id="admRunDue">立即采集（到期来源）</button>
         <button type="button" class="adm-btn" id="admRunForce">强制检查全部启用来源</button>
         <button type="button" class="adm-btn" id="admTranslate">AI 补译待审核（最多 10 条）</button>
+        <button type="button" class="adm-btn" id="admModerate">AI 审核待审核动态（最多 10 条）</button>
         <button type="button" class="adm-btn adm-btn--ghost" id="admReload">刷新当前视图</button>
         <span class="adm-msg" id="admMsg" role="status"></span>
       </div>
@@ -175,7 +178,7 @@
   </div>
   <div class="adm-toast" id="admToast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/news-config.js?v=20261226z41"></script>
-  <script src="assets/js/admin-news.js?v=20261226z41"></script>
+  <script src="assets/js/news-config.js?v=20261226z42"></script>
+  <script src="assets/js/admin-news.js?v=20261226z42"></script>
 </body>
 </html>
