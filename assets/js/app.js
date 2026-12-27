@@ -2947,7 +2947,7 @@
     if (SEARCH_STATE.bulkLoaded || SEARCH_STATE.bulkLoading) return;
     if (Array.isArray(window.JISOO_GALLERY_BULK)) { mergeBulkGallery(); addBulkSearchEntries(); return; }
     SEARCH_STATE.bulkLoading = true;
-    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z54']).then(() => {
+    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z55']).then(() => {
       SEARCH_STATE.bulkLoading = false;
       mergeBulkGallery();
       addBulkSearchEntries();
