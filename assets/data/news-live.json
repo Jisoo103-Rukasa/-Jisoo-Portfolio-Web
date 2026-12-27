@@ -1,7 +1,7 @@
 {
  "version": "1.2",
- "generatedAt": "2026-12-26T23:42:36.150Z",
- "lastCheckedAt": "2026-12-26T23:42:38.185Z",
+ "generatedAt": "2026-12-27T00:11:52.323Z",
+ "lastCheckedAt": "2026-12-27T00:11:52.642Z",
  "lastContentAt": "2026-12-25T21:56:01.000Z",
  "mode": "static-feed",
  "autoPublishOfficial": false,
@@ -16,8 +16,8 @@
    "autoPublish": false,
    "intervalMinutes": 15,
    "disabledReason": null,
-   "lastCheckedAt": "2026-12-26T23:42:36.476Z",
-   "lastSuccessAt": "2026-12-26T23:42:36.476Z",
+   "lastCheckedAt": "2026-12-27T00:11:52.642Z",
+   "lastSuccessAt": "2026-12-27T00:11:52.642Z",
    "lastFailureAt": "2026-12-26T07:10:47.089Z",
    "failureCount": 0,
    "lastContentAt": "2026-12-21T04:00:01.000Z",
@@ -1691,6 +1691,17 @@
  ],
  "logs": [
   {
+   "source_id": "yt_jisoo",
+   "trigger": "github_actions",
+   "started_at": "2026-12-27T00:11:52.323Z",
+   "status": "success",
+   "items_found": 10,
+   "items_new": 0,
+   "items_merged": 0,
+   "finished_at": "2026-12-27T00:11:52.642Z",
+   "duration_ms": 319
+  },
+  {
    "source_id": "wb_echo",
    "trigger": "github_actions",
    "started_at": "2026-12-26T23:42:38.184Z",
@@ -2584,17 +2595,6 @@
    "items_merged": 0,
    "finished_at": "2026-12-26T12:58:48.746Z",
    "duration_ms": 328
-  },
-  {
-   "source_id": "google_news_en",
-   "trigger": "github_actions",
-   "started_at": "2026-12-26T12:58:48.100Z",
-   "status": "success",
-   "items_found": 10,
-   "items_new": 0,
-   "items_merged": 0,
-   "finished_at": "2026-12-26T12:58:48.418Z",
-   "duration_ms": 318
   }
  ],
  "lastPublishedAt": "2026-12-25T21:56:01.000Z",
