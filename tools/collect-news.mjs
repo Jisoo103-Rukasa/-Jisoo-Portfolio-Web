@@ -42,7 +42,7 @@ const clip = (s, n) => {
   return chars.length > n ? `${chars.slice(0, Math.max(0, n - 1)).join('')}…` : t;
 };
 
-function classify(item) {
+function classify(item, platform) {
   const t = `${item.original_title} ${item.original_text}`;
   // 英文关键词加词边界，避免 "host" 里的 "ost" 被当成音乐类
   if (/\b(tour|concert|fan ?meeting|meet ?& ?greet|meet and greet|event|party|birthday)\b|见面会|演唱会|巡演|活动|生日|见面/i.test(t) && !/music show|\bmv\b|album|single|behind/i.test(t)) return '公开行程';
@@ -52,6 +52,7 @@ function classify(item) {
   if (/\b(drama|film|movie|series|netflix|acting|actor|actress)\b|剧|电影|开播|上映|收视|演技|드라마|영화/i.test(t)) return '影视';
   if (/\b(dior|cartier|vogue|elle|bazaar|w korea|magazine|cover|brand|ambassador|fashion|dress|gown|outfit|styling|met gala|campaign|jewelry)\b|时装|杂志|封面|代言|品牌|画报|礼服|造型|드레스|패션|화보|주얼리|스타일링/i.test(t)) return '时尚';
   if (/\b(award|prize|wins?|winning|honor)\b|奖|颁奖|荣誉|대상|수상/i.test(t)) return '荣誉';
+  if (platform === 'weibo' || platform === 'instagram' || platform === 'x') return '社交媒体';
   if (item.category_hint && CATEGORIES.includes(item.category_hint)) return item.category_hint;
   return '公开行程';
 }
@@ -197,6 +198,37 @@ async function adaptGoogleNewsRss(src) {
   return out;
 }
 
+// V1.4 微博内容清洗 / 跨来源去重（与 supabase/functions/collect-news/index.ts 保持一致）
+// 粉丝站常把「直邮 / 生日应援 / 大屏 / 信息汇总」等固定推广尾巴贴在正文末尾，先截掉再判断噪音。
+const WEIBO_FOOTER_RE = /🪐|🪞|🚌|🌇|🚩|🪻|🚞|🍽️|🗼|🚇|🏙️|🛍️|📢|📣|𝐛𝐥𝐮𝐫\]?\s*信息汇总|信息汇总\s*[:：]?\s*https?:\/\//;
+// 饭圈噪音：应援任务 / 大屏解锁 / 打投集资 / 代购团购 / 饭拍饭制 / 版头壁纸 等，命中即不采集
+const WEIBO_NOISE_RE = /应援|大屏|解锁任务|任务\s*[0-9０-９①-⑳]|任务汇总|打投|投票|集资|抽奖|中奖|名单公布|代\s*go|代购|直邮|团购|拼车|招新|简章|特典|手幅|灯牌|应援物|饭拍|饭制|直拍|壁纸|表情包|打榜|刷瓜|控评|空瓶|反黑|净化|词条|版头|打卡|咖啡厅|卡车|地铁广告|见评论|评论区|解锁.{0,4}任务|定金|补款|抽签|中签|拼团|冲销量|切瓜|数据一则|播放量|(?:^|[\s（(])cr\.|(?:ins|ig|story|小红书|官推|推特)[^。！？\n]{0,12}更新[^。！？\n]{0,4}智秀相关/i;
+function weiboMainText(raw) {
+  const s = String(raw || '');
+  const m = s.search(WEIBO_FOOTER_RE);
+  return (m > 0 ? s.slice(0, m) : s).trim();
+}
+function isWeiboNoise(text) { return WEIBO_NOISE_RE.test(String(text || '')); }
+function extractYoutubeId(text) {
+  const m = String(text || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?[^#\s]*v=|shorts\/|live\/))([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : '';
+}
+function bigrams(s) {
+  const t = String(s || '').toLowerCase().normalize('NFKC').replace(/#[^#\s]{1,30}#?/g, ' ').replace(/[\s\p{P}\p{S}]+/gu, '');
+  const set = new Set();
+  for (let i = 0; i < t.length - 1; i++) set.add(t.slice(i, i + 2));
+  return set;
+}
+function titleSim(a, b) {
+  const A = bigrams(a), B = bigrams(b);
+  if (A.size < 3 || B.size < 3) return 0;
+  let inter = 0;
+  A.forEach((g) => { if (B.has(g)) inter += 1; });
+  return (2 * inter) / (A.size + B.size);
+}
+const SIM_THRESHOLD = 0.62;
+const SIM_WINDOW_MS = 72 * 3600 * 1000;
+
 // 微博（weibo.com AJAX）：需要环境变量 WEIBO_COOKIE（登录后的 Cookie 字符串）。
 // 抓取用户主页时间线 /ajax/statuses/mymblog，仅收集 maxAgeDays 天内的新帖（默认含转帖）。
 async function adaptWeiboAjax(src) {
@@ -243,7 +275,7 @@ async function adaptWeiboAjax(src) {
       if (!id) continue;
       const created = new Date(String(m.created_at || ''));
       if (isNaN(created.getTime()) || created.getTime() < cutoff) continue;
-      const textRaw = stripHtml(String(post.text_raw || post.text || ''));
+      const textRaw = weiboMainText(stripHtml(String(post.text_raw || post.text || '')));
       const pics = [];
       const infos = post.pic_infos || {};
       for (const key of Object.keys(infos)) {
@@ -252,8 +284,9 @@ async function adaptWeiboAjax(src) {
         if (cand && cand.url) pics.push(String(cand.url).replace(/^http:/, 'https:').replace(/\/(orj\d+|orj480|mw\d+|thumbnail|bmiddle|largecover)\//, '/large/'));
       }
       if (filter && !filter.test(textRaw)) continue;
+      if (isWeiboNoise(textRaw)) continue;
       if (!textRaw && !pics.length) continue;
-      const cleanTitle = clip(textRaw.replace(/#[^#\s]{1,30}#?/g, ' ').replace(/\s+/g, ' ').trim(), 80) || '微博动态';
+      const cleanTitle = clip(textRaw.replace(/#[^#\s]{1,30}#?/g, ' ').replace(/\[[^\]]{1,4}\]/g, ' ').replace(/\s+/g, ' ').trim(), 80) || '微博动态';
       out.push({
         external_id: `weibo:${id}`, original_title: cleanTitle, original_text: textRaw || cleanTitle,
         // 微博图片有防盗链（跨站直连会被拦截），前端用纸色标签条兜底，不写 cover_url
@@ -314,12 +347,34 @@ async function collect() {
         const dedupeKey = sha(normKey(it.original_title), 40);
         if (feed.items.some((x) => x.source_id === src.id && x.external_id === it.external_id)) continue;
         const dup = feed.items.find((x) => x.dedupe_key === dedupeKey || x.source_url === it.source_url);
+        const pushRef = (target) => {
+          target.references = Array.isArray(target.references) ? target.references : [];
+          if (!target.references.some((r) => r.source_url === it.source_url)) target.references.push({ source_platform: src.platform, source_account: src.account, source_url: it.source_url, original_title: it.original_title, published_at: it.published_at });
+          log.items_merged += 1; mergedCount += 1;
+        };
         if (dup) {
-          if (dup.source_id !== src.id) {
-            dup.references = Array.isArray(dup.references) ? dup.references : [];
-            if (!dup.references.some((r) => r.source_url === it.source_url)) dup.references.push({ source_platform: src.platform, source_account: src.account, source_url: it.source_url, original_title: it.original_title, published_at: it.published_at });
-            log.items_merged += 1; mergedCount += 1;
-          }
+          if (dup.source_id !== src.id) pushRef(dup);
+          continue;
+        }
+        // 跨来源去重：搬运的 YouTube 链接 / 「YouTube 更新」纯搬运 / 标题相似（72 小时内）
+        const t0 = Date.parse(it.published_at) || Date.now();
+        const recentItems = feed.items.filter((x) => x.publish_status !== 'rejected' && Math.abs((Date.parse(x.published_at) || 0) - t0) <= SIM_WINDOW_MS);
+        const ytId = extractYoutubeId(it.original_text) || extractYoutubeId(it.source_url);
+        if (ytId && src.platform !== 'youtube') {
+          const ytHit = recentItems.find((x) => (x.source_platform === 'youtube' && String(x.external_id) === ytId) || (x.source_url && String(x.source_url).includes(ytId)));
+          if (ytHit) { pushRef(ytHit); continue; }
+        }
+        if (src.platform === 'weibo' && /(youtube|油管|youtu\.be)/i.test(it.original_text) && /(更新|上传|公开|视频)/i.test(it.original_text)) {
+          const near = recentItems.find((x) => x.source_platform === 'youtube' && Math.abs((Date.parse(x.published_at) || 0) - t0) <= 6 * 3600 * 1000);
+          if (near) { pushRef(near); continue; }
+        }
+        let simHit = null, simScore = 0;
+        for (const r of recentItems) {
+          const sc = Math.max(titleSim(it.original_title, r.original_title || ''), r.title_zh ? titleSim(it.original_title, r.title_zh) : 0);
+          if (sc > simScore) { simScore = sc; simHit = r; }
+        }
+        if (simHit && simScore >= SIM_THRESHOLD) {
+          if (simHit.source_id !== src.id) pushRef(simHit);
           continue;
         }
         const autoPublish = !!cfg.autoPublishOfficial && src.autoPublish === true && src.sourceType === 'official';
@@ -328,7 +383,7 @@ async function collect() {
           id: 'lv-' + sha(`${src.id}|${it.external_id}`, 16), source_id: src.id, source_platform: src.platform, source_account: src.account,
           external_id: it.external_id, original_title: it.original_title, title_zh: it.original_title, original_text: it.original_text,
           summary_zh: clip(it.original_text || it.original_title, 140), source_url: it.source_url, cover_url: it.cover_url || null,
-          category: src.platform === 'weibo' ? '社交媒体' : classify(it), tags: [], published_at: it.published_at, event_at: it.event_at || null, fetched_at: nowIso(),
+          category: classify(it, src.platform), tags: [], published_at: it.published_at, event_at: it.event_at || null, fetched_at: nowIso(),
           language: it.language || 'en', verification_status: verification, publish_status: autoPublish ? 'published' : 'pending',
           is_featured: false, dedupe_key: dedupeKey, translation_status: 'fallback', references: []
         });

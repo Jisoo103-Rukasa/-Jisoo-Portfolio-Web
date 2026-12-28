@@ -15,10 +15,14 @@ const PAGES = [
     title: '音乐作品 · JISOO 作品档案',
     desc: 'JISOO 音乐作品全收录：《ME》《AMORTAGE》《CLICK》《ADDICTED》《EYES CLOSED》与首张正规专辑《blur》，可在页面内直接试听。',
     blocks: ['音乐'] },
+  { key: 'mv', file: 'mv.html', label: 'MV 追踪',
+    title: 'MV 播放量追踪 · JISOO 作品档案',
+    desc: 'JISOO 七支 MV 的 YouTube 播放量追踪：每日新增、月度 / 年度新增、里程碑与增长速度对比；真实数据与估算数据分开标注。',
+    blocks: ['MV 追踪'] },
   { key: 'magazine', file: 'magazine.html', label: '杂志',
     title: '杂志封面 · JISOO 作品档案',
     desc: 'JISOO 杂志封面与内页大片合集：VOGUE、ELLE、BAZAAR、W Korea、GQ、Dazed 等，记录每一次登封与定格。',
-    blocks: ['杂志'], pageScripts: ['assets/js/magazine-data.js?v=20261226z56'] },
+    blocks: ['杂志'], pageScripts: ['assets/js/magazine-data.js?v=20261226z60'] },
   { key: 'fashion', file: 'fashion.html', label: '时尚',
     title: '时尚与代言 · JISOO 作品档案',
     desc: 'Dior、Cartier、Tommy Hilfiger、Alo Yoga、Self-Portrait、Dyson、Salomon——JISOO 的品牌大使版图与 2018–2026 时尚足迹。',
@@ -30,7 +34,7 @@ const PAGES = [
   { key: 'gallery', file: 'gallery.html', label: '画报', darkTop: true,
     title: '画报与瞬间 · JISOO 作品档案',
     desc: 'JISOO 高清画报与日常图集：来自官方 Instagram 与微博大粉的 2772 张照片，沉浸式瀑布流浏览，支持按 微博 / Instagram 分类与年份筛选。',
-    blocks: ['画报'], pageScripts: ['assets/js/gallery-bulk.js?v=20261226z56'] },
+    blocks: ['画报'], pageScripts: ['assets/js/gallery-bulk.js?v=20261226z60'] },
   { key: 'awards', file: 'awards.html', label: '荣誉', darkTop: true,
     title: '获奖与荣誉 · JISOO 作品档案',
     desc: 'JISOO 的勋章、奖杯与榜单认可：MAMA 大奖、金唱片奖、首尔国际电视节、戛纳国际剧集展 Madame Figaro 新星奖等。',
@@ -52,7 +56,7 @@ const PAGES = [
 const BLOCK_TO_PAGE = {
   '首屏': 'home', '近期焦点': 'home', '最新动态': 'home', '跑马灯': 'home', '关于': 'home',
   '音乐': 'music', '影视': 'acting', '获奖与荣誉': 'awards', '时尚与代言': 'fashion',
-  '画报': 'gallery', '杂志': 'magazine', '时间线': 'timeline', '留言': 'letters', '动态': 'news'
+  '画报': 'gallery', '杂志': 'magazine', 'MV 追踪': 'mv', '时间线': 'timeline', '留言': 'letters', '动态': 'news'
 };
 
 const src = fs.readFileSync(SRC, 'utf8');

@@ -102,9 +102,6 @@ window.JISOO_DATA = {
       desc: "2026 年 12 月 24 日，BLISSOO 官宣 JISOO 首张个人正规专辑《blur》将于 2027 年 4 月 2 日发行，官方站点 jisoo.io 与预售同步上线。专辑配置已公开：写真册、CD、小卡（4 款随机 2 张）、明信片 4 张、拍立得 1 张、海报 1 张、贴纸套装 1 套。在《CLICK》与《ADDICTED》两支风格迥异的先行曲之后，这张专辑将把不同面向的金智秀收进同一个完整篇章。曲目列表尚未公布，以官方最终发布为准。",
       tracks: [],
       trackNote: "曲目列表待官方公布",
-      video: null,
-      videoLabel: "",
-      extraVideos: [],
       links: [
         { label: "官网预购 BLUR", url: "https://blissoo.lnk.to/blur" },
         { label: "官方站点 jisoo.io", url: "https://www.jisoo.io/" },
@@ -123,12 +120,6 @@ window.JISOO_DATA = {
       tagline: "一场梦核游乐园里的机器人童话，也是正规专辑的第一声心跳。",
       desc: "《CLICK》是 JISOO 首张个人正规专辑的第一支先行单曲，2026 年 9 月 4 日 13:00（KST）发行。歌曲以合成器与贝斯为核心，JISOO 参与作词与编曲。MV 由 Joseph Kahn 执导，在泰国曼谷郊外取景：她饰演废弃游乐园中拥有“最后情感”的机器人，与机械熊 CLICK Bear 相遇，在梦核、科幻与暗黑童话之间，讲了一个关于吸引与成为人类的故事。",
       tracks: [{ no: 1, name: "CLICK", len: "2:39", audio: "assets/audio/click.mp3" }],
-      video: "BV128tq6sEym",
-      videoLabel: "CLICK · Official MV",
-      extraVideos: [
-        { bvid: "BV16USFzVEJR", label: "CLICK 初舞台" },
-        { bvid: "BV1nAUZzTEt9", label: "NPOP 首舞台 4K" }
-      ],
       links: [
         { label: "Apple Music", url: "https://music.apple.com/us/album/click-single/6805983708" },
         { label: "YouTube MV", url: "https://www.youtube.com/watch?v=sf02ugzPFE4" },
@@ -147,11 +138,6 @@ window.JISOO_DATA = {
       tagline: "更浓烈、更危险的心动，在水下与闪光之间失控。",
       desc: "作为正规专辑的第二支先行曲，《ADDICTED》于 2026 年 10 月 30 日发行。相比《CLICK》的沉静，这首歌以更低沉的声音、低音 Rap 段落与水下舞蹈的视觉，展现了 JISOO 更具攻击性与舞台掌控力的一面。两首先行曲一静一烈，拼出正规专辑的第一块版图。",
       tracks: [{ no: 1, name: "ADDICTED", len: "2:59", audio: "assets/audio/addicted.mp3" }],
-      video: "BV1JSxP61EKS",
-      videoLabel: "ADDICTED · Official MV",
-      extraVideos: [
-        { bvid: "BV1aFW16VEzo", label: "ADDICTED 打歌舞台 + 4K 直拍" }
-      ],
       links: [
         { label: "Apple Music", url: "https://music.apple.com/us/album/addicted-single/6827293080" },
         { label: "YouTube MV", url: "https://www.youtube.com/watch?v=Pksr9T8m_aA" },
@@ -171,9 +157,6 @@ window.JISOO_DATA = {
       tagline: "闭上眼去爱，不追问过去，也不害怕不完美。",
       desc: "JISOO 与 ZAYN 的首次合作，2025 年 10 月 10 日全球上线。流畅的 R&B 对唱里，JISOO 细腻的低音与 ZAYN 的磁性声线相互缠绕；MV 以深蓝与暗红为主色，两人像在宇宙中漫游。JISOO 参与了作词，这也是她首次与国际歌手合作单曲。",
       tracks: [{ no: 1, name: "EYES CLOSED", len: "3:01", audio: "assets/audio/eyes-closed.mp3" }],
-      video: "BV15b4Ez8Eji",
-      videoLabel: "EYES CLOSED · Official MV",
-      extraVideos: [],
       links: [
         { label: "Apple Music", url: "https://music.apple.com/us/album/eyes-closed-single/1843531061" }
       ]
@@ -193,11 +176,8 @@ window.JISOO_DATA = {
         { no: 1, name: "earthquake", len: "3:11", audio: "assets/audio/earthquake.mp3" },
         { no: 2, name: "Your Love", len: "2:53", audio: "assets/audio/your-love.mp3" },
         { no: 3, name: "TEARS", len: "3:02", audio: "assets/audio/tears.mp3" },
-        { no: 4, name: "Hugs & Kisses", len: "3:10", audio: "assets/audio/hugs-and-kisses.m4a" }
+        { no: 4, name: "Hugs & Kisses", len: "3:10", audio: "assets/audio/hugs-and-kisses.mp3" }
       ],
-      video: "BV1DwKNeBE2E",
-      videoLabel: "earthquake · Official MV",
-      extraVideos: [],
       links: [
         { label: "Apple Music", url: "https://music.apple.com/us/album/amortage-ep/1794049581" },
         { label: "YouTube MV · earthquake", url: "https://www.youtube.com/watch?v=2V6lvCUPT8I" }
@@ -219,9 +199,6 @@ window.JISOO_DATA = {
         { no: 1, name: "FLOWER", aka: ["꽃", "꽃 (FLOWER)"], len: "2:53", audio: "assets/audio/flower.mp3" },
         { no: 2, name: "All Eyes On Me", len: "2:44", audio: "assets/audio/all-eyes-on-me.mp3" }
       ],
-      video: "BV1RX4y1R7w1",
-      videoLabel: "FLOWER · Official MV",
-      extraVideos: [],
       links: [
         { label: "Apple Music", url: "https://music.apple.com/us/album/me-single/1679414586" }
       ]
@@ -248,10 +225,27 @@ window.JISOO_DATA = {
     aka: ["愤怒的小鸟 3", "The Angry Birds Movie 3", "主题曲"],
     type: "影视原声 · OST",
     date: "2026.11.20",
+    year: "2026",
+    status: "已发行",
     cover: "assets/img/cover-sunshowers.webp",
+    tags: ["OST", "The Angry Birds Movie 3"],
+    tagline: "雨后的阳光，是她声音里少见的明亮表情。",
     desc: "为动画电影《愤怒的小鸟 3》献唱的主题曲，JISOO 参与作词。雨后的阳光，也是她声音里少见的明亮表情。",
+    tracks: [{ no: 1, name: "Sun Showers", aka: ["愤怒的小鸟 3"], len: "2:52", audio: "assets/audio/sun-showers.mp3" }],
+    links: [{ label: "Apple Music", url: "https://music.apple.com/us/album/sun-showers-from-the-angry-birds-movie-3-single/6829004089" }],
     link: "https://music.apple.com/us/album/sun-showers-from-the-angry-birds-movie-3-single/6829004089"
   },
+
+  /* MV 影像档案：站内自托管 MP4，仅供粉丝站内欣赏，不提供下载；播放量由 Supabase mv_views 统计 */
+  mvs: [
+    { id: "sun-showers", title: "SUN SHOWERS", sub: "《愤怒的小鸟 3》主题曲 · Official MV", date: "2026.11.20", duration: "2:52", size: "71.1 MB", albumId: "sun-showers", cover: "assets/img/mv/sun-showers.webp", file: "assets/video/sun-showers.mp4", desc: "《愤怒的小鸟 3》主题曲官方 MV：雨后的阳光落在镜头里，JISOO 少见地以明亮轻快的表情出镜。" },
+    { id: "addicted", title: "ADDICTED", sub: "先行单曲 · Official MV", date: "2026.10.30", duration: "2:59", size: "63.2 MB", albumId: "addicted", cover: "assets/img/mv/addicted.webp", file: "assets/video/addicted.mp4", desc: "第二支先行曲 MV：更低沉的声音、低音 Rap 与水下舞蹈，把“上瘾”的危险与浓烈拍成一帧帧闪光。" },
+    { id: "click", title: "CLICK", sub: "先行单曲 · Official MV", date: "2026.09.04", duration: "2:49", size: "36.4 MB", albumId: "click", cover: "assets/img/mv/click.webp", file: "assets/video/click.mp4", desc: "首支先行单曲 MV，由 Joseph Kahn 执导，在曼谷郊外的废弃游乐园里，讲述拥有“最后情感”的机器人与机械熊 CLICK Bear 的梦核童话。" },
+    { id: "eyes-closed", title: "EYES CLOSED", sub: "with ZAYN · Official MV", date: "2025.10.10", duration: "3:12", size: "34.6 MB", albumId: "eyes-closed", cover: "assets/img/mv/eyes-closed.webp", file: "assets/video/eyes-closed.mp4", desc: "与 ZAYN 的首次合作 MV：深蓝与暗红之间，两个人在宇宙里漫游，闭上眼去爱。" },
+    { id: "your-love", title: "Your Love", sub: "Special Video · Rainforest Wild ASIA, Singapore", date: "2025.08.12", duration: "2:54", size: "57.9 MB", albumId: "amortage", cover: "assets/img/mv/your-love.webp", file: "assets/video/your-love.mp4", desc: "《AMORTAGE》收录曲《Your Love》特别版影像，取景新加坡万态亚洲雨林探险园（Rainforest Wild ASIA）。" },
+    { id: "earthquake", title: "earthquake", sub: "首张迷你专辑《AMORTAGE》· Official MV", date: "2025.02.14", duration: "4:25", size: "66.4 MB", albumId: "amortage", cover: "assets/img/mv/earthquake.webp", file: "assets/video/earthquake.mp4", desc: "《AMORTAGE》主打曲 MV：爱情的悸动从第一帧开始摇晃，也是 BLISSOO 成立后的第一支个人 MV。" },
+    { id: "flower", title: "FLOWER", sub: "《ME》· Official MV", date: "2023.03.31", duration: "3:05", size: "54.9 MB", albumId: "me", cover: "assets/img/mv/flower.webp", file: "assets/video/flower.mp4", desc: "首张个人单曲专辑《ME》主打曲《꽃 (FLOWER)》MV：红与黑成为那年最鲜明的记忆。" }
+  ],
 
   /* ---------------- 影视作品 ---------------- */
   dramas: [

@@ -40,7 +40,7 @@
   <link rel="preload" href="assets/fonts/cormorant-500-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/noto-serif-sc-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261226z56">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261226z60">
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
   <noscript><style>body.is-locked{overflow:auto}.letter-overlay{display:none}.reveal{opacity:1;transform:none}</style></noscript>
 </head>
@@ -135,6 +135,7 @@
           <h4>探索档案</h4>
           <a href="index.html#about">关于智秀</a>
           <a href="music.html">音乐作品</a>
+          <a href="mv.html">MV 播放量追踪</a>
           <a href="magazine.html">杂志封面</a>
           <a href="fashion.html">时尚与代言</a>
           <a href="acting.html">影视作品</a>
@@ -277,6 +278,26 @@
   </div>
 
 
+  <!-- ============ MV 站内播放器（不提供下载） ============ -->
+  <div class="mv-player" id="mvPlayer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="MV 播放">
+    <div class="mv-player-box">
+      <div class="mv-player-head">
+        <div class="mv-player-titles">
+          <span class="micro-label">JISOO · MUSIC VIDEO</span>
+          <h3 id="mvTitle"></h3>
+        </div>
+        <button class="mv-close" type="button" aria-label="关闭播放器" title="关闭">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+      </div>
+      <div class="mv-player-stage">
+        <video id="mvVideo" controls controlsList="nodownload noplaybackrate noremoteplayback" disablePictureInPicture playsinline preload="metadata" oncontextmenu="return false"></video>
+      </div>
+      <p class="mv-player-desc" id="mvDesc"></p>
+      <p class="mv-player-credit" id="mvCredit"></p>
+    </div>
+  </div>
+
   <!-- ============ 悬浮音乐播放器 ============ -->
   <div class="player" id="player" aria-hidden="true" aria-label="悬浮音乐播放器">
     <div class="player-row">
@@ -333,11 +354,11 @@
   <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
   <div class="egg-ribbon" id="eggRibbon" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/data.js?v=20261226z56"></script>
-  <script src="assets/js/guestbook-config.js?v=20261226z56"></script>
-  <script src="assets/js/search-static.js?v=20261226z56"></script>
-  <script src="assets/js/news-config.js?v=20261226z56"></script>
-  <script src="assets/js/news-covers.js?v=20261226z56"></script>
-  <script src="assets/js/app.js?v=20261226z56"></script>
+  <script src="assets/js/data.js?v=20261226z60"></script>
+  <script src="assets/js/guestbook-config.js?v=20261226z60"></script>
+  <script src="assets/js/search-static.js?v=20261226z60"></script>
+  <script src="assets/js/news-config.js?v=20261226z60"></script>
+  <script src="assets/js/news-covers.js?v=20261226z60"></script>
+  <script src="assets/js/app.js?v=20261226z60"></script>
 </body>
 </html>

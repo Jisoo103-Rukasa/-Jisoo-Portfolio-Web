@@ -1,5 +1,5 @@
 {
-  "version": "1.2",
+  "version": "1.4",
   "autoPublishOfficial": false,
   "defaultIntervalMinutes": 30,
   "sources": [
@@ -10,7 +10,10 @@
       "account": "@sooyaaa__",
       "sourceType": "official",
       "adapter": "youtube_rss",
-      "config": { "channelId": "UCRE-097LGtx_Zo7LrHvkycA", "handle": "@sooyaaa__" },
+      "config": {
+        "channelId": "UCRE-097LGtx_Zo7LrHvkycA",
+        "handle": "@sooyaaa__"
+      },
       "enabled": true,
       "autoPublish": false,
       "intervalMinutes": 15,
@@ -24,7 +27,10 @@
       "account": "@BLACKPINK",
       "sourceType": "official",
       "adapter": "youtube_rss",
-      "config": { "channelId": "UCOmHUn--16B90oW2L6FRR3A", "handle": "@BLACKPINK" },
+      "config": {
+        "channelId": "UCOmHUn--16B90oW2L6FRR3A",
+        "handle": "@BLACKPINK"
+      },
       "enabled": true,
       "autoPublish": false,
       "intervalMinutes": 30,
@@ -38,7 +44,10 @@
       "account": "blissoo.com",
       "sourceType": "official",
       "adapter": "blissoo_site",
-      "config": { "url": "https://blissoo.com/", "lang": "ko" },
+      "config": {
+        "url": "https://blissoo.com/",
+        "lang": "ko"
+      },
       "enabled": true,
       "autoPublish": false,
       "intervalMinutes": 30,
@@ -52,7 +61,10 @@
       "account": "en.wikipedia.org/wiki/Jisoo",
       "sourceType": "reference",
       "adapter": "wikipedia_revision",
-      "config": { "lang": "en", "title": "Jisoo" },
+      "config": {
+        "lang": "en",
+        "title": "Jisoo"
+      },
       "enabled": true,
       "autoPublish": false,
       "intervalMinutes": 1440,
@@ -66,7 +78,13 @@
       "account": "news.google.com",
       "sourceType": "media",
       "adapter": "google_news_rss",
-      "config": { "query": "JISOO OR \"Kim Jisoo\" when:2d", "hl": "en-US", "gl": "US", "ceid": "US:en", "filter": "JISOO|Jisoo|Kim Jisoo|BLACKPINK" },
+      "config": {
+        "query": "JISOO OR \"Kim Jisoo\" when:2d",
+        "hl": "en-US",
+        "gl": "US",
+        "ceid": "US:en",
+        "filter": "JISOO|Jisoo|Kim Jisoo|BLACKPINK"
+      },
       "enabled": true,
       "autoPublish": false,
       "intervalMinutes": 45,
@@ -100,10 +118,53 @@
       "account": "@金智秀_KimJisooEcho",
       "sourceType": "social",
       "adapter": "weibo_ajax",
-      "config": { "uid": "3977696020", "maxPages": 1, "maxAgeDays": 2, "includeRetweets": true },
+      "config": {
+        "uid": "3977696020",
+        "maxPages": 1,
+        "maxAgeDays": 2,
+        "includeRetweets": false
+      },
       "enabled": true,
       "autoPublish": false,
-      "intervalMinutes": 30,
+      "intervalMinutes": 45,
+      "categoryHint": "社交媒体",
+      "filter": null
+    },
+    {
+      "id": "wb_official",
+      "name": "微博 · @sooyaaa_智秀（官方）",
+      "platform": "weibo",
+      "account": "@sooyaaa_智秀",
+      "sourceType": "official",
+      "adapter": "weibo_ajax",
+      "config": {
+        "uid": "7458000931",
+        "maxPages": 1,
+        "maxAgeDays": 10,
+        "includeRetweets": true
+      },
+      "enabled": true,
+      "autoPublish": false,
+      "intervalMinutes": 60,
+      "categoryHint": "社交媒体",
+      "filter": null
+    },
+    {
+      "id": "wb_stardust",
+      "name": "微博 · @KimJisoo金智秀_StarDust",
+      "platform": "weibo",
+      "account": "@KimJisoo金智秀_StarDust",
+      "sourceType": "social",
+      "adapter": "weibo_ajax",
+      "config": {
+        "uid": "5192675496",
+        "maxPages": 1,
+        "maxAgeDays": 2,
+        "includeRetweets": false
+      },
+      "enabled": true,
+      "autoPublish": false,
+      "intervalMinutes": 45,
       "categoryHint": "社交媒体",
       "filter": null
     },
@@ -114,7 +175,9 @@
       "account": "@officialBLISSOO",
       "sourceType": "official",
       "adapter": "x_api",
-      "config": { "userId": "" },
+      "config": {
+        "userId": ""
+      },
       "enabled": false,
       "autoPublish": false,
       "intervalMinutes": 15,
@@ -129,7 +192,9 @@
       "account": "@sooyaaa__",
       "sourceType": "social",
       "adapter": "instagram_graph",
-      "config": { "igUserId": "" },
+      "config": {
+        "igUserId": ""
+      },
       "enabled": false,
       "autoPublish": false,
       "intervalMinutes": 30,
@@ -144,7 +209,9 @@
       "account": "search.naver.com",
       "sourceType": "media",
       "adapter": "naver_search",
-      "config": { "query": "지수" },
+      "config": {
+        "query": "지수"
+      },
       "enabled": false,
       "autoPublish": false,
       "intervalMinutes": 30,

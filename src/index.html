@@ -40,7 +40,7 @@
   <link rel="preload" href="assets/fonts/cormorant-500-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/noto-serif-sc-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261226z56">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261226z60">
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
   <noscript><style>body.is-locked{overflow:auto}.letter-overlay{display:none}.reveal{opacity:1;transform:none}</style></noscript>
 </head>
@@ -301,10 +301,55 @@
           </div>
         </article>
 
+        <!-- MV 影像档案（站内自托管播放，不提供下载） -->
+        <div class="mv-archive" id="mvArchive" hidden>
+          <div class="mv-archive-head reveal">
+            <div>
+              <div class="micro-label">MUSIC VIDEO ARCHIVE</div>
+              <h3 class="mv-archive-title">MV 影像档案</h3>
+            </div>
+            <div class="mv-archive-side">
+              <p class="mv-archive-note">站内自托管播放 · 不提供下载 · 版权归 BLISSOO / 原版权方所有，仅供粉丝欣赏，侵删</p>
+              <a class="btn btn--light btn--sm mv-archive-btn" href="mv.html">查看播放量追踪 →</a>
+            </div>
+          </div>
+          <div class="mv-grid" id="mvGrid"></div>
+        </div>
+
         <div class="music-grid" id="musicGrid"></div>
-        <div class="ost-strip reveal" id="ostStrip"></div>
         <div class="group-strip reveal" id="groupStrip"></div>
-        <p class="section-note">点击任意作品查看曲目与舞台视频 · 视频来自 Bilibili 公开内容，版权归原版权方所有</p>
+        <p class="section-note">点击任意作品查看曲目与简介 · MV 在「MV 影像档案」站内播放，版权归 BLISSOO / 原版权方所有</p>
+      </div>
+    </section>
+
+    <!-- ============ MV 追踪 ============ -->
+    <section class="section mv-track" id="mvTrack">
+      <div class="container">
+        <header class="section-head reveal">
+          <div class="section-label"><span>MV</span> 播放量追踪 <i>/ MUSIC VIDEO TRACKING</i></div>
+          <div class="section-head-row">
+            <h2 class="section-title">每一支 MV，<br><em>被看了多少次。</em></h2>
+            <p class="section-desc">追踪 JISOO 七支 MV 的 YouTube 播放量：每日新增、月度 / 年度新增、里程碑与增长对比。真实数据（YouTube 官方 API 每日采样、Wayback 历史快照）与估算数据（Kworb 月度估算）分开标注；缺失日期不补造。</p>
+          </div>
+        </header>
+
+        <div class="mvt-summary" id="mvtSummary"></div>
+        <div class="mvt-list" id="mvtList"><p class="mvt-loading">正在读取播放量数据…</p></div>
+
+        <div class="mvt-grid2">
+          <section class="mvt-panel reveal" id="mvtRankPanel">
+            <h3 class="mvt-panel-title">每日增长排名 <small>DAILY GAINS RANKING</small></h3>
+            <div id="mvtRank"></div>
+          </section>
+          <section class="mvt-panel reveal" id="mvtComparePanel">
+            <h3 class="mvt-panel-title">增长速度对比 <small>MONTHLY GAINS · LAST 12 MONTHS</small></h3>
+            <div id="mvtCompare"></div>
+          </section>
+        </div>
+
+        <div class="mvt-foot">
+          <p class="mvt-legend" id="mvtLegend"></p>
+        </div>
       </div>
     </section>
 
@@ -743,6 +788,7 @@
           <h4>探索档案</h4>
           <a href="index.html#about">关于智秀</a>
           <a href="music.html">音乐作品</a>
+          <a href="mv.html">MV 播放量追踪</a>
           <a href="magazine.html">杂志封面</a>
           <a href="fashion.html">时尚与代言</a>
           <a href="acting.html">影视作品</a>
@@ -885,6 +931,26 @@
   </div>
 
 
+  <!-- ============ MV 站内播放器（不提供下载） ============ -->
+  <div class="mv-player" id="mvPlayer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="MV 播放">
+    <div class="mv-player-box">
+      <div class="mv-player-head">
+        <div class="mv-player-titles">
+          <span class="micro-label">JISOO · MUSIC VIDEO</span>
+          <h3 id="mvTitle"></h3>
+        </div>
+        <button class="mv-close" type="button" aria-label="关闭播放器" title="关闭">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+      </div>
+      <div class="mv-player-stage">
+        <video id="mvVideo" controls controlsList="nodownload noplaybackrate noremoteplayback" disablePictureInPicture playsinline preload="metadata" oncontextmenu="return false"></video>
+      </div>
+      <p class="mv-player-desc" id="mvDesc"></p>
+      <p class="mv-player-credit" id="mvCredit"></p>
+    </div>
+  </div>
+
   <!-- ============ 悬浮音乐播放器 ============ -->
   <div class="player" id="player" aria-hidden="true" aria-label="悬浮音乐播放器">
     <div class="player-row">
@@ -941,11 +1007,11 @@
   <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
   <div class="egg-ribbon" id="eggRibbon" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/data.js?v=20261226z56"></script>
-  <script src="assets/js/guestbook-config.js?v=20261226z56"></script>
-  <script src="assets/js/search-static.js?v=20261226z56"></script>
-  <script src="assets/js/news-config.js?v=20261226z56"></script>
-  <script src="assets/js/news-covers.js?v=20261226z56"></script>
-  <script src="assets/js/app.js?v=20261226z56"></script>
+  <script src="assets/js/data.js?v=20261226z60"></script>
+  <script src="assets/js/guestbook-config.js?v=20261226z60"></script>
+  <script src="assets/js/search-static.js?v=20261226z60"></script>
+  <script src="assets/js/news-config.js?v=20261226z60"></script>
+  <script src="assets/js/news-covers.js?v=20261226z60"></script>
+  <script src="assets/js/app.js?v=20261226z60"></script>
 </body>
 </html>

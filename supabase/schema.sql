@@ -457,7 +457,9 @@ insert into public.news_sources (id, name, platform, account, source_type, adapt
   ('wikipedia_en', 'Wikipedia · Jisoo (EN)', 'wikipedia', 'en.wikipedia.org/wiki/Jisoo', 'reference', 'wikipedia_revision', '{"lang":"en","title":"Jisoo"}', true, false, 1440, null),
   ('google_news_en', 'Google News · JISOO (EN)', 'news_rss', 'news.google.com', 'media', 'google_news_rss', '{"query":"JISOO OR \"Kim Jisoo\" when:2d","hl":"en-US","gl":"US","ceid":"US:en","filter":"JISOO|Jisoo|Kim Jisoo|BLACKPINK"}', true, false, 45, null),
   ('google_news_ko', 'Google News · 지수 (KO)', 'news_rss', 'news.google.com', 'media', 'google_news_rss', '{"query":"\"블랙핑크 지수\" OR \"JISOO\" when:2d","hl":"ko","gl":"KR","ceid":"KR:ko","filter":"^(?!.*(?:\\[[^\\]]*포토[^\\]]*\\]|\\[사진\\]|\\[움짤\\]|포토엔)).*(?:JISOO|블랙핑크|BLACKPINK|BLISSOO)"}', true, false, 45, null),
-  ('wb_echo', '微博 · @金智秀_KimJisooEcho', 'weibo', '@金智秀_KimJisooEcho', 'social', 'weibo_ajax', '{"uid":"3977696020","maxPages":1,"maxAgeDays":2,"includeRetweets":true}', true, false, 30, null),
+  ('wb_echo', '微博 · @金智秀_KimJisooEcho', 'weibo', '@金智秀_KimJisooEcho', 'social', 'weibo_ajax', '{"uid":"3977696020","maxPages":1,"maxAgeDays":2,"includeRetweets":false}', true, false, 45, null),
+  ('wb_official', '微博 · @sooyaaa_智秀（官方）', 'weibo', '@sooyaaa_智秀', 'official', 'weibo_ajax', '{"uid":"7458000931","maxPages":1,"maxAgeDays":10,"includeRetweets":true}', true, false, 60, null),
+  ('wb_stardust', '微博 · @KimJisoo金智秀_StarDust', 'weibo', '@KimJisoo金智秀_StarDust', 'social', 'weibo_ajax', '{"uid":"5192675496","maxPages":1,"maxAgeDays":2,"includeRetweets":false}', true, false, 45, null),
   ('x_blissoo', 'X · @officialBLISSOO', 'x', '@officialBLISSOO', 'official', 'x_api', '{}', false, false, 15, '需要 X API v2 Bearer Token，未配置密钥前保持禁用'),
   ('ig_sooyaaa', 'Instagram · @sooyaaa__', 'instagram', '@sooyaaa__', 'social', 'instagram_graph', '{}', false, false, 30, '需要 Instagram Graph API / Business Discovery 权限与长期令牌，未配置前保持禁用'),
   ('naver_news', 'Naver News Search · 지수', 'naver', 'search.naver.com', 'media', 'naver_search', '{"query":"지수"}', false, false, 30, '需要 Naver 开放平台 Search API Client ID / Secret，未配置前保持禁用')
