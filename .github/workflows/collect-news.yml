@@ -47,3 +47,18 @@ jobs:
           else
             echo "no feed changes"
           fi
+
+      - name: Refresh Atom feed & share cards
+        run: |
+          node tools/build-feed.mjs
+          node tools/build-share.mjs
+
+      - name: Commit feed / share cards when changed
+        run: |
+          git add feed.xml share assets/js/share-pages.js 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(news): refresh atom feed & share cards $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            git push
+          else
+            echo "no feed/share changes"
+          fi

@@ -1,0 +1,51 @@
+name: Sync MV view tracking snapshot + share cards + Atom feed
+
+# 每天 15:45 UTC（= 00:45 KST）在 track-views 每日采样（15:10 UTC）之后，
+# 1) 把 Supabase 的 MV 播放量数据导出为静态快照 assets/data/mv-track.json
+# 2) 为每条动态生成带独立 og 卡片的分享页 share/<id>.html 与映射表 assets/js/share-pages.js
+# 3) 生成 Atom 订阅源 feed.xml
+# 前端优先读这份同源 JSON（毫秒级），读不到再回退 Supabase 直连。
+on:
+  schedule:
+    - cron: '45 15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-mv-track
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Export MV tracking snapshot
+        run: node tools/fetch-mv-track.mjs
+
+      - name: Build news share cards + Atom feed
+        run: |
+          node tools/build-share.mjs
+          node tools/build-feed.mjs
+
+      - name: Commit snapshot / share cards / feed when changed
+        run: |
+          git config user.name "jisoo-news-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add assets/data/mv-track.json assets/js/share-pages.js feed.xml share 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(sync): mv snapshot + share cards + feed $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            git push
+          else
+            echo "no changes"
+          fi

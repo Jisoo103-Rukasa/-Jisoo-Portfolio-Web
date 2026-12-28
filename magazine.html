@@ -9,13 +9,18 @@
   <meta property="og:title" content="杂志封面 · JISOO 作品档案">
   <meta property="og:description" content="JISOO 杂志封面与内页大片合集：VOGUE、ELLE、BAZAAR、W Korea、GQ、Dazed 等，记录每一次登封与定格。">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/img/hero-red.webp">
+  <meta property="og:url" content="https://jisooforever.click/magazine.html">
+  <meta property="og:image" content="https://jisooforever.click/assets/img/hero-red.webp">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:site_name" content="JISOO 作品档案">
   <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="杂志封面 · JISOO 作品档案">
   <meta name="twitter:description" content="JISOO 杂志封面与内页大片合集：VOGUE、ELLE、BAZAAR、W Korea、GQ、Dazed 等，记录每一次登封与定格。">
-  <meta name="twitter:image" content="assets/img/hero-red.webp">
+  <meta name="twitter:image" content="https://jisooforever.click/assets/img/hero-red.webp">
+  <link rel="canonical" href="https://jisooforever.click/magazine.html">
+  <link rel="alternate" type="application/atom+xml" title="JISOO ARCHIVE · 最新动态（Atom）" href="https://jisooforever.click/feed.xml">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -40,7 +45,7 @@
   <link rel="preload" href="assets/fonts/cormorant-500-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/noto-serif-sc-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261226z62">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261226z69">
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
   <noscript><style>body.is-locked{overflow:auto}.letter-overlay{display:none}.reveal{opacity:1;transform:none}</style></noscript>
 </head>
@@ -105,7 +110,7 @@
       <a class="page-pager-link page-pager-link--next" href="fashion.html"><span>下一栏 →</span><b>时尚</b></a>
     </nav>
   
-    <script src="assets/js/magazine-data.js?v=20261226z62" data-page-script></script>
+    <script src="assets/js/magazine-data.js?v=20261226z69" data-page-script></script>
   </main>
 
   <!-- ============ 页脚 ============ -->
@@ -131,6 +136,7 @@
           <a href="timeline.html">时间线</a>
           <a href="news.html">最新动态</a>
           <a href="letters.html">留言簿</a>
+          <a href="feed.xml" target="_blank" rel="noopener">订阅更新（RSS）</a>
           <button class="footer-link-btn" type="button" data-reopen-letter>重读这封信</button>
         </div>
         <div class="footer-col">
@@ -198,6 +204,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
     </button>
     <span class="lb-count" id="lbCount"></span>
+    <span class="lb-hint" aria-hidden="true">← → 切换 · Esc 关闭</span>
   </div>
 
   <!-- ============ 搜索面板 ============ -->
@@ -206,7 +213,7 @@
     <div class="search-panel">
       <div class="search-input-row">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
-        <input id="searchInput" type="search" placeholder="搜索专辑、歌曲、剧集、动态、年表、品牌、图集…" autocomplete="off" aria-label="搜索关键词">
+        <input id="searchInput" type="search" placeholder="搜索专辑、歌曲、动态、年表…" autocomplete="off" aria-label="搜索关键词">
         <kbd>ESC</kbd>
       </div>
       <div class="search-meta" id="searchMeta" aria-live="polite"></div>
@@ -278,10 +285,12 @@
         </button>
       </div>
       <div class="mv-player-stage">
-        <video id="mvVideo" controls controlsList="nodownload noplaybackrate noremoteplayback" disablePictureInPicture playsinline preload="metadata" oncontextmenu="return false"></video>
+        <video id="mvVideo" controls controlsList="nodownload noplaybackrate noremoteplayback" disablePictureInPicture playsinline preload="auto" oncontextmenu="return false"></video>
+        <div class="mv-loader" aria-hidden="true"></div>
       </div>
       <p class="mv-player-desc" id="mvDesc"></p>
       <p class="mv-player-credit" id="mvCredit"></p>
+      <a class="mv-player-yt" id="mvYtLink" href="#" target="_blank" rel="noopener noreferrer" hidden>在 YouTube 官方观看 ↗</a>
     </div>
   </div>
 
@@ -322,6 +331,9 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
         </button>
       </div>
+      <button class="player-btn player-btn--ghost player-toggle" id="playerMini" type="button" aria-label="收起播放器" aria-expanded="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg>
+      </button>
     </div>
     <div class="player-progress">
       <span class="player-time" id="playerCur">0:00</span>
@@ -341,11 +353,11 @@
   <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
   <div class="egg-ribbon" id="eggRibbon" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/data.js?v=20261226z62"></script>
-  <script src="assets/js/guestbook-config.js?v=20261226z62"></script>
-  <script src="assets/js/search-static.js?v=20261226z62"></script>
-  <script src="assets/js/news-config.js?v=20261226z62"></script>
-  <script src="assets/js/news-covers.js?v=20261226z62"></script>
-  <script src="assets/js/app.js?v=20261226z62"></script>
+  <script src="assets/js/data.js?v=20261226z69"></script>
+  <script src="assets/js/guestbook-config.js?v=20261226z69"></script>
+  <script src="assets/js/search-static.js?v=20261226z69"></script>
+  <script src="assets/js/news-config.js?v=20261226z69"></script>
+  <script src="assets/js/news-covers.js?v=20261226z69"></script>
+  <script src="assets/js/app.js?v=20261226z69"></script>
 </body>
 </html>

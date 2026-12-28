@@ -56,6 +56,8 @@
     magazineBrandsOpen: false,
     newsFilter: '全部',
     timelineView: 'simple',
+    tlCat: 'all',
+    tlMs: false,
     lightboxList: [],
     lightboxIndex: 0,
     selectedStamp: STAMPS[0],
@@ -205,7 +207,7 @@
     $$('[data-mv-views]').forEach((el) => {
       const id = el.dataset.mvViews;
       const n = MV_STATE.views && MV_STATE.views[id];
-      el.textContent = n == null ? '' : `${mvFmtViews(n)} 次播放`;
+      el.textContent = n == null ? '' : `站内 ${mvFmtViews(n)} 次播放`;
     });
   }
   function mvSupa() {
@@ -260,6 +262,7 @@
           <span class="mv-sub">${escapeHTML(m.sub || '')}</span>
           <h3 class="mv-title">${escapeHTML(m.title)}</h3>
           <p class="mv-meta"><span>${escapeHTML(m.date || '')}</span><span data-mv-views="${escapeHTML(m.id)}"></span></p>
+          ${m.youtube ? `<a class="mv-yt" href="https://www.youtube.com/watch?v=${escapeHTML(m.youtube)}" target="_blank" rel="noopener noreferrer" aria-label="在 YouTube 官方观看 ${escapeHTML(m.title)} MV">YouTube 官方观看 ↗</a>` : ''}
         </div>
       </article>
     `).join('');
@@ -267,11 +270,29 @@
     mvApplyViews();
     if (!MV_STATE.views && !MV_STATE.failed) mvLoadViews();
   }
+  function mvSetLoading(on) {
+    const stage = document.querySelector('#mvPlayer .mv-player-stage');
+    if (!stage) return;
+    const v = $('#mvVideo');
+    // 首次加载（currentTime≈0）显示封面 + 白环；播放中缓冲 / 拖动进度显示纯暗底 + 白环
+    const buffering = !!on && !!v && v.currentTime > 0.15;
+    stage.classList.toggle('is-loading', !!on && !buffering);
+    stage.classList.toggle('is-buffering', buffering);
+  }
+  function initMvPlayer() {
+    const v = $('#mvVideo');
+    if (!v) return;
+    const show = () => mvSetLoading(true);
+    const hide = () => mvSetLoading(false);
+    ['loadstart', 'waiting', 'stalled', 'seeking'].forEach((e) => v.addEventListener(e, show));
+    ['playing', 'canplay', 'pause', 'ended', 'error', 'emptied'].forEach((e) => v.addEventListener(e, hide));
+  }
   function mvClosePlayer() {
     const p = $('#mvPlayer');
     const v = $('#mvVideo');
     if (v) { try { v.pause(); } catch (_e) { /* ignore */ } v.removeAttribute('src'); try { v.load(); } catch (_e) { /* ignore */ } }
     if (p) { p.classList.remove('is-open'); p.setAttribute('aria-hidden', 'true'); }
+    mvSetLoading(false);
     MV_STATE.openId = '';
     syncBodyLock();
   }
@@ -284,11 +305,24 @@
     $('#mvTitle').textContent = `${mv.title} · ${mv.sub || 'Official MV'}`;
     $('#mvDesc').textContent = mv.desc || '';
     $('#mvCredit').textContent = `发行日期 ${mv.date || '—'} · 时长 ${mv.duration || '—'} · 版权归 BLISSOO / 原版权方所有，仅供粉丝站内欣赏，不提供下载`;
+    const ytLink = $('#mvYtLink');
+    if (ytLink) {
+      if (mv.youtube) {
+        ytLink.href = `https://www.youtube.com/watch?v=${encodeURIComponent(mv.youtube)}`;
+        ytLink.hidden = false;
+      } else {
+        ytLink.hidden = true;
+        ytLink.removeAttribute('href');
+      }
+    }
     v.poster = mv.cover || '';
     v.onerror = () => {
       // GitHub Pages 镜像不含视频文件（视频只托管在腾讯云香港主站）
       toast('视频加载失败：MV 仅托管在主站 jisooforever.click（GitHub Pages 镜像不含视频）', 3200);
     };
+    const loader = p.querySelector('.mv-loader');
+    if (loader) loader.style.backgroundImage = mv.cover ? `url("${mv.cover}")` : '';
+    mvSetLoading(true);
     v.src = mv.file;
     p.classList.add('is-open');
     p.setAttribute('aria-hidden', 'false');
@@ -460,7 +494,7 @@
       const count = cat.key === 'all' ? DATA.gallery.length : DATA.gallery.filter((i) => gallerySource(i) === cat.key).length;
       if (cat.key !== 'all' && !count) return '';
       return `<button class="chip${state.galleryFilter === cat.key ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.galleryFilter === cat.key}" data-gallery-filter="${cat.key}">${cat.label} <span style="opacity:.55;font-size:10px">${count}</span></button>`;
-    }).join('');
+    }).join('') + '<button class="chip gallery-random" type="button" data-gallery-random aria-label="随机打开一张图片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z"></path><circle cx="12" cy="13" r="3.4"></circle></svg>随机一张</button>';
 
     // year quick-filter (only shown when the current source spans more than one year)
     const yearsBox = $('#galleryYears');
@@ -1019,6 +1053,16 @@
     `).join('');
   }
 
+  // 摘要里去掉裸链接（官方频道 / 社媒 URL 等），避免卡片正文出现一长串网址；原文入口仍保留在「查看原文」
+  function nwCleanSummary(s) {
+    return String(s || '')
+      .replace(/https?:\/\/\S+/gi, ' ')
+      .replace(/(?:^|\s)www\.\S+/gi, ' ')
+      .replace(/\s*[/|｜·,，、]\s*(?=\s|$)/g, ' ')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
+
   function renderNews() {
     const grid = $('#newsGrid');
     if (!grid) return;
@@ -1041,6 +1085,7 @@
         ? `<div class="news-thumb"><img src="${escapeHTML(it.cover)}" alt="${escapeHTML(it.title)}" width="400" height="400" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>`
         : `<div class="news-thumb news-thumb--text"><b>${escapeHTML(it.thumbTitle || it.category || 'JISOO')}</b><span>${escapeHTML(it.thumbSub || (isLive ? it.sourceName : 'JISOO ARCHIVE'))}</span></div>`;
       const links = isLive ? (it.url ? [{ label: '查看原文', url: it.url }] : []) : (it.refs || []).map((r) => ({ label: r.name, url: r.url }));
+      const sumTxt = nwCleanSummary(it.summary);
       return `
         <article class="news-card" data-news-id="${escapeHTML(it.id)}">
           ${thumb}
@@ -1050,7 +1095,7 @@
               <span class="tag tag--light">${escapeHTML(it.category)}</span>
             </div>
             <h3>${escapeHTML(it.title)}</h3>
-            <p>${escapeHTML(it.summary)}</p>
+            ${sumTxt ? `<p>${escapeHTML(sumTxt)}</p>` : ''}
             ${links.length ? `<div class="news-links">${links.map((l) => `<a href="${escapeHTML(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(l.label)}</a>`).join('')}</div>` : ''}
           </div>
         </article>
@@ -1357,22 +1402,56 @@
     else focusCard();
   }
 
+  const TL_CATS = [
+    { key: 'all', label: '全部' },
+    { key: 'music', label: '音乐' },
+    { key: 'acting', label: '影视' },
+    { key: 'fashion', label: '时尚' },
+    { key: 'awards', label: '荣誉' },
+    { key: 'host', label: '主持综艺' },
+    { key: 'life', label: '个人' }
+  ];
+  // 按当前分类 / 里程碑开关过滤年表，保留原始索引（data-tl-index 指向 DATA.timeline）
+  function tlFiltered() {
+    return DATA.timeline
+      .map((item, index) => ({ item, index }))
+      .filter(({ item }) => (state.tlCat === 'all' || item.cat === state.tlCat) && (!state.tlMs || !!item.ms));
+  }
+  function renderTimelineFilters() {
+    const box = $('#tlCatFilters');
+    if (!box) return;
+    const pool = DATA.timeline.filter((it) => !state.tlMs || it.ms);
+    box.innerHTML = TL_CATS.map((c) => {
+      const count = c.key === 'all' ? pool.length : pool.filter((it) => it.cat === c.key).length;
+      if (c.key !== 'all' && !count) return '';
+      return `<button class="chip chip--sm${state.tlCat === c.key ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.tlCat === c.key}" data-tl-cat="${c.key}">${c.label} <span style="opacity:.55;font-size:10px">${count}</span></button>`;
+    }).join('');
+    const toggle = $('#tlMsToggle');
+    if (toggle) {
+      toggle.classList.toggle('is-active', !!state.tlMs);
+      toggle.setAttribute('aria-pressed', state.tlMs ? 'true' : 'false');
+      toggle.textContent = state.tlMs ? '只看里程碑 ✓' : '只看里程碑';
+    }
+  }
   function renderTimeline() {
     const box = $('#timelineList');
     if (!box) return;
-    box.innerHTML = DATA.timeline.map((item, index) => `
-      <div class="tl-item reveal${item.future ? ' tl-item--future' : ''}" style="--delay:${Math.min(index, 4) * 0.04}s" data-tl-index="${index}" tabindex="0" aria-describedby="tlTip">
+    renderTimelineFilters();
+    const list = tlFiltered();
+    box.innerHTML = list.length ? list.map(({ item, index }, pos) => `
+      <div class="tl-item reveal${item.future ? ' tl-item--future' : ''}" style="--delay:${Math.min(pos, 4) * 0.04}s" data-tl-index="${index}" tabindex="0" aria-describedby="tlTip">
         <div class="tl-year">${escapeHTML(item.year)}</div>
         <div class="tl-date">${escapeHTML(item.date)}</div>
         <h3 class="tl-title">${escapeHTML(item.title)}</h3>
         <p class="tl-text">${escapeHTML(item.text)}</p>
       </div>
-    `).join('');
+    `).join('') : `<p class="tl-empty">这个筛选下暂时没有条目，<button class="tl-empty-reset" type="button" data-tl-reset>查看全部年表</button></p>`;
     const simpleCount = $('[data-tl-count="simple"]');
     if (simpleCount) simpleCount.textContent = String(DATA.timeline.length);
     const detailCount = $('[data-tl-count="detail"]');
     if (detailCount) detailCount.textContent = String((NW && NW.items && NW.items.length) ? NW.items.length : DATA.news.length);
     renderTimelineYears();
+    observeReveals();
   }
 
   /* ---------- 时间线：年份快速定位（左侧吸顶 / 移动端横向条） ---------- */
@@ -1385,10 +1464,11 @@
     const box = $('#tlYears');
     if (!box) return;
     const counts = {};
-    DATA.timeline.forEach((t) => { const y = String(t.year); counts[y] = (counts[y] || 0) + 1; });
-    box.innerHTML = Object.keys(counts).map((y) => `<button type="button" class="tl-year-btn" data-tl-year="${escapeHTML(y)}" aria-label="跳到 ${escapeHTML(y)} 年">${escapeHTML(y)}<small>${counts[y]}</small></button>`).join('');
+    tlFiltered().forEach(({ item }) => { const y = String(item.year); counts[y] = (counts[y] || 0) + 1; });
+    const years = Object.keys(counts);
+    box.innerHTML = years.map((y) => `<button type="button" class="tl-year-btn" data-tl-year="${escapeHTML(y)}" aria-label="跳到 ${escapeHTML(y)} 年">${escapeHTML(y)}<small>${counts[y]}</small></button>`).join('');
     const list = $('#timelineList');
-    box.hidden = !!(list && list.hidden);
+    box.hidden = !!(list && list.hidden) || !years.length;
     tlSyncYearActive(true);
   }
   function tlScrollToYear(year) {
@@ -1416,7 +1496,10 @@
         if (d) activeYear = String(d.year);
       } else break;
     }
-    if (!activeYear) activeYear = String(DATA.timeline[0].year);
+    if (!activeYear) {
+      const first = items.length ? DATA.timeline[Number(items[0].dataset.tlIndex)] : null;
+      activeYear = first ? String(first.year) : '';
+    }
     let changed = false;
     tlYearButtons().forEach((btn) => {
       const on = btn.dataset.tlYear === activeYear;
@@ -1446,6 +1529,8 @@
     list.hidden = isDetail;
     const yearsNav = $('#tlYears');
     if (yearsNav) yearsNav.hidden = isDetail;
+    const tlFilters = $('#timelineFilters');
+    if (tlFilters) tlFilters.hidden = isDetail;
     detail.hidden = !isDetail;
     $$('[data-timeline-view]').forEach((btn) => {
       const on = btn.dataset.timelineView === state.timelineView;
@@ -1748,6 +1833,22 @@
     }, 380);
   }
 
+  // 专辑 / 单曲：各平台在线收听入口（优先用已有的官方专辑链接，缺失则回退到平台搜索页）
+  function musicListenLinks(item) {
+    const q = encodeURIComponent(`JISOO ${item.title}`);
+    const links = Array.isArray(item.links) ? item.links : [];
+    const apple = links.find((l) => /music\.apple\.com/.test(l.url || ''));
+    const spotify = links.find((l) => /open\.spotify\.com/.test(l.url || ''));
+    const ytm = links.find((l) => /music\.youtube\.com/.test(l.url || ''));
+    const melon = links.find((l) => /melon\.com/.test(l.url || ''));
+    return [
+      { key: 'spotify', label: 'Spotify', url: spotify ? spotify.url : `https://open.spotify.com/search/${q}` },
+      { key: 'apple', label: 'Apple Music', url: apple ? apple.url : `https://music.apple.com/us/search?term=${q}` },
+      { key: 'ytm', label: 'YouTube Music', url: ytm ? ytm.url : `https://music.youtube.com/search?q=${q}` },
+      { key: 'melon', label: 'Melon', url: melon ? melon.url : `https://www.melon.com/search/total/index.htm?q=${q}` }
+    ];
+  }
+
   function openMusic(id) {
     const item = DATA.music.find((m) => m.id === id) || (DATA.ost && DATA.ost.id === id ? DATA.ost : null);
     if (!item) return;
@@ -1785,6 +1886,12 @@
           <div class="modal-meta-row">${item.tags.map((t) => `<span>${escapeHTML(t)}</span>`).join('')}</div>
         </div>
       </div>
+      <div class="listen-row" aria-label="在线收听平台">
+        <span class="listen-label">在线收听 · LISTEN ON</span>
+        <div class="listen-links">
+          ${musicListenLinks(item).map((l) => `<a class="listen-link listen-link--${l.key}" href="${escapeHTML(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(l.label)} ↗</a>`).join('')}
+        </div>
+      </div>
       <section class="modal-section modal-section--tracks">
         <h4 class="modal-section-title">曲目 TRACKLIST</h4>
         ${tracks}
@@ -1807,7 +1914,7 @@
      --------------------------------------------------------- */
   const MVT = { videos: [], daily: [], monthly: [], snapshots: [], loaded: false, loading: false };
   const MVT_COLORS = ['#b32636', '#d98a4a', '#3f7d6a', '#4a7fa0', '#8a6a34', '#7a4a8a', '#c9566a'];
-  const MVT_MILESTONES = [1000000, 5000000, 10000000, 50000000, 100000000, 200000000, 500000000];
+  const MVT_MILESTONES = [1000000, 5000000, 10000000, 50000000, 100000000, 200000000, 500000000, 1000000000];
   const mvtFmt = (n) => Number(n || 0).toLocaleString('en-US');
   function mvtShort(n) {
     n = Number(n || 0);
@@ -1838,16 +1945,29 @@
     if (!box || MVT.loading || MVT.loaded) return;
     MVT.loading = true;
     try {
-      const [videos, daily, monthly, snapshots] = await Promise.all([
-        mvtFetch('mv_videos?select=*&enabled=eq.true&order=sort'),
-        mvtFetch('mv_daily?select=video_id,date,delta,total,kind,source&order=date.asc'),
-        mvtFetch('mv_monthly?select=video_id,month,views,kind,source&order=month.asc'),
-        mvtFetch('mv_snapshots?select=video_id,captured_at,views,source&order=captured_at.asc')
-      ]);
-      MVT.videos = Array.isArray(videos) ? videos : [];
-      MVT.daily = Array.isArray(daily) ? daily : [];
-      MVT.monthly = Array.isArray(monthly) ? monthly : [];
-      MVT.snapshots = Array.isArray(snapshots) ? snapshots : [];
+      let payload = null;
+      // 1) 优先读本站静态快照 assets/data/mv-track.json（同源 + gzip，通常 100–300ms 返回）
+      try {
+        const r = await fetch(`assets/data/mv-track.json?t=${Math.floor(Date.now() / 600000)}`, { cache: 'no-store' });
+        if (r.ok) {
+          const j = await r.json();
+          if (j && Array.isArray(j.videos) && j.videos.length) payload = j;
+        }
+      } catch (_e) { /* 回退到 Supabase 直连 */ }
+      // 2) 回退：直接查询 Supabase（静态快照缺失 / 过期时）
+      if (!payload) {
+        const [videos, daily, monthly, snapshots] = await Promise.all([
+          mvtFetch('mv_videos?select=*&enabled=eq.true&order=sort'),
+          mvtFetch('mv_daily?select=video_id,date,delta,total,kind,source&order=date.asc'),
+          mvtFetch('mv_monthly?select=video_id,month,views,kind,source&order=month.asc'),
+          mvtFetch('mv_snapshots?select=video_id,captured_at,views,source&order=captured_at.asc')
+        ]);
+        payload = { videos, daily, monthly, snapshots };
+      }
+      MVT.videos = Array.isArray(payload.videos) ? payload.videos : [];
+      MVT.daily = Array.isArray(payload.daily) ? payload.daily : [];
+      MVT.monthly = Array.isArray(payload.monthly) ? payload.monthly : [];
+      MVT.snapshots = Array.isArray(payload.snapshots) ? payload.snapshots : [];
       MVT.loaded = true;
       MVT.loading = false;
       renderMvTrack();
@@ -1963,10 +2083,10 @@
       summary.innerHTML = `
         <div class="mvt-sum-item"><span>七支 MV 总播放量</span><b>${mvtFmt(totalAll)}</b><small>${mvtShort(totalAll)} · 更新于 ${escapeHTML(String(MVT.videos.reduce((m, v) => (String(v.views_updated_at || '') > m ? String(v.views_updated_at) : m), '')).slice(0, 10) || '—')}</small></div>
         <div class="mvt-sum-item"><span>最新单日新增${latestDate ? `（${mvtMd(latestDate)}）` : ''}</span><b>+${mvtFmt(latestDayTotal)}</b><small>${MVT.daily.filter((r) => r.date === latestDate).length} 支 MV 有当日数据</small></div>
-        <div class="mvt-sum-item"><span>已记录的每日数据</span><b>${MVT.daily.length} 条</b><small>${realDays} 个日期 · 真实观测；其余月份为 Kworb 估算</small></div>`;
+        <div class="mvt-sum-item"><span>已记录的每日数据</span><b>${MVT.daily.length} 条</b><small>${realDays} 个日期 · 每日 00:10 KST 自动采样；其余月份为 Kworb 估算</small></div>`;
     }
     // MV 卡片
-    listBox.innerHTML = MVT.videos.map((v, idx) => {
+    listBox.innerHTML = MVT.videos.map((v) => {
       const st = statsMap[v.id];
       const total = Number(v.views_total || 0);
       const last = st.latestDaily;
@@ -1975,12 +2095,19 @@
       const spark = mvtSparkline(winRows, st.median);
       const deltaHtml = last ? `<span class="mvt-delta${st.pct >= 0 ? ' is-up' : ' is-down'}">+${mvtFmt(last.delta)} <small>${mvtMd(last.date)} ${mvtTag(last.kind)}</small></span>` : '';
       const medianTxt = last && st.median > 0 ? `较 30 日中位数 ${st.pct >= 0 ? '+' : ''}${st.pct}%` : '';
+      // 下一里程碑进度：当前总播放 → 下一个未达成的里程碑
+      const nextMs = MVT_MILESTONES.find((m) => m > total) || 0;
+      const prevMs = nextMs ? (MVT_MILESTONES.filter((m) => m <= total).pop() || 0) : 0;
+      const msPct = nextMs ? Math.max(0, Math.min(100, ((total - prevMs) / (nextMs - prevMs)) * 100)) : 100;
+      const nextMsHtml = nextMs
+        ? `<div class="mvt-next"><div class="mvt-next-txt"><span>下一里程碑 <b>${mvtShort(nextMs)}</b></span><span>还差 ${mvtShort(nextMs - total)}</span></div><div class="mvt-next-bar" role="img" aria-label="距 ${mvtShort(nextMs)} 里程碑已完成 ${Math.round(msPct)}%"><i style="width:${msPct.toFixed(1)}%"></i></div></div>`
+        : `<div class="mvt-next"><div class="mvt-next-txt"><span>已达成全部里程碑 🎉</span></div></div>`;
       const dailyList = st.daily.slice(-30).reverse().map((r) => `<li><span>${mvtMd(r.date)}</span><b>+${mvtFmt(r.delta)}</b>${mvtTag(r.kind)}</li>`).join('');
       const monthRows = st.months.slice(-18).reverse().map((m) => `<tr><td>${escapeHTML(m.month)}</td><td>${mvtFmt(m.views)}</td><td>${mvtTag(m.kind)}</td></tr>`).join('');
       const yearRows = st.years.map((y) => `<tr><td>${escapeHTML(y.year)}</td><td>${mvtFmt(y.views)}</td><td>${mvtTag(y.kind)}</td></tr>`).join('');
       const msRows = st.milestones.map((m) => `<tr><td>${mvtShort(m.t)}</td><td>${m.date ? escapeHTML(m.date) : '未达到'}</td><td>${m.date ? mvtTag(m.kind) : '<span class="mvt-tag mvt-tag--miss">—</span>'}</td></tr>`).join('');
       const coverHtml = `<span class="mvt-cover"><img src="${cover}" alt="${escapeHTML(v.title)}" width="1280" height="720" loading="lazy" decoding="async"></span>`;
-      return `<article class="mvt-card reveal${idx === 0 ? ' is-open' : ''}" data-mvt-card="${escapeHTML(v.id)}">
+      return `<article class="mvt-card reveal" data-mvt-card="${escapeHTML(v.id)}">
         <div class="mvt-card-head">
           ${coverHtml}
           <div class="mvt-main">
@@ -1988,10 +2115,11 @@
             <div class="mvt-numbers"><b class="mvt-total">${mvtFmt(total)}</b>${deltaHtml}</div>
             ${spark ? `<div class="mvt-spark">${spark}</div>` : ''}
             <div class="mvt-median">${escapeHTML(medianTxt || '暂无 30 日基准')}</div>
+            ${nextMsHtml}
           </div>
-          <button class="mvt-toggle" type="button" data-mvt-toggle aria-expanded="${idx === 0 ? 'true' : 'false'}">${idx === 0 ? '收起明细' : '展开明细'}</button>
+          <button class="mvt-toggle" type="button" data-mvt-toggle aria-expanded="false">展开明细</button>
         </div>
-        <div class="mvt-detail"${idx === 0 ? '' : ' hidden'}>
+        <div class="mvt-detail" hidden>
           <div class="mvt-detail-grid">
             <section>
               <h4>最近 30 条每日新增 <small>DAILY VALUES</small></h4>
@@ -2395,11 +2523,30 @@
 
   function showPlayer() {
     if (!playerEl) return;
+    // 手机端默认收成一颗圆形按钮，点右侧箭头再展开完整控制条
+    if (window.matchMedia && window.matchMedia('(max-width: 720px)').matches) playerEl.classList.add('is-mini');
+    else playerEl.classList.remove('is-mini');
     playerEl.classList.add('is-show');
     playerEl.setAttribute('aria-hidden', 'false');
     document.body.classList.add('has-player');
     startViz();
+    syncPlayerMini();
   }
+  function syncPlayerMini() {
+    if (!playerEl) return;
+    const mini = playerEl.classList.contains('is-mini');
+    const btn = $('#playerMini');
+    if (btn) {
+      btn.setAttribute('aria-expanded', mini ? 'false' : 'true');
+      btn.setAttribute('aria-label', mini ? '展开播放器' : '收起播放器');
+      btn.classList.toggle('is-collapsed', mini);
+    }
+  }
+  window.addEventListener('resize', () => {
+    if (!playerEl) return;
+    if (!window.matchMedia('(max-width: 720px)').matches) playerEl.classList.remove('is-mini');
+    syncPlayerMini();
+  }, { passive: true });
 
   function playTrack(trackId) {
     const i = playerState.queue.findIndex((t) => t.id === trackId);
@@ -3396,7 +3543,7 @@
     if (SEARCH_STATE.bulkLoaded || SEARCH_STATE.bulkLoading) return;
     if (Array.isArray(window.JISOO_GALLERY_BULK)) { mergeBulkGallery(); addBulkSearchEntries(); return; }
     SEARCH_STATE.bulkLoading = true;
-    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z62']).then(() => {
+    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z69']).then(() => {
       SEARCH_STATE.bulkLoading = false;
       mergeBulkGallery();
       addBulkSearchEntries();
@@ -3740,6 +3887,8 @@
       case 'timeline':
         navigateTo('timeline.html', later(() => {
           setTimelineView('simple', false);
+          // 搜索跳转时若年表仍带着分类 / 里程碑筛选，先复位，确保目标条目可见
+          if (state.tlCat !== 'all' || state.tlMs) { state.tlCat = 'all'; state.tlMs = false; renderTimeline(); }
           window.setTimeout(() => flashSearchTarget(document.querySelector(`#timelineList .tl-item[data-tl-index="${t.index}"]`)), 140);
         }, 320));
         break;
@@ -4149,13 +4298,13 @@
       window.requestAnimationFrame(() => {
         const y = window.scrollY || window.pageYOffset;
         if (header) header.classList.toggle('is-scrolled', y > 24);
-        // 杂志筛选条吸顶状态（滚动到列表中部时加强投影/描边，让悬浮条更明显）
-        const magBar = document.getElementById('magazineToolbar');
-        if (magBar && !magBar.hidden) {
-          const hh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 76;
-          const r = magBar.getBoundingClientRect();
-          magBar.classList.toggle('is-stuck', r.height > 0 && r.top <= hh - 1);
-        }
+        // 吸顶筛选条状态（滚动到列表中部时加强投影/描边，让悬浮条更明显）
+        const hh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 76;
+        document.querySelectorAll('#magazineToolbar, #galleryToolbar, .music-jump, .nw-tools').forEach((bar) => {
+          if (bar.hidden) { bar.classList.remove('is-stuck'); return; }
+          const r = bar.getBoundingClientRect();
+          bar.classList.toggle('is-stuck', r.height > 0 && r.top <= hh - 1);
+        });
         if (toTop) toTop.classList.toggle('is-show', y > 720);
         if (progress) {
           const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -4534,11 +4683,23 @@
       if (mvtToggle) {
         const card = mvtToggle.closest('.mvt-card');
         if (card) {
-          const open = card.classList.toggle('is-open');
-          mvtToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-          mvtToggle.textContent = open ? '收起明细' : '展开明细';
+          const willOpen = !card.classList.contains('is-open');
+          // 手风琴互斥：展开当前 MV 的明细前，先收起其它已展开的明细
+          if (willOpen) {
+            document.querySelectorAll('.mvt-card.is-open').forEach((other) => {
+              if (other === card) return;
+              other.classList.remove('is-open');
+              const ot = other.querySelector('[data-mvt-toggle]');
+              if (ot) { ot.setAttribute('aria-expanded', 'false'); ot.textContent = '展开明细'; }
+              const od = other.querySelector('.mvt-detail');
+              if (od) od.hidden = true;
+            });
+          }
+          card.classList.toggle('is-open', willOpen);
+          mvtToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+          mvtToggle.textContent = willOpen ? '收起明细' : '展开明细';
           const detail = card.querySelector('.mvt-detail');
-          if (detail) detail.hidden = !open;
+          if (detail) detail.hidden = !willOpen;
         }
         return;
       }
@@ -4573,6 +4734,10 @@
       if (event.target.closest('#playerPrev')) { stepTrack(-1); return; }
       if (event.target.closest('#playerNext')) { stepTrack(1); return; }
       if (event.target.closest('#playerClose')) { closePlayer(); return; }
+      if (event.target.closest('#playerMini')) {
+        if (playerEl) { playerEl.classList.toggle('is-mini'); syncPlayerMini(); }
+        return;
+      }
       if (event.target.closest('#playerMute')) { toggleVolPopover(); return; }
       if (event.target.closest('#playerListBtn')) { toggleQueue(); return; }
       if (event.target.closest('[data-close-modal]')) { closeModal(); return; }
@@ -4645,6 +4810,17 @@
         openLightbox(Number(gItem.dataset.galleryIndex));
         return;
       }
+      const gRandom = event.target.closest('[data-gallery-random]');
+      if (gRandom) {
+        const list = visibleGallery();
+        if (!list.length) return;
+        const pick = Math.floor(Math.random() * list.length);
+        const size = galleryPageSize();
+        const page = Math.floor(pick / size) + 1;
+        if (page !== state.galleryPage) { renderGallery(page); scrollToGalleryTop(); }
+        openLightbox(pick - (page - 1) * size);
+        return;
+      }
 
       // timeline view switch (simple / detail)
       const tlView = event.target.closest('[data-timeline-view]');
@@ -4657,6 +4833,27 @@
       const tlYearBtn = event.target.closest('[data-tl-year]');
       if (tlYearBtn) {
         tlScrollToYear(tlYearBtn.dataset.tlYear);
+        return;
+      }
+      // timeline category / milestone filters
+      const tlCatBtn = event.target.closest('[data-tl-cat]');
+      if (tlCatBtn) {
+        state.tlCat = tlCatBtn.dataset.tlCat;
+        renderTimeline();
+        refreshScrollUI();
+        return;
+      }
+      if (event.target.closest('#tlMsToggle')) {
+        state.tlMs = !state.tlMs;
+        renderTimeline();
+        refreshScrollUI();
+        return;
+      }
+      if (event.target.closest('[data-tl-reset]')) {
+        state.tlCat = 'all';
+        state.tlMs = false;
+        renderTimeline();
+        refreshScrollUI();
         return;
       }
 
@@ -5500,7 +5697,14 @@
     const times = isLive
       ? `<div class="nw-times"><span><b>发布时间</b>${nwDateTimeStr(it.publishedMs, NW_TZ.cn)} <i>北京时间</i></span><span>${nwDateTimeStr(it.publishedMs, NW_TZ.kr)} <i>韩国时间</i></span></div>`
       : `<div class="nw-times"><span><b>发布日期</b>${escapeHTML(it.legacyDate)}</span><span class="nw-times-note">历史资料仅记录日期</span></div>`;
-    const refs = (it.refs || []).filter((r) => r.url && nwUrlKey(r.url) !== it.uKey);
+    const seenRef = new Set();
+    const refs = (it.refs || []).filter((r) => {
+      if (!r.url || nwUrlKey(r.url) === it.uKey) return false;
+      const key = String(r.name || r.url);
+      if (seenRef.has(key)) return false;
+      seenRef.add(key);
+      return true;
+    });
     const refHTML = refs.length
       ? `<span class="nw-refs"><i>其他来源</i>${refs.map((r) => `<a href="${escapeHTML(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(r.name)}</a>`).join('')}</span>`
       : '';
@@ -5519,7 +5723,7 @@
           ${it.featured ? '<span class="nw-pin">置顶</span>' : ''}
         </div>
         <h3>${escapeHTML(it.title)}</h3>
-        ${it.summary ? `<p>${escapeHTML(it.summary)}</p>` : ''}
+        ${nwCleanSummary(it.summary) ? `<p>${escapeHTML(nwCleanSummary(it.summary))}</p>` : ''}
         ${times}
         <div class="nw-foot">${orig}${refHTML}<span class="nw-foot-spacer"></span>${share}</div>
       </div>
@@ -5555,6 +5759,19 @@
       fb.className = 'hn-thumb hn-thumb--text';
       fb.innerHTML = `<b>${escapeHTML(cat)}</b><small>${escapeHTML(src)}</small>`;
       hnBox.replaceWith(fb);
+      return;
+    }
+    // 年表·详细模式（旧版 news-card）：封面加载失败同样回退成文字占位，不显示破图
+    const newsBox = img.closest ? img.closest('.news-thumb') : null;
+    if (newsBox) {
+      const card = img.closest('.news-card');
+      if (!card || newsBox.dataset.fallback === '1') return;
+      newsBox.dataset.fallback = '1';
+      const cat = (card.querySelector('.tag--light') || {}).textContent || 'JISOO';
+      const fb = document.createElement('div');
+      fb.className = 'news-thumb news-thumb--text';
+      fb.innerHTML = `<b>${escapeHTML(cat)}</b><span>JISOO ARCHIVE</span>`;
+      newsBox.replaceWith(fb);
     }
   }
   document.addEventListener('error', (event) => { nwSwapBrokenCover(event.target); }, true);
@@ -5589,7 +5806,7 @@
     nwRenderSourceSelect();
     nwRenderGrid();
     const note = $('#newsPageNote');
-    if (note) note.innerHTML = '动态由编辑整理与审核后发布，每条均标注来源与原文链接；如发现内容有误，欢迎到 <a href="letters.html">留言墙</a> 告诉我们。';
+    if (note) note.innerHTML = '动态由编辑整理与审核后发布，每条均标注来源与原文链接；如发现内容有误，欢迎到 <a href="letters.html">留言墙</a> 告诉我们。 · <a href="feed.xml" target="_blank" rel="noopener">订阅更新（Atom / RSS）</a>';
   }
 
   function initNewsPage() {
@@ -5680,7 +5897,11 @@
     const it = NW.items.find((x) => x.id === id);
     if (!it) return;
     let url = '';
-    try { url = new URL('news.html#nw-' + encodeURIComponent(id), location.href).href; } catch (err) { url = location.href; }
+    try {
+      // 优先用带独立分享卡片的静态页（share/<id>.html：有自己的 og:title / og:image），没有则回退到带锚点的动态页
+      const hasSharePage = !!(window.JISOO_SHARE_PAGES && window.JISOO_SHARE_PAGES[id]);
+      url = new URL(hasSharePage ? 'share/' + encodeURIComponent(id) + '.html' : 'news.html#nw-' + encodeURIComponent(id), location.href).href;
+    } catch (err) { url = location.href; }
     const data = { title: it.title, text: `${it.title} · JISOO ARCHIVE`, url };
     // 仅触屏设备（手机 / 平板）使用系统分享面板；桌面浏览器直接复制链接，避免弹出系统分享窗口
     const nativeShare = typeof navigator.share === 'function' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
@@ -5876,7 +6097,7 @@
     const list = nwHomeList();
     if (!list.length) { box.innerHTML = ''; return; }
     box.innerHTML = list.map((n, i) => {
-      const body = String(n.summary || '');
+      const body = nwCleanSummary(n.summary);
       const thumb = n.cover
         ? `<span class="hn-thumb"><img src="${escapeHTML(n.cover)}" alt="${escapeHTML(n.title)}" loading="lazy" decoding="async" width="480" height="300" referrerpolicy="no-referrer"></span>`
         : `<span class="hn-thumb hn-thumb--text"><b>${escapeHTML(n.thumbTitle || n.category || 'JISOO')}</b><small>${escapeHTML(n.thumbSub || n.sourceName || '')}</small></span>`;
@@ -5945,6 +6166,7 @@
   function boot() {
     initLetter();
     initPlayer();
+    initMvPlayer();
     initBgm();
     buildSearchIndex();
     initScrollUI();

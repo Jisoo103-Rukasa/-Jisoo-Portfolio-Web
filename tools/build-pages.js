@@ -18,7 +18,7 @@ const PAGES = [
   { key: 'magazine', file: 'magazine.html', label: '杂志',
     title: '杂志封面 · JISOO 作品档案',
     desc: 'JISOO 杂志封面与内页大片合集：VOGUE、ELLE、BAZAAR、W Korea、GQ、Dazed 等，记录每一次登封与定格。',
-    blocks: ['杂志'], pageScripts: ['assets/js/magazine-data.js?v=20261226z62'] },
+    blocks: ['杂志'], pageScripts: ['assets/js/magazine-data.js?v=20261226z69'] },
   { key: 'fashion', file: 'fashion.html', label: '时尚',
     title: '时尚与代言 · JISOO 作品档案',
     desc: 'Dior、Cartier、Tommy Hilfiger、Alo Yoga、Self-Portrait、Dyson、Salomon——JISOO 的品牌大使版图与 2018–2026 时尚足迹。',
@@ -30,7 +30,7 @@ const PAGES = [
   { key: 'gallery', file: 'gallery.html', label: '画报', darkTop: true,
     title: '画报与瞬间 · JISOO 作品档案',
     desc: 'JISOO 高清画报与日常图集：来自官方 Instagram 与微博大粉的 2787 张照片，沉浸式瀑布流浏览，支持按 微博 / Instagram 分类与年份筛选。',
-    blocks: ['画报'], pageScripts: ['assets/js/gallery-bulk.js?v=20261226z62'] },
+    blocks: ['画报'], pageScripts: ['assets/js/gallery-bulk.js?v=20261226z69'] },
   { key: 'awards', file: 'awards.html', label: '荣誉', darkTop: true,
     title: '获奖与荣誉 · JISOO 作品档案',
     desc: 'JISOO 的勋章、奖杯与榜单认可：MAMA 大奖、金唱片奖、首尔国际电视节、戛纳国际剧集展 Madame Figaro 新星奖等。',
@@ -46,7 +46,7 @@ const PAGES = [
   { key: 'news', file: 'news.html', label: '动态',
     title: '最新动态 · JISOO 作品档案',
     desc: 'JISOO 最新公开动态：官方 YouTube、BLISSOO 官网、维基百科与公开新闻源自动采集，去重、翻译、人工审核后发布，支持按分类、来源、时间与关键词筛选。',
-    blocks: ['动态'] }
+    blocks: ['动态'], pageScripts: ['assets/js/share-pages.js?v=20261226z69'] }
 ];
 
 const BLOCK_TO_PAGE = {
@@ -82,12 +82,15 @@ const escapeAttr = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;
 
 function makeHead(base, page) {
   let head = base;
+  const pageUrl = page.file === 'index.html' ? 'https://jisooforever.click/' : `https://jisooforever.click/${page.file}`;
   head = head.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeAttr(page.title)}</title>`);
   head = head.replace(/(<meta name="description" content=")[^"]*(")/, `$1${escapeAttr(page.desc)}$2`);
   head = head.replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${escapeAttr(page.title)}$2`);
   head = head.replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${escapeAttr(page.desc)}$2`);
   head = head.replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${escapeAttr(page.title)}$2`);
   head = head.replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${escapeAttr(page.desc)}$2`);
+  head = head.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${pageUrl}$2`);
+  head = head.replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${pageUrl}$2`);
   return head;
 }
 
