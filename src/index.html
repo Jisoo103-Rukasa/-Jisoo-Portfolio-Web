@@ -40,7 +40,7 @@
   <link rel="preload" href="assets/fonts/cormorant-500-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/noto-serif-sc-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261226z60">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261226z62">
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
   <noscript><style>body.is-locked{overflow:auto}.letter-overlay{display:none}.reveal{opacity:1;transform:none}</style></noscript>
 </head>
@@ -275,31 +275,33 @@
           </div>
         </header>
 
-        <div class="music-stats" id="musicStats" aria-label="作品数量统计"></div>
+        <nav class="music-jump reveal" aria-label="音乐页面导航">
+          <a class="music-jump-link" href="#musicGrid" data-jump="musicGrid">音乐</a>
+          <a class="music-jump-link" href="#mvArchive" data-jump="mvArchive">MV</a>
+          <a class="music-jump-link" href="#mvTrack" data-jump="mvTrack">MV 播放量统计</a>
+        </nav>
 
-        <article class="blur-feature reveal" id="blurFeature">
-          <div class="blur-feature-art" aria-hidden="true">
-            <div class="blur-art blur-art--large">
-              <span></span><span></span><span></span>
-              <b>blur</b>
-              <i>JISOO · THE 1ST STUDIO ALBUM</i>
+        <article class="blur-mini reveal" id="blurFeature" data-event="blur">
+          <div class="blur-mini-art">
+            <img src="assets/img/cover-blur.webp" alt="JISOO 首张正规专辑《blur》封面" width="720" height="396" loading="lazy" decoding="async">
+          </div>
+          <div class="blur-mini-main">
+            <div class="blur-mini-head">
+              <h3>blur</h3>
+              <span class="badge" data-ev-status>预售中</span>
+            </div>
+            <div class="countdown blur-mini-cd" data-ev-countdown="big" aria-live="off">
+              <span class="cd-unit"><b data-cd="d">--</b><span>DAYS</span></span>
+              <span class="cd-unit"><b data-cd="h">--</b><span>HRS</span></span>
+              <span class="cd-unit"><b data-cd="m">--</b><span>MIN</span></span>
+              <span class="cd-unit"><b data-cd="s">--</b><span>SEC</span></span>
             </div>
           </div>
-          <div class="blur-feature-copy">
-            <div class="feature-meta"><span>THE FIRST STUDIO ALBUM</span><span class="badge">预售中</span></div>
-            <h3>blur</h3>
-            <p class="feature-lead">当所有模糊的心绪慢慢对焦，属于 JISOO 的第一张完整故事，终于要来了。</p>
-            <ul class="feature-list">
-              <li><span>发行日期</span><b>2027.04.02</b></li>
-              <li><span>专辑形态</span><b>首张个人正规专辑</b></li>
-              <li><span>先行曲</span><b>CLICK · ADDICTED</b></li>
-              <li><span>预售状态</span><b>2026.12.24 起开启</b></li>
-            </ul>
-            <div class="feature-actions">
-              <button class="btn btn--light" type="button" data-open-music="blur">查看发行档案</button>
-            </div>
-          </div>
+          <button class="btn btn--light btn--sm blur-mini-btn" type="button" data-open-music="blur">查看发行档案</button>
         </article>
+
+        <div class="music-grid" id="musicGrid"></div>
+        <div class="group-strip reveal" id="groupStrip"></div>
 
         <!-- MV 影像档案（站内自托管播放，不提供下载） -->
         <div class="mv-archive" id="mvArchive" hidden>
@@ -310,19 +312,13 @@
             </div>
             <div class="mv-archive-side">
               <p class="mv-archive-note">站内自托管播放 · 不提供下载 · 版权归 BLISSOO / 原版权方所有，仅供粉丝欣赏，侵删</p>
-              <a class="btn btn--light btn--sm mv-archive-btn" href="mv.html">查看播放量追踪 →</a>
             </div>
           </div>
           <div class="mv-grid" id="mvGrid"></div>
         </div>
-
-        <div class="music-grid" id="musicGrid"></div>
-        <div class="group-strip reveal" id="groupStrip"></div>
-        <p class="section-note">点击任意作品查看曲目与简介 · MV 在「MV 影像档案」站内播放，版权归 BLISSOO / 原版权方所有</p>
       </div>
     </section>
 
-    <!-- ============ MV 追踪 ============ -->
     <section class="section mv-track" id="mvTrack">
       <div class="container">
         <header class="section-head reveal">
@@ -788,7 +784,7 @@
           <h4>探索档案</h4>
           <a href="index.html#about">关于智秀</a>
           <a href="music.html">音乐作品</a>
-          <a href="mv.html">MV 播放量追踪</a>
+          <a href="music.html#mvTrack">MV 播放量追踪</a>
           <a href="magazine.html">杂志封面</a>
           <a href="fashion.html">时尚与代言</a>
           <a href="acting.html">影视作品</a>
@@ -1007,11 +1003,11 @@
   <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
   <div class="egg-ribbon" id="eggRibbon" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/data.js?v=20261226z60"></script>
-  <script src="assets/js/guestbook-config.js?v=20261226z60"></script>
-  <script src="assets/js/search-static.js?v=20261226z60"></script>
-  <script src="assets/js/news-config.js?v=20261226z60"></script>
-  <script src="assets/js/news-covers.js?v=20261226z60"></script>
-  <script src="assets/js/app.js?v=20261226z60"></script>
+  <script src="assets/js/data.js?v=20261226z62"></script>
+  <script src="assets/js/guestbook-config.js?v=20261226z62"></script>
+  <script src="assets/js/search-static.js?v=20261226z62"></script>
+  <script src="assets/js/news-config.js?v=20261226z62"></script>
+  <script src="assets/js/news-covers.js?v=20261226z62"></script>
+  <script src="assets/js/app.js?v=20261226z62"></script>
 </body>
 </html>

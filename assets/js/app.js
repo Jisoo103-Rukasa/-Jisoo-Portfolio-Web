@@ -27,7 +27,6 @@
   const PAGES = [
     { key: 'home', file: 'index.html', label: '首页' },
     { key: 'music', file: 'music.html', label: '音乐' },
-    { key: 'mv', file: 'mv.html', label: 'MV 追踪' },
     { key: 'magazine', file: 'magazine.html', label: '杂志' },
     { key: 'fashion', file: 'fashion.html', label: '时尚' },
     { key: 'acting', file: 'acting.html', label: '影视' },
@@ -3397,7 +3396,7 @@
     if (SEARCH_STATE.bulkLoaded || SEARCH_STATE.bulkLoading) return;
     if (Array.isArray(window.JISOO_GALLERY_BULK)) { mergeBulkGallery(); addBulkSearchEntries(); return; }
     SEARCH_STATE.bulkLoading = true;
-    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z60']).then(() => {
+    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z62']).then(() => {
       SEARCH_STATE.bulkLoading = false;
       mergeBulkGallery();
       addBulkSearchEntries();
@@ -3414,15 +3413,14 @@
     const pageAliases = {
       home: ['首页', '主页', 'Home', '首页栏目'], news: ['动态', '最新动态', '新闻', '资讯', 'News', '官方公告'],
       awards: ['荣誉', '获奖与荣誉', '奖项', '获奖记录', 'Awards', 'Honors'],
-      fashion: ['时尚', '时尚与代言', '代言', '品牌', 'Fashion', 'Ambassadors'], music: ['音乐', '音乐作品', '专辑', '歌曲', 'Music', 'Albums'],
+      fashion: ['时尚', '时尚与代言', '代言', '品牌', 'Fashion', 'Ambassadors'], music: ['音乐', '音乐作品', '专辑', '歌曲', 'Music', 'Albums', 'MV 播放量', '播放量追踪', '播放量统计', 'views'],
       acting: ['影视', '影视作品', '剧集', '电视剧', '电影', 'Acting', 'Dramas', 'Films'], gallery: ['画报', '画报与瞬间', '图集', '照片', 'Gallery', 'Photos'],
       magazine: ['杂志', '杂志封面', '封面', '内页', '封面大片', '杂志大片', 'Magazine', 'Magazines', 'Covers'],
-      timeline: ['年表', '时间线', '大事年表', 'Timeline'], letters: ['留言', '留言簿', '留言墙', 'Letters', 'Guestbook'],
-      mv: ['mv', 'MV 追踪', '播放量', '播放量追踪', 'MV 播放量', '播放量统计', 'views', 'YouTube 播放量']
+      timeline: ['年表', '时间线', '大事年表', 'Timeline'], letters: ['留言', '留言簿', '留言墙', 'Letters', 'Guestbook']
     };
     const pageSubs = {
       home: '首屏 · 近期焦点 · 关于智秀', news: '自动采集 · 人工审核 · 官方与媒体来源', awards: '勋章、获奖、提名、一位与榜单', fashion: '品牌大使与时尚足迹',
-      music: '专辑、单曲、OST 与翻唱', mv: '七支 MV 播放量 · 每日新增 · 里程碑 · 增长对比', acting: '剧集与电影作品', gallery: '2772 张高清图集 · 舞台 / 画报 / 日常',
+      music: '专辑、单曲、MV 与播放量统计', acting: '剧集与电影作品', gallery: '2787 张高清图集 · 舞台 / 画报 / 日常',
       magazine: '杂志封面与内页大片 · VOGUE / ELLE / BAZAAR / W Korea…',
       timeline: '2016 — 2027 · 精简年表与详细动态', letters: '云端共享留言墙'
     };
@@ -3719,7 +3717,7 @@
         }, 300));
         break;
       case 'ost':
-        navigateTo('music.html', later(() => flashSearchTarget(document.querySelector('#ostStrip')), 340));
+        navigateTo('music.html', later(() => openMusic(t.id), 300));
         break;
       case 'mv':
         navigateTo('music.html', later(() => openMv(t.id), 340));
@@ -4523,6 +4521,15 @@
       }
       if (tipState.pinned && tlTip && !event.target.closest('#tlTip')) hideTimelineTip(true);
 
+      const jumpLink = event.target.closest('[data-jump]');
+      if (jumpLink) {
+        const target = document.getElementById(jumpLink.dataset.jump);
+        if (target) {
+          event.preventDefault();
+          target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+        return;
+      }
       const mvtToggle = event.target.closest('[data-mvt-toggle]');
       if (mvtToggle) {
         const card = mvtToggle.closest('.mvt-card');
