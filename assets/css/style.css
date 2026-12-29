@@ -2822,7 +2822,7 @@ html:not(.page-ready) #galleryMore { display: none; }
    ========================================================= */
 .music-jump { position: sticky; top: calc(var(--header-h) - 2px); z-index: 40; display: flex; flex-wrap: nowrap; justify-content: center; gap: 4px; width: fit-content; max-width: 100%; margin: 0 auto 18px; padding: 5px; border-radius: 999px; border: 1px solid rgba(233, 196, 189, .2); background: rgba(20, 13, 14, .44); -webkit-backdrop-filter: blur(18px) saturate(1.35); backdrop-filter: blur(18px) saturate(1.35); box-shadow: 0 16px 38px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .06); }
 .music-jump.is-stuck { background: rgba(20, 13, 14, .6); border-color: rgba(233, 196, 189, .28); }
-.music-jump.reveal { transition: transform .45s var(--ease), opacity .3s ease, background .3s, border-color .3s, box-shadow .3s; }
+.music-jump.reveal { transition: transform .45s var(--ease), opacity .3s ease, top .45s var(--ease), background .3s, border-color .3s, box-shadow .3s; }
 .music-jump-link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; border: 1px solid transparent; background: transparent; font-size: 12px; font-weight: 600; letter-spacing: .06em; color: rgba(247, 242, 234, .74); white-space: nowrap; transition: background .25s, color .25s, border-color .25s; }
 .music-jump-link:hover { background: rgba(247, 242, 234, .1); color: #fff6f0; }
 .music-jump-link.is-active { background: #f9eee8; border-color: #f9eee8; color: var(--wine); }
@@ -2875,7 +2875,7 @@ html:not(.page-ready) #galleryMore { display: none; }
   -webkit-backdrop-filter: blur(18px) saturate(1.35); backdrop-filter: blur(18px) saturate(1.35);
   box-shadow: 0 14px 34px rgba(60, 30, 25, .14);
 }
-.nw-tools.reveal { transition: transform .45s var(--ease), opacity .3s ease, background .3s, border-color .3s, box-shadow .3s; }
+.nw-tools.reveal { transition: transform .45s var(--ease), opacity .3s ease, top .45s var(--ease), background .3s, border-color .3s, box-shadow .3s; }
 /* 年表·详细模式的分类筛选条 */
 .timeline-detail .news-toolbar {
   position: sticky; top: calc(var(--header-h) - 2px); z-index: 40;
@@ -2893,12 +2893,11 @@ html:not(.page-ready) #galleryMore { display: none; }
   #newsCatFilters::-webkit-scrollbar { display: none; }
   #newsCatFilters .chip { flex: 0 0 auto; }
 }
-/* 移动端：与主导航同步收起（主导航 is-idle 时一起滑出，交互时一起滑回） */
+/* 移动端子导航收起方式（B 方案）：不随主导航一起隐藏。
+   主导航收起（is-idle）后，子导航滑到顶部 10px 继续悬浮；主导航回来时子导航滑回主导航下方。 */
 @media (max-width: 960px) {
   body:has(.site-header.is-idle) :is(.gallery-toolbar, .magazine-toolbar, .music-jump, .nw-tools, .timeline-detail .news-toolbar, .tl-years) {
-    transform: translateY(calc(-100% - 96px));
-    opacity: 0;
-    pointer-events: none;
+    top: 10px;
   }
 }
 
@@ -3001,7 +3000,7 @@ body.has-player .page-pager { margin-bottom: 104px; }
 @media (max-width: 720px) {
   .timeline-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
   .timeline-filters::-webkit-scrollbar { display: none; }
-  .timeline-filters .filter-chips { flex-wrap: nowrap; }
+  .timeline-filters .filter-chips { flex: 0 0 auto; flex-wrap: nowrap; }
   .timeline-filters .chip { flex: 0 0 auto; }
   .tl-ms-toggle { flex: 0 0 auto; }
 }
@@ -3039,4 +3038,36 @@ body.has-player .page-pager { margin-bottom: 104px; }
   body.has-player:has(.player.is-mini) .site-footer { padding-bottom: 78px; }
   body.has-player:has(.player.is-mini) .page-pager { margin-bottom: 66px; }
   body.has-player:has(.player.is-mini) .to-top { bottom: 78px; }
+}
+
+/* =========================================================
+   v72 手机端杂志 / 画报筛选条紧凑化
+   ========================================================= */
+/* 画报筛选条内部两行胶囊：清掉旧版画廊布局留下的负/正外边距（否则会把悬浮条撑高） */
+.gallery-toolbar-inner .filter-chips { margin: 0; }
+@media (max-width: 720px) {
+  /* 画报 */
+  .gallery-toolbar { padding: 0 6px; margin-bottom: 12px; }
+  .gallery-toolbar-inner { gap: 4px; padding: 5px 6px; border-radius: 16px; }
+  .gallery--immersive .chip { padding: 5px 11px; font-size: 11px; }
+  .gallery--immersive .chip--sm { padding: 4px 9px; font-size: 10px; }
+  .gallery-random svg { width: 12px; height: 12px; }
+  /* 杂志 */
+  .magazine-toolbar { gap: 4px; padding: 5px 6px; border-radius: 16px; margin-bottom: 14px; }
+  .magazine-toolbar .filter-chips { gap: 4px; }
+  .magazine-toolbar .chip--sm { padding: 4px 9px; font-size: 10px; }
+  #magazineYears, #magazineFilters { padding: 0 0 2px; }
+}
+
+/* =========================================================
+   v73 首页倒计时：电脑端数字略缩小；手机端恢复显示副标题（kicker）
+   ========================================================= */
+@media (min-width: 721px) {
+  .countdown { gap: clamp(10px, 1.6vw, 16px); }
+  .cd-unit b { font-size: clamp(28px, 2.6vw, 34px); }
+}
+@media (max-width: 720px) {
+  .now-kicker { display: block; }
+  .now-mini-kicker { display: block; }
+  .now-kicker { margin-bottom: 4px; }
 }
