@@ -3561,7 +3561,7 @@
     if (SEARCH_STATE.bulkLoaded || SEARCH_STATE.bulkLoading) return;
     if (Array.isArray(window.JISOO_GALLERY_BULK)) { mergeBulkGallery(); addBulkSearchEntries(); return; }
     SEARCH_STATE.bulkLoading = true;
-    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z81']).then(() => {
+    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z82']).then(() => {
       SEARCH_STATE.bulkLoading = false;
       mergeBulkGallery();
       addBulkSearchEntries();
@@ -4113,6 +4113,32 @@
     }
     playOneShot(allEggsAudio, null, done);
   }
+  // 集齐 4/4 后：连点「秘密彩蛋 4/4」提示框 5 下，重播集齐笑声（Jisoo笑2）
+  function replayFinaleAudio() {
+    stopFinaleAudio();
+    finalePlaying = true;
+    playOneShot(allEggsAudio, null, () => { finalePlaying = false; });
+  }
+  const hintTaps = { count: 0, at: 0, timer: 0 };
+  function handleEggHintTap() {
+    if (eggFound.length < EGG_KINDS.length) return;
+    const now = performance.now();
+    if (now - hintTaps.at < 2600) hintTaps.count += 1; else hintTaps.count = 1;
+    hintTaps.at = now;
+    const box = $('#eggHint');
+    if (box) {
+      box.classList.remove('is-tap');
+      void box.offsetWidth;
+      box.classList.add('is-tap');
+      window.clearTimeout(hintTaps.timer);
+      hintTaps.timer = window.setTimeout(() => box.classList.remove('is-tap'), 380);
+    }
+    if (hintTaps.count >= 5) {
+      hintTaps.count = 0; hintTaps.at = 0;
+      replayFinaleAudio();
+      toast('🎉 秘密花园全开 · 再听一次她的笑声', 2600);
+    }
+  }
 
   function fxResize() {
     if (!fxCanvas) return;
@@ -4336,9 +4362,14 @@
   // 同步首屏「秘密彩蛋」入口与线索面板里的进度 / 打勾状态
   function eggUpdateUI() {
     const n = eggFound.length;
+    const complete = n >= EGG_KINDS.length;
     $$('[data-egg-progress]').forEach((el) => { el.textContent = `${n}/4`; });
     const box = $('#eggHint');
-    if (box) { box.classList.toggle('has-found', n > 0); box.classList.toggle('is-complete', n >= EGG_KINDS.length); }
+    if (box) {
+      box.classList.toggle('has-found', n > 0);
+      box.classList.toggle('is-complete', complete);
+      if (complete) box.title = '连点 5 下，再听一次她的笑声'; else box.removeAttribute('title');
+    }
   }
   function showEggRibbon(kind, finale) {
     if (!eggRibbon) return;
@@ -4813,6 +4844,9 @@
         navigateTo('timeline.html', () => window.setTimeout(() => setTimelineView('detail', false), 240));
         return;
       }
+      // 集齐 4/4 后：连点「秘密彩蛋 4/4」提示框 5 下重播集齐笑声
+      if (event.target.closest('#eggHint') && currentPageKey() === 'home') { handleEggHintTap(); return; }
+
       // fan easter eggs: five quick taps on the hero title / the "BORN 1995 · 01·03" stamp
       const eggTarget = event.target.closest('.hero-title-main, .hero-stamp, .about-seal, .about-sign');
       if (eggTarget && currentPageKey() === 'home') {

@@ -3134,3 +3134,14 @@ body.has-player .page-pager { margin-bottom: 104px; }
 
 /* v81 修正：toast 居中时不再受 left:50% 的 50vw 宽度限制，长文案（如彩蛋 4/4）不再挤成窄长条 */
 .toast { width: max-content; max-width: min(calc(100vw - 32px), 560px); }
+
+/* =========================================================
+   v82 集齐 4/4 后：连点「秘密彩蛋 4/4」提示框 5 下重播集齐笑声
+   ========================================================= */
+.egg-hint.is-complete { cursor: pointer; user-select: none; -webkit-user-select: none; }
+.egg-hint.is-complete:hover { filter: brightness(1.08); }
+.egg-hint.is-tap { animation: eggHintTap .38s var(--ease); }
+@keyframes eggHintTap { 0% { transform: scale(1); } 40% { transform: scale(.9); } 75% { transform: scale(1.05); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .egg-hint.is-tap { animation: none; }
+}
