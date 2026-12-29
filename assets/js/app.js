@@ -2887,11 +2887,15 @@
     ctl.classList.remove('is-idle');
     bgmScheduleIdle();
   }
-  function bgmCollapse() {
+  function bgmCollapse(force) {
     const ctl = $('#bgmCtl');
-    if (!ctl || ctl.classList.contains('is-closed') || bgmHovering) return;
-    if (ctl.contains(document.activeElement) && document.activeElement && document.activeElement.matches(':focus-visible')) return;
+    if (!ctl || ctl.classList.contains('is-closed')) return;
+    if (!force) {
+      if (bgmHovering) return;
+      if (ctl.contains(document.activeElement) && document.activeElement && document.activeElement.matches(':focus-visible')) return;
+    }
     ctl.classList.add('is-idle');
+    window.clearTimeout(bgmIdleTimer);
   }
   function bgmScheduleIdle() {
     window.clearTimeout(bgmIdleTimer);
@@ -2937,6 +2941,7 @@
     if (!ctl || ctl.dataset.bound === '1') return;
     ctl.dataset.bound = '1';
     ctl.addEventListener('click', (event) => {
+      if (event.target.closest('#bgmCollapse')) { bgmCollapse(true); return; }
       if (event.target.closest('#bgmToggle')) { bgmToggle(); bgmScheduleIdle(); return; }
       if (event.target.closest('#bgmClose')) { bgmClose(); return; }
       if (event.target.closest('#bgmTab')) {
@@ -3552,7 +3557,7 @@
     if (SEARCH_STATE.bulkLoaded || SEARCH_STATE.bulkLoading) return;
     if (Array.isArray(window.JISOO_GALLERY_BULK)) { mergeBulkGallery(); addBulkSearchEntries(); return; }
     SEARCH_STATE.bulkLoading = true;
-    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z75']).then(() => {
+    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z79']).then(() => {
       SEARCH_STATE.bulkLoading = false;
       mergeBulkGallery();
       addBulkSearchEntries();
@@ -4052,6 +4057,14 @@
   }
   function playLaugh() { playOneShot(laughAudio, loveAudio); }
   function playLove() { playOneShot(loveAudio, laughAudio); }
+  // 四个彩蛋全部集齐后播放的「隐藏笑声」
+  const allEggsAudio = new Audio('assets/audio/jisoo-all-eggs.mp3');
+  allEggsAudio.preload = 'auto';
+  allEggsAudio.volume = 0.95;
+  function playAllEggs() {
+    try { laughAudio.pause(); loveAudio.pause(); } catch (err) { /* ignore */ }
+    playOneShot(allEggsAudio, null);
+  }
 
   function fxResize() {
     if (!fxCanvas) return;
@@ -4188,33 +4201,47 @@
     window.clearTimeout(fx.ribbonTimer);
   }
 
-  // 彩蛋收集计数：编号按「发现顺序」动态生成（先触发的就是 1/4，再触发 2/4…），不再固定绑定某个彩蛋
-  const EGG_FOUND_KEY = 'jisoo_eggs_found_v1';
+  // 彩蛋收集计数：按「本次访问的发现顺序」动态编号 —— 无论先点哪一个都是 1/4，再点另一个是 2/4…
+  // 只在本次页面会话内累计（不写 localStorage，刷新页面后从 1/4 重新开始；旧版本留下的记录顺手清掉）
   const EGG_KINDS = ['flower', 'birthday', 'laugh', 'love'];
-  function eggFoundList() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(EGG_FOUND_KEY) || '[]');
-      return Array.isArray(raw) ? raw.filter((x) => EGG_KINDS.includes(x)) : [];
-    } catch (err) { return []; }
-  }
+  const eggFound = [];
+  try { localStorage.removeItem('jisoo_eggs_found_v1'); } catch (err) { /* ignore */ }
+  let eggJustCompleted = false;
   function eggOrdinal(kind) {
-    const list = eggFoundList();
-    let idx = list.indexOf(kind);
+    const k = EGG_KINDS.includes(kind) ? kind : 'flower';
+    let idx = eggFound.indexOf(k);
+    eggJustCompleted = false;
     if (idx < 0) {
-      list.push(kind);
-      try { localStorage.setItem(EGG_FOUND_KEY, JSON.stringify(list)); } catch (err) { /* ignore */ }
-      idx = list.length - 1;
+      eggFound.push(k);
+      idx = eggFound.length - 1;
+      if (eggFound.length === EGG_KINDS.length) eggJustCompleted = true;
     }
-    return idx + 1;
+    eggUpdateUI();
+    return Math.min(idx + 1, EGG_KINDS.length);
   }
-
+  // 找到彩蛋后的提示语：显示编号并告诉还有几个没找到
+  function eggToastSuffix(n) {
+    if (n >= EGG_KINDS.length) return `（${n}/4 · 已全部找到 🎉）`;
+    return `（${n}/4 · 还有 ${EGG_KINDS.length - n} 个）`;
+  }
+  // 同步首屏「秘密彩蛋」入口与线索面板里的进度 / 打勾状态
+  function eggUpdateUI() {
+    const n = eggFound.length;
+    $$('[data-egg-progress]').forEach((el) => { el.textContent = `${n}/4`; });
+    const box = $('#eggHint');
+    if (box) { box.classList.toggle('has-found', n > 0); box.classList.toggle('is-complete', n >= EGG_KINDS.length); }
+  }
   function runEgg(kind) {
     const eggNo = eggOrdinal(kind);
+    const completed = eggJustCompleted;
     if (kind === 'laugh' || kind === 'love') {
       // 徽章 / xiuqi 署名彩蛋：只播一次音频 + 散落花瓣，不弹横幅、不显示音频控制条
-      if (kind === 'laugh') playLaugh(); else playLove();
+      // 第四个彩蛋集齐时，改播隐藏的「集齐笑声」
+      if (completed) playAllEggs();
+      else if (kind === 'laugh') playLaugh();
+      else playLove();
       if (!reduceMotion) startFx('flower');
-      toast(kind === 'laugh' ? `😆 Jisoo 笑了 · 秘密彩蛋（${eggNo}/4）` : `🥰 Jisoo：我爱你 · 秘密彩蛋（${eggNo}/4）`);
+      toast(kind === 'laugh' ? `😆 Jisoo 笑了 · 秘密彩蛋${eggToastSuffix(eggNo)}` : `🥰 Jisoo：我爱你 · 秘密彩蛋${eggToastSuffix(eggNo)}`);
       return;
     }
     const isFlower = kind === 'flower';
@@ -4231,8 +4258,9 @@
       // Auto-dismiss after a few seconds; any click / tap / Esc dismisses it sooner.
       fx.ribbonTimer = window.setTimeout(hideEggRibbon, 4800);
     }
-    toast(isFlower ? `🌹 FLOWER · 秘密花园已开启（彩蛋 ${eggNo}/4）` : `🎂 0103 · HAPPY JISOO DAY（彩蛋 ${eggNo}/4）`);
+    toast(isFlower ? `🌹 FLOWER · 秘密花园已开启${eggToastSuffix(eggNo)}` : `🎂 0103 · HAPPY JISOO DAY${eggToastSuffix(eggNo)}`);
     if (!reduceMotion) startFx(kind);
+    if (completed) playAllEggs();
   }
 
   function handleEggKey(key) {
@@ -6023,6 +6051,7 @@
     renderNow();
     renderHomeNews();
     renderNewsPage();
+    eggUpdateUI();
     // 年表页（详细视图）也使用统一动态模型：首次进入时拉取一次采集动态
     if (!NW.ready && !NW.loading && $('#newsGrid')) loadLiveNews().catch(() => {});
     renderMusicStats();

@@ -3083,3 +3083,26 @@ body.has-player .page-pager { margin-bottom: 104px; }
   .nw-select select { padding-top: 7px; padding-bottom: 7px; margin-top: -7px; margin-bottom: -7px; }
   .nw-search { padding: 7px 14px; }
 }
+
+/* =========================================================
+   v77 彩蛋可发现性：首屏一个「秘密彩蛋 0/4」常驻计数框 + 触发点手型光标
+   ========================================================= */
+.egg-hint { display: inline-flex; align-items: baseline; flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; border: 1px dashed rgba(107, 31, 43, .42); background: rgba(255, 255, 255, .45); color: var(--wine); font-size: 11px; font-weight: 600; letter-spacing: .05em; line-height: 1.4; }
+.egg-hint-head { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+.egg-hint-icon { font-size: 11px; }
+.egg-hint-count { font-family: var(--font-display); font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--ink); }
+.egg-hint.has-found { border-style: solid; border-color: rgba(107, 31, 43, .45); background: rgba(107, 31, 43, .07); }
+.egg-hint.is-complete { border-style: solid; border-color: var(--wine); background: var(--wine); color: #f9e9e2; }
+.egg-hint.is-complete .egg-hint-count { color: #f9e9e2; }
+/* 四个彩蛋触发点：手型光标 + 轻微悬停反馈，暗示可点 */
+.hero-title-main, .hero-stamp, .about-seal, .about-sign { cursor: pointer; }
+.hero-stamp, .about-seal, .about-sign { transition: transform .3s var(--ease); }
+.hero-stamp:hover, .about-seal:hover, .about-sign:hover { transform: scale(1.05); }
+/* 背景音乐控制器：左侧小花改为可点击按钮，点它主动收起成小花标签 */
+.bgm-collapse { border: 0; padding: 0; font-family: inherit; cursor: pointer; transition: transform .25s var(--ease), filter .25s; }
+.bgm-collapse:hover { filter: brightness(1.14); }
+.bgm-collapse:active { transform: scale(.92); }
+.bgm-collapse:focus-visible { outline: 2px solid var(--rose-soft); outline-offset: 2px; }
+@media (max-width: 720px) {
+  .egg-hint { padding: 5px 11px; font-size: 10.5px; }
+}
