@@ -194,7 +194,7 @@
   /* ---------------------------------------------------------
      MV 影像档案：站内自托管播放（不提供下载）+ Supabase 播放量统计
      --------------------------------------------------------- */
-  const MV_STATE = { views: null, openId: '', failed: false };
+  const MV_STATE = { views: null, openId: '', failed: false, bgmPaused: false };
   function mvItems() {
     return (Array.isArray(DATA.mvs) ? DATA.mvs : []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
   }
@@ -296,13 +296,27 @@
     ['loadstart', 'waiting', 'stalled', 'seeking'].forEach((e) => v.addEventListener(e, show));
     ['playing', 'canplay', 'pause', 'ended', 'error', 'emptied'].forEach((e) => v.addEventListener(e, hide));
   }
-  function mvClosePlayer() {
+  // 打开 MV 时暂停正在播放的专辑音乐 / 背景音乐，避免两路声音叠在一起
+  function mvPauseMusic() {
+    MV_STATE.bgmPaused = false;
+    try { if (!audio.paused && !audio.ended) audio.pause(); } catch (_e) { /* ignore */ }
+    try {
+      if (!bgmAudio.paused && bgm.mode === 'on') { bgmAudio.pause(); MV_STATE.bgmPaused = true; syncBgmUI(); }
+    } catch (_e) { /* ignore */ }
+  }
+  function mvResumeMusic() {
+    if (!MV_STATE.bgmPaused) return;
+    MV_STATE.bgmPaused = false;
+    try { if (bgm.mode === 'on' && bgmAudio.paused && !bgmAlbumBusy()) bgmPlay(); } catch (_e) { /* ignore */ }
+  }
+  function mvClosePlayer(keepMusicPaused) {
     const p = $('#mvPlayer');
     const v = $('#mvVideo');
     if (v) { try { v.pause(); } catch (_e) { /* ignore */ } v.removeAttribute('src'); try { v.load(); } catch (_e) { /* ignore */ } }
     if (p) { p.classList.remove('is-open'); p.setAttribute('aria-hidden', 'true'); }
     mvSetLoading(false);
     MV_STATE.openId = '';
+    if (!keepMusicPaused) mvResumeMusic();
     syncBodyLock();
   }
   function openMv(id) {
@@ -310,7 +324,8 @@
     const p = $('#mvPlayer');
     const v = $('#mvVideo');
     if (!mv || !p || !v) return;
-    if (MV_STATE.openId) mvClosePlayer();
+    if (MV_STATE.openId) mvClosePlayer(true);
+    mvPauseMusic();
     $('#mvTitle').textContent = `${mv.title} · ${mv.sub || 'Official MV'}`;
     $('#mvDesc').textContent = mv.desc || '';
     $('#mvCredit').textContent = `发行日期 ${mv.date || '—'} · 时长 ${mv.duration || '—'} · 版权归 BLISSOO / 原版权方所有，仅供粉丝站内欣赏，不提供下载`;
@@ -3561,7 +3576,7 @@
     if (SEARCH_STATE.bulkLoaded || SEARCH_STATE.bulkLoading) return;
     if (Array.isArray(window.JISOO_GALLERY_BULK)) { mergeBulkGallery(); addBulkSearchEntries(); return; }
     SEARCH_STATE.bulkLoading = true;
-    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z82']).then(() => {
+    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z83']).then(() => {
       SEARCH_STATE.bulkLoading = false;
       mergeBulkGallery();
       addBulkSearchEntries();
