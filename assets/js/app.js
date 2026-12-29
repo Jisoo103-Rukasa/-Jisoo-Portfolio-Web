@@ -2107,7 +2107,7 @@
       summary.innerHTML = `
         <div class="mvt-sum-item"><span>七支 MV 总播放量</span><b>${mvtFmt(totalAll)}</b><small>${mvtShort(totalAll)} · 更新于 ${escapeHTML(String(MVT.videos.reduce((m, v) => (String(v.views_updated_at || '') > m ? String(v.views_updated_at) : m), '')).slice(0, 10) || '—')}</small></div>
         <div class="mvt-sum-item"><span>最新单日新增${latestDate ? `（${mvtMd(latestDate)}）` : ''}</span><b>+${mvtFmt(latestDayTotal)}</b><small>${MVT.daily.filter((r) => r.date === latestDate).length} 支 MV 有当日数据</small></div>
-        <div class="mvt-sum-item"><span>已记录的每日数据</span><b>${MVT.daily.length} 条</b><small>${realDays} 个日期 · 每日 00:10 KST 自动采样；其余月份为 Kworb 估算</small></div>`;
+        <div class="mvt-sum-item"><span>已记录的每日数据</span><b>${MVT.daily.length} 条</b><small>${realDays} 个日期 · 总播放量每日 23:10（北京时间）自动采样；每日新增次日结算，Kworb 每日补充</small></div>`;
     }
     // MV 卡片
     listBox.innerHTML = MVT.videos.map((v) => {
@@ -3576,7 +3576,7 @@
     if (SEARCH_STATE.bulkLoaded || SEARCH_STATE.bulkLoading) return;
     if (Array.isArray(window.JISOO_GALLERY_BULK)) { mergeBulkGallery(); addBulkSearchEntries(); return; }
     SEARCH_STATE.bulkLoading = true;
-    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z83']).then(() => {
+    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z84']).then(() => {
       SEARCH_STATE.bulkLoading = false;
       mergeBulkGallery();
       addBulkSearchEntries();
