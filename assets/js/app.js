@@ -217,6 +217,14 @@
   function mvLoadViews() {
     const sup = mvSupa();
     if (!sup) return;
+    // 5 分钟内复用本次会话缓存的站内播放数，避免每次进页面都打 Supabase（访问高峰时减轻源站压力）
+    try {
+      const raw = sessionStorage.getItem('jisoo_mv_views_v1');
+      if (raw) {
+        const j = JSON.parse(raw);
+        if (j && j.t && Date.now() - j.t < 300000 && j.map) { MV_STATE.views = j.map; MV_STATE.failed = false; mvApplyViews(); return; }
+      }
+    } catch (_e) { /* ignore */ }
     fetch(`${sup.url}/rest/v1/mv_views?select=id,views`, { headers: { apikey: sup.key, Authorization: `Bearer ${sup.key}`, Accept: 'application/json' } })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error('http ' + r.status))))
       .then((rows) => {
@@ -224,6 +232,7 @@
         (Array.isArray(rows) ? rows : []).forEach((r) => { if (r && r.id) map[String(r.id)] = Number(r.views) || 0; });
         MV_STATE.views = map;
         MV_STATE.failed = false;
+        try { sessionStorage.setItem('jisoo_mv_views_v1', JSON.stringify({ t: Date.now(), map })); } catch (_e) { /* ignore */ }
         mvApplyViews();
       })
       .catch(() => { MV_STATE.failed = true; });
@@ -3543,7 +3552,7 @@
     if (SEARCH_STATE.bulkLoaded || SEARCH_STATE.bulkLoading) return;
     if (Array.isArray(window.JISOO_GALLERY_BULK)) { mergeBulkGallery(); addBulkSearchEntries(); return; }
     SEARCH_STATE.bulkLoading = true;
-    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z73']).then(() => {
+    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z74']).then(() => {
       SEARCH_STATE.bulkLoading = false;
       mergeBulkGallery();
       addBulkSearchEntries();
@@ -5399,13 +5408,34 @@
   function nwDbReady() {
     return !!(NW.cfg.supabase && NW.cfg.supabase.url && NW.cfg.supabase.anonKey && NW.cfg.rpc && NW.cfg.tables);
   }
+  const NW_DB_CACHE_KEY = 'jisoo_nw_db_v1';
+  const NW_DB_CACHE_TTL = 120000;
+  function nwReadDbCache() {
+    try {
+      const raw = sessionStorage.getItem(NW_DB_CACHE_KEY);
+      if (!raw) return null;
+      const j = JSON.parse(raw);
+      if (!j || !j.t || Date.now() - j.t > NW_DB_CACHE_TTL || !j.meta || !Array.isArray(j.rows) || !j.rows.length) return null;
+      return { meta: j.meta, rows: j.rows };
+    } catch (_e) { return null; }
+  }
+  function nwWriteDbCache(meta, rows) {
+    try { sessionStorage.setItem(NW_DB_CACHE_KEY, JSON.stringify({ t: Date.now(), meta, rows })); } catch (_e) { /* ignore */ }
+  }
+  function nwClearDbCache() {
+    try { sessionStorage.removeItem(NW_DB_CACHE_KEY); } catch (_e) { /* ignore */ }
+  }
   function nwLoadDb() {
+    // 同一会话 2 分钟内复用上一次拉到的已发布动态（访问高峰时减少对 Supabase 的重复请求）
+    const cached = nwReadDbCache();
+    if (cached) return Promise.resolve(cached);
     const base = String(NW.cfg.supabase.url || '').replace(/\/+$/, '');
     const tables = NW.cfg.tables, rpc = NW.cfg.rpc;
     const metaP = nwFetchJSON(`${base}/rest/v1/rpc/${rpc.meta}`, { method: 'POST', headers: Object.assign(nwHeaders(), { 'Content-Type': 'application/json' }), body: '{}' });
     const listP = nwFetchJSON(`${base}/rest/v1/${tables.news}?select=*,news_references(*)&publish_status=eq.published&order=is_featured.desc,published_at.desc&limit=200`, { headers: nwHeaders() });
     return Promise.all([metaP, listP]).then(([meta, rows]) => {
       if (!meta || !Array.isArray(rows) || !rows.length) throw new Error('no published rows');
+      nwWriteDbCache(meta, rows);
       return { meta, rows };
     });
   }
@@ -5527,6 +5557,7 @@
         const changed = await nwPeekChanged();
         if (!changed) { NW.lastFetchAt = Date.now(); return { changed: false, added: 0 }; }
       }
+      nwClearDbCache();
       await loadLiveNews();
       const added = NW.mode === before.mode ? Math.max(0, NW.live.length - before.count) : 0;
       const changed = NW.mode !== before.mode || NW.live.length !== before.count || NW.meta.lastPublishedAt !== before.last;
