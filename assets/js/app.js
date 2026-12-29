@@ -2952,14 +2952,18 @@
     ctl.addEventListener('input', (event) => {
       if (event.target && event.target.id === 'bgmVol') { bgmSetVolume(event.target.value); bgmScheduleIdle(); }
     });
-    // Hover / focus / touch wake the pill and postpone the auto-collapse.
-    ctl.addEventListener('pointerover', () => { bgmHovering = true; bgmExpand(); });
+    // 鼠标悬浮不再弹开控制条（只做「悬浮时先不自动收起」）；打开 / 收起只由点击触发：
+    // 点左下角小花标签展开，点控制条左侧小花按钮收起。
+    ctl.addEventListener('pointerover', () => { bgmHovering = true; });
     ctl.addEventListener('pointerout', (event) => {
       if (event.relatedTarget && ctl.contains(event.relatedTarget)) return;
       bgmHovering = false;
       bgmScheduleIdle();
     });
-    ctl.addEventListener('pointerdown', () => { bgmExpand(); });
+    ctl.addEventListener('pointerdown', (event) => {
+      // 仅点击标签 / 控制条内部时保持展开；悬浮本身不再展开
+      if (event.target.closest && event.target.closest('#bgmTab, .bgm-pill')) bgmExpand();
+    });
     ctl.addEventListener('focusin', () => { bgmExpand(); });
     ctl.addEventListener('focusout', () => { bgmScheduleIdle(); });
     syncBgmUI();
@@ -3557,7 +3561,7 @@
     if (SEARCH_STATE.bulkLoaded || SEARCH_STATE.bulkLoading) return;
     if (Array.isArray(window.JISOO_GALLERY_BULK)) { mergeBulkGallery(); addBulkSearchEntries(); return; }
     SEARCH_STATE.bulkLoading = true;
-    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z79']).then(() => {
+    loadPageScripts(['assets/js/gallery-bulk.js?v=20261226z81']).then(() => {
       SEARCH_STATE.bulkLoading = false;
       mergeBulkGallery();
       addBulkSearchEntries();
@@ -4034,6 +4038,9 @@
   const eggRibbon = $('#eggRibbon');
   const PETAL_COLORS = ['#b32636', '#d9a7a0', '#e9c4bd', '#f3d9a4', '#8c2c39', '#c9566a'];
   const CONF_COLORS = ['#ff5fa2', '#ff8fbf', '#f3d9a4', '#1b1414', '#b32636', '#fbeae2'];
+  // 集齐四个彩蛋的特殊样式：玫瑰金渐变花瓣 + 金色星光
+  const ROSE_GOLD = [['#b32636', '#8c2c39', '#c9566a', '#a82a4a'], ['#f3d9a4', '#f6c9a8', '#e9c4bd', '#ffd98a']];
+  const STAR_COLORS = ['#f3d9a4', '#fff3d6', '#f9e3da', '#ffd98a', '#ffffff'];
   const fx = { ctx: null, w: 0, h: 0, dpr: 1, parts: [], raf: 0, running: false, bursts: [], gen: 0, last: 0, ribbonTimer: 0, ribbonAt: 0 };
   let eggBuffer = '';
   const eggTaps = { kind: '', count: 0, at: 0 };
@@ -4046,17 +4053,33 @@
   const loveAudio = new Audio('assets/audio/jisoo-love.mp3');
   loveAudio.preload = 'auto';
   loveAudio.volume = 0.95;
-  function playOneShot(audio, other) {
+  function playOneShot(audio, other, onEnded) {
     try {
       if (other) other.pause();
       audio.pause();
       audio.currentTime = 0;
+      if (onEnded) {
+        let fired = false;
+        const dur = (isFinite(audio.duration) && audio.duration > 0) ? audio.duration * 1000 : 4000;
+        const finish = () => {
+          if (fired) return;
+          fired = true;
+          audio.removeEventListener('ended', finish);
+          window.clearTimeout(timer);
+          onEnded();
+        };
+        const timer = window.setTimeout(finish, dur + 800);
+        audio.addEventListener('ended', finish);
+        const p = audio.play();
+        if (p && p.catch) p.catch(finish);
+        return;
+      }
       const p = audio.play();
       if (p && p.catch) p.catch(() => { /* 浏览器拦截时忽略 */ });
-    } catch (err) { /* ignore */ }
+    } catch (err) { if (onEnded) onEnded(); }
   }
-  function playLaugh() { playOneShot(laughAudio, loveAudio); }
-  function playLove() { playOneShot(loveAudio, laughAudio); }
+  function playLaugh() { stopFinaleAudio(); playOneShot(laughAudio, loveAudio); }
+  function playLove() { stopFinaleAudio(); playOneShot(loveAudio, laughAudio); }
   // 四个彩蛋全部集齐后播放的「隐藏笑声」
   const allEggsAudio = new Audio('assets/audio/jisoo-all-eggs.mp3');
   allEggsAudio.preload = 'auto';
@@ -4064,6 +4087,31 @@
   function playAllEggs() {
     try { laughAudio.pause(); loveAudio.pause(); } catch (err) { /* ignore */ }
     playOneShot(allEggsAudio, null);
+  }
+  // 集齐四个彩蛋时的音效（B 方案 + E 可打断）：
+  // · 最后是「笑了」(4.4s 长笑声) → 不再连播两段笑声，直接用集齐笑2 替换它自己的笑声
+  // · 最后是「我爱你」(1.4s 短句) → 先播「我爱你」，停 0.35s，再接集齐笑2
+  // · 最后是 FLOWER / 生日（无音频）→ 直接播集齐笑2
+  // · 播放期间点击页面任意处或按 Esc 立即停止
+  let finalePlaying = false;
+  let finaleTimer = 0;
+  function stopFinaleAudio() {
+    finalePlaying = false;
+    window.clearTimeout(finaleTimer);
+    try { laughAudio.pause(); loveAudio.pause(); allEggsAudio.pause(); } catch (err) { /* ignore */ }
+  }
+  function playFinaleAudio(kind) {
+    stopFinaleAudio();
+    finalePlaying = true;
+    const done = () => { finalePlaying = false; };
+    if (kind === 'love') {
+      playOneShot(loveAudio, laughAudio, () => {
+        if (!finalePlaying) return;
+        finaleTimer = window.setTimeout(() => { if (finalePlaying) playOneShot(allEggsAudio, null, done); }, 350);
+      });
+      return;
+    }
+    playOneShot(allEggsAudio, null, done);
   }
 
   function fxResize() {
@@ -4076,6 +4124,34 @@
 
   function fxSpawn(kind, burst, gen) {
     const w = fx.w, h = fx.h;
+    if (kind === 'finale-petal') {
+      fx.parts.push({
+        t: 'petal', x: Math.random() * w, y: -30 - Math.random() * 140,
+        vx: (Math.random() - 0.5) * 40, vy: 78 + Math.random() * 105,
+        rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 1.6,
+        s: 8 + Math.random() * 10, sway: 24 + Math.random() * 44, phase: Math.random() * Math.PI * 2,
+        c: '#e9c4bd',
+        c1: ROSE_GOLD[0][(Math.random() * ROSE_GOLD[0].length) | 0],
+        c2: ROSE_GOLD[1][(Math.random() * ROSE_GOLD[1].length) | 0],
+        a: 0.82 + Math.random() * 0.18, life: 0,
+        gen: gen || fx.gen, fadeAt: Infinity, fadeDur: 1400
+      });
+      return;
+    }
+    if (kind === 'finale-star') {
+      fx.parts.push({
+        t: 'star',
+        x: Math.random() * w,
+        y: burst ? Math.random() * h * 0.55 : -20 - Math.random() * 120,
+        vx: (Math.random() - 0.5) * 18, vy: 34 + Math.random() * 62,
+        rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.8,
+        s: 4.5 + Math.random() * 7.5, phase: Math.random() * Math.PI * 2,
+        c: STAR_COLORS[(Math.random() * STAR_COLORS.length) | 0],
+        a: 0.78 + Math.random() * 0.22, life: 0,
+        gen: gen || fx.gen, fadeAt: Infinity, fadeDur: 1400
+      });
+      return;
+    }
     if (kind === 'flower') {
       fx.parts.push({
         t: 'petal', x: Math.random() * w, y: -30 - Math.random() * 140,
@@ -4122,11 +4198,18 @@
     for (let b = fx.bursts.length - 1; b >= 0; b--) {
       const burst = fx.bursts[b];
       if (now >= burst.emitUntil) { fx.bursts.splice(b, 1); continue; }
-      const gap = burst.kind === 'flower' ? 44 : 26;
+      const gap = burst.kind === 'flower' ? 44 : burst.kind === 'finale' ? 30 : 26;
       if (now - burst.nextEmit >= gap) {
         burst.nextEmit = now;
-        const n = burst.kind === 'flower' ? 2 : 4;
-        if (fx.parts.length < 320) for (let i = 0; i < n; i++) fxSpawn(burst.kind, false, burst.gen);
+        if (burst.kind === 'finale') {
+          if (fx.parts.length < 300) {
+            fxSpawn('finale-petal', false, burst.gen);
+            for (let k = 0; k < 3; k++) fxSpawn('finale-star', false, burst.gen);
+          }
+        } else {
+          const n = burst.kind === 'flower' ? 2 : 4;
+          if (fx.parts.length < 320) for (let i = 0; i < n; i++) fxSpawn(burst.kind, false, burst.gen);
+        }
       }
     }
     ctx.setTransform(fx.dpr, 0, 0, fx.dpr, 0, 0);
@@ -4137,6 +4220,10 @@
       p.life += dt;
       if (p.t === 'petal') {
         p.x += (p.vx + Math.sin(p.life * 1.7 + p.phase) * p.sway) * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+      } else if (p.t === 'star') {
+        p.x += (p.vx + Math.sin(p.life * 1.9 + p.phase) * 22) * dt;
         p.y += p.vy * dt;
         p.rot += p.vr * dt;
       } else {
@@ -4151,7 +4238,8 @@
       // 旧一轮彩蛋的花瓣不会瞬间消失：按各自的 fadeAt / fadeDur 缓慢淡出
       const fade = p.fadeAt <= now ? Math.max(0, 1 - (now - p.fadeAt) / p.fadeDur) : 1;
       if (fade <= 0) { parts.splice(i, 1); continue; }
-      ctx.globalAlpha = Math.min(1, p.life * 5) * fade * p.a;
+      const twinkle = p.t === 'star' ? (0.55 + 0.45 * Math.sin(p.life * 5.2 + p.phase)) : 1;
+      ctx.globalAlpha = Math.min(1, p.life * 5) * fade * p.a * twinkle;
       ctx.fillStyle = p.c;
       ctx.save();
       ctx.translate(p.x, p.y);
@@ -4162,6 +4250,26 @@
         ctx.moveTo(0, -s);
         ctx.bezierCurveTo(s * 0.95, -s * 0.72, s * 0.78, s * 0.56, 0, s);
         ctx.bezierCurveTo(-s * 0.78, s * 0.56, -s * 0.95, -s * 0.72, 0, -s);
+        if (p.c1 && p.c2) {
+          // 集齐样式：酒红 → 玫瑰金 渐变花瓣
+          if (!p.grad) {
+            const g = ctx.createLinearGradient(0, -s, 0, s);
+            g.addColorStop(0, p.c1);
+            g.addColorStop(0.55, p.c2);
+            g.addColorStop(1, p.c1);
+            p.grad = g;
+          }
+          ctx.fillStyle = p.grad;
+        }
+        ctx.fill();
+      } else if (p.t === 'star') {
+        const s = p.s;
+        ctx.beginPath();
+        ctx.moveTo(0, -s);
+        ctx.quadraticCurveTo(s * 0.2, -s * 0.2, s, 0);
+        ctx.quadraticCurveTo(s * 0.2, s * 0.2, 0, s);
+        ctx.quadraticCurveTo(-s * 0.2, s * 0.2, -s, 0);
+        ctx.quadraticCurveTo(-s * 0.2, -s * 0.2, 0, -s);
         ctx.fill();
       } else {
         ctx.scale(1, Math.max(0.18, Math.abs(Math.cos(p.spin))));
@@ -4187,11 +4295,12 @@
     // 连续触发时：已有花瓣进入缓慢淡出（1.5s，不重置正在淡出的那批），新一批同时落下 → 叠加但不无限堆积
     fx.parts.forEach((p) => { if (p.fadeAt === Infinity) { p.fadeAt = now; p.fadeDur = 1500; } });
     if (fx.parts.length > 360) fx.parts.splice(0, fx.parts.length - 360);
-    fx.bursts.push({ kind, gen, emitUntil: now + (kind === 'flower' ? 3200 : 1700), nextEmit: 0 });
+    fx.bursts.push({ kind, gen, emitUntil: now + (kind === 'flower' ? 3200 : kind === 'finale' ? 3600 : 1700), nextEmit: 0 });
     if (fx.bursts.length > 3) fx.bursts.splice(0, fx.bursts.length - 3);
     fxCanvas.classList.add('is-on');
     fx.last = now;
     if (kind === 'birthday') for (let i = 0; i < 64; i++) fxSpawn('confetti', true, gen);
+    if (kind === 'finale') for (let i = 0; i < 26; i++) fxSpawn('finale-star', true, gen);
     if (!fx.running) { fx.running = true; fx.raf = window.requestAnimationFrame(fxLoop); }
   }
 
@@ -4231,36 +4340,64 @@
     const box = $('#eggHint');
     if (box) { box.classList.toggle('has-found', n > 0); box.classList.toggle('is-complete', n >= EGG_KINDS.length); }
   }
-  function runEgg(kind) {
-    const eggNo = eggOrdinal(kind);
-    const completed = eggJustCompleted;
-    if (kind === 'laugh' || kind === 'love') {
-      // 徽章 / xiuqi 署名彩蛋：只播一次音频 + 散落花瓣，不弹横幅、不显示音频控制条
-      // 第四个彩蛋集齐时，改播隐藏的「集齐笑声」
-      if (completed) playAllEggs();
-      else if (kind === 'laugh') playLaugh();
-      else playLove();
-      if (!reduceMotion) startFx('flower');
-      toast(kind === 'laugh' ? `😆 Jisoo 笑了 · 秘密彩蛋${eggToastSuffix(eggNo)}` : `🥰 Jisoo：我爱你 · 秘密彩蛋${eggToastSuffix(eggNo)}`);
-      return;
-    }
-    const isFlower = kind === 'flower';
-    if (eggRibbon) {
+  function showEggRibbon(kind, finale) {
+    if (!eggRibbon) return;
+    if (finale) {
+      eggRibbon.className = 'egg-ribbon is-finale';
+      eggRibbon.innerHTML = '<span class="egg-ribbon-kicker">ALL 4 FOUND · SECRET GARDEN</span><b>秘密花园全开</b><span class="egg-ribbon-sub">四个秘密彩蛋已全部找到 · 谢谢你这么懂她</span>';
+    } else {
+      const isFlower = kind === 'flower';
       eggRibbon.className = `egg-ribbon ${isFlower ? 'is-flower' : 'is-birthday'}`;
       eggRibbon.innerHTML = isFlower
         ? '<span class="egg-ribbon-kicker">SECRET GARDEN · 2023.03.31</span><b>FLOWER</b><span class="egg-ribbon-sub">花瓣落下的地方，都是她的花园</span>'
         : '<span class="egg-ribbon-kicker">0103 · SINCE 1995</span><b>HAPPY JISOO DAY</b><span class="egg-ribbon-sub">1995.01.03 · 果川市 · 永远的主角</span>';
-      eggRibbon.classList.remove('is-show');
-      void eggRibbon.offsetWidth;
-      eggRibbon.classList.add('is-show');
-      fx.ribbonAt = performance.now();
-      window.clearTimeout(fx.ribbonTimer);
-      // Auto-dismiss after a few seconds; any click / tap / Esc dismisses it sooner.
-      fx.ribbonTimer = window.setTimeout(hideEggRibbon, 4800);
     }
-    toast(isFlower ? `🌹 FLOWER · 秘密花园已开启${eggToastSuffix(eggNo)}` : `🎂 0103 · HAPPY JISOO DAY${eggToastSuffix(eggNo)}`);
-    if (!reduceMotion) startFx(kind);
-    if (completed) playAllEggs();
+    eggRibbon.classList.remove('is-show');
+    void eggRibbon.offsetWidth;
+    eggRibbon.classList.add('is-show');
+    fx.ribbonAt = performance.now();
+    window.clearTimeout(fx.ribbonTimer);
+    // Auto-dismiss after a few seconds; any click / tap / Esc dismisses it sooner.
+    fx.ribbonTimer = window.setTimeout(hideEggRibbon, finale ? 5400 : 4800);
+  }
+  // 集齐四个彩蛋：中心光环（三圈错开扩散）
+  function finaleRings() {
+    if (reduceMotion) return;
+    const layer = document.createElement('div');
+    layer.className = 'egg-rings';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.innerHTML = '<i></i><i></i><i></i>';
+    document.body.appendChild(layer);
+    window.setTimeout(() => layer.remove(), 2000);
+  }
+  function startFinale() {
+    showEggRibbon('', true);
+    if (reduceMotion) return;
+    startFx('finale');
+    finaleRings();
+  }
+  function runEgg(kind) {
+    const eggNo = eggOrdinal(kind);
+    const completed = eggJustCompleted;
+    const isAudioEgg = kind === 'laugh' || kind === 'love';
+    const isFlower = kind === 'flower';
+    if (completed) {
+      // 集齐四个：特殊样式（金粉星光 + 玫瑰金花瓣 + 中心光环 + 集齐横幅）+ B/E 音效
+      startFinale();
+      playFinaleAudio(kind);
+    } else if (isAudioEgg) {
+      // 徽章 / xiuqi 署名彩蛋：只播一次音频 + 散落花瓣，不弹横幅、不显示音频控制条
+      if (kind === 'laugh') playLaugh(); else playLove();
+      if (!reduceMotion) startFx('flower');
+    } else {
+      showEggRibbon(kind, false);
+      if (!reduceMotion) startFx(kind);
+    }
+    if (isAudioEgg) {
+      toast(kind === 'laugh' ? `😆 Jisoo 笑了 · 秘密彩蛋${eggToastSuffix(eggNo)}` : `🥰 Jisoo：我爱你 · 秘密彩蛋${eggToastSuffix(eggNo)}`);
+    } else {
+      toast(isFlower ? `🌹 FLOWER · 秘密花园已开启${eggToastSuffix(eggNo)}` : `🎂 0103 · HAPPY JISOO DAY${eggToastSuffix(eggNo)}`);
+    }
   }
 
   function handleEggKey(key) {
@@ -5163,6 +5300,7 @@
       if (!typing && !event.ctrlKey && !event.metaKey && !event.altKey) handleEggKey(event.key);
 
       if (event.key === 'Escape') {
+        if (finalePlaying) { stopFinaleAudio(); return; }
         if (MV_STATE.openId) { mvClosePlayer(); return; }
         if (eggRibbon && eggRibbon.classList.contains('is-show')) { hideEggRibbon(); return; }
         if (tlTip && tlTip.classList.contains('is-open')) { hideTimelineTip(true); return; }
@@ -6224,6 +6362,7 @@
   }
 
   function boot() {
+    document.addEventListener('pointerdown', () => { if (finalePlaying) stopFinaleAudio(); }, true);
     initLetter();
     initPlayer();
     initMvPlayer();

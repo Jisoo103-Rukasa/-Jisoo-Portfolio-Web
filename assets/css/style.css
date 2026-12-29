@@ -3106,3 +3106,31 @@ body.has-player .page-pager { margin-bottom: 104px; }
 @media (max-width: 720px) {
   .egg-hint { padding: 5px 11px; font-size: 10.5px; }
 }
+
+/* =========================================================
+   v81 集齐四个彩蛋的特殊样式：金粉星光 + 玫瑰金花瓣 + 中心光环 + 集齐横幅
+   ========================================================= */
+.egg-ribbon.is-finale {
+  background: linear-gradient(135deg, rgba(107, 31, 43, .98) 0%, rgba(58, 22, 18, .98) 55%, rgba(140, 86, 40, .96) 100%);
+  border-color: rgba(243, 217, 164, .72);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .5), 0 0 0 1px rgba(243, 217, 164, .22) inset, inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+.egg-ribbon.is-finale .egg-ribbon-kicker { color: #f3d9a4; }
+.egg-ribbon.is-finale b { color: #fff3d6; }
+.egg-ribbon.is-finale .egg-ribbon-sub { color: rgba(255, 243, 214, .8); }
+.egg-rings { position: fixed; inset: 0; z-index: 1655; pointer-events: none; overflow: hidden; }
+.egg-rings i {
+  position: absolute; left: 50%; top: 46%; width: 240px; height: 240px; margin: -120px 0 0 -120px;
+  border-radius: 50%; border: 2px solid rgba(243, 217, 164, .85);
+  box-shadow: 0 0 28px rgba(243, 217, 164, .5), inset 0 0 24px rgba(243, 217, 164, .3);
+  opacity: 0; animation: eggRing 1.5s cubic-bezier(.2, .7, .3, 1) forwards;
+}
+.egg-rings i:nth-child(2) { animation-delay: .18s; border-color: rgba(249, 227, 218, .78); }
+.egg-rings i:nth-child(3) { animation-delay: .36s; border-color: rgba(201, 86, 106, .72); }
+@keyframes eggRing { 0% { transform: scale(.16); opacity: .95; } 65% { opacity: .42; } 100% { transform: scale(3.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .egg-rings { display: none; }
+}
+
+/* v81 修正：toast 居中时不再受 left:50% 的 50vw 宽度限制，长文案（如彩蛋 4/4）不再挤成窄长条 */
+.toast { width: max-content; max-width: min(calc(100vw - 32px), 560px); }
