@@ -12,7 +12,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://jisooforever.click';
 const OUT_DIR = path.join(ROOT, 'share');
 const MAP_FILE = path.join(ROOT, 'assets', 'js', 'share-pages.js');
-const HERO = `${SITE}/assets/img/hero-red.webp`;
+const HERO = `${SITE}/assets/img/hero-red.webp?v=20261227`;
 
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 function evalWindow(rel) {
