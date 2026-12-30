@@ -143,12 +143,226 @@
     </div>`;
   }
 
+  const coverSources = {
+    "assets/img/cover-addicted.webp": "assets/img/responsive/cover-addicted.webp",
+    "assets/img/cover-amortage.webp": "assets/img/responsive/cover-amortage.webp",
+    "assets/img/cover-click.webp": "assets/img/responsive/cover-click.webp",
+    "assets/img/cover-eyesclosed.webp": "assets/img/responsive/cover-eyesclosed.webp",
+    "assets/img/cover-me.webp": "assets/img/responsive/cover-me.webp",
+    "assets/img/cover-sunshowers.webp": "assets/img/responsive/cover-sunshowers.webp",
+    "assets/img/mv/addicted.webp": "assets/img/responsive/mv-addicted.webp",
+    "assets/img/mv/click.webp": "assets/img/responsive/mv-click.webp",
+    "assets/img/mv/earthquake.webp": "assets/img/responsive/mv-earthquake.webp",
+    "assets/img/mv/eyes-closed.webp": "assets/img/responsive/mv-eyes-closed.webp",
+    "assets/img/mv/flower.webp": "assets/img/responsive/mv-flower.webp",
+    "assets/img/mv/sun-showers.webp": "assets/img/responsive/mv-sun-showers.webp",
+    "assets/img/mv/your-love.webp": "assets/img/responsive/mv-your-love.webp"
+  };
+  // Use actual site transfers when the browser does not expose connection estimates.
+  function recentSiteRate(age, minBytes, transferOnly = false) {
+    // Some engines report only body size. Ignore instant cache hits in that case.
+    const bytes = r => r.transferSize || (r.duration >= 100 ? r.encodedBodySize : 0);
+    const samples = (window.performance?.getEntriesByType?.('resource') || []).filter(r =>
+      r.name.startsWith(location.origin + '/') && bytes(r) >= minBytes &&
+      r.duration > 0 && performance.now() - r.responseEnd < age &&
+      ['img', 'script', 'link'].includes(r.initiatorType)
+    ).sort((a,b) => b.responseEnd - a.responseEnd).slice(0, 3);
+    if (samples.length) {
+      const rates = samples.map(r => {
+        // Queueing and first-byte latency dominate small files, especially on mobile.
+        const elapsed = transferOnly && r.responseStart > 0 && r.responseEnd > r.responseStart
+          ? Math.max(20, r.responseEnd - r.responseStart) : r.duration;
+        return bytes(r) * 8 / elapsed / 1000;
+      }).sort((a,b) => a-b);
+      return rates[Math.floor((rates.length - 1) / 2)];
+    }
+    return null;
+  }
+
+  function imageNetwork() {
+    const c = navigator.connection;
+    if (navigator.onLine === false || c?.saveData || /2g$/.test(c?.effectiveType) ||
+        (c?.downlink > 0 && c.downlink < 1.5) || c?.rtt >= 600) return 'weak';
+    const rate = recentSiteRate(30000, 16000);
+    if (rate != null) {
+      if (rate < 0.65) return 'weak';
+      if (rate >= 6 && c?.effectiveType !== '3g') return 'fast';
+      return 'normal';
+    }
+    return c?.downlink >= 8 && c.rtt < 180 && c.effectiveType !== '3g' ? 'fast' : 'normal';
+  }
+
+  function initImageUpgrades() {
+    const visible = new Set();
+    const attempts = new WeakMap();
+    let busy = false, timer;
+    function schedule(ms = 0) {
+      clearTimeout(timer);
+      timer = setTimeout(upgrade, ms);
+    }
+    async function upgrade() {
+      if (busy || document.hidden) return;
+      for (const img of visible) {
+        if (!img.isConnected || !img.dataset.hd) {
+          visible.delete(img);
+          observer?.unobserve(img);
+        }
+      }
+      if (!visible.size) return;
+      const mode = imageNetwork();
+      if (mode === 'weak') {
+        if (navigator.onLine !== false && !navigator.connection?.saveData) schedule(10000);
+        return;
+      }
+      const img = Array.from(visible).find(el => (attempts.get(el) || 0) <= Date.now());
+      if (!img) return schedule(15000);
+      busy = true;
+      const hd = img.dataset.hd;
+      const next = new Image();
+      next.fetchPriority = mode === 'fast' ? 'high' : 'low';
+      let timeout;
+      try {
+        await new Promise((resolve, reject) => {
+          timeout = setTimeout(() => { next.removeAttribute('src'); reject(); }, 15000);
+          next.onload = resolve;
+          next.onerror = reject;
+          next.src = hd;
+        });
+        if (next.decode) await next.decode();
+        if (img.isConnected && img.dataset.hd === hd) {
+          img.src = hd;
+          delete img.dataset.hd;
+          visible.delete(img);
+          observer?.unobserve(img);
+        }
+      } catch {
+        // Keep the current pixels if the full image is unavailable.
+        attempts.set(img, Date.now() + 60000);
+      } finally {
+        clearTimeout(timeout);
+        busy = false;
+        schedule(180);
+      }
+    }
+    const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      schedule(imageNetwork() === 'fast' ? 0 : 850);
+    }) : null;
+    function watch(img) {
+      if (!img.matches?.('img[data-hd]') || !img.naturalWidth) return;
+      if (observer) observer.observe(img);
+      else { visible.add(img); schedule(850); }
+    }
+    document.addEventListener('load', e => watch(e.target), true);
+    document.addEventListener('error', e => {
+      const img = e.target;
+      if (!img.matches?.('img[data-hd]')) return;
+      img.src = img.dataset.hd;
+      delete img.dataset.hd;
+    }, true);
+    $$('img[data-hd]').forEach(img => {
+      if (img.complete && !img.naturalWidth && img.loading !== 'lazy') {
+        img.src = img.dataset.hd;
+        delete img.dataset.hd;
+      } else watch(img);
+    });
+    const resume = () => schedule(100);
+    window.addEventListener('online', resume);
+    window.addEventListener('pageshow', resume);
+    document.addEventListener('visibilitychange', resume);
+    navigator.connection?.addEventListener?.('change', resume);
+  }
+
+  function coverAttributes(src) {
+    const preview = coverSources[src];
+    if (!preview || imageNetwork() === 'fast') return 'src="' + escapeHTML(src) + '"';
+    return 'src="' + escapeHTML(preview) + '" data-hd="' + escapeHTML(src) + '"';
+  }
+
+  // Only switch renditions at a new playback request. Seeking and resuming keep the buffer.
+  const liteMedia = new Set([
+    'assets/audio/addicted.mp3', 'assets/audio/all-eyes-on-me.mp3',
+    'assets/audio/click.mp3', 'assets/audio/earthquake.mp3', 'assets/audio/eyes-closed.mp3',
+    'assets/audio/flower.mp3', 'assets/audio/hugs-and-kisses.mp3', 'assets/audio/sun-showers.mp3',
+    'assets/audio/tears.mp3', 'assets/audio/your-love.mp3',
+    'assets/video/addicted.mp4', 'assets/video/click.mp4', 'assets/video/earthquake.mp4',
+    'assets/video/eyes-closed.mp4', 'assets/video/flower.mp4', 'assets/video/sun-showers.mp4',
+    'assets/video/your-love.mp4'
+  ]);
+  function chooseMedia(original) {
+    if (!liteMedia.has(original)) return original;
+    const c = navigator.connection;
+    const threshold = original.endsWith('.mp4') ? 3.8 : 1.2;
+    // Prefer measured throughput over the browser's coarse downlink estimate.
+    const rate = recentSiteRate(30000, 60000, true);
+    const weak = c?.saveData || /[23]g$/.test(c?.effectiveType) || c?.rtt >= 600 ||
+      (rate != null ? rate < threshold : c?.downlink > 0 && c.downlink < threshold);
+    if (!weak) return original.replace('assets/video/', 'assets/video/fast/');
+    return original.replace(/\/([^/]+)$/, '/lite/$1');
+  }
+
+  const mediaFallback = new WeakMap();
+  function retryOriginal(el) {
+    const fallback = mediaFallback.get(el);
+    if (!fallback || el.getAttribute('src') !== fallback.selected || el.currentTime > 0) return false;
+    mediaFallback.delete(el);
+    el.src = fallback.original;
+    const play = el.play();
+    if (play) play.catch(err => {
+      if (err.name === 'NotAllowedError') toast('请点击播放继续');
+    });
+    return true;
+  }
+
+
+  // Use the actual player for the first request so click can reuse its buffer.
+  const preparedSources = new WeakMap();
+  function prepareMedia(event) {
+    if (!event.isPrimary || event.button !== 0 || navigator.connection?.saveData) return;
+    const target = event.target.closest('[data-mv-open], [data-play-track]');
+    if (!target) return;
+    const video = target.hasAttribute('data-mv-open');
+    if (video ? MV_STATE.openId : playerState.ready) return;
+    const el = video ? $('#mvVideo') : audio;
+    const item = video
+      ? mvItems().find(m => m.id === target.dataset.mvOpen)
+      : playerState.queue.find(t => t.id === target.dataset.playTrack);
+    if (!el || !item) return;
+    const src = chooseMedia(video ? item.file : item.src);
+    if (!src || preparedSources.get(el) === src) return;
+    preparedSources.set(el, src);
+    el.preload = 'metadata';
+    el.src = src;
+    // A touch may turn into a scroll. Release unused media after the gesture.
+    window.setTimeout(() => {
+      if (video ? MV_STATE.openId : playerState.ready) return;
+      if (preparedSources.get(el) !== src) return;
+      preparedSources.delete(el);
+      el.removeAttribute('src');
+      el.load();
+    }, 5000);
+  }
+
+  function startMediaSource(el, original) {
+    const selected = chooseMedia(original);
+    const src = el.error && preparedSources.get(el) === selected ? original : selected;
+    mediaFallback.delete(el);
+    if (src !== original) mediaFallback.set(el, { original, selected: src });
+    el.preload = 'auto';
+    const reuse = preparedSources.get(el) === src && el.getAttribute('src') === src && !el.error;
+    preparedSources.delete(el);
+    if (!reuse) el.src = src;
+  }
+
   function musicCoverHTML(item) {
     if (item.cover === 'blur') {
       return `<div class="music-cover">${blurArtHTML('', 'JISOO · 2027')}<span class="music-play" aria-hidden="true">▶</span></div>`;
     }
     return `<div class="music-cover">
-      <img src="${escapeHTML(item.cover)}" alt="JISOO《${escapeHTML(item.title)}》专辑封面" width="600" height="600" loading="lazy" decoding="async">
+      <img ${coverAttributes(item.cover)} alt="JISOO《${escapeHTML(item.title)}》专辑封面" width="600" height="600" loading="lazy" decoding="async">
       <span class="music-play" aria-hidden="true">▶</span>
     </div>`;
   }
@@ -266,7 +480,7 @@
     grid.innerHTML = list.map((m, i) => `
       <article class="mv-card reveal" style="--delay:${Math.min(i, 4) * 0.05}s">
         <button class="mv-cover" type="button" data-mv-open="${escapeHTML(m.id)}" aria-label="播放 ${escapeHTML(m.title)} MV">
-          <img src="${escapeHTML(m.cover)}" alt="${escapeHTML(m.title)} MV 封面" width="1280" height="720" loading="lazy" decoding="async">
+          <img ${coverAttributes(m.cover)} alt="${escapeHTML(m.title)} MV 封面" width="1280" height="720" loading="lazy" decoding="async">
           <span class="mv-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"></path></svg></span>
           <span class="mv-duration">${escapeHTML(m.duration || '')}</span>
         </button>
@@ -294,7 +508,7 @@
   function initMvPlayer() {
     const v = $('#mvVideo');
     if (!v) return;
-    const show = () => mvSetLoading(true);
+    const show = () => { if (MV_STATE.openId) mvSetLoading(true); };
     const hide = () => mvSetLoading(false);
     ['loadstart', 'waiting', 'stalled', 'seeking'].forEach((e) => v.addEventListener(e, show));
     ['playing', 'canplay', 'pause', 'ended', 'error', 'emptied'].forEach((e) => v.addEventListener(e, hide));
@@ -315,7 +529,7 @@
   function mvClosePlayer(keepMusicPaused) {
     const p = $('#mvPlayer');
     const v = $('#mvVideo');
-    if (v) { try { v.pause(); } catch (_e) { /* ignore */ } v.removeAttribute('src'); try { v.load(); } catch (_e) { /* ignore */ } }
+    if (v) { v.onerror = null; try { v.pause(); } catch (_e) { /* ignore */ } v.removeAttribute('src'); try { v.load(); } catch (_e) { /* ignore */ } }
     if (p) { p.classList.remove('is-open'); p.setAttribute('aria-hidden', 'true'); }
     mvSetLoading(false);
     MV_STATE.openId = '';
@@ -344,19 +558,21 @@
     }
     v.poster = mv.cover || '';
     v.onerror = () => {
+      if (!MV_STATE.openId) return;
+      if (retryOriginal(v)) return;
       // GitHub Pages 镜像不含视频文件（视频只托管在腾讯云香港主站）
       toast('视频加载失败：MV 仅托管在主站 jisooforever.click（GitHub Pages 镜像不含视频）', 3200);
     };
     const loader = p.querySelector('.mv-loader');
     if (loader) loader.style.backgroundImage = mv.cover ? `url("${mv.cover}")` : '';
     mvSetLoading(true);
-    v.src = mv.file;
+    startMediaSource(v, mv.file);
     p.classList.add('is-open');
     p.setAttribute('aria-hidden', 'false');
     MV_STATE.openId = id;
     syncBodyLock();
-    mvHitView(id);
     const pr = v.play();
+    mvHitView(id);
     if (pr && pr.catch) pr.catch(() => { /* 需要用户手动点播放 */ });
     window.setTimeout(() => { const c = $('.mv-close', p); if (c) c.focus({ preventScroll: true }); }, 60);
   }
@@ -917,7 +1133,10 @@
   function preloadLightboxNeighbors() {
     const len = state.lightboxList.length;
     if (len < 2) return;
-    [1, -1, 2, -2].forEach((offset) => {
+    const network = navigator.connection;
+    if (network && (network.saveData || /2g$/.test(network.effectiveType))) return;
+    const neighbors = window.innerWidth <= 760 ? [1, -1] : [1, -1, 2, -2];
+    neighbors.forEach((offset) => {
       const item = state.lightboxList[(state.lightboxIndex + offset + len) % len];
       if (item) lbPreload(item.img);
     });
@@ -2598,17 +2817,17 @@
   function playTrack(trackId) {
     const i = playerState.queue.findIndex((t) => t.id === trackId);
     if (i < 0) return;
-    if (i === playerState.index) {
+    if (i === playerState.index && !audio.error) {
       togglePlay();
       return;
     }
     playerState.index = i;
     playerState.ready = true;
     resumeAudioGraph();
-    audio.src = playerState.queue[i].src;
+    startMediaSource(audio, playerState.queue[i].src);
     showPlayer();
     const p = audio.play();
-    if (p && p.catch) p.catch(() => { toast('音频加载失败，请稍后再试'); });
+    if (p && p.catch) p.catch((err) => { if (err.name !== 'AbortError' && err.name !== 'NotSupportedError') toast('音频加载失败，请稍后再试'); });
     updateProgress();
     syncPlayerUI();
   }
@@ -2618,7 +2837,7 @@
     if (audio.paused) {
       resumeAudioGraph();
       const p = audio.play();
-      if (p && p.catch) p.catch(() => { toast('音频加载失败，请稍后再试'); });
+      if (p && p.catch) p.catch((err) => { if (err.name !== 'AbortError' && err.name !== 'NotSupportedError') toast('音频加载失败，请稍后再试'); });
     } else {
       audio.pause();
     }
@@ -2698,6 +2917,7 @@
 
   function initPlayer() {
     playerState.queue = buildQueue();
+    document.addEventListener('pointerdown', prepareMedia, { passive: true });
     if (!playerEl) return;
 
     audio.addEventListener('volumechange', syncVolumeUI);
@@ -2738,7 +2958,7 @@
       stepTrack(1);
     });
     audio.addEventListener('error', () => {
-      if (!playerState.ready) return;
+      if (!playerState.ready || retryOriginal(audio)) return;
       const item = playerState.queue[playerState.index];
       toast(`音频无法播放：${item ? item.title : ''}`);
       syncPlayerUI();
@@ -4095,11 +4315,11 @@
 
   // 徽章彩蛋（点击 5 次）：播放一次 Jisoo 笑声 + 花瓣雨；仅播放音频，不创建任何可见音频控制条
   const laughAudio = new Audio('assets/audio/jisoo-laugh.mp3');
-  laughAudio.preload = 'auto';
+  laughAudio.preload = 'none';
   laughAudio.volume = 0.95;
   // xiuqi 署名彩蛋（点击 5 次）：播放一次「Jisoo-我爱你」+ 花瓣雨；同样只播声音
   const loveAudio = new Audio('assets/audio/jisoo-love.mp3');
-  loveAudio.preload = 'auto';
+  loveAudio.preload = 'none';
   loveAudio.volume = 0.95;
   function playOneShot(audio, other, onEnded) {
     try {
@@ -4130,7 +4350,7 @@
   function playLove() { stopFinaleAudio(); playOneShot(loveAudio, laughAudio); }
   // 四个彩蛋全部集齐后播放的「隐藏笑声」
   const allEggsAudio = new Audio('assets/audio/jisoo-all-eggs.mp3');
-  allEggsAudio.preload = 'auto';
+  allEggsAudio.preload = 'none';
   allEggsAudio.volume = 0.95;
   function playAllEggs() {
     try { laughAudio.pause(); loveAudio.pause(); } catch (err) { /* ignore */ }
@@ -6388,7 +6608,7 @@
     const figs = $$('.hero-mini');
     if (figs.length < 2) return;
     heroMiniPtr = 0;
-    const pre = new Image(); pre.src = HERO_MINI_POOL[2].img;
+
     heroMiniTimer = window.setTimeout(() => heroMiniSwap(false), heroMiniDelay());
   }
   window.JISOO_HERO_DEBUG = () => ({ pool: HERO_MINI_POOL.length, ptr: heroMiniPtr, timer: !!heroMiniTimer });
@@ -6486,6 +6706,7 @@
   }
 
   function boot() {
+    initImageUpgrades();
     if (!DATA) return; // Leave the static homepage, early controls and retry link usable.
     document.addEventListener('pointerdown', () => { if (finalePlaying) stopFinaleAudio(); }, true);
     initLetter();
