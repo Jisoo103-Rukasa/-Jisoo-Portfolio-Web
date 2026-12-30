@@ -3,14 +3,14 @@
 **JISOO ARCHIVE · 金智秀作品档案**（https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/）
 非官方粉丝站 · 酒红与奶油白复古杂志风 · 纯静态多页站点
 
-> 当前资源版本：`20261226z86`（2026-12-30，线上）· 开发中：`20261230z88`（首页倒计时卡片背景，已提交未发布）
+> 当前资源版本：`20261230z88`（2026-12-30，线上）· 上一版本：`20261230z86`
 > 在线地址：https://jisooforever.click/ （腾讯云香港 · HTTPS）· https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/ （GitHub Pages）
 
 ---
 
-## 2026-12-30 · 首页倒计时卡片背景（z88）· 已提交未发布
+## 2026-12-30 · 首页倒计时卡片背景（z88）· 已部署且验证通过
 
-> 状态：**已提交但未发布**（开发分支 `feat/countdown-bg`，提交 `fc346d8`；线上仍为 z86 `3296b1c`）。
+> 状态：**已部署且验证通过**（2026-12-30 17:02–17:07 北京时间）。代码提交 `ffffc4e`（rebase 到 origin/main 后；rebase 前为 `fc346d8`），文档提交 `682ee6a`，发布记录提交见 `git log`。分支 `feat/countdown-bg` 已合并进 `main` 并推送 GitHub；香港主站与 GitHub Pages 均已上线 z88。
 > 说明：`z87` 为未合并的 `feat/news-quality` 分支（V1.6 动态质量专项）预留版本号，本次未包含动态改动。
 
 ### 任务目标
@@ -34,11 +34,20 @@
 - 说明：为模拟视口测试（系统 Chrome），未做真机 iPhone Safari 复测。
 
 ### 已知问题 / 待人工确认
-- 仅本地提交，未推送 GitHub、未部署主站或 Pages；发布后需确认线上 `style.css?v=20261230z88` 与 `assets/img/countdown/` 三张图正常加载（服务器预压缩脚本不处理 webp，直接随文件上传即可）。
+- 未做真机 iPhone Safari 复测；线上 `style.css?v=20261230z88` 与三张背景图已确认正常加载（服务器预压缩脚本不处理 webp，直接随文件上传）。
 - 背景图位置/遮罩强度如想微调，只需改 `style.css` 末尾 V1.7 块里的 `background-position` 与渐变停靠点。
 
-### 部署
-- 未部署（按要求仅本地修改与测试）。
+### 发布记录（2026-12-30）
+- **版本**：z88（资源 `?v=20261230z88`） · **发布日期**：2026-12-30 17:02–17:07（北京时间）
+- **commit SHA**：`ffffc4e`（z88 代码，rebase 后；原 `fc346d8`）、`682ee6a`（CHANGELOG 预记录）、发布记录提交见 `git log`
+- **部署目标**：香港主站 `43.132.151.203` `/var/www/jisoo`（Nginx）；GitHub Pages（`Jisoo103-Rukasa/-Jisoo-Portfolio-Web` main）
+- **主站发布结果**：成功。发布前备份 `/var/backups/jisoo-pre-z88-20261230-170222.tar.gz`（style.css、10 个根目录 HTML、admin-news.html、search-static.js）；按差异上传 16 个文件（含 `assets/img/countdown/` 3 张 webp）解包，chown www-data，执行 `/usr/local/bin/jisoo-gzip-static.sh`。
+- **线上验证**：
+  - 主站：`index.html` 与 `admin-news.html` 均为 `style.css?v=20261230z88`；style.css 含 3 处 countdown 背景引用，gzip 生效（Content-Encoding: gzip，50166 字节）；三张背景图 200（30060 / 73764 / 60532 字节，与本地一致）。
+  - 主站真实浏览器（Playwright，桌面 1440）：`#nowGrid [data-event]` 三卡分别绑定 `countdown-blur.webp` / `countdown-jisoo-day.webp` / `countdown-chugether.webp`，无 JS 报错、无图片加载失败。
+  - GitHub Pages：`index.html` 为 `style.css?v=20261230z88`；style.css 含 3 处背景引用；三张图 200 且字节一致（推送后约 2 分钟构建完成）。
+- **回滚方式**：主站 `sudo tar xzf /var/backups/jisoo-pre-z88-20261230-170222.tar.gz -C /var/www/jisoo && sudo chown -R www-data:www-data /var/www/jisoo && sudo /usr/local/bin/jisoo-gzip-static.sh`，并删除 `/var/www/jisoo/assets/img/countdown/`；GitHub/Pages `git revert` 发布提交后推送并等 Pages 重建。
+- **已知问题**：无线上异常；未做真机 iPhone Safari 复测。
 
 ---
 
