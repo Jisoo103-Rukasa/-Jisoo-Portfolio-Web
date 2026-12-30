@@ -3,14 +3,33 @@
 **JISOO ARCHIVE · 金智秀作品档案**（https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/）
 非官方粉丝站 · 酒红与奶油白复古杂志风 · 纯静态多页站点
 
-> 当前线上版本：`20261230z100`（2026-12-30 23:17 上线：香港主站 + GitHub Pages；含 z91–z100）· 本地预览待确认：`20261230z101`（实时动态 V2.0；分支 `feat/news-v2`）、`20261231z102`（画报页「智秀的小宇宙」板块；分支 `feat/gallery-little-world`，基于 feat/news-v2）——均为**已提交未发布**
+> 当前线上版本：`20261231z102`（2026-12-31 01:09–01:13 上线：香港主站 + GitHub Pages）· 含 z101–z102：实时动态 V2.0（采集/审核/去重规则 + 首页最新动态与 news.html 改版）+ 画报页「智秀的小宇宙 / JISOO'S LITTLE WORLD」板块与档案弹窗
 > 在线地址：https://jisooforever.click/ （腾讯云香港 · HTTPS）· https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/ （GitHub Pages）
+
+---
+
+## 发布记录：2026-12-31 01:09–01:13 · z101 实时动态 V2.0 + z102 画报页「智秀的小宇宙」（已部署且验证通过）
+
+- **版本**：`20261231z102`（`app.js?v=20261231z102`、`style.css?v=20261231z102`、`little-world.js?v=20261231z102`、`little-world-data.js?v=20261231z102`；`news-core.js?v=20261230z101` 未变）。同时上线 z101（实时动态 V2.0）+ z102（小宇宙）。
+- **发布内容**：① 实时动态 V2.0：相关性/事件去重/重要度/来源实名/展示层合并，首页最新动态（1 重要 + 3 最新）、news.html 新工具栏/日期分组列表/详情弹窗/手机底部筛选面板、标题与标签统一站点体系；静态快照 35 条已发布唯一事件 + 私有队列 150 条；采集器与 Edge Function 源码接入新规则（Edge Function 未部署、DB 迁移未执行）。② 画报页「智秀的小宇宙」：两入口卡（月熊封面 `DALGOM_001_2018-07-06-ig-story.jpg`；小灰尘官方透明 PNG）、同页档案弹窗（月熊 21 张 / 小灰尘 16 张独立图集、复用画报灯箱、懒加载、滚动恢复）、独立资源目录 `assets/img/little-world/`（37 原图 + 39 缩略图，原画报图库未改）。
+- **commit SHA**：`d758b5a`（z101 代码/数据/页面）→ `bb58ba1`（z101 CHANGELOG）→ `d21cea6`（标题字体）→ `01d97fe`（栏目标题/标签/徽标）→ `e103fdb`（z102 小宇宙）→ `397eb8c`（z102 CHANGELOG）→ `64d9573`（月熊封面）→ `c918856`（去掉档案说明/资料来源）→ `af746d6`（Actions 缓存私有队列 + `.gitignore`）→ `7c43812`（合并 origin/main 自动采集提交，冲突保留新快照与 mv-track 更新）。推送：`git push origin main feat/gallery-little-world feat/news-v2` → `c1288de..7c43812`。
+- **香港主站 `43.132.151.203` `/var/www/jisoo`**：
+  - 发布前备份 `/var/backups/jisoo-pre-z102-20261231-010948.tar.gz`（423,298B：10 个页面 + `app.js` / `style.css` / `news-live.json` / `mv-track.json` 及其 `.gz`）。
+  - 上传 `jisoo-z102-web.tar`（9,809,920B / 94 个文件，9.4MB，3.8s）→ 解包 `/var/www/jisoo` → `chown -R www-data:www-data` → `/usr/local/bin/jisoo-gzip-static.sh`。校验：`assets/img/little-world` 76 文件；`app.js` 340,446B、`style.css` 345,558B、`news-core.js` 42,897B、`little-world.js` 9,936B、`little-world-data.js` 37,207B、`gallery.html` 29,677B、`news.html` 29,747B、`index.html` 39,637B（含 `.gz`）；`app.js?v=20261231z102`、`style.css?v=20261231z102`、`little-world.js?v=20261231z102`。
+  - 服务器已有 `jisoo-sync-news.sh`（每 5 分钟从 GitHub Pages 同步 `assets/data/news-live.json`）在 01:10 用 Pages 旧快照覆盖过一次；Pages 构建完成后手动执行 `sudo /usr/local/bin/jisoo-sync-news.sh` 并重跑 gzip，主站快照恢复为 `version 2.0 / 35 条已发布`（68,877B，`.gz` 16,943B）；`jisoo-mv-track` 定时任务 01:10 更新 `mv-track.json`（正常）。
+- **GitHub Pages**：Actions `pages build and deployment` 对 `7c43812` 构建成功（17:09:25Z 开始，约 3 分钟）；`gallery.html` 29,677B、`little-world.js` 9,936B、`news-core.js` 42,897B、`style.css` 345,558B、`news-live.json` version 2.0 / 35 条、`assets/img/little-world/...` 均 200。
+- **线上验证**：
+  - 主站 curl：页面 / 脚本 / 样式 / 快照 / 小宇宙代表图与原图均 200；`gallery.html` 含 `data-lw-open="dalgom|shumon"`、`lwModal`、`little-world*.js?v=20261231z102`；`news.html` 含 `newsBar` / `newsDetail` / `app.js?v=20261231z102`。
+  - 主站 Playwright 冒烟（`/tmp/live-z102-smoke.mjs`，桌面 1440 + 手机 390）**13/13**：画报页小宇宙两卡与代表图（月熊封面 DALGOM_001）、原瀑布流保留未混入、月熊弹窗（21 张 = 5+13+3、无档案说明/资料来源）、灯箱 1/21 原图加载、小灰尘弹窗（16 张 = 3+1+4+4+4、透明 PNG 3）、手机 390 两卡并排紧凑与弹窗无溢出、画报页无 404/报错；news.html 工具栏 46px / 重要动态 / 列表、DB 模式 49→35 去重、搜索「生日贺卡」1 条；首页 1 重要 + 3 最新、来源实名；首页/动态页无 404/报错。截图 `output/little-world/live-*.png`。
+  - GitHub Pages Playwright 冒烟（`/tmp/pages-z102-smoke.mjs`）**7/7**：小宇宙两卡与代表图、月熊弹窗 21 张 + 灯箱 1/21、小灰尘弹窗 16 张 + 透明 PNG 3、news.html 工具栏/重要动态/列表、搜索「生日贺卡」1 条、无 404/报错。
+- **回滚方式**：主站解包 `/var/backups/jisoo-pre-z102-20261231-010948.tar.gz` 回 `/var/www/jisoo`，删除新增 `assets/js/news-core.js`、`assets/js/little-world.js`、`assets/js/little-world-data.js`、`assets/img/little-world/`，`chown www-data` 后重跑 gzip 脚本（注意：主站 `jisoo-sync-news.sh` 每 5 分钟从 Pages 同步 `news-live.json`，回滚需同步回退 Pages 或临时停用该 cron，否则旧快照会被 Pages 新快照覆盖）；GitHub 在新分支 `git revert 7c43812` 并保留后续自动采集提交后正常合并发布，两个站分别验收。
+- **遗留 / 待确认**：① 小宇宙 37 张图片再发布授权待用户确认（来源公开，网站再发布授权待核）；② 生产数据库迁移未执行（`20261230_v1.6_news_quality.sql`、`20261230_v2_news_dedup.sql`），Edge Function 未部署（需 Supabase CLI / Deno 环境）；③ GitHub Actions 定时采集将在下次运行使用新采集器（首次无缓存，会从公开快照迁移队列），若产生新提交需留意；④ `feed.xml` / `share/` 未重新生成；`admin-news.html` 版本仍为旧版（未改动）。
 
 ---
 
 ## 2026-12-31 · 画报页新增「智秀的小宇宙 / JISOO'S LITTLE WORLD」板块（z102）· 已提交未发布（分支 feat/gallery-little-world，本地预览待确认）
 
-> 状态：**已提交但未发布**（分支 `feat/gallery-little-world`，提交 `e103fdb`，基于 `feat/news-v2` z101，即同时包含尚未发布的实时动态 V2.0；未推送、未合并、未部署；线上仍为 z100）。按用户效果图（仅作方向）与要求，在 `gallery.html` 原有标题/简介下方、原图集筛选栏与瀑布流上方新增独立板块，并新增同页档案弹窗；未新增顶部导航项、未改其他页面、未改画报瀑布流/筛选/原有图片。
+> 状态：**已部署且验证通过**（2026-12-31 01:09–01:13 北京时间，随 z101 + z102 一并发布；代码提交 `e103fdb` → `397eb8c` → `64d9573`（月熊封面）→ `c918856`（去掉档案说明/资料来源）→ `af746d6`（Actions 队列缓存）→ `7c43812`（合并 origin/main 自动采集提交）；`main` 已推送 `c1288de..7c43812`，香港主站与 GitHub Pages 均已上线 z102，详见下方「发布记录」）。按用户效果图（仅作方向）与要求，在 `gallery.html` 原有标题/简介下方、原图集筛选栏与瀑布流上方新增独立板块，并新增同页档案弹窗；未新增顶部导航项、未改其他页面、未改画报瀑布流/筛选/原有图片。
 
 ### 一、板块与交互
 - **位置**：`gallery.html` 的 `#littleWorld`（`<section id="gallery">` 内，原 `.section-head` 之后、`.gallery-toolbar` 之前）；标题「智秀的小宇宙 / JISOO'S LITTLE WORLD」（居中，两侧细线），延续画报页深色背景 `#120c0d`、米白文字、玫瑰/酒红点缀与细边框，无大面积渐变/闪烁/复杂动画。
@@ -66,7 +85,7 @@
 
 ## 2026-12-31 · 实时动态系统 V2.0 优化（z101）· 已提交未发布（分支 feat/news-v2，本地预览待确认）
 
-> 状态：**已提交但未发布**（分支 `feat/news-v2`，提交 `d758b5a`，基于 `main` `775f078` z100；未推送、未合并、未部署；线上仍为 z100）。按用户提供的两张效果图（仅作设计方向）与要求，优化实时动态的采集/审核/去重逻辑、首页「最新动态」模块与 `news.html` 电脑/手机布局；未改全站导航、三个倒计时、音乐播放器、其他栏目与图片资源，未新增顶部「动态」导航入口。
+> 状态：**已部署且验证通过**（2026-12-31 01:09–01:13 北京时间，随 z102 一并发布；分支 `feat/news-v2`，提交 `d758b5a` → `bb58ba1` → `d21cea6` → `01d97fe`，已合并入 `main` `7c43812` 并推送 `c1288de..7c43812`，香港主站与 GitHub Pages 均已上线，详见下方「发布记录」）。按用户提供的两张效果图（仅作设计方向）与要求，优化实时动态的采集/审核/去重逻辑、首页「最新动态」模块与 `news.html` 电脑/手机布局；未改全站导航、三个倒计时、音乐播放器、其他栏目与图片资源，未新增顶部「动态」导航入口。
 
 ### 一、采集与审核规则（`supabase/functions/collect-news/news-core.mjs` V2.0）
 - **只收录 JISOO 个人核心内容**：新增 `assessRelevance()`——未提及 JISOO、标题主体为其他成员（Jennie / Lisa / Rosé 等）、仅命中 BLACKPINK 关键词的团体通稿、饭圈应援/打投/集资/代购/营销推广、未经证实的传闻与私生活爆料 → 拒绝（保留在私有队列，不进公开动态流）；团体活动中标题明确含 JISOO 个人内容的报道保留（如扎克伯格年终合照）。官方来源（A/B）允许标题未点名但正文明确提到 JISOO。
