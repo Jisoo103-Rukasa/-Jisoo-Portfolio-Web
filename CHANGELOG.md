@@ -3,8 +3,42 @@
 **JISOO ARCHIVE · 金智秀作品档案**（https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/）
 非官方粉丝站 · 酒红与奶油白复古杂志风 · 纯静态多页站点
 
-> 当前资源版本：`20261226z54`（2026-12-27）
+> 当前资源版本：`20261226z86`（2026-12-30，线上）· 开发中：`20261230z88`（首页倒计时卡片背景，已提交未发布）
 > 在线地址：https://jisooforever.click/ （腾讯云香港 · HTTPS）· https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/ （GitHub Pages）
+
+---
+
+## 2026-12-30 · 首页倒计时卡片背景（z88）· 已提交未发布
+
+> 状态：**已提交但未发布**（开发分支 `feat/countdown-bg`，提交 `fc346d8`；线上仍为 z86 `3296b1c`）。
+> 说明：`z87` 为未合并的 `feat/news-quality` 分支（V1.6 动态质量专项）预留版本号，本次未包含动态改动。
+
+### 任务目标
+将用户提供的三张 WebP 放到 `assets/img/countdown/`，分别作为首页三个倒计时卡片的背景：`countdown-blur.webp` → blur 专辑发行；`countdown-jisoo-day.webp` → Jisoo Day 生日；`countdown-chugether.webp` → CHU-GETHER Party。按各事件实际 ID 绑定、不按卡片顺序绑定；背景铺满卡片、保持原始比例、优先展示右侧主体、保留左侧文字空间；必要时加轻微遮罩保证倒计时数字与按钮清晰；不改卡片功能、倒计时计算、日期、外链、桌面布局与移动端适配逻辑。
+
+### 新增
+- `assets/img/countdown/countdown-blur.webp`（960×864）、`countdown-jisoo-day.webp`（1672×941）、`countdown-chugether.webp`（1672×941）：原样拷贝自用户提供的文件。
+- `assets/css/style.css` 末尾 V1.7 块：
+  - 按事件 ID 绑定：`.now-card[data-event="blur"]`、`.now-mini[data-event="birthday"]`、`.now-mini[data-event="party"]`（事件配置在 `assets/js/data.js` 的 `events`，第三个活动实际 `id` 为 `party`，不是 `chugether`；`app.js` 渲染时把 `ev.id` 写入卡片 `data-event`，所以换顺序/换主焦点也不会错配）。
+  - 背景 `background-size: cover`、`background-repeat: no-repeat`；blur 主卡 `background-position: 70% 46%`，两张迷你卡 `right center`（主体靠右）。
+  - 遮罩：blur 主卡左侧深酒红渐变（0.94 → 0），迷你卡左侧纸色渐变（0.95 → 0）；迷你卡隐藏右上角装饰弧线 `::before`，主卡点阵透明度降到 0.12。
+  - 手机端 `≤720px` 遮罩加重并调整 `background-position`；平板 / 小笔记本 `601–1100px` 迷你卡遮罩加厚（避免 CHU-GETHER 标题压到右侧深红幕布导致对比度不足）。
+
+### 修改
+- `src/index.html`、`admin-news.html`：`style.css` 版本号 `?v=20261226z84` → `?v=20261230z88`；`node tools/build-pages.js` 重新生成 10 个根目录页面与 `assets/js/search-static.js`（生成日期）。
+- 未改动：`assets/js/app.js`、`assets/js/data.js`（倒计时计算、日期、外链、事件配置）、卡片 HTML 结构、桌面与移动端布局规则。
+
+### 测试（本地）
+- 本地 `node serve.js 8790` + Playwright（脚本 `.tools/countdown-qa.mjs`）→ **12 通过 / 0 失败**：桌面 1440 与手机 390 下三张卡均按 `data-event`（blur / birthday / party）绑定到正确图片、`background-size: cover`、三张图均返回 200、无 JS 报错。
+- 截图检查 1440 / 1024 / 768 / 390 四个宽度：主体（blur 手写体与光晕、蛋糕、红幕与花束）在右侧可见，左侧文字、倒计时数字与按钮清晰；768px 下发现 CHU-GETHER 标题压到深色幕布，已加 `601–1100px` 遮罩修正后复测通过。
+- 说明：为模拟视口测试（系统 Chrome），未做真机 iPhone Safari 复测。
+
+### 已知问题 / 待人工确认
+- 仅本地提交，未推送 GitHub、未部署主站或 Pages；发布后需确认线上 `style.css?v=20261230z88` 与 `assets/img/countdown/` 三张图正常加载（服务器预压缩脚本不处理 webp，直接随文件上传即可）。
+- 背景图位置/遮罩强度如想微调，只需改 `style.css` 末尾 V1.7 块里的 `background-position` 与渐变停靠点。
+
+### 部署
+- 未部署（按要求仅本地修改与测试）。
 
 ---
 
