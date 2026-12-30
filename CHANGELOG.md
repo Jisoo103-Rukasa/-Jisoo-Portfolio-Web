@@ -3,8 +3,73 @@
 **JISOO ARCHIVE · 金智秀作品档案**（https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/）
 非官方粉丝站 · 酒红与奶油白复古杂志风 · 纯静态多页站点
 
-> 当前资源版本：`20261230z96`（2026-12-30 22:2x 上线：香港主站 + GitHub Pages）· 含 z91–z96：杂志档案 V2 图库（110 期 / 846 张原图）+ 原版卡片布局 + 跨年连续网格与年份分隔 + 画报同款大图灯箱 + 筛选工具栏改版 + 时尚足迹 2015
+> 当前线上版本：`20261230z100`（2026-12-30 23:17 上线：香港主站 + GitHub Pages；含 z91–z100）· 本地预览待确认：`20261230z101`（实时动态 V2.0：采集/审核/去重规则 + 首页最新动态与 news.html 改版；分支 `feat/news-v2`，**已提交未发布**）
 > 在线地址：https://jisooforever.click/ （腾讯云香港 · HTTPS）· https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/ （GitHub Pages）
+
+---
+
+## 2026-12-31 · 实时动态系统 V2.0 优化（z101）· 已提交未发布（分支 feat/news-v2，本地预览待确认）
+
+> 状态：**已提交但未发布**（分支 `feat/news-v2`，提交 `d758b5a`，基于 `main` `775f078` z100；未推送、未合并、未部署；线上仍为 z100）。按用户提供的两张效果图（仅作设计方向）与要求，优化实时动态的采集/审核/去重逻辑、首页「最新动态」模块与 `news.html` 电脑/手机布局；未改全站导航、三个倒计时、音乐播放器、其他栏目与图片资源，未新增顶部「动态」导航入口。
+
+### 一、采集与审核规则（`supabase/functions/collect-news/news-core.mjs` V2.0）
+- **只收录 JISOO 个人核心内容**：新增 `assessRelevance()`——未提及 JISOO、标题主体为其他成员（Jennie / Lisa / Rosé 等）、仅命中 BLACKPINK 关键词的团体通稿、饭圈应援/打投/集资/代购/营销推广、未经证实的传闻与私生活爆料 → 拒绝（保留在私有队列，不进公开动态流）；团体活动中标题明确含 JISOO 个人内容的报道保留（如扎克伯格年终合照）。官方来源（A/B）允许标题未点名但正文明确提到 JISOO。
+- **Google News 不再仅凭 BLACKPINK 关键词判断相关**：`news-sources.json` 移除 Google News 的 BLACKPINK 过滤词（`relevanceMode: subject`），搜索聚合/媒体来源必须标题点名 JISOO；韩文「지수」按人名上下文识别（排除「주가지수」等非人名用法与「수지」）。
+- **事件级去重增强**：`extractEntities()` 增加具体产品线/活动实体（`dior addict`、`birthday`、`zuckerberg`、`met gala`、`paris fashion week`、`npop` 等，优先于泛品牌/泛杂志）；`extractDates()` 支持微博 `YYMMDD`（如 261230）与韩文日期；`sameEvent()` 仅共享泛实体（如都只提到 Dior / VOGUE）时需标题高度相似且 24 小时内，避免不同活动误合并；修正「저커버그」被误判为杂志封面（`커버`）的问题；`detectType()` 品牌/产品线优先并修正 Dior Beauty 归类。
+- **翻译 / 摘要 / 分类 / 审核分离**：`ingestItem` 与 Edge Function 均先做相关性判定，再按规则/AI 判定发布；标题仅标题时不生成摘要（`summary_zh` 为空，不编造正文/时间/数字/图片/来源）；未核实内容留在待审核区（D 级来源默认 pending，不自动发布）。
+- **重要度与首页选取**：新增 `importanceScore()` / `isImportant()` / `pickHomeNews()`——优先新专辑、正式官宣、新广告、新杂志、公开活动及重要个人动态；普通消息按实际发布时间倒序；首页最多 4 条 = 1 条重要 + 3 条最新（无重要动态时最新 4 条；同事件不重复；不足按实际数量）；维基百科条目修订不计入重要动态。
+- **来源实名**：新增 `SOURCE_LABELS` / `sourceLabelOf()` / `displaySourceOf()`——公开快照每条带 `source_name`；Google News 条目优先显示真实媒体名（`媒体名（Google News）`）；前端不再出现 `wb_echo`、`google_news_ko` 等内部代码。
+- **展示层合并去重**：新增 `mergeDuplicates()`（与采集端同一份规则）——同一事件多来源合并为一条主记录，其余链接写入 `references`，`merged_ids` 记录被合并 ID（旧分享链接 / `#nw-<id>` 仍可定位到合并后主记录）；主记录优先级：置顶 > 来源等级 > 官方/已核实/报道 > 中文标题 > 有摘要/封面 > 更早发布。
+- **信息源分级**（`news-sources.json` v2.0）：A = JISOO 官方 YouTube / BLISSOO 官网 / 官方微博 / X / Instagram；B = BLACKPINK 官方 YouTube；C = Wikipedia；D = Google News（EN/KO）、微博粉丝站（Echo / StarDust，仅作补充线索）、Naver；`autoPublishOfficial: true`，A/B 允许官方中文内容自动发布，C 需 AI 通过 + 实质正文 + 中文标题，D 始终待审核。未配置的 X / Instagram / Naver 仍保持禁用，未假装接入。
+- **共用与降级**：Edge Function `index.ts` 与静态采集 `tools/collect-news.mjs` 均接入 `assessRelevance` 与 `news-core.mjs`；新增 `tools/build-news-core.mjs` 生成浏览器版 `assets/js/news-core.js`（`--check` 校验同步）；Edge Function 仍对新增列缺失自动降级；旧 `news-live.json` 的待审条目迁移到私有队列 `.jisoo-news/news-queue.json`（已 gitignore）。
+
+### 二、已发布旧数据规范化（先备份，不删除历史）
+- **备份**（执行前）：`E:/WorkBuddy/2026-12-24-21-02-18/.tools/backups/news-v2-pre-20261230/` —— 旧 `assets/data/news-live.json`（101 条）、`news-sources.json`、`app.js` / `style.css` / `news-config.js` / `news-covers.js` / `admin-news.js` / `share-pages.js`、`src/index.html`、`news.html` / `index.html` / `admin-news.html` / `feed.xml`、`tools/collect-news.mjs` / `build-feed.mjs` / `build-share.mjs` / `build-pages.js`、`supabase/functions/collect-news/index.ts`、`supabase/schema.sql`、`.github/workflows/collect-news.yml`、旧私有队列 `news-queue.pre.json`，以及只读导出的数据库已发布行快照 `news-db-published.json`（49 行，公开 anon 只读接口，未写生产库）。
+- **数据变化**（`tools/news-normalize-published.mjs`，离线运行；报告 `.tools/news-v2-migration-report.json`）：
+  | 项目 | 改动前 | 改动后 |
+  | --- | --- | --- |
+  | 公开静态快照 `assets/data/news-live.json` | 101 条（其中已发布 3、待审核 98 条混在公开文件；含内部代码 source_id） | **35 条**（仅已发布、已去重合并、`source_name` 实名、含 `importance` 与 `references`；无待审 / 日志 / 内部 ID 字段） |
+  | 数据库已发布行（公开快照） | 49 条（含重复事件） | 与旧快照 3 条合并为 52 条池 → **35 条唯一事件**（合并 7 组、归档 17 条，`merged_into` 关联，不删除） |
+  | 私有队列 `.jisoo-news/news-queue.json` | 99 条（旧分支队列） | **150 条**：published 35 / archived 17（被合并归档）/ pending 82 / rejected 16（按相关性判定拒绝：团体通稿、其他成员为主等，保留原因） |
+- **实际案例验证**（规则单测 + 浏览器 QA 均通过）：
+  - **生日贺卡**：wb_echo（`9e7ee49d`）与 wb_stardust（`96e3d1b2`）同事件合并为 1 条，保留 2 个来源链接；`event_key = jisoo|social|birthday|2026-12-30`。
+  - **扎克伯格合照**：Google News EN（`fc1f59e5`）与 KO（`cc9c4945`）同事件合并为 1 条，保留 2 个来源链接；韩文「저커버그」不再误判为杂志封面。
+  - **Dior Addict**：Google News EN（`f0426dfe`）、wb_echo（`b6522619`、`bba10a6c`）3 条同事件合并为 1 条，保留 3 个来源链接；与「Dior 新年造型」「Dior 新光芒（多人活动）」不误合并。
+- **数据库迁移仅准备、未执行**：`supabase/migrations/20261230_v1.6_news_quality.sql`（来源分级/新增列/索引/管理端来源列表）与 `supabase/migrations/20261230_v2_news_dedup.sql`（先建备份表；按 `event_key` 合并已发布重复行：参考链接写入 `news_references`、重复行改为 `archived` + `merged_into` + `merged_at`，不删除任何行；含只读预览 SQL 与回滚 SQL）。需用户确认后由人工在 Supabase SQL Editor 执行，并重新部署 Edge Function；未操作生产数据库。
+
+### 三、首页「最新动态」模块（仅改倒计时下方模块）
+- 标题保留 `NEWS 最新动态 / LATEST` 与「她最近的消息，都在这里。」；右上角与底部为「查看全部动态 →」（指向 `news.html`）；原描述文字（「首页展示最新 6 条」已过时）移除；其他模块、三个倒计时、导航未改。
+- 默认最多 4 条（1 条重要动态 + 3 条最新；无重要动态时按最新时间 4 条；同事件不重复；不足 4 条按实际数量显示）；只使用已发布并经展示层合并去重的条目。
+- 电脑端：左侧重点动态（有真实配图时显示 16:10 封面；无图纯文字），右侧 3 条简洁图文列表（标题、分类 · 来源 · 时间、右侧小缩略图；无图不留空）；细分隔线，无卡片阴影/大圆角/渐变。
+- 手机端（≤960px）：4 条纵向紧凑排列（含重点动态统一为紧凑行），标题与来源在左、小缩略图在右（无图不留空占位），默认不显示长摘要；顶部重复的「查看全部动态」隐藏，仅保留底部入口。
+- 点击任意条目打开详情弹窗（完整摘要、北京时间与韩国时间、全部来源、原文链接、分享）；外链图片加载失败自动隐藏缩略图，不显示破图 / 占位。
+
+### 四、独立动态页 `news.html`（优化现有页面，未新建页面）
+- **头部紧凑化**：保留标题与介绍文字；标题 26–40px（手机 26px），顶部留白由 160px 降至约 100px（桌面）/ 86px（手机），仍保证首屏不被固定导航遮挡；状态条区分「最新内容」发布时间与「最近采集检查」时间，并显示收录动态数与刷新按钮。
+- **动态流**：重要官宣最多突出 1 条（仅默认视图，取重要度最高且已发布的一条）；普通新闻为单列紧凑列表，按实际日期分组（今天 / 昨天 / 具体日期「M 月 D 日」；跨年带年份）；无配图直接文字显示，不使用渐变、JISOO 水印或空白占位图；电脑端行高约 84px，手机端普通动态约 84–110px（长标题自然增高），一屏约 3–4 条。
+- **详情**：点击任意条目打开弹窗（电脑居中 / 手机底部面板），显示完整摘要（无摘要时如实提示「暂无更多摘要」，不编造）、北京时间与韩国时间、原文标题、全部来源（主来源 + 参考来源，真实来源名与原文链接）、「查看原文」与「分享」；支持 × / 遮罩 / Esc 关闭，关闭后保持原浏览位置；`#nw-<id>` 锚点与旧被合并 ID 仍可打开对应合并后条目。
+- **电脑端工具栏**：合并为单行（高 46px）：分类 / 来源 / 时间 下拉 + 搜索框 + 结果数量；下拉为奶油底圆角菜单（✓ 高亮、来源菜单内部滚动、选中即生效收起、外部点击 / Esc 关闭、一次只展开一个、↑↓ 移动焦点）；不写死年份、来源或数量。
+- **手机端（≤960px）**：44px 紧凑栏「筛选 ｜ 共 N 条 ｜ 搜索图标 ｜ 最新优先 ▾」；点「筛选」从底部弹出圆角面板（分类 / 时间 / 来源，草稿「查看 N 条」动态更新，底部固定「重置」「查看 N 条」）；应用后关闭并展示结果；重开回显已应用条件；× / 遮罩 / Esc 关闭不应用草稿并解除滚动锁定；排序菜单支持最新 / 最早优先；搜索图标展开紧凑搜索框。
+- **保留功能**：加载更多、分享、原文、搜索、RSS（`feed.xml`）、刷新按钮、动态数量统计、软导航切回重渲染、DB → 静态快照 → 历史归档三级回退。自动检查（每 4 分钟）发现更新时静默拉取、不重排页面，仅提示「有 N 条新动态 · 查看更新 / 稍后」，避免阅读位置跳动；无新消息不重复提示。
+
+### 五、文件与版本
+- 新增：`supabase/functions/collect-news/news-core.mjs`、`assets/js/news-core.js`（浏览器版，自动生成）、`tools/build-news-core.mjs`、`tools/news-normalize-published.mjs`、`tools/test-news-quality.mjs`、`supabase/migrations/20261230_v1.6_news_quality.sql`、`supabase/migrations/20261230_v2_news_dedup.sql`。
+- 修改：`tools/collect-news.mjs`、`supabase/functions/collect-news/index.ts`、`news-sources.json`、`assets/data/news-live.json`、`assets/js/app.js`（新闻模块 V2.0 + 首页 `renderHomeNews`）、`assets/css/style.css`（末尾 V3.0 / V3.0.1 动态模块样式，仅作用于首页最新动态与动态页）、`src/index.html`、`tools/build-pages.js`、重建的 10 个页面（版本号 + 共用动态详情弹窗节点）。
+- 版本：`app.js?v=20261230z101`、`style.css?v=20261230z101`、`news-core.js?v=20261230z101`（其余资源版本未变）；`node tools/build-pages.js` 重建 10 页。
+- 未改：全站导航、三个倒计时、音乐播放器、杂志 / 画报 / 时尚 / 影视 / 荣誉 / 年表 / 留言页面内容与图片资源、`search-static.js`、`feed.xml`、`share/` 分享页。
+
+### 六、测试与验证（本地）
+- 规则单测 `node tools/test-news-quality.mjs`：**102 / 102** 通过（信息源分级、发布判定、原文/标题规则、结构化事件去重、采集合并/升级、相关性判定 13 项、实际案例 18 项、采集器相关性/传闻/饭圈/来源实名/公开快照 13 项）；`node tools/build-news-core.mjs --check` 同步。
+- 浏览器回归 `.tools/news-v2-qa.mjs`（Playwright + 系统 Chrome，本地 `http://127.0.0.1:8787`，DB 模式真实数据）：电脑 1440 **38 / 38**；手机 360 / 390 / 430 各 **40 / 40**。覆盖：首页 4 条与 1+3 选取、来源实名、无摘要/占位、两列/单列布局、点击详情与 Esc 关闭；动态页紧凑标题区（不遮挡栏目小标）、状态条时间区分、重要官宣 ≤1 与日期分组、单列流、无渐变占位、手机行高 80–110px、电脑单行工具栏与下拉（奶油底 / ✓ / 内部滚动 / 单开 / Esc / 外部点击 / 选择生效收起 / 时间筛选）、手机 44px 栏 + 底部面板（草稿 / 应用 / 回显 / 重置 / × 与遮罩关闭 / 排序）、加载更多、搜索、手动刷新、静默自动检查不跳动、关闭详情保持滚动位置；实际案例「生日贺卡 / 扎克伯格 / Dior Addict」各仅 1 条且详情来源数 2 / 2 / 3；首页 → 动态页站内切页与返回；其他页面无 404 / 无 JS 报错。
+- 回退模式验证：阻断 Supabase 请求后自动切到静态快照（feed 模式，35 条 live + 45 条历史归档 = 79 条），首页与动态页渲染正常；软导航 动态 → 音乐 → 后退回动态正常。
+- 截图：`output/news-v2/`（desktop / m360 / m390 / m430 的 `home`、`home-detail`、`news`、`news-detail`、`news-menu`、`sheet`）。仅模拟视口，未做真机 Safari。
+- 未验证：Edge Function 在 Deno / Supabase 环境部署运行（本机无 Deno；TS 改动仅做代码审查与规则单测覆盖）；数据库迁移未执行；未在真机测试。
+
+### 七、待确认 / 下一步
+- 等用户本地预览确认后再提交推送 / 合并 / 部署；线上仍为 z100，`main` 未动。
+- 如需让数据库侧也去掉重复已发布行（目前前端已按事件合并显示）：按 `20261230_v1.6_news_quality.sql` → 部署 Edge Function → `20261230_v2_news_dedup.sql` 顺序人工执行（先备份表，重复行归档不删除）。
+- 顶部导航未新增「动态」入口（按用户要求如需新增先单独提方案）。
+- `news-live.json` 已按「公开快照只含已发布」重建；GitHub Actions 下次运行新采集器时会把待审条目写入私有队列缓存（`.jisoo-news/`，已 gitignore，工作流已配置 actions/cache）。
 
 ---
 
