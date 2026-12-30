@@ -33,6 +33,16 @@ jobs:
         with:
           node-version: '22'
 
+      # V2.0：待审核 / 拒绝 / 采集日志只存在私有队列 .jisoo-news/（gitignore，不进公开快照）；
+      # 用 Actions 缓存跨运行保留，公开静态快照 assets/data/news-live.json 只写入已发布条目。
+      - name: Restore private review queue
+        uses: actions/cache@v4
+        with:
+          path: .jisoo-news
+          key: news-queue-${{ github.run_id }}
+          restore-keys: |
+            news-queue-
+
       - name: Collect public feeds
         run: node tools/collect-news.mjs ${{ inputs.force && '--force' || '' }}
 

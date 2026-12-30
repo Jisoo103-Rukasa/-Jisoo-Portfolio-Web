@@ -21,3 +21,6 @@ npm-debug.log*
 
 # 自托管 MV 视频（体积大，直接上传服务器，不进 Git / GitHub Pages）
 assets/video/
+
+# 私有动态审核队列（待审核 / 日志，仅本地或 Actions 缓存，不公开）
+.jisoo-news/
