@@ -194,11 +194,6 @@
         more.innerHTML = '<p>共 ' + list.length + ' 期候选，已全部显示</p>';
       } else more.innerHTML = '';
     }
-    var hint = $('#mzHint');
-    if (hint) {
-      var unknownN = issues.filter(function (it) { return it.peopleScope === 'unknown'; }).length;
-      hint.textContent = unknownN ? '另有 ' + unknownN + ' 期专题范围待确认，仅在「全部」中显示；unknown 刊期 ' + (D.pendingUnknown || []).length + ' 期与独立归档 ' + (D.excludedIssues || []).length + ' 条不进入主列表。' : '';
-    }
   }
 
   function renderAll() { renderControls(); renderGrid(); }
@@ -509,13 +504,12 @@
   }, true);
 
   // ---------- 启动 ----------
-  renderStats();
   var sortBtn = $('#mzSort');
   if (sortBtn) sortBtn.addEventListener('click', function () { state.sort = state.sort === 'desc' ? 'asc' : 'desc'; state.shown = PAGE; renderAll(); });
   var note = $('#mzNote');
   if (note) {
     var s = D.stats || {};
-    note.textContent = '本页为杂志档案重构预览：由旧版 ' + (s.legacyPosts || 0) + ' 条微博来源帖按统一刊期重组为 ' + issues.length + ' 期候选（另 ' + (D.pendingUnknown || []).length + ' 期 unknown 刊期、' + (D.excludedIssues || []).length + ' 条独立归档/待核验不进入主列表）；全部图片均为候选（' + (s.keptCandidates || 0) + ' 张保留候选，来自 ' + (s.inputs || 0) + ' 张逐图分类），来源、版次与转载授权待核实，原图版权归原杂志与原权利人所有。';
+    note.textContent = '封面、内页与访谈按正式刊期整理；图片版权归原杂志与原权利人所有，仅作非商业粉丝展示。';
   }
   renderAll();
 })();
