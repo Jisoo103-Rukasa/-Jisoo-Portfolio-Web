@@ -3,8 +3,72 @@
 **JISOO ARCHIVE · 金智秀作品档案**（https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/）
 非官方粉丝站 · 酒红与奶油白复古杂志风 · 纯静态多页站点
 
-> 当前资源版本：`20261230z88`（2026-12-30，线上）· 上一版本：`20261230z86`
+> 当前资源版本：`20261230z88`（2026-12-30，线上）· 开发中：`20261230z89`（时尚页品牌身份修正，已提交未发布）
 > 在线地址：https://jisooforever.click/ （腾讯云香港 · HTTPS）· https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/ （GitHub Pages）
+
+---
+
+## 2026-12-30 · 时尚页品牌身份修正：Alo Yoga / Self-Portrait（z89）· 已提交未发布
+
+> 状态：**已提交但未发布**（开发分支 `fix/fashion-alo-selfportrait`，代码提交 `45ec565`；线上仍为 z88 `ffffc4e`）。仅修改文字与 SEO 描述，未调整页面布局、样式、动画或任何代码逻辑；未推送 GitHub、未部署。
+
+### 任务目标（用户原始要求摘要）
+仅修正 `fashion.html` 中 Alo Yoga 和 Self-Portrait 的品牌身份及相关文字，不调整页面布局、样式或动画：
+1. Alo Yoga：时间 2024 — 至今；身份标签「全球品牌大使」；类别「运动与健康生活方式」；详情按官方口径重写（2024 年 1 月成为全球品牌大使，参与春季系列广告、2025 West Coast Wellness 企划、Sunset 特别版运动鞋推广，并出镜 2026 年秋季系列广告）。
+2. Self-Portrait：时间 2024 — 至今；身份标签「品牌合作」；类别「伦敦设计师品牌」；详情按官方口径重写（2024 年 3 月开启品牌合作，春夏系列广告，Diary of a Pop Star、2025 秋冬、2026 Portraits of a Screen Star 等系列企划）。**禁止描述为品牌代言人或全球品牌大使。**
+3. 同步修正「时尚足迹」2024 年记录为：与 Self-Portrait 开启品牌合作；成为 Alo Yoga、Tommy Hilfiger 全球品牌大使。
+4. 页面 SEO 描述中的「品牌大使版图」改为「品牌大使与合作档案」。
+5. 在交接档案记录修订前后内容及官方来源；更新 `PROJECT_HANDOVER.md`、`CHANGELOG.md`，遵循 `AGENTS.md`；检查桌面端和移动端文字显示；不改其他品牌、代码逻辑或自动发布。
+
+### 修订前后内容
+
+**Alo Yoga 品牌卡**
+- 身份标签：`品牌代言人` → `全球品牌大使`
+- 类别：`运动生活方式` → `运动与健康生活方式`
+- 详情（前）：`2024 年成为 Alo Yoga 代言人，2026 年在香港拍摄「A little Alo moment」系列，把舞台上的能量带进日常。`
+- 详情（后）：`2024 年 1 月成为 Alo Yoga 全球品牌大使，参与春季系列广告、2025 年 West Coast Wellness 企划与 Sunset 特别版运动鞋推广，并出镜 2026 年秋季系列广告。`
+
+**Self-Portrait 品牌卡**
+- 身份标签：`品牌代言人` → `品牌合作`
+- 类别：`伦敦设计师品牌`（保持不变）
+- 详情（前）：`2024 年成为 Self-Portrait 首位由音乐人担任的形象代言人，蕾丝与蝴蝶结的少女感成了她的另一面。`
+- 详情（后）：`2024 年 3 月开启品牌合作，出镜春夏系列广告，随后参与 Diary of a Pop Star、2025 年秋冬及 2026 年 Portraits of a Screen Star 等系列企划。`
+
+**时尚足迹 · 2024**
+- 前：`成为 Self-Portrait 首位音乐人代言人，并接连拿下 Tommy Hilfiger、Alo Yoga 与 Dyson`
+- 后：`与 Self-Portrait 开启品牌合作；成为 Alo Yoga、Tommy Hilfiger 全球品牌大使。`
+
+**SEO 描述（fashion.html 的 meta description / og:description / twitter:description）**
+- 前：`Dior、Cartier、Tommy Hilfiger、Alo Yoga、Self-Portrait、Dyson、Salomon——JISOO 的品牌大使版图与 2018–2026 时尚足迹。`
+- 后：`Dior、Cartier、Tommy Hilfiger、Alo Yoga、Self-Portrait、Dyson、Salomon——JISOO 的品牌大使与合作档案，以及 2018–2026 时尚足迹。`（按要求把「品牌大使版图」改为「品牌大使与合作档案」，并把连接词改为「，以及」避免两个「与」连用）
+
+### 官方核实来源（用户提供）
+- https://www.blissoo.co.kr/en/news/view/?lang=en&name=jisoo-meet-alo
+- https://blissoo.co.kr/en/news/view/?lang=en&name=jisoo-alo-sunsetsneakers-bloompink
+- https://www.blissoo.co.kr/en/news/view/?lang=en&name=jisoo-alo-fa26
+- https://www.blissoo.co.kr/en/news/view/?lang=en&name=jisoo-selfportrait-24ss
+- https://www.self-portrait.com/en-kr/collections/diary-of-a-pop-star
+- https://shop.us.self-portrait.com/collections/portraits-of-jisoo
+
+### 修改文件
+- `src/index.html`（母版：Alo / Self-Portrait 两张品牌卡、时尚足迹 2024、`search-static.js` 版本号）
+- `tools/build-pages.js`（fashion 页 SEO 描述）
+- `fashion.html`（由母版重建：文案 + 三个 meta 描述）
+- 10 个根目录生成页 + `assets/js/search-static.js`：仅 `search-static.js?v=20261230z89` 版本号与搜索索引中 Alo / Self-Portrait 条目随母版重建
+- 未修改：`assets/css/style.css`、`assets/js/app.js`、`assets/data.js`、其他品牌卡片、任何逻辑与自动发布配置
+
+### 测试
+- 本地 `node serve.js 8790` + Playwright（`.tools/fashion-qa.mjs`）→ **20 通过 / 0 失败**：
+  - 桌面 1440 与手机 390：Alo / Self-Portrait 的时间、身份标签、类别、详情逐字匹配；页面无残留「品牌代言人」；Self-Portrait 未被称作代言人/大使；时尚足迹 2024 文案正确；meta description / og:description 含「品牌大使与合作档案」且无「品牌大使版图」；品牌卡文字无溢出、页面无横向滚动、无 JS 报错。
+- 截图检查桌面与手机端品牌卡与时尚足迹：文字换行正常、卡片无溢出、版式与样式未变。
+- 仅模拟视口（系统 Chrome），未做真机 iPhone Safari 复测。
+
+### 已知问题 / 待人工确认
+- 未发布：线上仍为 z88；发布后需确认 `fashion.html`、`assets/js/search-static.js?v=20261230z89` 在线上生效。
+- 首页「关于」段落仍写「先后与 Tommy Hilfiger、Alo、Self-Portrait、Dyson、Salomon 等品牌合作」，属泛称合作、未称代言，本次按要求未改（如需统一口径可另行确认）。
+
+### 部署
+- 未部署（按要求仅本地修改与测试）。
 
 ---
 
