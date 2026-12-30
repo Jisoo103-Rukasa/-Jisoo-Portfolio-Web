@@ -6936,17 +6936,17 @@
     const leadHTML = `<article class="hn-lead${lead.cover ? '' : ' is-text'}" data-nw-detail="${escapeHTML(lead.id)}" tabindex="0" role="button" aria-label="查看详情：${escapeHTML(lead.title)}">
       ${leadMedia}
       <div class="hn-lead-body">
-        <span class="hn-kicker">重要动态</span>
+        <div class="hn-flags"><span class="hn-kicker">重要动态</span><span class="hn-tag">${escapeHTML(lead.category)}</span></div>
         <h3 class="hn-lead-title">${escapeHTML(lead.title)}</h3>
         <div class="hn-meta">${escapeHTML(leadMeta)}</div>
       </div>
     </article>`;
     const sideHTML = rest.map((it) => {
-      const meta = [it.category, it.sourceName, it.origin === 'live' ? nwShortTime(it.publishedMs) : it.legacyDate].filter(Boolean).join(' · ');
+      const when = it.origin === 'live' ? nwShortTime(it.publishedMs) : (it.legacyDate || '');
       return `<article class="hn-item" data-nw-detail="${escapeHTML(it.id)}" tabindex="0" role="button" aria-label="查看详情：${escapeHTML(it.title)}">
         <div class="hn-item-body">
           <h4 class="hn-item-title">${escapeHTML(it.title)}</h4>
-          <div class="hn-meta">${escapeHTML(meta)}</div>
+          <div class="hn-meta"><span class="hn-tag">${escapeHTML(it.category)}</span><span class="hn-src">${escapeHTML(it.sourceName)}</span>${when ? `<span class="hn-meta-time">${escapeHTML(when)}</span>` : ''}</div>
         </div>
         ${it.cover ? `<span class="hn-item-thumb"><img src="${escapeHTML(it.cover)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>` : ''}
       </article>`;

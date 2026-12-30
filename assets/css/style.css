@@ -3985,3 +3985,33 @@ body.nw-locked { overflow: hidden; }
   .nw-row-title { font-size: 15px; line-height: 1.5; letter-spacing: -.005em; }
   .nw-detail-title { font-size: 19px; line-height: 1.5; letter-spacing: -.005em; }
 }
+
+/* ---------- V3.0.3 栏目标题 / 分类标签 / 重要动态徽标统一（z101）：复用站点现有标题与徽标体系 ----------
+   参考其他页面同类型元素：
+   · 栏目标题 = .section-label + .section-title（Noto Serif SC 600 / clamp(38–70px) / 行高 1.16 / 字距 -.025em / em 为 Cormorant 斜体酒红）+ .section-desc（14px / 1.95）
+   · 分类标签 = .tag / .tag--light（胶囊 999px、4px 10px、9.5px / 700 / .08em、rgba(107,31,43,.08) 底 + var(--wine)）
+   · 重要动态徽标 = 站点实心酒红胶囊（.season-pill 配色 var(--wine) + #f9e9e2，尺寸同 .tag）
+   · 核实 / 置顶徽标 = 恢复站点原有胶囊样式（.nw-verify / .nw-pin）
+   仅样式调整，不改内容、抓取逻辑与其他页面 */
+.news-head .section-title { font-size: clamp(38px, 5.2vw, 70px); line-height: 1.16; letter-spacing: -.025em; font-weight: 600; }
+.news-head .section-desc { font-size: 14px; line-height: 1.95; max-width: 430px; }
+.hn-flags { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.hn-item .hn-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.hn-meta-src, .hn-meta-time { font-size: 12px; line-height: 1.5; color: var(--ink-soft); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.hn-item .hn-src { font-size: 12px; line-height: 1.5; color: var(--ink-soft); letter-spacing: .02em; }
+.hn-tag, .nw-tag { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; background: rgba(107, 31, 43, .08); color: var(--wine); font-family: var(--font-sans); font-size: 9.5px; font-weight: 700; letter-spacing: .08em; line-height: 1.4; white-space: nowrap; }
+.hn-kicker, .nw-kicker { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; background: var(--wine); color: #f9e9e2; font-family: var(--font-sans); font-size: 9.5px; font-weight: 700; letter-spacing: .08em; line-height: 1.4; white-space: nowrap; }
+.nw-verify { padding: 4px 10px; border-radius: 999px; font-family: var(--font-sans); font-size: 9.5px; font-weight: 700; letter-spacing: .06em; line-height: 1.4; white-space: nowrap; }
+.nw-pin { padding: 4px 10px; border-radius: 999px; background: #f3d9a4; color: #5a3b12; font-family: var(--font-sans); font-size: 9.5px; font-weight: 700; letter-spacing: .06em; line-height: 1.4; white-space: nowrap; }
+.nw-feature-kicker, .nw-row-meta { gap: 5px 8px; }
+@media (max-width: 960px) {
+  .news-head .section-desc { font-size: 14px; line-height: 1.95; max-width: 560px; }
+  .hn-meta-src, .hn-meta-time, .hn-item .hn-src { font-size: 11px; }
+}
+@media (max-width: 720px) {
+  .news-head .section-title { font-size: clamp(33px, 8.4vw, 46px); }
+}
+@media (max-width: 960px) {
+  /* 手机端标签紧凑：同一套胶囊样式，仅略微收紧内边距，不挤占正文 */
+  .hn-kicker, .nw-kicker, .hn-tag, .nw-tag, .nw-verify, .nw-pin { padding: 3px 9px; font-size: 9px; }
+}
