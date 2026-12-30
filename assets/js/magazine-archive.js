@@ -503,6 +503,25 @@
     }
   }, true);
 
+  // 吸顶筛选条状态：滚动到列表时加强描边/投影（与原版杂志工具栏一致）
+  (function () {
+    var bar = $('#mzControls');
+    if (!bar) return;
+    var ticking = false;
+    var sync = function () {
+      var hh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 76;
+      var r = bar.getBoundingClientRect();
+      bar.classList.toggle('is-stuck', r.height > 0 && r.top <= hh - 1);
+    };
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () { sync(); ticking = false; });
+    }, { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
+  })();
+
   // ---------- 启动 ----------
   var sortBtn = $('#mzSort');
   if (sortBtn) sortBtn.addEventListener('click', function () { state.sort = state.sort === 'desc' ? 'asc' : 'desc'; state.shown = PAGE; renderAll(); });

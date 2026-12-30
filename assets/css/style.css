@@ -3441,3 +3441,33 @@ body.has-player .page-pager { margin-bottom: 104px; }
 .mz-lb-meta { display: flex; flex-direction: column; align-items: center; gap: 7px; }
 .mz-lb-save { display: inline-block; padding: 5px 12px; border: 1px solid rgba(247, 242, 234, .35); border-radius: 999px; color: #f7f2ea; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-decoration: none; }
 .mz-lb-save:hover { background: rgba(247, 242, 234, .14); }
+
+/* =========================================================
+   V2.2 杂志筛选栏：恢复原版吸顶悬浮 + 半透明毛玻璃样式（z94）
+   仅作用于 magazine.html 的 #mzControls / .mz-* 控件
+   ========================================================= */
+.mz-controls {
+  position: sticky; top: calc(var(--header-h) - 2px); z-index: 40;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  width: fit-content; max-width: 100%; margin: 0 auto 26px; padding: 9px 12px;
+  border-radius: 22px; border: 1px solid rgba(107, 31, 43, .12);
+  background: rgba(250, 246, 240, .44);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35); backdrop-filter: blur(18px) saturate(1.35);
+  box-shadow: 0 12px 30px rgba(60, 30, 25, .08);
+  transition: box-shadow .3s, border-color .3s, background .3s;
+}
+.mz-controls.is-stuck { border-color: rgba(107, 31, 43, .2); background: rgba(250, 246, 240, .6); box-shadow: 0 16px 38px rgba(60, 30, 25, .16); }
+.mz-controls .mz-row { justify-content: center; gap: 8px; width: 100%; }
+.mz-chips { justify-content: center; gap: 8px; }
+.mz-chips .chip { padding: 6px 13px; font-size: 11px; border-radius: 999px; }
+.mz-chips .chip:hover { transform: translateY(-1px); border-color: var(--wine); color: var(--wine); }
+.mz-tools { justify-content: center; }
+@media (max-width: 960px) {
+  .mz-controls { width: 100%; max-width: 100%; margin: 0 auto 18px; padding: 7px 8px; border-radius: 18px; gap: 5px; }
+  .mz-controls .mz-row { justify-content: flex-start; gap: 5px; }
+  .mz-chips { justify-content: flex-start; gap: 5px; }
+  .mz-chips .chip { padding: 4px 9px; font-size: 10px; }
+  #mzScope { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; max-width: 100%; }
+  #mzScope::-webkit-scrollbar { display: none; }
+  .mz-tools { justify-content: space-between; }
+}
