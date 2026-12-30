@@ -41,9 +41,9 @@
   }
   </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236b1f2b'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-style='italic' font-size='38' font-weight='600' fill='%23f7f2ea' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261230z94">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261230z96">
   <link rel="preload" as="script" href="assets/js/data.js?v=20261226z84">
-  <link rel="preload" as="script" href="assets/js/app.js?v=20261230z86">
+  <link rel="preload" as="script" href="assets/js/app.js?v=20261230z96">
   <link rel="preload" href="assets/fonts/cormorant-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/cormorant-500-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -739,22 +739,39 @@
             <p class="section-desc">JISOO 的杂志封面与内页大片：VOGUE、ELLE、BAZAAR、W Korea、GQ、Dazed……每一次登封，都是一次新的定格。</p>
           </div>
         </header>
-        <div class="mz-controls" id="mzControls">
-          <div class="mz-row">
-            <div class="mz-chips" id="mzScope" role="tablist" aria-label="按专题类型筛选"></div>
-            <div class="mz-chips" id="mzFormat" role="tablist" aria-label="按出版形态筛选"></div>
+        <div class="mz-controls" id="mzControls" role="toolbar" aria-label="杂志筛选与排序">
+          <button class="mz-bar-filter" id="mzFilterBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="mzSheet">
+            <svg class="mz-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg>
+            <span>筛选</span>
+          </button>
+          <span class="mz-bar-sep" aria-hidden="true"></span>
+          <span class="mz-bar-count" id="mzCountMobile">全部 110</span>
+          <div class="mz-bar-fields" id="mzBarFields"></div>
+          <div class="mz-sort-wrap" id="mzSortWrap">
+            <button class="mz-bar-sort" id="mzSort" type="button" data-mz-menu="sort" aria-haspopup="listbox" aria-expanded="false" aria-controls="mzSortMenu">最新刊期优先 <i class="mz-caret" aria-hidden="true">▾</i></button>
+            <div class="mz-menu mz-menu--sort" id="mzSortMenu" role="listbox" aria-label="刊期排序" hidden></div>
           </div>
-          <div class="mz-row">
-            <div class="mz-chips mz-chips--years" id="mzYears" role="tablist" aria-label="按年份筛选"></div>
-            <div class="mz-tools">
-              <label class="mz-select"><span>刊名</span><select id="mzPublication" aria-label="按刊名筛选"></select></label>
-              <button class="mz-sort" id="mzSort" type="button" aria-label="切换刊期排序">最新刊期优先 ▾</button>
+          <span class="mz-bar-sep mz-bar-sep--total" aria-hidden="true"></span>
+          <span class="mz-bar-total" id="mzCountTotal">共 110 期</span>
+        </div>
+        <div class="magazine-list" id="mzGrid"></div>
+        <div class="mz-more" id="mzMore"></div>
+        <p class="section-note section-note--light" id="mzNote"></p>
+        <div class="mz-sheet" id="mzSheet" aria-hidden="true">
+          <div class="mz-sheet-backdrop" data-mz-sheet-close></div>
+          <div class="mz-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="mzSheetTitle">
+            <span class="mz-sheet-grab" aria-hidden="true"></span>
+            <div class="mz-sheet-head">
+              <h3 class="mz-sheet-title" id="mzSheetTitle">筛选杂志</h3>
+              <button class="mz-sheet-close" type="button" data-mz-sheet-close aria-label="关闭筛选">×</button>
+            </div>
+            <div class="mz-sheet-body" id="mzSheetBody"></div>
+            <div class="mz-sheet-foot">
+              <button class="mz-sheet-reset" id="mzSheetReset" type="button">重置</button>
+              <button class="mz-sheet-apply" id="mzSheetApply" type="button">查看 110 本</button>
             </div>
           </div>
         </div>
-        <div class="mz-grid" id="mzGrid"></div>
-        <div class="mz-more" id="mzMore"></div>
-        <p class="section-note section-note--light" id="mzNote"></p>
       </div>
     </section>
 
@@ -1119,6 +1136,6 @@
   <script defer src="assets/js/search-static.js?v=20261230z90"></script>
   <script defer src="assets/js/news-config.js?v=20261226z84"></script>
   <script defer src="assets/js/news-covers.js?v=20261226z84"></script>
-  <script defer src="assets/js/app.js?v=20261230z86"></script>
+  <script defer src="assets/js/app.js?v=20261230z96"></script>
 </body>
 </html>

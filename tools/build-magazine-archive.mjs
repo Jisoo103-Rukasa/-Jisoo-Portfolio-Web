@@ -1,19 +1,26 @@
 #!/usr/bin/env node
 // ============================================================================
-// JISOO ARCHIVE · 杂志档案 v2 规范数据构建脚本
+// JISOO ARCHIVE · 杂志档案数据构建脚本（V2 图库版）
 // ----------------------------------------------------------------------------
-// 输入（默认 D:/JISOO-统一分类表与WorkBuddy说明，可用 --src 覆盖）：
-//   01_全量逐图分类表.csv / 02_保留图片.csv / 03_重复替换映射.csv / 04_移出及待核验清单.csv
-//   05_相似但保留差异.csv / 06_统一刊期分类与统计.csv / 07_访谈及编辑报道.csv / summary.json
+// 输入（默认 D:/JISOO-Magazine-V2，自动定位解压后的两个分包目录；可用 --src 覆盖）：
+//   gallery-data.json（主数据：110 期 / 846 张图片，images[].role / sha256 / source_url / rights）
+//   02_本版图库及附录.csv（逐图来源、来源类型、最终路径、原路径）
+//   03_重复映射.csv（重复不再复制 → duplicateMap）
+//   04_排除和备查.csv（排除 / 备查，不入图库，不复制到公网）
+//   08_访谈及编辑报道.csv（访谈 21 条）
+// 保留项（--prev，默认读取 V2 导入前的备份数据，避免重复构建时丢失）：
+//   旧版已写好的逐期说明（非统一模板）、别名、legacy 微博帖映射、同组拍摄关联、已整理访谈
 // 输出：
-//   assets/js/magazine-archive-data.js  → window.JISOO_MAGAZINE_ARCHIVE
+//   assets/js/magazine-archive-data.js → window.JISOO_MAGAZINE_ARCHIVE
 // 原则：
-//   · 以 01–06 为准：02 保留图进入候选资产；03 重复映射写入 duplicateMap；04 不进主列表；
-//     unknown 候选（period=unknown / review_*）单独放 pendingUnknown，不进入主列表。
-//   · 不编造刊期、采访、摄影师、封面数量：所有候选状态一律 needs_review，verified 计数为 0，
-//     只有人工/官方核实后才可改为 verified（由后续维护脚本或人工更新）。
-//   · 不删除任何原文件；旧 magazine-data.js 保持原样用于回滚与 legacy ID 对照。
-// 用法：node tools/build-magazine-archive.mjs [--src <dir>]
+//   · 以 gallery-data.json 每期 images 数组为准：不再次去重、不删图、不限制每期数量。
+//   · 原图路径 = assets/img/magazine/v2/<images/ 之后的相对路径>；缩略图 = assets/img/magazine/v2-thumbs/<ID>.webp。
+//   · 角色：封面 cover / 封面候选版本 cover_variant / 编辑内页 editorial 为主图；
+//     实体刊页扫描 print_scan / 采访页扫描 interview_scan / 拍摄花絮 bts / 刊内广告 in_mag_ad /
+//     品牌刊物 brand_publication / 历史回顾 retrospective 为附录（独立分区，不计正式封面或内页）。
+//   · 未确定刊期（year=unknown）标「待核验」，不虚构标题或日期。
+//   · 所有图片仍为候选（needs_review），verified 计数为 0；来源与授权待核，不自动公开发布。
+// 用法：node tools/build-magazine-archive.mjs [--src <dir>] [--prev <file>]
 // ============================================================================
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,10 +29,41 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (flag, def) => { const i = process.argv.indexOf(flag); return i >= 0 ? process.argv[i + 1] : def; };
-const SRC = arg('--src', 'D:/JISOO-统一分类表与WorkBuddy说明');
+const SRC = arg('--src', 'D:/JISOO-Magazine-V2');
+const PREV = arg('--prev', 'E:/WorkBuddy/2026-12-24-21-02-18/.tools/backups/magazine-v2-images-pre-20261230/assets/js/magazine-archive-data.js');
 const OUT = path.join(ROOT, 'assets', 'js', 'magazine-archive-data.js');
 
-// ---------------------------- CSV 解析 ----------------------------
+// ---------------------------- 定位解压目录与 CSV ----------------------------
+function findFile(dir, name, depth = 3) {
+  if (!fs.existsSync(dir)) return null;
+  const direct = path.join(dir, name);
+  if (fs.existsSync(direct)) return direct;
+  if (depth <= 0) return null;
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (!ent.isDirectory()) continue;
+    const hit = findFile(path.join(dir, ent.name), name, depth - 1);
+    if (hit) return hit;
+  }
+  return null;
+}
+const DATA_FILE = findFile(SRC, 'gallery-data.json', 4);
+if (!DATA_FILE) throw new Error(`未找到 gallery-data.json：${SRC}`);
+const SRC_DIR = path.dirname(DATA_FILE);
+const PART_DIRS = [];
+for (const ent of fs.readdirSync(SRC, { withFileTypes: true })) {
+  if (ent.isDirectory()) PART_DIRS.push(path.join(SRC, ent.name));
+}
+// 递归收集所有含 images/ 的分包根目录（用于核对原图实际所在位置）
+function findImageRoots(dir, depth = 4, acc = []) {
+  if (depth < 0 || !fs.existsSync(dir)) return acc;
+  if (fs.existsSync(path.join(dir, 'images')) && fs.statSync(path.join(dir, 'images')).isDirectory()) acc.push(dir);
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (ent.isDirectory() && ent.name !== 'images' && ent.name !== 'private_reference') findImageRoots(path.join(dir, ent.name), depth - 1, acc);
+  }
+  return acc;
+}
+const IMAGE_ROOTS = findImageRoots(SRC);
+
 function parseCSV(text) {
   const rows = [];
   let row = [], field = '', inQ = false;
@@ -45,18 +83,28 @@ function parseCSV(text) {
   const head = rows.shift() || [];
   return rows.map((r) => { const o = {}; head.forEach((h, i) => { o[h] = r[i] == null ? '' : r[i]; }); return o; });
 }
-const readCSV = (name) => parseCSV(fs.readFileSync(path.join(SRC, name), 'utf8'));
+const readCSV = (name) => { const f = path.join(SRC_DIR, name); return fs.existsSync(f) ? parseCSV(fs.readFileSync(f, 'utf8')) : []; };
 
-const A = readCSV('01_全量逐图分类表.csv');
-const KEEP = readCSV('02_保留图片.csv');
-const DUP = readCSV('03_重复替换映射.csv');
-const OUTLIST = readCSV('04_移出及待核验清单.csv');
-const SIM = readCSV('05_相似但保留差异.csv');
-const ISS = readCSV('06_统一刊期分类与统计.csv');
-const IV = readCSV('07_访谈及编辑报道.csv');
-const SUMMARY = JSON.parse(fs.readFileSync(path.join(SRC, 'summary.json'), 'utf8'));
+const DATA = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+const KEEP = readCSV('02_本版图库及附录.csv');
+const DUP = readCSV('03_重复映射.csv');
+const OUTLIST = readCSV('04_排除和备查.csv');
+const IV = readCSV('08_访谈及编辑报道.csv');
 
-// ---------------------------- 旧数据（legacy 对照） ----------------------------
+// ---------------------------- 旧版数据（保留既有详情 / 访谈 / legacy 映射） ----------------------------
+function loadArchiveData(file) {
+  try {
+    if (!fs.existsSync(file)) return null;
+    const ctx = { window: {} };
+    vm.createContext(ctx);
+    vm.runInContext(fs.readFileSync(file, 'utf8'), ctx);
+    return ctx.window.JISOO_MAGAZINE_ARCHIVE || null;
+  } catch (e) { console.warn('prev archive data skipped:', e.message); return null; }
+}
+const PREV_DATA = loadArchiveData(PREV);
+const prevByIssue = new Map();
+if (PREV_DATA && Array.isArray(PREV_DATA.issues)) PREV_DATA.issues.forEach((it) => prevByIssue.set(it.issueId, it));
+
 let legacyItems = [];
 try {
   const ctx = { window: {} };
@@ -64,6 +112,23 @@ try {
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'assets', 'js', 'magazine-data.js'), 'utf8'), ctx);
   legacyItems = (ctx.window.JISOO_MAGAZINE || {}).items || [];
 } catch (e) { console.warn('legacy magazine-data.js skipped:', e.message); }
+
+// ---------------------------- 角色与分区 ----------------------------
+const ROLE_LABEL = {
+  cover: '封面',
+  cover_variant: '封面候选版本',
+  editorial: '编辑内页',
+  print_scan: '实体刊页扫描',
+  interview_scan: '采访页扫描',
+  bts: '拍摄花絮',
+  in_mag_ad: '刊内广告',
+  brand_publication: '品牌刊物',
+  retrospective: '历史回顾'
+};
+const ROLE_ORDER = { cover: 0, cover_variant: 1, editorial: 2, print_scan: 3, interview_scan: 4, bts: 5, in_mag_ad: 6, brand_publication: 7, retrospective: 8 };
+const APPENDIX_ROLES = ['print_scan', 'interview_scan', 'bts', 'in_mag_ad', 'brand_publication', 'retrospective'];
+const MAIN_ROLES = ['cover', 'cover_variant', 'editorial'];
+const sectionOf = (role) => (MAIN_ROLES.includes(role) ? (role === 'editorial' ? 'editorial' : 'cover') : 'appendix');
 
 // ---------------------------- 文本解析：刊名 / 地区 / 期号 ----------------------------
 const PUB_RULES = [
@@ -95,6 +160,8 @@ const PUB_RULES = [
   [/Esquire/i, 'Esquire', ''],
   [/Citta\s*Bella/i, 'Citta Bella', ''],
   [/LE\s*MAGAZiNE/i, 'LE MAGAZINE', ''],
+  [/Dior\s*Magazine/i, 'Dior Magazine', ''],
+  [/\bWWD\b/i, 'WWD', ''],
   [/V\s*中文版/i, 'V', '中国'],
   [/V\s*Magazine/i, 'V Magazine', '美国'],
   [/《T》|T》中文版/, 'T', '中国'],
@@ -116,7 +183,7 @@ const REGION_RULES = [
   [/Australia/i, '澳大利亚'],
   [/Brasil|Brazil/i, '巴西'],
   [/France/i, '法国'],
-  [/China|服饰与美容|时尚芭莎|中文版/i, '中国'],
+  [/China|服饰与美容|时尚芭莎|世界时装之苑|中文版/i, '中国'],
   [/\bUK\b|United Kingdom/i, '英国']
 ];
 function parsePublication(title) {
@@ -130,18 +197,18 @@ function parseRegion(title, defaultRegion) {
   return defaultRegion || '';
 }
 const pad2 = (n) => String(n).padStart(2, '0');
-const SEASON_MAP = { '春季': '春季', '夏季': '夏季', '秋季': '秋季', '冬季': '冬季' };
 function parseIssueMeta(row) {
-  const id = row.issue_id, title = row.display_title, period = row.period;
+  const id = row.issue_id, title = row.title;
   const { publication, defaultRegion } = parsePublication(title);
   const editionRegion = parseRegion(title, defaultRegion);
-  const year = /^\d{4}$/.test(period) ? Number(period) : Number((id.match(/^(\d{4})/) || [])[1] || 0) || null;
+  const yearRaw = String(row.year == null ? '' : row.year);
+  const issueYear = /^\d{4}$/.test(yearRaw) ? Number(yearRaw) : null;
   let month = null;
   const mm = id.match(/^\d{4}(\d{2})_/);
-  if (mm) month = Number(mm[1]);
+  if (mm && issueYear) month = Number(mm[1]);
   let season = null;
-  for (const k of Object.keys(SEASON_MAP)) if (title.includes(k)) { season = SEASON_MAP[k]; month = null; }
-  // 已核实/文档指出的特例（WORKBUDDY_MAGAZINE_REBUILD.md）
+  for (const k of ['春季', '夏季', '秋季', '冬季']) if (title.includes(k)) { season = k; month = null; }
+  // 已核实/文档指出的特例（与旧版保持一致，不虚构月份）
   if (id === '202009_dazed') { month = 10; season = null; }              // DAZED 第155期：10 月刊，9 月公布
   if (id === '202601-02_vogue-sg-digital') { month = null; }             // 1/2 月合刊数码封面
   if (id === '2023_elle-hongkong-digital') { month = null; }             // 仅知 2023 数字封面
@@ -152,13 +219,11 @@ function parseIssueMeta(row) {
   const v1 = title.match(/Vol\.?\s*(\d+)/i); if (v1) volumeOrNumber = `Vol.${v1[1]}`;
   const v2 = title.match(/第\s*(\d+)\s*期/); if (!volumeOrNumber && v2) volumeOrNumber = `第 ${v2[1]} 期`;
   const v3 = title.match(/\bV(\d{2,4})\b/); if (!volumeOrNumber && v3) volumeOrNumber = `V${v3[1]}`;
-  let issueLabel = title;
-  let issueMonth = month;
-  if (id === '202212_time') issueLabel = '2022 年 12 月 26 日号';
-  if (id === '202503_billboard') issueLabel = '2025 Artist Edition（准确刊期待核验）';
-  if (id === '202609_w') issueLabel = '2026 年 9 月刊（Vol.9）';
-  if (id === '202611_vogue-china') issueLabel = '2026 年 11 月刊';
-  return { issueId: id, displayTitle: title, period, publication, editionRegion, issueYear: year, issueMonth, issueSeason: season, volumeOrNumber, issueLabel };
+  return {
+    issueId: id, displayTitle: title, issueYear, issueMonth: month, issueSeason: season,
+    volumeOrNumber, issueLabel: title, publication, editionRegion,
+    yearLabel: issueYear ? null : '待核验'
+  };
 }
 function mapScope(s) {
   const v = String(s || '');
@@ -167,10 +232,10 @@ function mapScope(s) {
   if (/团体|BLACKPINK group|\bgroup\b/i.test(v)) return 'group';
   return 'unknown';
 }
-function deriveFormat(issue, assets) {
-  const t = `${issue.displayTitle} ${issue.issueId}`;
-  const covers = assets.filter((a) => a.role === 'cover');
+function deriveFormat(meta, assets) {
+  const covers = assets.filter((a) => a.role === 'cover' || a.role === 'cover_variant');
   if (!covers.length) return 'editorial_only';
+  const t = `${meta.displayTitle} ${meta.issueId}`;
   if (/数字|数码|电子|digital/i.test(t)) return 'digital_cover';
   if (/别册|副刊|supplement/i.test(t)) return 'supplement';
   if (/特刊|特别版|特别刊|special|Big Black Book|WAVE|假日特刊/i.test(t)) return 'special';
@@ -191,71 +256,11 @@ const SOURCE_TYPE_LABEL = {
 };
 const sourceTypeLabel = (t) => SOURCE_TYPE_LABEL[String(t || '').trim()] || (t || '来源待核实');
 
-// ---------------------------- 资产（02 保留图） ----------------------------
-const mainFormal = ISS.filter((r) => r.display_category.startsWith('正式杂志候选') && /^\d{4}$/.test(r.period));
-const unknownFormal = ISS.filter((r) => r.display_category.startsWith('正式杂志候选') && !/^\d{4}$/.test(r.period));
-const excludedIssues = ISS.filter((r) => !r.display_category.startsWith('正式杂志候选'));
-const mainIds = new Set(mainFormal.map((r) => r.issue_id));
+// ---------------------------- 逐图清单（02 CSV）索引 ----------------------------
+const keepById = new Map();
+for (const r of KEEP) keepById.set(r.ID, r);
 
-const assetsByIssue = new Map();
-for (const r of KEEP) {
-  if (!mainIds.has(r.issue_id)) continue;
-  const existing = r.origin === 'existing_repo';
-  const assetPath = existing
-    ? r.preferred_source_path
-    : `assets/img/magazine/archive/${r.preferred_organized_path}`;
-  const role = r.role === 'cover_candidate' ? 'cover' : 'editorial';
-  const asset = {
-    id: r.id,
-    role,
-    roleReview: r.role === 'group_editorial_review' ? 'group_editorial_review' : '',
-    path: assetPath,
-    thumb: `assets/img/magazine/v2-thumbs/${r.id}.webp`,
-    width: Number(r.width) || 0,
-    height: Number(r.height) || 0,
-    sha256: r.sha256 || '',
-    sourceUrl: r.source_url || '',
-    sourceType: r.source_type || '',
-    sourceLabel: sourceTypeLabel(r.source_type),
-    credit: r.role_evidence || '',
-    origin: r.origin,
-    rightsStatus: r.rights_status || '使用权未核实；仅供研究/整理，不自动公开',
-    verificationStatus: 'needs_review'
-  };
-  if (!assetsByIssue.has(r.issue_id)) assetsByIssue.set(r.issue_id, []);
-  assetsByIssue.get(r.issue_id).push(asset);
-}
-for (const list of assetsByIssue.values()) {
-  list.sort((a, b) => (a.role === b.role ? a.id.localeCompare(b.id) : a.role === 'cover' ? -1 : 1));
-}
-
-// ---------------------------- 05 关联关系 → editorialId ----------------------------
-const relAdj = new Map();
-for (const r of SIM) {
-  if (!r.issueA || !r.issueB || r.issueA === r.issueB) continue;
-  if (!mainIds.has(r.issueA) || !mainIds.has(r.issueB)) continue;
-  if (!relAdj.has(r.issueA)) relAdj.set(r.issueA, new Set());
-  if (!relAdj.has(r.issueB)) relAdj.set(r.issueB, new Set());
-  relAdj.get(r.issueA).add(r.issueB);
-  relAdj.get(r.issueB).add(r.issueA);
-}
-const compOf = new Map();
-for (const id of mainIds) {
-  if (compOf.has(id)) continue;
-  const stack = [id], comp = [];
-  while (stack.length) {
-    const cur = stack.pop();
-    if (compOf.has(cur)) continue;
-    compOf.set(cur, null);
-    comp.push(cur);
-    for (const nx of (relAdj.get(cur) || [])) if (!compOf.has(nx)) stack.push(nx);
-  }
-  comp.sort();
-  const gid = comp.length > 1 ? `ed:${comp[0]}` : id;
-  comp.forEach((c) => compOf.set(c, { editorialId: gid, relatedIssues: comp.filter((x) => x !== c) }));
-}
-
-// ---------------------------- 07 访谈映射 ----------------------------
+// ---------------------------- 访谈映射（08 CSV → 刊期） ----------------------------
 const IV_MAP = {
   '2017-12|InStyle Korea': '201712_instyle',
   '2019-06|Harper’s BAZAAR Korea': '201906_harpers-bazaar',
@@ -279,64 +284,95 @@ const IV_MAP = {
   '2026-03|Billboard Brasil': '202603_billboard-brazil',
   '2026 Summer · V160|V Magazine': '202605_vmagazine'
 };
+const v2IssueIds = new Set(DATA.issues.map((x) => x.issue_id));
 const interviewsByIssue = new Map();
-for (const r of IV) {
-  const key = `${r.issue_period}|${r.publication}`;
-  const issueId = IV_MAP[key];
-  if (!issueId || !mainIds.has(issueId)) throw new Error(`访谈未映射到主列表刊期: ${key}`);
-  if (!interviewsByIssue.has(issueId)) interviewsByIssue.set(issueId, []);
-  const lang = /繁中/.test(r.source_type) ? 'zh-Hant' : 'zh-Hans';
-  interviewsByIssue.get(issueId).push({
-    title: `${r.publication} · ${r.source_type}`,
-    url: r.source_url || '',
-    language: lang,
-    sourceType: r.source_type || '',
-    summaryZh: r.chinese_summary_or_report_note || '',
-    publishedAt: null,
-    note: r.usage_note || ''
-  });
+if (IV.length) {
+  for (const r of IV) {
+    const key = `${r.issue_period}|${r.publication}`;
+    const issueId = IV_MAP[key];
+    if (!issueId || !v2IssueIds.has(issueId)) throw new Error(`访谈未映射到刊期: ${key}`);
+    if (!interviewsByIssue.has(issueId)) interviewsByIssue.set(issueId, []);
+    const lang = /繁中/.test(r.source_type) ? 'zh-Hant' : 'zh-Hans';
+    interviewsByIssue.get(issueId).push({
+      title: `${r.publication} · ${r.source_type}`,
+      url: r.source_url || '',
+      language: lang,
+      sourceType: r.source_type || '',
+      summaryZh: r.chinese_summary_or_report_note || '',
+      publishedAt: null,
+      note: r.usage_note || ''
+    });
+  }
+} else if (PREV_DATA) {
+  // 兜底：若清单缺少 08 表，保留旧版已整理访谈
+  for (const it of PREV_DATA.issues) if (it.interviews && it.interviews.length) interviewsByIssue.set(it.issueId, it.interviews);
 }
 
-// ---------------------------- 生成主列表刊期 ----------------------------
-const CURATED_ALIASES = {
-  '202609_w': ['W Korea 2026 Vol.9', 'W Korea 2026 年 9 月刊'],
-  '202611_vogue-china': ['VOGUE China 2026 年 11 月刊', 'VOGUE 服饰与美容 2026 年 11 月刊'],
-  '202605_vmagazine': ['V Magazine V160 普通版', 'V Magazine V160 特别版', 'V Magazine V160 韩文翻译版'],
-  '202701_elle-japan': ['ELLE Japan 2027 年 1 月刊'],
-  '202009_dazed': ['DAZED Korea 2020 年第 155 期（10 月刊）']
-};
-const legacyLabelsByIssue = new Map();
-for (const r of A) {
-  if (!mainIds.has(r.issue_id)) continue;
-  if (!legacyLabelsByIssue.has(r.issue_id)) legacyLabelsByIssue.set(r.issue_id, { labels: new Set(), legacyIds: new Set(), titles: new Set() });
-  const box = legacyLabelsByIssue.get(r.issue_id);
-  if (r.original_issue_labels) box.labels.add(r.original_issue_labels.trim());
-  if (r.legacy_ids) String(r.legacy_ids).split(/[;,|]/).map((s) => s.trim()).filter(Boolean).forEach((x) => box.legacyIds.add(x));
-  if (r.legacy_titles) box.titles.add(r.legacy_titles.trim());
-}
-
-const issues = mainFormal.map((row) => {
+// ---------------------------- 生成主列表刊期（110 期） ----------------------------
+const TEMPLATE_NOTE = '按正式刊期、版本与原刊图片核实后，收录封面与编辑画报；未核实内容暂不显示。';
+const issues = DATA.issues.map((row) => {
   const meta = parseIssueMeta(row);
-  const assets = assetsByIssue.get(meta.issueId) || [];
-  const covers = assets.filter((a) => a.role === 'cover');
-  const editorials = assets.filter((a) => a.role === 'editorial');
+  const prev = prevByIssue.get(meta.issueId) || null;
+  const assets = (row.images || []).map((im) => {
+    const csv = keepById.get(im.id) || {};
+    const role = im.role;
+    const sub = String(im.path).replace(/^images\//, '');
+    return {
+      id: im.id,
+      role,
+      roleLabel: ROLE_LABEL[role] || role,
+      roleReview: csv['原分类'] === 'group_editorial_review' ? 'group_editorial_review' : '',
+      section: sectionOf(role),
+      path: `assets/img/magazine/v2/${sub}`,
+      thumb: `assets/img/magazine/v2-thumbs/${im.id}.webp`,
+      width: Number(im.width) || 0,
+      height: Number(im.height) || 0,
+      sha256: im.sha256 || '',
+      sourceUrl: im.source_url || csv['原刊来源'] || '',
+      sourceType: csv['来源类型'] || '',
+      sourceLabel: sourceTypeLabel(csv['来源类型']),
+      origin: csv['来源'] === '网站原图库' ? 'existing_repo' : 'supplemental',
+      originLabel: csv['来源'] || '',
+      rightsStatus: im.rights || '使用权未核实；仅供研究/整理，不自动公开',
+      verificationStatus: 'needs_review'
+    };
+  });
+  assets.sort((a, b) => {
+    const ra = ROLE_ORDER[a.role] == null ? 99 : ROLE_ORDER[a.role];
+    const rb = ROLE_ORDER[b.role] == null ? 99 : ROLE_ORDER[b.role];
+    if (ra !== rb) return ra - rb;
+    return String(a.id).localeCompare(String(b.id));
+  });
+  const covers = assets.filter((a) => a.role === 'cover' || a.role === 'cover_variant');
+  const editorial = assets.filter((a) => a.role === 'editorial');
+  const appendix = assets.filter((a) => a.section === 'appendix');
+  const appendixByRole = {};
+  APPENDIX_ROLES.forEach((r) => { const n = appendix.filter((a) => a.role === r).length; if (n) appendixByRole[r] = n; });
   const format = deriveFormat(meta, assets);
-  const peopleScope = mapScope(row.scope_candidate);
-  const comp = compOf.get(meta.issueId) || { editorialId: meta.issueId, relatedIssues: [] };
+  const appendixOnly = !!row.is_appendix_only;
+  const peopleScope = mapScope(row.scope);
   const interviews = interviewsByIssue.get(meta.issueId) || [];
-  const legacyBox = legacyLabelsByIssue.get(meta.issueId) || { labels: new Set(), legacyIds: new Set(), titles: new Set() };
   const aliases = new Set([meta.displayTitle]);
-  (CURATED_ALIASES[meta.issueId] || []).forEach((x) => aliases.add(x));
+  if (prev) (prev.aliases || []).forEach((x) => aliases.add(x));
   const variants = covers.map((a, i) => ({
     id: `v-${a.id}`,
-    label: covers.length > 1 ? `封面候选 ${i + 1}（${a.id}）` : `封面候选（${a.id}）`,
+    label: (covers.length > 1 ? (a.role === 'cover_variant' ? '封面版本 ' : '封面 ') + String.fromCharCode(65 + (i % 26)) : (a.role === 'cover_variant' ? '封面版本候选' : '封面候选')) + `（${a.id}）`,
     format,
     imageId: a.id,
+    role: a.role,
     sourceUrl: a.sourceUrl,
     verificationStatus: 'needs_review',
     credit: a.sourceLabel
   }));
-  const sourceLinks = String(row.source_links || '').split('|').map((s) => s.trim()).filter(Boolean);
+  // 逐期说明：旧版已写好的非模板说明优先保留；否则用 V2 清单说明；附录刊期若为统一模板则据实改写
+  let reviewNote = (prev && prev.reviewNote && prev.reviewNote !== TEMPLATE_NOTE) ? prev.reviewNote : (row.description || '');
+  if (!meta.issueYear && (!reviewNote || reviewNote === TEMPLATE_NOTE)) {
+    reviewNote = `${meta.displayTitle}；刊期年份待核验，图片按候选处理，不虚构发行日期或刊期。`;
+  }
+  if (appendixOnly && (!reviewNote || reviewNote === TEMPLATE_NOTE)) {
+    const labels = Object.keys(appendixByRole).map((r) => `${ROLE_LABEL[r]} ${appendixByRole[r]} 张`).join('、');
+    reviewNote = `${meta.displayTitle}；本版收录附录资料（${labels}），独立分区，不计正式封面或内页候选；原刊期与使用授权待核实。`;
+  }
   return {
     issueId: meta.issueId,
     publication: meta.publication,
@@ -347,82 +383,103 @@ const issues = mainFormal.map((row) => {
     volumeOrNumber: meta.volumeOrNumber,
     issueLabel: meta.issueLabel,
     displayTitle: meta.displayTitle,
-    announcedAt: meta.issueId === '202701_elle-japan' ? '2026-11' : null,
+    yearLabel: meta.yearLabel,
+    announcedAt: prev && prev.announcedAt ? prev.announcedAt : null,
     aliases: Array.from(aliases),
     format,
+    appendixOnly,
     peopleScope,
-    scopeCandidate: row.scope_candidate || '',
-    editorialId: comp.editorialId,
-    relatedIssues: comp.relatedIssues,
+    scopeCandidate: row.scope || '',
+    editorialId: prev && prev.editorialId ? prev.editorialId : meta.issueId,
+    relatedIssues: prev && Array.isArray(prev.relatedIssues) ? prev.relatedIssues.filter((x) => v2IssueIds.has(x)) : [],
     status: 'needs_review',
     summaryZh: null,
-    reviewNote: row.detail_draft || '',
+    reviewNote,
     counts: {
       coverCandidates: covers.length,
-      editorialCandidates: editorials.length,
+      coverOnly: assets.filter((a) => a.role === 'cover').length,
+      coverVariants: assets.filter((a) => a.role === 'cover_variant').length,
+      editorialCandidates: editorial.length,
+      appendixCandidates: appendix.length,
+      appendixByRole,
+      totalCandidates: assets.length,
       coverVerified: 0,
       interviews: interviews.length
     },
     variants,
     assets,
     interviews,
-    sourceLinks,
-    legacyIds: Array.from(legacyBox.legacyIds),
-    legacyLabels: Array.from(legacyBox.labels),
-    legacyTitles: Array.from(legacyBox.titles).slice(0, 12)
+    sourceLinks: Array.isArray(row.sources) ? row.sources : [],
+    legacyIds: prev ? (prev.legacyIds || []) : [],
+    legacyLabels: prev ? (prev.legacyLabels || []) : [],
+    legacyTitles: prev ? (prev.legacyTitles || []).slice(0, 12) : []
   };
 });
 issues.sort((a, b) => {
-  const ka = `${a.issueYear}-${pad2(a.issueMonth || 0)}-${a.issueId}`;
-  const kb = `${b.issueYear}-${pad2(b.issueMonth || 0)}-${b.issueId}`;
+  const ka = `${a.issueYear || 0}-${pad2(a.issueMonth || 0)}-${a.issueId}`;
+  const kb = `${b.issueYear || 0}-${pad2(b.issueMonth || 0)}-${b.issueId}`;
   return kb.localeCompare(ka);
 });
 
-// ---------------------------- 未核实 / 排除 / 重复 / 关联 ----------------------------
-const pendingUnknown = unknownFormal.map((row) => {
-  const meta = parseIssueMeta(row);
-  const assets = (assetsByIssue.get(meta.issueId) || []);
-  return {
-    issueId: meta.issueId, displayTitle: meta.displayTitle, scopeCandidate: row.scope_candidate || '',
-    counts: { coverCandidates: assets.filter((a) => a.role === 'cover').length, editorialCandidates: assets.filter((a) => a.role === 'editorial').length },
-    reason: '刊期年份未核实，单列 unknown 归档，不进入网页主列表'
-  };
-});
+// ---------------------------- 排除 / 备查 / 重复 / 关联 ----------------------------
+const excludedIssues = OUTLIST.filter((r) => r['本版处理'] === '排除').map((r) => ({
+  id: r.ID, displayTitle: r['原刊期'] || '', period: r['年份'] || '', displayCategory: r['本版分类'] || ''
+}));
+const referenceRows = OUTLIST.filter((r) => r['本版处理'] !== '排除');
 const duplicateMap = {};
-for (const r of DUP) if (r.id && r.canonical_image_id) duplicateMap[r.id] = r.canonical_image_id;
-const relations = [];
-for (const r of SIM) {
-  if (!r.issueA || !r.issueB || r.issueA === r.issueB) continue;
-  relations.push({ issueA: r.issueA, issueB: r.issueB, action: r.action || '', imageA: r.imageA || '', imageB: r.imageB || '' });
-}
-// legacy 旧帖 → 新刊期
+for (const r of DUP) if (r.ID && r['首选ID']) duplicateMap[r.ID] = r['首选ID'];
+const relations = ((PREV_DATA && PREV_DATA.relations) || []).filter((r) => v2IssueIds.has(r.issueA) && v2IssueIds.has(r.issueB));
+// legacy 旧帖 → 新刊期（沿用旧版映射，仅保留仍存在于新列表的目标）
 const legacyToIssue = {};
 for (const it of legacyItems) {
   const id = String(it.id);
   const hit = issues.find((x) => x.legacyIds.includes(id));
-  legacyToIssue[id] = hit ? hit.issueId : null;
+  const prevTarget = PREV_DATA && PREV_DATA.legacyToIssue ? PREV_DATA.legacyToIssue[id] : null;
+  legacyToIssue[id] = hit ? hit.issueId : (prevTarget && v2IssueIds.has(prevTarget) ? prevTarget : null);
 }
 const legacyUnmapped = Object.entries(legacyToIssue).filter(([, v]) => !v).map(([k]) => k);
 
+// ---------------------------- 统计与自检 ----------------------------
 const scopeCounts = { solo: 0, duo: 0, group: 0, unknown: 0 };
 const formatCounts = { print_cover: 0, digital_cover: 0, supplement: 0, special: 0, editorial_only: 0 };
 issues.forEach((it) => { scopeCounts[it.peopleScope]++; formatCounts[it.format] = (formatCounts[it.format] || 0) + 1; });
 const allAssets = issues.flatMap((it) => it.assets);
+const roleCounts = {};
+allAssets.forEach((a) => { roleCounts[a.role] = (roleCounts[a.role] || 0) + 1; });
+const appendixByRoleAll = {};
+APPENDIX_ROLES.forEach((r) => { appendixByRoleAll[r] = roleCounts[r] || 0; });
+const mainImages = allAssets.filter((a) => a.section !== 'appendix').length;
+const appendixImages = allAssets.filter((a) => a.section === 'appendix').length;
+const shaSet = new Set(allAssets.map((a) => a.sha256));
 const stats = {
-  inputs: SUMMARY.inputs,
-  keptCandidates: KEEP.length,
-  duplicates: DUP.length,
-  movedOrArchived: OUTLIST.filter((r) => r.decision === '移出主图库-独立归档').length,
-  excluded: OUTLIST.filter((r) => r.decision === '排除-不删除原文件').length,
-  pendingReviewImages: OUTLIST.filter((r) => r.decision === '待核验-暂不上线').length,
+  dataVersion: DATA.version || '',
+  inputs: (DATA.summary && DATA.summary.source_total) || 1313,
+  galleryTotal: allAssets.length,
+  mainImages,
+  appendixImages,
+  coverOnly: roleCounts.cover || 0,
+  coverVariants: roleCounts.cover_variant || 0,
+  coverCandidates: (roleCounts.cover || 0) + (roleCounts.cover_variant || 0),
+  editorialCandidates: roleCounts.editorial || 0,
+  appendixByRole: appendixByRoleAll,
+  roles: roleCounts,
   mainIssues: issues.length,
-  unknownIssues: pendingUnknown.length,
-  excludedIssues: excludedIssues.length,
+  appendixOnlyIssues: issues.filter((it) => it.appendixOnly).length,
+  unknownIssues: issues.filter((it) => !it.issueYear).length,
+  unknownIssueIds: issues.filter((it) => !it.issueYear).map((it) => it.issueId),
+  appendixOnlyIssueIds: issues.filter((it) => it.appendixOnly).map((it) => it.issueId),
+  referenceOnly: referenceRows.length,
+  duplicates: DUP.length,
+  excluded: excludedIssues.length,
+  uniqueOriginals: shaSet.size,
+  uniqueSha: shaSet.size,
+  thumbnails: allAssets.length,
+  source: {
+    existingRepo: allAssets.filter((a) => a.origin === 'existing_repo').length,
+    supplemental: allAssets.filter((a) => a.origin !== 'existing_repo').length
+  },
   scope: scopeCounts,
   format: formatCounts,
-  coverCandidates: allAssets.filter((a) => a.role === 'cover').length,
-  editorialCandidates: allAssets.filter((a) => a.role === 'editorial').length,
-  groupEditorialReview: allAssets.filter((a) => a.roleReview === 'group_editorial_review').length,
   interviews: issues.reduce((n, it) => n + it.interviews.length, 0),
   verifiedIssues: 0,
   verifiedCovers: 0,
@@ -431,22 +488,40 @@ const stats = {
   legacyUnmapped
 };
 
+// 硬校验：数量必须与 gallery-data.json 一致，否则立即失败
+const expect = {
+  issues: DATA.issues.length,
+  assets: DATA.issues.reduce((n, it) => n + (it.images || []).length, 0),
+  main: DATA.issues.reduce((n, it) => n + (Number(it.main_image_count) || 0), 0),
+  appendix: DATA.issues.reduce((n, it) => n + (Number(it.appendix_image_count) || 0), 0)
+};
+if (stats.galleryTotal !== expect.assets || stats.mainImages !== expect.main || stats.appendixImages !== expect.appendix || issues.length !== expect.issues) {
+  throw new Error(`数量校验失败：got ${stats.galleryTotal}/${stats.mainImages}/${stats.appendixImages}/${issues.length} expect ${expect.assets}/${expect.main}/${expect.appendix}/${expect.issues}`);
+}
+if (expect.assets !== 846 || expect.main !== 732 || expect.appendix !== 114 || expect.issues !== 110) {
+  console.warn('[magazine-archive] 注意：本次数量与任务口径(846/732/114/110)不同', expect);
+}
+if (stats.uniqueOriginals !== stats.galleryTotal) {
+  throw new Error(`唯一 SHA 数 ${stats.uniqueOriginals} 与图库总数 ${stats.galleryTotal} 不一致`);
+}
+
 const payload = {
-  version: '2.0.0',
+  version: '3.0.0',
   generatedAt: new Date().toISOString().slice(0, 10),
-  source: 'D:/JISOO-统一分类表与WorkBuddy说明（01–07 CSV + summary.json）；以 01/02/03/04/05/06 为准',
+  source: 'D:/JISOO-Magazine-V2（gallery-data.json + 02/03/04/08 清单）；原图 assets/img/magazine/v2/，缩略图 assets/img/magazine/v2-thumbs/',
   statusNote: '所有刊期与图片均为候选状态（needs_review）：来源、版次与转载授权待核实，不自动公开为已核实内容；verified 计数为 0。',
   stats,
   issues,
-  pendingUnknown,
-  excludedIssues: excludedIssues.map((r) => ({ issueId: r.issue_id, displayTitle: r.display_title, period: r.period, displayCategory: r.display_category })),
+  pendingUnknown: [],
+  excludedIssues,
   relations,
   duplicateMap,
   legacyToIssue
 };
 
-const out = `/* =========================================================\n   JISOO ARCHIVE · 杂志档案规范数据层（v2，自动生成，请勿手改）\n   生成脚本：tools/build-magazine-archive.mjs\n   数据来源：01–07 CSV（${payload.source}）\n   生成日期：${payload.generatedAt}\n   主列表刊期：${stats.mainIssues} 期候选（另 unknown ${stats.unknownIssues} 期 / 独立归档 ${stats.excludedIssues} 条不入主列表）\n   封面候选：${stats.coverCandidates} 款 · 内页候选：${stats.editorialCandidates} 张 · 访谈：${stats.interviews} 篇\n   状态：全部候选 needs_review，未核实内容不计入 verified 统计\n   ========================================================= */\nwindow.JISOO_MAGAZINE_ARCHIVE = ${JSON.stringify(payload)};\n`;
+const out = `/* =========================================================\n   JISOO ARCHIVE · 杂志档案规范数据层（V2 图库版，自动生成，请勿手改）\n   生成脚本：tools/build-magazine-archive.mjs\n   数据来源：${payload.source}\n   生成日期：${payload.generatedAt}\n   刊期：${stats.mainIssues} 期（附录刊期 ${stats.appendixOnlyIssues} 期 · 刊期待核 ${stats.unknownIssues} 期）\n   图片：主图 ${stats.mainImages} 张（封面 ${stats.coverOnly} + 封面版本 ${stats.coverVariants} + 内页 ${stats.editorialCandidates}）+ 附录 ${stats.appendixImages} 张 = ${stats.galleryTotal} 张\n   备查 ${stats.referenceOnly} 张不上页面 · 重复映射 ${stats.duplicates} 条 · 排除 ${stats.excluded} 张\n   访谈：${stats.interviews} 篇 · 状态：全部候选 needs_review\n   ========================================================= */\nwindow.JISOO_MAGAZINE_ARCHIVE = ${JSON.stringify(payload)};\n`;
 fs.writeFileSync(OUT, out, 'utf8');
 console.log('[magazine-archive] written', path.relative(ROOT, OUT), (out.length / 1024).toFixed(1) + 'KB');
-console.log('[magazine-archive] stats', JSON.stringify(stats, null, 1));
-console.log('[magazine-archive] issues', issues.length, 'assets', allAssets.length, 'legacy mapped', stats.legacyMapped, '/', stats.legacyPosts);
+console.log('[magazine-archive] source dir', SRC_DIR, '| image roots', IMAGE_ROOTS.length);
+console.log('[magazine-archive] stats', JSON.stringify({ ...stats, legacyUnmapped: undefined, unknownIssueIds: undefined, appendixOnlyIssueIds: undefined }, null, 1));
+console.log('[magazine-archive] issues', issues.length, 'assets', allAssets.length, 'main', mainImages, 'appendix', appendixImages, 'roles', JSON.stringify(roleCounts));

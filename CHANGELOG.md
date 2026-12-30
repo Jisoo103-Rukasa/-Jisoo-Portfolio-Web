@@ -3,8 +3,98 @@
 **JISOO ARCHIVE · 金智秀作品档案**（https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/）
 非官方粉丝站 · 酒红与奶油白复古杂志风 · 纯静态多页站点
 
-> 当前资源版本：`20261230z90`（2026-12-30，线上）· 开发中：`20261230z94`（杂志档案 v2 重构 + 列表/详情视觉优化 + 筛选栏恢复原版吸顶悬浮，已提交未发布，本地预览待确认）
+> 当前资源版本：`20261230z90`（2026-12-30，线上）· 本地预览中：`20261230z96`（杂志图库 V2 导入：846 张原图入库 + 附录分区，**未提交、未发布**，待确认）· 已提交未发布：`20261230z95`（时尚足迹 2015，分支 `fix/fashion-miles-2015`）、`20261230z94`（杂志视觉/筛选栏，分支 `style/magazine-ui-polish`）
 > 在线地址：https://jisooforever.click/ （腾讯云香港 · HTTPS）· https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/ （GitHub Pages）
+
+---
+
+## 2026-12-30 · 杂志图库 V2 导入（z96）· 本地预览中（未提交、未推送、未发布）
+
+> 状态：**本地工作区修改，未提交、未推送、未发布**（基于 `style/magazine-ui-polish` z94；线上仍为 z90 `cbf6935`）。按用户提供的 `D:/JISOO-Magazine-V2` 两个压缩包及 `WORKBUDDY_最新执行说明.md`，仅替换 / 补充杂志图片与分类数据：846 张原图（主图 732 + 附录 114）入库，备查 202 张不复制不上页面；页面布局、样式、标题、文字、筛选与灯箱连续翻页保持 z94 原样，其他页面未改。
+
+### 改动前后数量
+| 项目 | 改动前（z94 数据层） | 改动后（V2 · z96） |
+| --- | --- | --- |
+| 刊期 | 94 期主列表（另 4 期待核未入列表） | **110 期**（含附录刊期 10 期、待核验刊期 7 期） |
+| 图片引用 | 740 张（封面候选 158 + 内页候选 582） | **846 张**（唯一原图 846，SHA 全部唯一） |
+| 主图 | 740（仅封面 / 内页） | **732**（封面 161 + 封面候选版本 8 + 编辑内页 563） |
+| 附录 | —（未展示） | **114**（拍摄花絮 46 + 刊内广告 28 + 品牌刊物 17 + 实体刊页扫描 10 + 历史回顾 8 + 采访页扫描 5） |
+| 站点原图 | `assets/img/magazine/orig/` 1023 个文件（1015 唯一 SHA，649MB） | `assets/img/magazine/v2/` **846 个文件**（716.3MB，逐张 SHA256 与清单一致，未重编码 / 未压缩 / 未裁剪） |
+| 站点缩略图 | `assets/img/magazine/thumbs/` 157 个（6.5MB） | `assets/img/magazine/v2-thumbs/` **846 个** 560px WebP（23.6MB，由 `make` 脚本从 V2 原图生成，仅用于列表 / 详情展示） |
+| 备查 / 重复 / 排除 | 255 独立归档 / 209 重复 / 54 排除 | **备查 202**（`private_reference`，不复制到站点） / **重复 209**（不复制，`duplicateMap` ID→首选 ID） / **排除 56**（不复制） |
+| 来源构成 | — | 网站原图库 591 + 本次补充采集 255 |
+| 专题 | 个人 32 / 双人 2 / 团体 21 / 待确认 39 | 个人 32 / 双人 2 / 团体 20 / 待确认 56 |
+| 形态 | 纸本 49 / 数字 11 / 专刊特刊 4 / 别册 3 / 内页画报 27 | 纸本封面 52 / 数字封面 12 / 专刊·特刊（含别册）9 / 内页画报 37（含 10 期附录刊期） |
+| 访谈 | 21 篇 | **21 篇**（沿用 08 表与既有映射，未改） |
+| legacy | 157 帖 / 123 映射 | 157 帖 / 123 映射（沿用） |
+
+- 旧原图 1023 个文件**全部在 `01_逐图总清单1313.csv` 内**（未列入清单的本地新增图 = 0），已整体迁移到备份目录（不删除，git 历史亦保留）；旧 `orig/`、`thumbs/` 不再留在站点目录。
+- 旧版独有的 `201711_madame-figaro` 在 V2 中仅存低清备查（M0057，`private_reference/low_res/2017/201711_madame-figaro/`），不入图库，故主列表不再有该期（93 期旧刊期全部保留 + 17 期新增）。
+- 待核验刊期 7 期：`review_vogue_history`、`review_bazaar-korea-special`、`review_bts_unassigned`、`review_teenage_early`、`review_japan-2025-ad`、`review_k-society-27`、`review_k-world-52`（标「刊期待核验 / 待核验刊期」，排序始终置末，不虚构标题日期）。
+- 附录刊期 10 期：`review_vogue_history`、`2024_cartier-yearbook`、`202501_elle-japan-back-ad`、`202506_elle-china`、`202509_madame-figaro-ad`、`202510_wwd-ad`、`202511_vogue-japan-ad`、`2025_dior-magazine-spring`、`review_bts_unassigned`、`review_japan-2025-ad`。
+
+### 修改内容
+- **图片入库**：按 `gallery-data.json` 每期 `images` 数组复制 846 张原图 → `assets/img/magazine/v2/<images/ 之后的相对路径>`（不再次去重 / 删图 / 限制每期数量）；生成 846 张缩略图 → `assets/img/magazine/v2-thumbs/<ID>.webp`（宽 >560 等比缩至 560，不放大，透明底合成纸色 #f4ede4）；`private_reference` 202 张未复制。
+- **数据层**（`tools/build-magazine-archive.mjs` 重写，数据 `version 3.0.0`）：以 V2 `gallery-data.json` + `02/03/04/08` 清单生成 110 期；每期 `assets[]` 按角色排序（封面 → 封面版本 → 内页 → 实体刊页扫描 → 采访页扫描 → 拍摄花絮 → 刊内广告 → 品牌刊物 → 历史回顾），字段含 `role / roleLabel / section / path / thumb / sha256 / sourceUrl / sourceType / sourceLabel / origin / rightsStatus / verificationStatus`；`counts` 含 `coverCandidates / coverOnly / coverVariants / editorialCandidates / appendixCandidates / appendixByRole / totalCandidates / interviews`；`appendixOnly`、`yearLabel` 标记附录刊期与待核验刊期；保留旧版非模板逐期说明、别名、legacy 微博帖映射（75 期）、同组拍摄关联（48 条 / 5 组 `editorialId`）、来源链接（180 条）与访谈；7 期附录刊期与 6 期待核验刊期的统一模板说明改为据实描述；构建内置硬校验（846 / 732 / 114 / 110 与唯一 SHA 846，不符即失败）。
+- **前端**（`assets/js/magazine-archive.js` v3.0，视觉与交互沿用 z94）：卡片显示实际数量（`封面候选 N 款 · 内页候选 N 张 · 附录 N 张 · 访谈 N 篇`）与标签（封面 · 内页 · 附录 · 访谈）；附录刊期卡片标「附录资料」；待核验刊期标「刊期待核验 / 待核验刊期」；详情新增「图片构成」元信息行，按角色显示实际数量；右栏在「编辑内页」后按角色渲染附录独立分区（实体刊页扫描 / 采访页扫描 / 拍摄花絮 / 刊内广告 / 品牌刊物 / 历史回顾，仅显示有图的分区，`附录 N 张`）；封面候选版本（`cover_variant`）进入左侧版本切换（标签「版本 A/B…」，说明为「封面版本候选 N 款」）；灯箱图集 = 封面 / 版本 → 编辑内页 → 附录分区，同期限内连续翻页，页码追加「附录 N 张」，说明按角色标注（封面 / 封面版本 / 内页 / 实体刊页扫描 / 采访页扫描 / 拍摄花絮 / 刊内广告 / 品牌刊物 / 历史回顾），保留键盘 ←/→、上一张 / 下一张、触屏左右滑动、保存图片（指向 v2 原图）、打开位置对应所点缩略图。
+- **软导航切回修复（v3.1）**：全站为软导航（`app.js` 只替换 `<main>` 内容，已加载过的页面脚本不重复执行）；原先从杂志页切到其他栏目再切回时，新的 `#mzGrid` 为空、列表 / 筛选 / 说明消失（z91 改为独立脚本后即存在的旧问题，非 V2 导入引起）。现 `magazine-archive.js` 改为 `mount()` 可重挂载：启动渲染一次，并用 `MutationObserver` 监听 `#main` 子节点替换，切回杂志页检测到新 `#mzGrid` 即重新绑定并渲染；排序按钮按新节点重新绑定（防重复），吸顶筛选栏引用随 `mount()` 更新；往返期间保留筛选状态。未改 `app.js` 与其他页面。
+- **未改**：`assets/css/style.css`（保持 z94，无新增样式）、`src/index.html`、`assets/js/app.js`、旧 `assets/js/magazine-data.js`、导航栏、其他 9 个页面区块、搜索索引（`search-static.js` 无变化）、访谈内容与既有逐期文案、筛选控件与逻辑（专题 / 形态 / 年份 / 刊名 / 排序均未增删）。
+- **版本**：`magazine-archive-data.js?v=20261230z96`、`magazine-archive.js?v=20261230z96`（`style.css` 保持 `?v=20261230z94`）；`node tools/build-pages.js` 重建 10 页（仅 `magazine.html` 2 行版本号变化）。
+
+### 文件
+- 修改：`tools/build-magazine-archive.mjs`（重写）、`assets/js/magazine-archive-data.js`（重建，781KB）、`assets/js/magazine-archive.js`（v3.0 渲染 + v3.1 软导航重挂载）、`tools/build-pages.js`（杂志页脚本版本 z96）、`magazine.html`（重建）、`CHANGELOG.md`、`PROJECT_HANDOVER.md`。
+- 新增（未跟踪）：`assets/img/magazine/v2/**`（846 个原图）、`assets/img/magazine/v2-thumbs/**`（846 个 WebP）。
+- 迁移出站点（工作区显示为删除，实际整体移至备份，未删除）：`assets/img/magazine/orig/**`（1023）、`assets/img/magazine/thumbs/**`（157）。
+- 工具（`.tools`，不提交）：`import-magazine-v2.py`、`magazine-v2-qa.mjs`、`magazine-softnav-qa.mjs`、`magazine-preview-server.mjs`（去掉旧缩略图映射，改为直接服务仓库内 v2 资源）、`magazine-ui-qa.mjs`（内页画报断言兼容附录刊期）。
+- 备份：`E:/WorkBuddy/2026-12-24-21-02-18/.tools/backups/magazine-v2-images-pre-20261230/`（657MB：`assets/img/magazine/orig` 1023、`thumbs` 157、`assets/js/magazine-archive-data.js` / `magazine-archive.js` / `magazine-data.js` / `search-static.js`、`assets/css/style.css`、`magazine.html`、`src/index.html`、`tools/build-pages.js`、`tools/build-magazine-archive.mjs`）。
+- 导入报告：`.tools/magazine-v2-import-report.json`（846 条逐图 `id / issueId / role / path / bytes / sha256`）。
+
+### 测试
+- 数据 / 文件校验（Python）：110 期、846 张（主图 732 + 附录 114）；846 个原图路径全部存在且 SHA256 与 `gallery-data.json` 一致；846 个缩略图全部存在；站点 `v2/` 846 个文件、`v2-thumbs/` 846 个文件，无多余文件；846 原图 + 846 缩略图共 1692 个 URL 本地 HTTP 全部 200（无 404 / 空图）；备份 `orig` 1023 个文件（1015 唯一 SHA）全部命中 01 清单，未列入清单 0 张；备份 `thumbs` 157。
+- `.tools/magazine-v2-qa.mjs`（Playwright + 系统 Chrome，本地 `http://127.0.0.1:8792/magazine.html`）：桌面 1440 **91/91**；手机 360 **97/97**、390 **97/97**、430 **97/97**。覆盖：数据层数量与角色分布、附录 / 待核验刊期清单、加载更多后 110 期卡片数量与标签逐卡核对、110 张卡片缩略图加载成功、待核验刊期排序置末（最新 / 最早排序均置末）、筛选计数（专题 32/2/20/56、形态合计 110）、7 期代表性刊期详情（`202311_elle` 26 张 = 3 封面 + 10 内页 + 9 实体刊页扫描 + 4 采访页扫描；`202609_w` 40 张含花絮 15；`202510_vogue-china-ad` 1 封面 + 8 刊内广告；`202601_elle_editions_review` 4 封面版本；`2024_cartier-yearbook` 9 品牌刊物附录刊期；`review_k-society-27` 待核验刊期；`202205_bazaar-indonesia` 2 封面版本）的分区、缩略图数、图片构成行、灯箱逐张连续翻页顺序 / 页码 / 角色标注 / 原图 v2 路径 / 循环回第 1 张、手机触屏左滑、点附录缩略图定位 14 / 26、保存图片链接；无 404、无 JS 报错；其他 9 页无报错无 404。
+- `.tools/magazine-ui-qa.mjs`（z92–z94 回归）：桌面 **36/36**，手机 360 / 390 / 430 各 **38/38**（标题原版、统计块已移除、底部翻页导航、两列 / 四列栅格、筛选 / 排序 / 加载更多、详情双栏 / 手机纵向、封面版本切换、灯箱跨封面内页翻页、触屏滑动、保存图片、纯内页刊期、筛选栏 sticky 半透明毛玻璃 / `is-stuck`、其他页面无报错）。
+- `.tools/magazine-softnav-qa.mjs`（软导航回归）：桌面 **17/17**、手机 390 **17/17** —— 杂志 → 音乐 → 杂志切回后列表 / 筛选 / 说明恢复；切回后排序单次切换、年份 2024 筛选、打开详情（3 封面版本 + 13 内页）、灯箱 3 / 16 → 4 / 16 跨封面进内页、筛选栏 `is-stuck` 吸顶；年份 2025 往返保留；页底「下一栏 时尚」切走 + 浏览器后退回杂志；多次往返；从首页软导航进入杂志（脚本动态加载）后渲染与含附录刊期详情；全程无 404、无 JS 报错。
+- 截图：`output/magazine-v2/*`（desktop / m360 / m390 / m430 的 `list`、`detail-appendix`、`detail-appendix-only`、`appendix-lightbox`，以及 `desktop-softnav-back.png`、`m390-softnav-back.png`）。仅模拟视口，未做真机 Safari。
+
+### 追加修订（20:40）· 列表恢复原版布局 + 大图灯箱改用画报同款（用户反馈）
+- **用户反馈**：附原版杂志卡片截图——「杂志的布局，按照咱们现在的样子来；杂志在点开大图翻页的时候，翻页的动画效果和动作，按咱们画报的大图翻页效果来」。
+- **列表恢复原版布局**（对照线上 z90 实测：年份分组 + 大号年份 + 4 列 289px 卡片 + 22px 圆角）：`#mzGrid` 改为 `.magazine-list`，`magazine-archive.js` v4.0 用本站原有 `.magazine-year / .magazine-year-head / .magazine-grid / .magazine-card / .magazine-cover / .magazine-count / .magazine-body / .magazine-top / .magazine-name / .magazine-issue / .magazine-title / .magazine-text / .magazine-meta / .magazine-actions / .magazine-src` 渲染；按刊期年份分组（2027→2016 + 「待核验」组，标题「N 期 · 共 M 张图片」），组内全部渲染（取消「加载更多」，底部改为「共 110 期 · 共 846 张图片」）。卡片：封面缩略图（v2-thumbs，3:4 cover）+ 右下数量角标「N 张」；刊名（`publication`，无刊名显示「杂志」）+ 刊期；标题 = `displayTitle · 封面与内页 / 封面 / 内页画报 / 附录资料`；简介 = 逐期说明；信息行 = 图片构成（封面 / 封面版本 / 内页 / 各附录角色实际数量，待核验刊期前缀「刊期待核验」）；操作 = 「查看全部 N 张」+「本期详情」+「原微博 ↗」（无微博链接时为「查看来源 ↗」）。手机 ≤600px 单列（原版规则）。新增 CSS 仅 V2.3 块（`.magazine-links` / `.magazine-detail` / 待核验年份标题字号）。
+- **大图灯箱改用画报同款 `#lightbox`**：`app.js`（`stepLightbox` 之后）新增 `window.JISOO_ARCHIVE_LIGHTBOX.open(items, index)`，把杂志图集注入画报同一套灯箱（同一 `state.lightboxList` / `renderLightbox` / `goLightbox` / `stepLightbox` / 预加载 / 触屏滑动 / 键盘 ←→ / 保存按钮 / 页码）；`syncBodyLock` 增加 `isOpen('#mzModal')`（详情弹层打开时关灯箱不会误解锁滚动）。杂志页移除旧 `#mzLb` 灯箱；点卡片封面或「查看全部 N 张」直接打开灯箱（1 / N），详情大图与缩略图也打开同一灯箱并定位到对应张；图注单行「图源：刊期 · 角色[ · 版本] · 编号 · 来源 · 版权归原权利人所有」；翻页动画即画报的 `is-out-next/prev`（.19s 滑出）→ 150ms 后 `is-in-next/prev`（.5s 滑入）+ 图注淡入；相邻图预加载、未就绪提示「请等待图片加载」。`app.js` 版本 `?v=20261230z86` → `z96`、`style.css` → `z96`（全站 10 页版本号随之重建；`style.css` 仅追加 `.magazine-*` 块，`app.js` 仅新增导出与 `#mzModal` 判断，其他页面功能未变）。
+- **保留**：页面标题 / 小字 / 底部翻页导航 / 筛选栏（专题 / 形态 / 年份 / 刊名 / 排序，吸顶毛玻璃）/「本期详情」双栏弹层（封面版本切换、编辑内页、附录独立分区、访谈与报道、核对来源）/ 待核验刊期置末 / 软导航切回重挂载。
+- **年份筛选 chips 倒序（20:53 用户反馈）**：`#mzYears` 由 2016→2027 改为倒序 `全部年份, 2027, 2026, 2025, …, 2016`（`renderControls` 年份排序 `b - a`），与年份分组及原版一致；`magazine-ui-qa.mjs` 增加断言（桌面 35/35、手机 390 36/36）。
+- **文件**：`assets/js/magazine-archive.js`（v4.0）、`assets/js/app.js`、`assets/css/style.css`（V2.3 块）、`src/index.html`（`#mzGrid` 容器类 + app.js / style.css 版本）、`tools/build-pages.js` 生成的全部 10 个页面（版本号）、`magazine.html`；未改 `magazine-archive-data.js`、其他页面区块与功能。备份：`.tools/backups/magazine-v2-layout-restore-20261230/`（改动前的 `magazine-archive.js` / `magazine-archive-data.js` / `app.js` / `style.css` / `src/index.html` / `build-pages.js` / `magazine.html`）。
+- **测试**：`.tools/magazine-v2-qa.mjs`（重写）：桌面 **107/107**、手机 360 / 390 / 430 各 **112/112**；`.tools/magazine-ui-qa.mjs`（重写）：桌面 **34/34**、手机各 **35/35**；`.tools/magazine-softnav-qa.mjs`（更新）：桌面 **17/17**、手机 390 **17/17**。覆盖：13 组年份分组与数量、110 期卡片文案逐卡核对、110 张缩略图加载、排序（待核验置末）、筛选、原版卡片样式（22px 圆角 / cover / 3:4）、详情 7 期代表刊期分区与数量、点封面 /「查看全部 N 张」/ 详情大图 / 缩略图四类入口打开 `#lightbox`、翻页动效类 `is-out-next`→`is-in-next`、26 / 40 / 9 / 4 / 3 / 2 张连续翻页顺序、循环回第 1 张、触屏左滑、保存链接、Esc 关灯箱后详情保留、软导航往返、其他 9 页无报错无 404、画报灯箱回归正常。截图：`output/magazine-v2/*-v4-*.png`、`desktop-softnav-back.png` 等。仅模拟视口，未做真机 Safari。
+
+### 追加修订（21:01）· 年份分组改为连续网格 + 年份交界竖线 / 年份标记（用户反馈）
+- **用户要求**（附效果图）：仅改杂志列表的年份排列方式——取消每年独立占行，全部杂志按当前刊期排序进入同一个连续网格（桌面 4 列），前一年结束后下一年直接用剩余列；在不同年份交界处加一条细酒红竖线，并在下一年份第一张卡片上方显示年份；分隔线与年份标记不得额外占列；位置按实际数据动态判断；筛选 / 排序后重算；同一年内不重复；手机保持原有列数与响应式；保留卡片尺寸 / 圆角 / 图片 / 标题 / 文字 / 详情按钮 / 灯箱 / 数据；不改筛选栏、导航、其他页面。
+- **实现**（`magazine-archive.js` v4.1 + `style.css` V2.4 块，未改数据与其他功能）：
+  - `renderGrid()` 不再输出 `.magazine-year` 分段，改为单一 `.magazine-grid`，每张卡片包一层 `.magazine-cell`（`position: relative`，不裁切、不改变卡片尺寸与圆角）；与上一张年份不同（或列表第一张）的格子加 `.is-boundary` 并插入 `.magazine-year-mark`（年份 / 「待核验」），同一年内部不再重复。
+  - `markColumns()` 按 `grid-template-columns` 实际列数给每格标 `.is-col-first`（`index % cols === 0`）；渲染后 `requestAnimationFrame` 补算，窗口 `resize` 时重算（列数 4→3→2→1 变化时竖线位置自动更新）。
+  - 竖线：`.magazine-cell.is-boundary:not(.is-col-first)::before`，`width: 2px; background: var(--wine); left: calc(var(--mz-gap-x)/-2 - 1px); top: -28px; bottom: 0`——画在列间距正中，从年份标记高度延伸到卡片底部，不占列；行首换行处的年份交界只显示年份标记、不画竖线（`is-col-first` 时 `::before` 不生成）。手机单列时全部年份交界均为行首 → 仅年份标记。
+  - 年份标记 `.magazine-year-mark` 绝对定位在卡片上方（`top: -25px`，手机 `-22px`），不占行、不遮挡封面；网格 `row-gap` 由 28px 调为 38px（手机 32px）并加 `margin-top: 16px`（手机 12px）为标记留出空间，避免与上一行卡片重叠。
+  - 数据层未改：仍为 110 期 / 846 张（主图 732 + 附录 114）；排序 / 筛选仍用原 `filtered()`，分隔位置随结果动态计算。
+- **测试**：`.tools/magazine-v2-qa.mjs` 桌面 **111/111**、手机 360 / 390 / 430 各 **116/116**（单一网格 110 格、13 个年份标记仅出现在各年第一张、首行 2027×1 后紧接 2026 占满剩余列、所有行连续填满仅末行可不满、桌面 11 处竖线为 2px `rgb(107,31,43)` 且 2 处行首交界无竖线、手机 0 竖线 13 标记、标记不遮挡封面不溢出、排序 / 筛选后标记重算、原有详情与灯箱全部断言）；`.tools/magazine-ui-qa.mjs` 桌面 **38/38**、手机各 **39/39**；`.tools/magazine-softnav-qa.mjs` 桌面 **18/18**、手机 390 **18/18**。截图：`output/magazine-v2/desktop-v41-flow-top.png`、`desktop-v41-boundary.png`、`m390-v41-flow-top.png`、`m900-v41-flow.png` 等。仅模拟视口，未做真机 Safari。
+- **说明**：桌面 4 列时 13 处年份交界中 11 处位于行中（画竖线），2 处（2027 起始、2022 起始）正好在新一行第 1 列，按「竖线只在列与列之间」只显示年份标记；如需行首也画线可再调整。
+
+### 追加修订（21:13）· 筛选工具栏改版：电脑端单行下拉 + 手机端底部筛选面板（用户反馈 + 3 张效果图）
+- **范围**：仅改杂志页筛选栏的显示与交互（`src/index.html` 杂志区块工具栏标记、`assets/js/magazine-archive.js` 的 `renderControls` 与事件、`assets/css/style.css` 末尾 V2.5 块）；筛选 / 排序 / 动态数量统计逻辑（`matchIssue / filtered / scopeOptions / formatOptions / yearOptions / pubOptions`）沿用原规则，不写死年份或数量；卡片、连续网格、年份竖线与标记、图片、文字、详情弹层、画报同款灯箱、全站导航、其他页面、数据与图片资源均未改。`style.css` / `app.js` / 脚本版本仍为 `z96`。
+- **电脑端（>960px）**：原三排筛选项合并为一条横向工具栏（实测高 **48px**，`sticky` 吸顶 + 半透明毛玻璃 `rgba(250,246,240,.88)` / `blur(18px) saturate(1.35)` / 圆角 16px；滚动吸顶 `.is-stuck` 底色 `.96`），从左到右：`☰ 筛选` 标签 ｜ 专题 `[全部 ▾]`、形态 `[全部 ▾]`、年份 `[全部年份 ▾]`、刊名 `[全部刊名 ▾]` ｜ 排序 `[最新刊期优先 ▾]` ｜ `共 N 期`。点击某项只在对应按钮下方展开下拉（`.mz-menu`，奶油底 `#fbf8f3`、12px 圆角、轻阴影；选项左 ✓、中标签、右数量；选中项酒红文字 + 淡酒红底 + ✓）；年份（13 项）/ 刊名（36 项）菜单内部滚动（`max-height: 272px; overflow-y: auto`）；选中即生效并收起、`renderAll()` 重算网格与年份标记；点击工具栏外部 / Esc 关闭（Esc 焦点回到触发按钮）；一次只展开一个菜单；菜单内 ↑/↓ 移动焦点。`共 N 期` 与各选项数量由数据动态计算。
+- **手机端（≤960px）**：默认收起为 **44px** 单行工具栏：`☰ 筛选` ｜ `全部 N` ｜ `最新刊期优先 ▾`（隐藏桌面字段与 `共 N 期`；无横向溢出；工具栏底到网格顶间距 ≥ 8px，不遮挡封面）。点「筛选」从屏幕底部弹出圆角面板（`.mz-sheet`，顶角 22px，挂到 `body` 下避免受切页动画 transform 影响；标题「筛选杂志」+ 关闭 ×；背景遮罩 `rgba(15,10,11,.5)`）；面板内容：专题 4 胶囊、形态 5 胶囊（酒红实心高亮为当前草稿项）、年份原生下拉（全部年份 → 2027…2016 倒序 13 项）、刊名原生下拉（全部刊名（110）+ 各刊名数量，36 项）；面板主体独立滚动（`overflow-y: auto; overscroll-behavior: contain`），底部固定「重置」「查看 N 本」（N 为草稿筛选后的动态数量，切换草稿即更新，未应用前不改列表）；点「查看 N 本」应用并关闭、展示对应结果、同步 `全部 N` 与年份标记；「重置」清空草稿为全部（不关闭）；关闭 × / 点击遮罩 / Esc 关闭且不应用草稿、解除滚动锁定；打开时 `body.is-locked`。排序按钮在手机端展开同一套排序下拉（视口内右对齐）。
+- **无障碍 / 状态**：触发按钮 `aria-haspopup / aria-expanded / aria-controls`；菜单 `role=listbox`、选项 `role=option aria-selected`；面板 `role=dialog aria-modal`。软导航切走时自动关闭面板、清理 body 遗留节点并解除滚动锁定；切回重挂载后工具栏与筛选状态正常。
+- **字体优化（21:43 用户反馈「字体太生硬」）**：`style.css` 追加 V2.6 块（仅字体属性，不改尺寸 / 布局 / 颜色 / 交互）——筛选栏全部文字（筛选 / 专题·形态·年份·刊名标签 / 按钮当前值 / 排序 / 共 N 期 / 全部 N / 下拉选项 / 面板标题·标签·胶囊·下拉·底部按钮）改用站点正文衬线 `Noto Serif SC`（`--font-serif`，字重 500/600，略加字距 .02–.12em，去掉原先 Manrope + 系统黑体的生硬感）；下拉选项数量（110 / 25 / 1…）改用站点展示字体 `Cormorant Garamond`（`--font-display`，16px / 600），与年份大数字、卡片数量角标同一套数字风格；箭头 / 关闭符号保留 `--font-sans`。实测工具栏高度不变（电脑 48px / 手机 44px）、961–1280px 仍单行不溢出、手机 338px 宽无溢出。
+- **文件**：`src/index.html`（杂志工具栏新标记 + `#mzSheet` 面板）、`magazine.html`（重建）、`assets/js/magazine-archive.js`（v4.2 控件渲染 / 菜单 / 面板 / 事件）、`assets/css/style.css`（V2.5 布局交互块 + V2.6 字体块）、`CHANGELOG.md`、`PROJECT_HANDOVER.md`；未改数据、图片、`app.js`、`tools/build-pages.js` 版本号与其他页面区块。
+- **测试**：
+  - 新增 `.tools/magazine-toolbar-qa.mjs`：电脑端 1440 **21/21**（单行 48px / 初始文案 / 年份下拉位置·奶油底·12px 圆角·阴影 / 13 项动态计数与 ✓ 高亮 / 菜单内部滚动 / 单开 / 选中即生效收起 / Esc 焦点归还 / 外部点击 / 再点收起 / ↑↓ 键盘 / 排序下拉 / 组合筛选重算 / 全部还原 / 吸顶 / 1024 与 1180px 仍单行不溢出）；手机 360 / 390 / 430 各 **19/19**（44px 三元素工具栏 / 不遮挡无溢出 / 底部面板贴底·22px 圆角·标题·关闭 / 全部选项与默认高亮 / 面板独立滚动 / 草稿不提前生效 / 按钮数量动态 / 应用关闭并展示结果 / 回显已应用条件 / 重置 / × 与遮罩与 Esc 关闭不应用 / 恢复全部 / 排序下拉视口内 / 吸顶）。
+  - 回归：`magazine-ui-qa.mjs` 桌面 **40/40**、手机 360 / 390 / 430 各 **41/41**；`magazine-v2-qa.mjs` 桌面 **111/111**、手机各 **116/116**；`magazine-softnav-qa.mjs` 桌面 **18/18**、手机 390 **18/18**（含软导航往返、年份连续网格、详情、灯箱翻页等全部原有断言）。
+  - 字体优化后复测：`magazine-toolbar-qa.mjs` 电脑 21/21、手机 360/390/430 各 19/19；`magazine-ui-qa.mjs` 电脑 40/40、手机 390 41/41；`magazine-v2-qa.mjs` 电脑 111/111；截图 `output/magazine-v2/*-v43-font-*.png`。
+  - 截图：`output/magazine-v2/desktop-v42-bar.png`、`desktop-v42-year-open.png`、`desktop-v42-pub-open.png`、`desktop-v42-sort-open.png`、`m360/m390/m430-v42-bar.png`、`*-v42-sheet.png`。仅模拟视口，未做真机 Safari。
+
+### 已知问题 / 待确认
+- **未提交、未推送、未发布**，等用户本地预览确认后才提交与发布；线上仍为 z90。
+- 推送前需评估仓库体积：新增 846 张原图约 716MB（旧 `orig` 649MB 仍在 git 历史中），GitHub Pages 站点有 1GB 建议上限；ECS 主站不受此限。可选方案待确认：原图与缩略图一并提交 / 仅提交缩略图与数据、原图由服务器托管 / Git LFS。
+- 未核实来源与授权仍为 `needs_review`，不自动公开发布；`202205_bazaar-indonesia` 等仅存封面版本候选（无独立封面主图）；39 期保留原统一说明模板。
+- 筛选栏未新增「待核验」年份或「附录」形态筛选项（按「筛选功能不变」保持原控件）；7 期待核验刊期在「全部年份」与对应刊名分组下可见并排在列表末尾。
+- 按 V2 数据的刊期年份分组后，2027 年组目前只有 ELLE Japan 2027 年 1 月刊 1 期（旧版数据按发帖年份把它归在 2026 组，所以旧版首屏第一行是 4 张）；如需与旧版一样归入 2026 组请告知。
 
 ---
 

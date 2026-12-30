@@ -3471,3 +3471,201 @@ body.has-player .page-pager { margin-bottom: 104px; }
   #mzScope::-webkit-scrollbar { display: none; }
   .mz-tools { justify-content: space-between; }
 }
+
+/* =========================================================
+   V2.3 杂志列表恢复原版卡片布局（z96）
+   仅作用于 magazine.html：#mzGrid（.magazine-list / .magazine-year / .magazine-grid / .magazine-card）
+   卡片主体沿用本站既有 .magazine-* 原版样式（圆角卡片 + 大封面 + 数量角标 + 刊名/标题/简介/信息行/操作），
+   这里只补「本期详情」文字按钮、右侧链接组与待核验年份标题的字号适配
+   ========================================================= */
+#mzGrid.magazine-list { display: block; }
+#mzGrid .magazine-year:last-child { margin-bottom: 0; }
+#mzGrid .magazine-year-num { white-space: nowrap; }
+#mzGrid .magazine-year-num.is-pending { font-family: var(--font-serif); font-size: 26px; letter-spacing: .02em; line-height: 1.2; }
+.magazine-actions { flex-wrap: wrap; }
+.magazine-actions .magazine-links { display: inline-flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; margin-left: auto; }
+.magazine-detail { border: 0; background: none; padding: 0; font: inherit; font-size: 11.5px; font-weight: 600; color: var(--wine); border-bottom: 1px solid rgba(107, 31, 43, .3); cursor: pointer; }
+.magazine-detail:hover { color: var(--red); border-color: var(--red); }
+@media (max-width: 600px) {
+  .magazine-actions { gap: 8px; }
+  .magazine-actions .btn { padding: 7px 13px; }
+}
+
+/* =========================================================
+   V2.4 杂志列表：连续网格 + 年份交界细酒红竖线 / 年份标记（z96）
+   仅作用于 magazine.html #mzGrid 内的 .magazine-grid / .magazine-cell / .magazine-year-mark
+   年份不再各占一行：全部卡片在同一网格里按列连续排列；年份交界处竖线画在列间距中，
+   年份标记浮在卡片上方，均不占列、不改卡片尺寸与圆角；行首换行处只显示年份标记。
+   ========================================================= */
+#mzGrid .magazine-grid {
+  --mz-gap-x: clamp(16px, 2.2vw, 28px);
+  column-gap: var(--mz-gap-x);
+  row-gap: 38px;
+  margin-top: 16px;
+  align-items: start;
+}
+#mzGrid .magazine-cell { position: relative; min-width: 0; }
+#mzGrid .magazine-year-mark {
+  position: absolute; left: 0; top: -25px; z-index: 1;
+  font-family: var(--font-serif); font-size: 16px; font-weight: 600; line-height: 1;
+  letter-spacing: .04em; color: var(--wine); white-space: nowrap; pointer-events: none;
+}
+#mzGrid .magazine-year-mark.is-pending { font-size: 14px; top: -22px; letter-spacing: .02em; }
+/* 年份交界：细酒红竖线落在列间距正中，从年份标记高度一直延伸到卡片底部 */
+#mzGrid .magazine-cell.is-boundary:not(.is-col-first)::before {
+  content: ''; position: absolute; top: -28px; bottom: 0;
+  left: calc(var(--mz-gap-x) / -2 - 1px); width: 2px; border-radius: 2px;
+  background: var(--wine); opacity: .9; pointer-events: none;
+}
+@media (max-width: 600px) {
+  #mzGrid .magazine-grid { row-gap: 32px; margin-top: 12px; }
+  #mzGrid .magazine-year-mark { font-size: 15px; top: -22px; }
+  #mzGrid .magazine-year-mark.is-pending { font-size: 13px; top: -20px; }
+}
+
+/* =========================================================
+   V2.5 杂志筛选工具栏改版（z96）：电脑端单行下拉工具栏 + 手机端底部筛选面板
+   仅作用于 magazine.html 的 #mzControls / .mz-bar-* / .mz-field / .mz-menu / .mz-sheet
+   原有筛选、排序、数量统计逻辑与卡片、年份连续排列、详情、灯箱均不变
+   ========================================================= */
+#mzControls.mz-controls {
+  position: sticky; top: calc(var(--header-h) - 2px); z-index: 40;
+  display: flex; flex-direction: row; align-items: center; justify-content: center; flex-wrap: nowrap;
+  gap: 2px; width: fit-content; max-width: 100%; min-height: 48px; height: 48px;
+  margin: 0 auto 24px; padding: 0 12px 0 8px; border-radius: 16px;
+  border: 1px solid rgba(107, 31, 43, .12);
+  background: rgba(250, 246, 240, .88);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35); backdrop-filter: blur(18px) saturate(1.35);
+  box-shadow: 0 10px 26px rgba(60, 30, 25, .08);
+  transition: box-shadow .3s, border-color .3s, background .3s;
+  overflow: visible;
+}
+#mzControls.mz-controls.is-stuck { border-color: rgba(107, 31, 43, .2); background: rgba(250, 246, 240, .96); box-shadow: 0 14px 34px rgba(60, 30, 25, .16); }
+.mz-bar-filter { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--wine); font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .04em; cursor: default; white-space: nowrap; pointer-events: none; }
+.mz-ico { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; flex: 0 0 auto; }
+.mz-bar-sep { width: 1px; height: 20px; background: rgba(107, 31, 43, .14); margin: 0 8px; flex: 0 0 auto; }
+.mz-bar-count { display: none; }
+.mz-bar-fields { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.mz-field { position: relative; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.mz-field-label { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); letter-spacing: .02em; }
+.mz-field-btn, .mz-bar-sort { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 10px; border: 1px solid rgba(107, 31, 43, .16); border-radius: 9px; background: rgba(255, 255, 255, .6); color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: border-color .2s, color .2s, background .2s; }
+.mz-field-btn { max-width: 176px; }
+.mz-field-val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 132px; }
+.mz-field-btn:hover, .mz-bar-sort:hover { border-color: rgba(107, 31, 43, .42); color: var(--wine); }
+.mz-field.is-open .mz-field-btn, .mz-sort-wrap.is-open .mz-bar-sort { border-color: var(--wine); color: var(--wine); background: rgba(255, 255, 255, .92); }
+.mz-caret { font-style: normal; font-size: 9px; line-height: 1; color: var(--ink-soft); transition: transform .2s ease; flex: 0 0 auto; }
+.mz-field.is-open .mz-caret, .mz-sort-wrap.is-open .mz-caret { transform: rotate(180deg); color: var(--wine); }
+.mz-sort-wrap { position: relative; display: inline-flex; align-items: center; margin-left: 6px; }
+.mz-bar-sort { padding: 0 12px; }
+.mz-bar-total { font-size: 12.5px; color: var(--ink-soft); white-space: nowrap; padding: 0 6px 0 2px; font-variant-numeric: tabular-nums; }
+
+/* 下拉菜单：奶油色底、圆角、轻阴影；选中项酒红高亮 + ✓；年份 / 刊名在菜单内部滚动 */
+.mz-menu { position: absolute; top: calc(100% + 10px); left: 0; z-index: 60; min-width: 150px; max-width: 300px; padding: 6px; border-radius: 12px; border: 1px solid rgba(107, 31, 43, .12); background: #fbf8f3; box-shadow: 0 14px 34px rgba(60, 30, 25, .16); }
+.mz-menu[hidden] { display: none; }
+.mz-menu--sort { left: auto; right: 0; min-width: 156px; }
+.mz-menu-list { display: flex; flex-direction: column; gap: 1px; }
+.mz-menu--scroll .mz-menu-list { max-height: 272px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(107, 31, 43, .25) transparent; padding-right: 2px; }
+.mz-menu--scroll .mz-menu-list::-webkit-scrollbar { width: 5px; }
+.mz-menu--scroll .mz-menu-list::-webkit-scrollbar-thumb { background: rgba(107, 31, 43, .22); border-radius: 3px; }
+.mz-opt { display: flex; align-items: center; gap: 6px; width: 100%; padding: 8px 10px 8px 6px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 12.5px; line-height: 1.4; text-align: left; cursor: pointer; white-space: nowrap; }
+.mz-opt:hover, .mz-opt:focus-visible { background: rgba(107, 31, 43, .06); outline: none; }
+.mz-opt-check { flex: 0 0 14px; width: 14px; font-size: 11px; font-weight: 700; color: var(--wine); text-align: center; }
+.mz-opt-label { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; }
+.mz-opt-count { flex: 0 0 auto; margin-left: 14px; font-size: 11px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.mz-opt.is-active { background: rgba(107, 31, 43, .08); color: var(--wine); font-weight: 700; }
+.mz-opt.is-active .mz-opt-count { color: var(--wine); opacity: .7; }
+@media (max-width: 1180px) and (min-width: 961px) {
+  #mzControls.mz-controls { padding: 0 8px 0 4px; }
+  .mz-field-label { font-size: 12px; }
+  .mz-field { gap: 4px; }
+  .mz-field-btn, .mz-bar-sort { padding: 0 8px; font-size: 12px; }
+  .mz-field-val { max-width: 104px; }
+  .mz-bar-sep { margin: 0 5px; }
+}
+
+/* 手机端（≤960px）：收起为 44px 工具栏「筛选 · 全部 N · 排序」，筛选面板从底部弹出 */
+@media (max-width: 960px) {
+  #mzControls.mz-controls {
+    width: 100%; max-width: 100%; height: 44px; min-height: 44px;
+    justify-content: flex-start; gap: 4px; margin: 0 auto 14px; padding: 0 8px 0 4px; border-radius: 14px;
+    background: rgba(251, 248, 243, .94);
+  }
+  .mz-bar-filter { height: 36px; padding: 0 8px; font-size: 13px; gap: 5px; cursor: pointer; pointer-events: auto; }
+  .mz-bar-filter:hover { background: rgba(107, 31, 43, .06); }
+  .mz-bar-filter .mz-ico { width: 16px; height: 16px; }
+  .mz-bar-sep { margin: 0 2px; height: 16px; }
+  .mz-bar-count { display: inline-flex; align-items: center; font-size: 12px; color: var(--ink-soft); white-space: nowrap; margin-right: auto; padding-left: 2px; }
+  .mz-bar-fields, .mz-bar-total, .mz-bar-sep--total { display: none; }
+  .mz-sort-wrap { margin-left: 0; }
+  .mz-bar-sort { height: 34px; padding: 0 8px; border-color: transparent; background: none; font-size: 12.5px; color: var(--ink); }
+  .mz-menu--sort { right: 0; left: auto; }
+}
+
+/* 底部筛选面板（仅手机端；打开时挂到 body 下，避免受页面切换动画影响） */
+.mz-sheet { position: fixed; inset: 0; z-index: 1400; display: none; }
+.mz-sheet.is-open { display: block; }
+.mz-sheet-backdrop { position: absolute; inset: 0; background: rgba(15, 10, 11, .5); }
+.mz-sheet-panel { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; width: 100%; max-width: 560px; max-height: 84vh; display: flex; flex-direction: column; background: #fbf8f3; border-radius: 22px 22px 0 0; box-shadow: 0 -18px 50px rgba(20, 12, 12, .28); animation: mzSheetUp .28s var(--ease) both; }
+@keyframes mzSheetUp { from { transform: translateY(26px); opacity: .5; } to { transform: none; opacity: 1; } }
+.mz-sheet-grab { display: block; width: 38px; height: 4px; border-radius: 2px; background: rgba(107, 31, 43, .18); margin: 8px auto 2px; flex: 0 0 auto; }
+.mz-sheet-head { position: relative; display: flex; align-items: center; justify-content: center; padding: 8px 16px 12px; flex: 0 0 auto; }
+.mz-sheet-title { margin: 0; font-family: var(--font-serif); font-size: 19px; font-weight: 700; color: var(--ink); letter-spacing: .02em; }
+.mz-sheet-close { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
+.mz-sheet-close:hover { background: rgba(107, 31, 43, .06); }
+.mz-sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 2px 18px 12px; display: flex; flex-direction: column; gap: 16px; }
+.mz-sheet-sec { display: flex; flex-direction: column; gap: 9px; }
+.mz-sheet-label { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--ink); letter-spacing: .02em; }
+.mz-sheet-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.mz-sheet-chip { height: 34px; padding: 0 15px; border: 1px solid rgba(107, 31, 43, .22); border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background .2s, color .2s, border-color .2s; }
+.mz-sheet-chip.is-active { background: var(--wine); border-color: var(--wine); color: #fbf3ee; }
+.mz-sheet-select { position: relative; }
+.mz-sheet-select select { appearance: none; -webkit-appearance: none; width: 100%; height: 44px; padding: 0 38px 0 14px; border: 1px solid rgba(107, 31, 43, .2); border-radius: 12px; background: rgba(255, 255, 255, .72); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; }
+.mz-sheet-select::after { content: ''; position: absolute; right: 16px; top: 50%; width: 7px; height: 7px; border-right: 1.6px solid var(--ink-soft); border-bottom: 1.6px solid var(--ink-soft); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.mz-sheet-foot { flex: 0 0 auto; display: flex; gap: 10px; padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(107, 31, 43, .08); background: #fbf8f3; }
+.mz-sheet-reset { flex: 0 0 34%; height: 46px; border: 1px solid rgba(107, 31, 43, .28); border-radius: 12px; background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.mz-sheet-apply { flex: 1 1 auto; height: 46px; border: 0; border-radius: 12px; background: var(--wine); color: #fbf3ee; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.mz-sheet-reset:active, .mz-sheet-apply:active { transform: translateY(1px); }
+@media (min-width: 961px) {
+  .mz-sheet { display: none !important; }
+}
+
+/* =========================================================
+   V2.6 杂志筛选栏字体优化（z96）：贴合站点字体体系
+   · 文字（筛选 / 字段名 / 按钮值 / 选项 / 面板标签与按钮）改用站点正文衬线 Noto Serif SC（--font-serif），
+     字重 500/600、略加字距，去掉原先 Manrope + 系统黑体的生硬感
+   · 选项数量（110 / 25 / 1…）用站点展示字体 Cormorant Garamond（--font-display），与年份大数字、
+     卡片数量角标同一套数字风格
+   · 仅字体相关属性，不改尺寸、布局、颜色与交互
+   ========================================================= */
+#mzControls.mz-controls { font-family: var(--font-serif); }
+.mz-bar-filter { font-family: var(--font-serif); font-size: 13.5px; font-weight: 600; letter-spacing: .12em; }
+.mz-field-label { font-family: var(--font-serif); font-size: 12.5px; font-weight: 500; letter-spacing: .1em; color: var(--ink-soft); }
+.mz-field-btn, .mz-bar-sort { font-family: var(--font-serif); font-size: 13.5px; font-weight: 500; letter-spacing: .02em; }
+.mz-field.is-open .mz-field-btn, .mz-sort-wrap.is-open .mz-bar-sort { font-weight: 600; }
+.mz-caret { font-family: var(--font-sans); font-size: 8px; }
+.mz-bar-total { font-family: var(--font-serif); font-size: 12.5px; font-weight: 500; letter-spacing: .05em; }
+.mz-bar-count { font-family: var(--font-serif); font-size: 12.5px; font-weight: 500; letter-spacing: .05em; }
+.mz-opt { font-family: var(--font-serif); font-size: 13.5px; font-weight: 500; letter-spacing: .015em; }
+.mz-opt.is-active { font-weight: 600; }
+.mz-opt-check { font-family: var(--font-sans); }
+.mz-opt-count { font-family: var(--font-display); font-size: 16px; font-weight: 600; letter-spacing: .03em; line-height: 1; }
+.mz-sheet-title { font-weight: 600; letter-spacing: .08em; }
+.mz-sheet-label { font-family: var(--font-serif); font-size: 13px; font-weight: 600; letter-spacing: .1em; }
+.mz-sheet-chip { font-family: var(--font-serif); font-size: 13.5px; font-weight: 500; letter-spacing: .02em; }
+.mz-sheet-chip.is-active { font-weight: 600; }
+.mz-sheet-select select { font-family: var(--font-serif); font-size: 14px; font-weight: 500; letter-spacing: .02em; }
+.mz-sheet-reset, .mz-sheet-apply { font-family: var(--font-serif); font-size: 14.5px; font-weight: 600; letter-spacing: .08em; }
+.mz-sheet-close { font-family: var(--font-sans); }
+@media (max-width: 1180px) and (min-width: 961px) {
+  .mz-field-label { font-size: 12px; letter-spacing: .06em; }
+  .mz-field-btn, .mz-bar-sort { font-size: 13px; }
+  .mz-bar-total { font-size: 12px; letter-spacing: .03em; }
+}
+@media (max-width: 960px) {
+  .mz-bar-filter { font-size: 13.5px; letter-spacing: .1em; }
+  .mz-bar-count { font-size: 12.5px; }
+  .mz-bar-sort { font-size: 13.5px; }
+  .mz-sheet-chip { font-size: 13.5px; }
+  .mz-sheet-select select { font-size: 14px; }
+  .mz-sheet-reset, .mz-sheet-apply { font-size: 14.5px; }
+}

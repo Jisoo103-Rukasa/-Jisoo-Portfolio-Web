@@ -91,7 +91,7 @@
   function syncBodyLock() {
     const letterEl = $('#letterOverlay');
     const letterOpen = !!(letterEl && !letterEl.classList.contains('is-hidden'));
-    const anyOpen = letterOpen || isOpen('#modal') || isOpen('#lightbox') || isOpen('#search') || isOpen('#mobileNav');
+    const anyOpen = letterOpen || isOpen('#modal') || isOpen('#mzModal') || isOpen('#lightbox') || isOpen('#search') || isOpen('#mobileNav');
     document.body.classList.toggle('is-locked', anyOpen);
   }
 
@@ -1038,6 +1038,26 @@
       goLightbox(nextIndex, delta);
     });
   }
+  // 归档页（杂志等）复用画报同一套大图灯箱：相同的滑入滑出动画、相邻图预加载、触屏滑动、
+  // 键盘 ←/→、保存按钮与页码；items: [{ img, title, credit }]
+  window.JISOO_ARCHIVE_LIGHTBOX = {
+    open(items, index) {
+      const list = (Array.isArray(items) ? items : []).filter((x) => x && x.img);
+      if (!list.length) return;
+      state.lightboxList = list;
+      state.lightboxIndex = Math.max(0, Math.min(list.length - 1, Number(index) || 0));
+      const fig = $('.lb-figure');
+      if (fig) fig.classList.remove('is-in-next', 'is-in-prev', 'is-out-next', 'is-out-prev');
+      lbStepToken += 1;
+      renderLightbox();
+      preloadLightboxNeighbors();
+      const lb = $('#lightbox');
+      lb.classList.remove('is-single');
+      lb.classList.add('is-open');
+      lb.setAttribute('aria-hidden', 'false');
+      syncBodyLock();
+    }
+  };
 
   /* ---------------------------------------------------------
      News（年表「详细」视图：历史归档 + 审核通过的采集动态，统一模型）

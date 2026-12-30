@@ -1,11 +1,25 @@
 /* =========================================================
-   JISOO ARCHIVE · 杂志档案页（v2.1 视觉优化）
+   JISOO ARCHIVE · 杂志档案页（v4.0 · V2 图库 + 原版卡片布局 + 画报同款大图灯箱）
    数据源：assets/js/magazine-archive-data.js → window.JISOO_MAGAZINE_ARCHIVE
    仅服务 magazine.html；不改动其他页面逻辑、样式与动画。
    规则：所有刊期 / 图片为候选（needs_review），未核实不计入「已核实」统计。
-   v2.1：列表卡片层级优化；详情改为「左封面 + 版本切换 / 右详情·内页·访谈」双栏
-         （手机纵向堆叠）；灯箱合并封面与内页为同一图集（跨区连续翻页）、
-         支持触屏滑动与保存图片，打开位置对应所点图片。
+   v2.1：详情「左封面 + 版本切换 / 右详情·内页·访谈」双栏（手机纵向堆叠）。
+   v3.0：按 V2 图库（846 张 = 主图 732 + 附录 114）展示：每期分「封面 / 封面候选版本 /
+         编辑内页 / 附录分区（实体刊页扫描、采访页扫描、拍摄花絮、刊内广告、品牌刊物、
+         历史回顾）」，显示实际数量；刊期未定者标「待核验」，不虚构标题或日期。
+   v3.1：适配全站软导航（app.js 只替换 <main>，页面脚本不重复执行）——软导航切回杂志页时自动重挂载。
+   v4.0：列表恢复本站原版杂志布局（大封面圆角卡片：数量角标、刊名/刊期、标题、
+         简介、图片构成、查看全部 N 张 / 本期详情 / 原微博）；点封面或「查看全部 N 张」
+         直接打开画报同款大图灯箱（复用 #lightbox：滑入滑出动画、相邻预加载、触屏滑动、
+         ←/→ 翻页、保存按钮、页码），图集顺序为 封面/版本 → 编辑内页 → 附录分区。
+   v4.1：年份不再各占一行：全部卡片按当前排序进入同一个连续网格（桌面 4 列），年份交界处
+         在列间距里画细酒红竖线、并在下一年份第一张卡片上方显示年份（不占列）；行首换行处
+         只显示年份标记。分隔位置由排序 / 筛选后的相邻卡片动态计算，随列数变化重算。
+   v4.2：筛选工具栏改版（仅显示与交互，筛选 / 排序 / 数量逻辑不变）——电脑端合并为一条
+         横向工具栏（专题 / 形态 / 年份 / 刊名 / 排序 / 共 N 期），点击在按钮下方展开小型
+         下拉菜单（单选高亮 + ✓、内部滚动、选中即生效并收起、外部点击 / Esc 关闭、单开）；
+         手机端（≤960px）收起为 44px 工具栏（筛选 / 全部 N / 排序），点「筛选」从底部弹出
+         圆角面板（专题、形态、年份、刊名 + 固定 重置 / 查看 N 本），应用后关闭并刷新结果。
    ========================================================= */
 (function () {
   'use strict';
@@ -16,34 +30,54 @@
   var esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; });
   };
-  var grid = $('#mzGrid');
-  if (!grid) return;
+  var grid = null; // 当前挂载的 #mzGrid（软导航切回后由 mount() 重新绑定新节点）
 
   var SCOPE_LABEL = { solo: '个人专题', duo: '双人专题', group: '团体专题', unknown: '待确认专题' };
   var FORMAT_LABEL = { print_cover: '纸本封面', digital_cover: '数字封面', supplement: '别册 / 副刊', special: '专刊 / 特刊', editorial_only: '内页画报' };
-  var FORMAT_FILTERS = [
-    { key: 'all', label: '全部形态' },
+  var FORMAT_OPTIONS = [
+    { key: 'all', label: '全部' },
     { key: 'print_cover', label: '纸本封面' },
     { key: 'digital_cover', label: '数字封面' },
     { key: 'special', label: '专刊 / 特刊' },
     { key: 'editorial_only', label: '内页画报' }
   ];
-  var SCOPES = [
+  var SCOPE_OPTIONS = [
     { key: 'all', label: '全部' },
     { key: 'solo', label: '个人专题' },
     { key: 'duo', label: '双人专题' },
     { key: 'group', label: '团体专题' }
   ];
+  var SORT_OPTIONS = [
+    { key: 'desc', label: '最新刊期优先' },
+    { key: 'asc', label: '最早刊期优先' }
+  ];
+  // 图片角色（V2 图库）：主图 = 封面 / 封面候选版本 / 编辑内页；其余为附录独立分区
+  var ROLE_LABEL = {
+    cover: '封面', cover_variant: '封面版本', editorial: '内页',
+    print_scan: '实体刊页扫描', interview_scan: '采访页扫描', bts: '拍摄花絮',
+    in_mag_ad: '刊内广告', brand_publication: '品牌刊物', retrospective: '历史回顾'
+  };
+  var APPENDIX_SECTIONS = [
+    { role: 'print_scan', label: '实体刊页扫描', en: 'PRINT SCANS' },
+    { role: 'interview_scan', label: '采访页扫描', en: 'INTERVIEW PAGES' },
+    { role: 'bts', label: '拍摄花絮', en: 'BEHIND THE SCENES' },
+    { role: 'in_mag_ad', label: '刊内广告', en: 'IN-MAGAZINE ADS' },
+    { role: 'brand_publication', label: '品牌刊物', en: 'BRAND PUBLICATIONS' },
+    { role: 'retrospective', label: '历史回顾', en: 'RETROSPECTIVES' }
+  ];
 
-  var state = { scope: 'all', format: 'all', year: 'all', pub: 'all', sort: 'desc', shown: 24 };
-  var PAGE = 24;
+  var state = { scope: 'all', format: 'all', year: 'all', pub: 'all', sort: 'desc' };
   var issues = D.issues.slice();
   var assetIndex = {};
   issues.forEach(function (it) { (it.assets || []).forEach(function (a) { assetIndex[a.id] = a; }); });
 
   // ---------- 基础计算 ----------
+  function issueById(id) {
+    for (var i = 0; i < issues.length; i++) if (issues[i].issueId === id) return issues[i];
+    return null;
+  }
   function periodText(it) {
-    if (!it.issueYear) return it.issueLabel || it.displayTitle;
+    if (!it.issueYear) return '刊期待核验';
     var parts = [it.issueYear + ' 年'];
     if (it.issueMonth) parts.push(it.issueMonth + ' 月刊');
     else if (it.issueSeason) parts.push(it.issueSeason + '刊');
@@ -54,18 +88,22 @@
     var seasonRank = { '春季': 3, '夏季': 6, '秋季': 9, '冬季': 12 }[it.issueSeason] || 0;
     return (it.issueYear || 0) * 10000 + (it.issueMonth || seasonRank) * 100;
   }
+  function matchIssue(it, st) {
+    if (st.scope !== 'all' && it.peopleScope !== st.scope) return false;
+    if (st.format !== 'all') {
+      if (st.format === 'special') { if (it.format !== 'special' && it.format !== 'supplement') return false; }
+      else if (it.format !== st.format) return false;
+    }
+    if (st.year !== 'all' && String(it.issueYear) !== st.year) return false;
+    if (st.pub !== 'all' && it.publication !== st.pub) return false;
+    return true;
+  }
   function filtered() {
-    var list = issues.filter(function (it) {
-      if (state.scope !== 'all' && it.peopleScope !== state.scope) return false;
-      if (state.format !== 'all') {
-        if (state.format === 'special') { if (it.format !== 'special' && it.format !== 'supplement') return false; }
-        else if (it.format !== state.format) return false;
-      }
-      if (state.year !== 'all' && String(it.issueYear) !== state.year) return false;
-      if (state.pub !== 'all' && it.publication !== state.pub) return false;
-      return true;
-    });
+    var list = issues.filter(function (it) { return matchIssue(it, state); });
     list.sort(function (a, b) {
+      // 刊期待核验（无年份）的条目始终排在最后，不冒充最早/最新刊期
+      var ua = !a.issueYear, ub = !b.issueYear;
+      if (ua !== ub) return ua ? 1 : -1;
       var d = sortKey(b) - sortKey(a) || String(b.issueId).localeCompare(String(a.issueId));
       return state.sort === 'desc' ? d : -d;
     });
@@ -77,9 +115,30 @@
   function editorialAssetList(it) {
     return (it.assets || []).filter(function (a) { return a.role === 'editorial'; });
   }
-  // 灯箱图集：同一期的全部封面候选 + 全部内页候选，顺序为「封面 → 内页」
+  function appendixAssetList(it, role) {
+    return (it.assets || []).filter(function (a) { return a.role === role; });
+  }
+  // 大图图集：同一期的「封面/封面版本 → 编辑内页 → 附录分区」，连续翻页不跳期
   function galleryList(it) {
-    return coverAssetList(it).concat(editorialAssetList(it));
+    var list = coverAssetList(it).concat(editorialAssetList(it));
+    APPENDIX_SECTIONS.forEach(function (sec) {
+      list = list.concat(appendixAssetList(it, sec.role));
+    });
+    return list;
+  }
+  // 图片构成（卡片信息行与详情「图片构成」用）：按角色显示实际数量
+  function appendixBreakdown(it) {
+    var ab = (it.counts && it.counts.appendixByRole) || {};
+    return APPENDIX_SECTIONS.filter(function (s) { return ab[s.role]; }).map(function (s) { return s.label + ' ' + ab[s.role] + ' 张'; });
+  }
+  function countsBreakdown(it) {
+    var c = it.counts || {};
+    var parts = [];
+    if (c.coverOnly) parts.push('封面 ' + c.coverOnly + ' 款');
+    if (c.coverVariants) parts.push('封面版本 ' + c.coverVariants + ' 款');
+    if (c.editorialCandidates) parts.push('内页 ' + c.editorialCandidates + ' 张');
+    appendixBreakdown(it).forEach(function (x) { parts.push(x); });
+    return parts.length ? parts.join(' · ') + '（合计 ' + (c.totalCandidates || 0) + ' 张）' : '—';
   }
   function repAsset(it) {
     var g = galleryList(it);
@@ -89,117 +148,304 @@
     var covers = coverAssetList(it);
     var i = covers.findIndex(function (a) { return a.id === assetId; });
     if (i < 0) return '';
-    if (covers.length > 1) return '封面 ' + String.fromCharCode(65 + (i % 26));
-    return '封面候选';
+    var isVariant = covers[i].role === 'cover_variant';
+    if (covers.length > 1) return (isVariant ? '版本 ' : '封面 ') + String.fromCharCode(65 + (i % 26));
+    return isVariant ? '封面版本候选' : '封面候选';
+  }
+  // 卡片标题后缀（沿用原版「刊期 · 封面 / 封面与内页」写法）
+  function titleSuffix(it) {
+    var c = it.counts || {};
+    if (it.appendixOnly) return '附录资料';
+    if (c.coverCandidates && c.editorialCandidates) return '封面与内页';
+    if (c.coverCandidates) return '封面';
+    return '内页画报';
+  }
+  // 卡片信息行（原版为 日期 · 署名 · 刊名；V2 数据无逐期日期/署名，改为据实显示图片构成）
+  function metaText(it) {
+    var c = it.counts || {};
+    var parts = [];
+    if (!it.issueYear) parts.push('刊期待核验');
+    if (c.coverOnly) parts.push('封面 ' + c.coverOnly + ' 款');
+    if (c.coverVariants) parts.push('封面版本 ' + c.coverVariants + ' 款');
+    if (c.editorialCandidates) parts.push('内页 ' + c.editorialCandidates + ' 张');
+    appendixBreakdown(it).forEach(function (x) { parts.push(x); });
+    return parts.join(' · ');
+  }
+  function sourceLinkOf(it) {
+    var links = it.sourceLinks || [];
+    for (var i = 0; i < links.length; i++) if (/weibo\.com/i.test(links[i])) return { url: links[i], label: '原微博 ↗' };
+    return links.length ? { url: links[0], label: '查看来源 ↗' } : null;
   }
 
-  // ---------- 顶部统计 ----------
-  function renderStats() {
-    var box = $('#mzStats');
-    if (!box) return;
-    var s = D.stats || {};
-    var sc = s.scope || {};
-    box.innerHTML =
-      '<span class="mz-stat-verified">已核实刊期 <b>0</b>期（个人 0 · 双人 0 · 团体 0）</span>' +
-      '<span class="mz-stat-verified">已核实封面 <b>0</b>款</span>' +
-      '<span class="mz-stat-sep" aria-hidden="true"></span>' +
-      '<span>候选待核实刊期 <b>' + issues.length + '</b>期（个人 ' + (sc.solo || 0) + ' · 双人 ' + (sc.duo || 0) + ' · 团体 ' + (sc.group || 0) + ' · 待确认 ' + (sc.unknown || 0) + '）</span>' +
-      '<span>封面候选 <b>' + (s.coverCandidates || 0) + '</b>款</span>' +
-      '<span>内页候选 <b>' + (s.editorialCandidates || 0) + '</b>张</span>' +
-      '<span>访谈 <b>' + (s.interviews || 0) + '</b>篇</span>';
+  // ---------- 筛选控件（v4.2：电脑端单行下拉工具栏 + 手机端底部筛选面板） ----------
+  var draft = { scope: 'all', format: 'all', year: 'all', pub: 'all' };
+  var openMenu = '';
+  var sheetOpen = false;
+  function isCompact() { return !!(window.matchMedia && window.matchMedia('(max-width: 960px)').matches); }
+  function scopeOptions() {
+    var c = { all: issues.length, solo: 0, duo: 0, group: 0 };
+    issues.forEach(function (it) { if (c[it.peopleScope] != null) c[it.peopleScope]++; });
+    return SCOPE_OPTIONS.map(function (o) { return { key: o.key, label: o.label, count: c[o.key] || 0 }; });
   }
-
-  // ---------- 筛选控件 ----------
+  function formatOptions() {
+    var c = { all: issues.length, print_cover: 0, digital_cover: 0, special: 0, editorial_only: 0 };
+    issues.forEach(function (it) {
+      if (it.format === 'special' || it.format === 'supplement') c.special++;
+      else if (c[it.format] != null) c[it.format]++;
+    });
+    return FORMAT_OPTIONS.map(function (o) { return { key: o.key, label: o.label, count: c[o.key] || 0 }; });
+  }
+  function yearOptions() {
+    var c = {};
+    issues.forEach(function (it) { if (it.issueYear) c[it.issueYear] = (c[it.issueYear] || 0) + 1; });
+    var years = Object.keys(c).map(Number).sort(function (a, b) { return b - a; }); // 年份倒序：2027 → 2016
+    return [{ key: 'all', label: '全部年份', count: issues.length }].concat(years.map(function (y) { return { key: String(y), label: String(y), count: c[y] }; }));
+  }
+  function pubOptions() {
+    var c = {};
+    issues.forEach(function (it) { var k = it.publication || '未识别刊名'; c[k] = (c[k] || 0) + 1; });
+    var pubs = Object.keys(c).sort(function (a, b) { return c[b] - c[a] || a.localeCompare(b); });
+    return [{ key: 'all', label: '全部刊名', count: issues.length }].concat(pubs.map(function (p) { return { key: p, label: p, count: c[p] }; }));
+  }
+  function optionsFor(dim) {
+    if (dim === 'scope') return scopeOptions();
+    if (dim === 'format') return formatOptions();
+    if (dim === 'year') return yearOptions();
+    if (dim === 'pub') return pubOptions();
+    return SORT_OPTIONS.map(function (o) { return { key: o.key, label: o.label }; });
+  }
+  function currentLabel(dim) {
+    if (dim === 'year') return state.year === 'all' ? '全部年份' : String(state.year);
+    if (dim === 'pub') return state.pub === 'all' ? '全部刊名' : state.pub;
+    var opts = optionsFor(dim);
+    for (var i = 0; i < opts.length; i++) if (String(opts[i].key) === String(state[dim])) return opts[i].label;
+    return opts[0] ? opts[0].label : '';
+  }
+  function menuOptionsHTML(dim) {
+    var cur = state[dim] == null ? '' : String(state[dim]);
+    return optionsFor(dim).map(function (o) {
+      var on = String(o.key) === cur;
+      return '<button class="mz-opt' + (on ? ' is-active' : '') + '" type="button" role="option" aria-selected="' + on + '" data-mz-opt="' + dim + '" data-mz-val="' + esc(o.key) + '">' +
+        '<span class="mz-opt-check" aria-hidden="true">' + (on ? '✓' : '') + '</span>' +
+        '<span class="mz-opt-label">' + esc(o.label) + '</span>' +
+        (o.count != null ? '<span class="mz-opt-count">' + o.count + '</span>' : '') +
+      '</button>';
+    }).join('');
+  }
+  function draftCount() { return issues.filter(function (it) { return matchIssue(it, draft); }).length; }
+  function updateApplyLabel() {
+    var apply = $('#mzSheetApply');
+    if (apply) apply.textContent = '查看 ' + draftCount() + ' 本';
+  }
+  function renderSheet() {
+    var body = $('#mzSheetBody');
+    if (!body) return;
+    var sc = scopeOptions(), fm = formatOptions(), yrs = yearOptions(), pubs = pubOptions();
+    body.innerHTML =
+      '<section class="mz-sheet-sec"><h4 class="mz-sheet-label">专题</h4><div class="mz-sheet-chips" id="mzSheetScope" role="group" aria-label="按专题类型筛选">' +
+        sc.map(function (o) { return '<button class="mz-sheet-chip' + (draft.scope === o.key ? ' is-active' : '') + '" type="button" data-mz-draft="scope" data-mz-val="' + esc(o.key) + '" aria-pressed="' + (draft.scope === o.key) + '">' + esc(o.label) + '</button>'; }).join('') +
+      '</div></section>' +
+      '<section class="mz-sheet-sec"><h4 class="mz-sheet-label">形态</h4><div class="mz-sheet-chips" id="mzSheetFormat" role="group" aria-label="按出版形态筛选">' +
+        fm.map(function (o) { return '<button class="mz-sheet-chip' + (draft.format === o.key ? ' is-active' : '') + '" type="button" data-mz-draft="format" data-mz-val="' + esc(o.key) + '" aria-pressed="' + (draft.format === o.key) + '">' + esc(o.label) + '</button>'; }).join('') +
+      '</div></section>' +
+      '<section class="mz-sheet-sec"><label class="mz-sheet-label" for="mzSheetYear">年份</label>' +
+        '<div class="mz-sheet-select"><select id="mzSheetYear" data-mz-draft-select="year">' +
+          yrs.map(function (o) { return '<option value="' + esc(o.key) + '"' + (draft.year === String(o.key) ? ' selected' : '') + '>' + esc(o.label) + '</option>'; }).join('') +
+        '</select></div></section>' +
+      '<section class="mz-sheet-sec"><label class="mz-sheet-label" for="mzSheetPub">刊名</label>' +
+        '<div class="mz-sheet-select"><select id="mzSheetPub" data-mz-draft-select="pub">' +
+          pubs.map(function (o) { return '<option value="' + esc(o.key) + '"' + (draft.pub === o.key ? ' selected' : '') + '>' + esc(o.label) + '（' + o.count + '）</option>'; }).join('') +
+        '</select></div></section>';
+    updateApplyLabel();
+  }
   function renderControls() {
-    var scopeBox = $('#mzScope');
-    if (scopeBox) {
-      var scCount = { all: issues.length, solo: 0, duo: 0, group: 0 };
-      issues.forEach(function (it) { if (scCount[it.peopleScope] != null) scCount[it.peopleScope]++; });
-      scopeBox.innerHTML = SCOPES.map(function (s) {
-        return '<button class="chip chip--sm' + (state.scope === s.key ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + (state.scope === s.key) + '" data-mz-scope="' + s.key + '">' + s.label + '<i>' + (scCount[s.key] || 0) + '</i></button>';
+    var fields = $('#mzBarFields');
+    if (fields) {
+      var dims = [['scope', '专题'], ['format', '形态'], ['year', '年份'], ['pub', '刊名']];
+      fields.innerHTML = dims.map(function (d) {
+        var dim = d[0], label = d[1];
+        var scrollCls = (dim === 'year' || dim === 'pub') ? ' mz-menu--scroll' : '';
+        var listId = dim === 'scope' ? 'mzScope' : dim === 'format' ? 'mzFormat' : dim === 'year' ? 'mzYears' : 'mzPublication';
+        return '<div class="mz-field" data-mz-field="' + dim + '">' +
+          '<span class="mz-field-label">' + label + '</span>' +
+          '<button class="mz-field-btn" type="button" data-mz-menu="' + dim + '" aria-haspopup="listbox" aria-expanded="false" aria-controls="mzMenu-' + dim + '">' +
+            '<span class="mz-field-val">' + esc(currentLabel(dim)) + '</span><i class="mz-caret" aria-hidden="true">▾</i>' +
+          '</button>' +
+          '<div class="mz-menu' + scrollCls + '" id="mzMenu-' + dim + '" role="listbox" aria-label="按' + label + '筛选" hidden>' +
+            '<div class="mz-menu-list" id="' + listId + '">' + menuOptionsHTML(dim) + '</div>' +
+          '</div>' +
+        '</div>';
       }).join('');
     }
-    var fmtBox = $('#mzFormat');
-    if (fmtBox) {
-      var fCount = { all: issues.length, print_cover: 0, digital_cover: 0, special: 0, editorial_only: 0 };
-      issues.forEach(function (it) {
-        if (it.format === 'special' || it.format === 'supplement') fCount.special++;
-        else if (fCount[it.format] != null) fCount[it.format]++;
-      });
-      fmtBox.innerHTML = FORMAT_FILTERS.map(function (f) {
-        return '<button class="chip chip--sm' + (state.format === f.key ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + (state.format === f.key) + '" data-mz-format="' + f.key + '">' + f.label + '<i>' + (fCount[f.key] || 0) + '</i></button>';
-      }).join('');
-    }
-    var yearsBox = $('#mzYears');
-    if (yearsBox) {
-      var yCount = {};
-      issues.forEach(function (it) { if (it.issueYear) yCount[it.issueYear] = (yCount[it.issueYear] || 0) + 1; });
-      var years = Object.keys(yCount).map(Number).sort(function (a, b) { return a - b; });
-      yearsBox.innerHTML = '<button class="chip chip--sm' + (state.year === 'all' ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + (state.year === 'all') + '" data-mz-year="all">全部年份<i>' + issues.length + '</i></button>' +
-        years.map(function (y) {
-          return '<button class="chip chip--sm' + (String(state.year) === String(y) ? ' is-active' : '') + '" type="button" role="tab" aria-selected="' + (String(state.year) === String(y)) + '" data-mz-year="' + y + '">' + y + '<i>' + yCount[y] + '</i></button>';
-        }).join('');
-    }
-    var sel = $('#mzPublication');
-    if (sel) {
-      var pCount = {};
-      issues.forEach(function (it) { var k = it.publication || '未识别刊名'; pCount[k] = (pCount[k] || 0) + 1; });
-      var pubs = Object.keys(pCount).sort(function (a, b) { return pCount[b] - pCount[a] || a.localeCompare(b); });
-      sel.innerHTML = '<option value="all">全部刊名（' + issues.length + '）</option>' + pubs.map(function (p) {
-        return '<option value="' + esc(p) + '">' + esc(p) + '（' + pCount[p] + '）</option>';
-      }).join('');
-      sel.value = state.pub;
-    }
+    var sortMenu = $('#mzSortMenu');
+    if (sortMenu) sortMenu.innerHTML = menuOptionsHTML('sort');
     var sortBtn = $('#mzSort');
-    if (sortBtn) sortBtn.textContent = state.sort === 'desc' ? '最新刊期优先 ▾' : '最早刊期优先 ▴';
+    if (sortBtn) sortBtn.innerHTML = esc(currentLabel('sort')) + ' <i class="mz-caret" aria-hidden="true">▾</i>';
+    var n = filtered().length;
+    var total = $('#mzCountTotal'); if (total) total.textContent = '共 ' + n + ' 期';
+    var mob = $('#mzCountMobile'); if (mob) mob.textContent = '全部 ' + n;
+    openMenu = '';
+    renderSheet();
+  }
+  function closeMenus() {
+    openMenu = '';
+    $$('#mzControls .mz-menu').forEach(function (m) { m.hidden = true; });
+    $$('#mzControls [data-mz-menu]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+    $$('#mzControls .mz-field.is-open, #mzControls .mz-sort-wrap.is-open').forEach(function (el) { el.classList.remove('is-open'); });
+  }
+  function toggleMenu(dim, btn) {
+    if (openMenu === dim) { closeMenus(); return; }
+    closeMenus();
+    var panel = dim === 'sort' ? $('#mzSortMenu') : $('#mzMenu-' + dim);
+    if (!panel || !btn) return;
+    openMenu = dim;
+    panel.hidden = false;
+    var wrap = btn.closest('.mz-field') || btn.closest('.mz-sort-wrap');
+    if (wrap) wrap.classList.add('is-open');
+    btn.setAttribute('aria-expanded', 'true');
+    var act = panel.querySelector('.mz-opt.is-active');
+    if (act && act.scrollIntoView) { try { act.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+  }
+  function openSheet() {
+    if (!isCompact()) return;
+    var sheet = $('#mzSheet');
+    if (!sheet) return;
+    draft = { scope: state.scope, format: state.format, year: state.year, pub: state.pub };
+    closeMenus();
+    renderSheet();
+    if (sheet.parentNode !== document.body) document.body.appendChild(sheet); // 挂到 body，避免受页面切换动画的 transform 影响
+    sheet.classList.add('is-open');
+    sheet.setAttribute('aria-hidden', 'false');
+    sheetOpen = true;
+    document.body.classList.add('is-locked');
+    var btn = $('#mzFilterBtn');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    var closeBtn = sheet.querySelector('.mz-sheet-close');
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
+  }
+  function closeSheet() {
+    var sheet = document.getElementById('mzSheet');
+    if (!sheet || !sheet.classList.contains('is-open')) return;
+    sheet.classList.remove('is-open');
+    sheet.setAttribute('aria-hidden', 'true');
+    sheetOpen = false;
+    if (!isLightboxOpen() && !(modal && modal.classList.contains('is-open'))) document.body.classList.remove('is-locked');
+    var btn = $('#mzFilterBtn');
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); try { btn.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function applySheet() {
+    state.scope = draft.scope; state.format = draft.format; state.year = draft.year; state.pub = draft.pub;
+    closeSheet();
+    renderAll();
+  }
+  function resetDraft() {
+    draft = { scope: 'all', format: 'all', year: 'all', pub: 'all' };
+    renderSheet();
   }
 
-  // ---------- 卡片（v2.1 层级：专题·形态 → 刊名刊期 → 候选数量 → 标签/查看） ----------
-  function cardHTML(it) {
+  // ---------- 卡片（恢复本站原版 .magazine-card 布局：大封面 + 数量角标 + 刊名/刊期 + 标题 + 简介 + 信息行 + 操作） ----------
+  function cardHTML(it, idx, list) {
     var a = repAsset(it);
-    var hasCover = it.variants && it.variants.length > 0;
-    var tag = hasCover ? (FORMAT_LABEL[it.format] || '封面') : '内页画报';
-    var metaLine = (SCOPE_LABEL[it.peopleScope] || '待确认专题') + ' · ' + tag;
-    var facts = '封面候选 <b>' + it.counts.coverCandidates + '</b> 款 · 内页候选 <b>' + it.counts.editorialCandidates + '</b> 张' + (it.counts.interviews ? ' · 访谈 <b>' + it.counts.interviews + '</b> 篇' : '');
-    var tags = ['封面', '内页'].concat(it.counts.interviews ? ['访谈'] : []).join(' · ');
-    var img = a
-      ? '<span class="mz-cover-frame"><img src="' + esc(a.thumb) + '" alt="' + esc(it.displayTitle) + ' 候选图片" loading="lazy" decoding="async" data-mz-fallback></span>' +
-        (hasCover ? '' : '<span class="mz-cover-tag">内页画报</span>') +
-        '<span class="mz-cover-format">待核实候选</span>'
-      : '<span class="mz-cover-tag">' + esc(tag) + '</span>';
-    return '<article class="mz-card" data-mz-card="' + esc(it.issueId) + '">' +
-      '<button class="mz-cover" type="button" data-mz-open="' + esc(it.issueId) + '" aria-label="查看 ' + esc(it.displayTitle) + ' 的候选封面、内页与访谈">' + img + '</button>' +
-      '<div class="mz-body">' +
-        '<div class="mz-pub">' + esc(metaLine) + '</div>' +
-        '<h3 class="mz-title">' + esc(it.displayTitle) + '</h3>' +
-        '<p class="mz-facts">' + facts + '</p>' +
-        '<div class="mz-card-foot"><span class="mz-tags">' + esc(tags) + '</span><button class="mz-open" type="button" data-mz-open="' + esc(it.issueId) + '">查看本期 <i aria-hidden="true">↗</i></button></div>' +
+    var c = it.counts || {};
+    var count = c.totalCandidates || 0;
+    var title = it.displayTitle + ' · ' + titleSuffix(it);
+    var src = sourceLinkOf(it);
+    var name = it.publication || '杂志';
+    var cover = a
+      ? '<img src="' + esc(a.thumb) + '" alt="' + esc(title) + '" loading="lazy" decoding="async" data-mz-fallback>'
+      : '';
+    // 年份交界：与上一张卡片年份不同（或列表第一张）即本年第一张，动态判断，不写死位置
+    var prev = idx > 0 ? list[idx - 1] : null;
+    var yearKey = it.issueYear ? String(it.issueYear) : 'pending';
+    var prevKey = prev ? (prev.issueYear ? String(prev.issueYear) : 'pending') : null;
+    var boundary = !prev || prevKey !== yearKey;
+    var mark = boundary
+      ? '<span class="magazine-year-mark' + (it.issueYear ? '' : ' is-pending') + '" aria-hidden="true">' + esc(it.issueYear ? String(it.issueYear) : '待核验') + '</span>'
+      : '';
+    return '<div class="magazine-cell' + (boundary ? ' is-boundary' : '') + '" data-mz-cell="' + esc(it.issueId) + '">' + mark +
+      '<article class="magazine-card" data-mz-card="' + esc(it.issueId) + '">' +
+      '<button class="magazine-cover" type="button" data-mz-lb-open="' + esc(it.issueId) + '" aria-label="查看《' + esc(it.displayTitle) + '》全部 ' + count + ' 张大图">' +
+        cover +
+        '<span class="magazine-count">' + count + ' 张</span>' +
+      '</button>' +
+      '<div class="magazine-body">' +
+        '<div class="magazine-top">' +
+          '<span class="magazine-name">' + esc(name) + '</span>' +
+          '<span class="magazine-issue">' + esc(periodText(it)) + '</span>' +
+        '</div>' +
+        '<h3 class="magazine-title">' + esc(title) + '</h3>' +
+        (it.reviewNote ? '<p class="magazine-text">' + esc(it.reviewNote) + '</p>' : '') +
+        '<p class="magazine-meta">' + esc(metaText(it)) + '</p>' +
+        '<div class="magazine-actions">' +
+          '<button class="btn btn--ghost btn--sm" type="button" data-mz-lb-open="' + esc(it.issueId) + '">查看全部 ' + count + ' 张</button>' +
+          '<span class="magazine-links">' +
+            '<button class="magazine-detail" type="button" data-mz-open="' + esc(it.issueId) + '">本期详情</button>' +
+            (src ? '<a class="magazine-src" href="' + esc(src.url) + '" target="_blank" rel="noopener noreferrer">' + esc(src.label) + '</a>' : '') +
+          '</span>' +
+        '</div>' +
       '</div>' +
-    '</article>';
+    '</article>' +
+    '</div>';
   }
 
+  // 连续网格：全部卡片按当前排序进入同一个 .magazine-grid（不再按年份各自起段）；
+  // 年份交界由相邻卡片年份动态判断，列数变化时重算每格是否为行首（决定竖线位置）。
+  function markColumns() {
+    if (!grid) return;
+    var inner = grid.querySelector('.magazine-grid');
+    if (!inner) return;
+    var tpl = getComputedStyle(inner).gridTemplateColumns || '';
+    var cols = tpl.split(' ').filter(function (x) { return x && x !== 'none'; }).length || 1;
+    var cells = inner.children;
+    for (var i = 0; i < cells.length; i++) cells[i].classList.toggle('is-col-first', i % cols === 0);
+  }
   function renderGrid() {
     var list = filtered();
-    var shown = Math.min(state.shown, list.length);
     if (!list.length) {
       grid.innerHTML = '<div class="mz-empty">这个筛选条件下没有候选刊期，试试切换年份、专题或刊名。</div>';
     } else {
-      grid.innerHTML = list.slice(0, shown).map(cardHTML).join('');
+      grid.innerHTML = '<div class="magazine-grid">' + list.map(function (it, i) { return cardHTML(it, i, list); }).join('') + '</div>';
     }
     var more = $('#mzMore');
     if (more) {
-      if (list.length > shown) {
-        more.innerHTML = '<p>已显示 ' + shown + ' / ' + list.length + ' 期候选</p><button class="btn btn--ghost btn--sm" type="button" data-mz-more>加载更多（还有 ' + (list.length - shown) + ' 期）</button>';
-      } else if (list.length) {
-        more.innerHTML = '<p>共 ' + list.length + ' 期候选，已全部显示</p>';
+      if (list.length) {
+        var totalImgs = list.reduce(function (n, it) { return n + ((it.counts && it.counts.totalCandidates) || 0); }, 0);
+        more.innerHTML = '<p>共 ' + list.length + ' 期 · 共 ' + totalImgs + ' 张图片</p>';
       } else more.innerHTML = '';
     }
   }
 
-  function renderAll() { renderControls(); renderGrid(); }
+  function renderAll() { renderControls(); renderGrid(); window.requestAnimationFrame(markColumns); }
 
-  // ---------- 详情弹层（v2.1：左封面+版本切换 / 右详情·内页·访谈） ----------
-  var modal = null, lb = null, lastFocus = null;
+  // ---------- 大图灯箱：复用画报同一套 #lightbox（滑入滑出动画、预加载、触屏滑动、保存按钮、页码） ----------
+  function isLightboxOpen() {
+    var lb = document.getElementById('lightbox');
+    return !!(lb && lb.classList.contains('is-open'));
+  }
+  function lightboxItems(it) {
+    return galleryList(it).map(function (a) {
+      var label = variantLabel(it, a.id);
+      var role = ROLE_LABEL[a.role] || '';
+      var tail = role + (label ? ' · ' + label : '') + ' · ' + a.id;
+      return {
+        img: a.path,
+        title: it.displayTitle + ' · ' + tail,
+        credit: it.displayTitle + ' · ' + tail + ' · ' + (a.sourceLabel || a.sourceType || '来源待核实')
+      };
+    });
+  }
+  function openIssueLightbox(it, index) {
+    if (!it) return;
+    var list = lightboxItems(it);
+    if (!list.length) return;
+    var idx = Math.max(0, Math.min(list.length - 1, Number(index) || 0));
+    var api = window.JISOO_ARCHIVE_LIGHTBOX;
+    if (api && typeof api.open === 'function') { api.open(list, idx); return; }
+    window.open(list[idx].img, '_blank', 'noopener');
+  }
+
+  // ---------- 详情弹层（左封面+版本切换 / 右详情·内页·附录分区·访谈） ----------
+  var modal = null, lastFocus = null;
   var detailState = { issueId: '', heroAssetId: '', heroIndex: 0 };
 
   function ensureModal() {
@@ -216,17 +462,17 @@
       if (e.target === modal) { closeModal(); return; }
       if (e.target.closest('[data-mz-close]')) { closeModal(); return; }
       var hero = e.target.closest('[data-mz-hero]');
-      if (hero) { openLightbox(detailState.heroIndex); return; }
+      if (hero) { openIssueLightbox(currentIssue(), detailState.heroIndex); return; }
       var ver = e.target.closest('[data-mz-ver]');
       if (ver) { setHero(ver.getAttribute('data-mz-ver')); return; }
       var thumb = e.target.closest('[data-mz-lb-index]');
-      if (thumb) { openLightbox(Number(thumb.getAttribute('data-mz-lb-index'))); }
+      if (thumb) { openIssueLightbox(currentIssue(), Number(thumb.getAttribute('data-mz-lb-index'))); }
     });
     return modal;
   }
 
   function currentIssue() {
-    return issues.filter(function (x) { return x.issueId === detailState.issueId; })[0] || null;
+    return issueById(detailState.issueId);
   }
   function setHero(assetId) {
     var it = currentIssue();
@@ -250,7 +496,7 @@
   }
 
   function openDetail(issueId) {
-    var it = issues.filter(function (x) { return x.issueId === issueId; })[0];
+    var it = issueById(issueId);
     if (!it) return;
     lastFocus = document.activeElement;
     var m = ensureModal();
@@ -262,8 +508,9 @@
     detailState.heroIndex = 0;
 
     // 顶部信息（桌面在右栏顶部；手机在大封面之前）
-    var metaLine = [it.publication || '刊名待核实', it.editionRegion, FORMAT_LABEL[it.format] || it.format, SCOPE_LABEL[it.peopleScope] || '待确认专题'].filter(Boolean).join(' · ');
-    var lead = it.reviewNote || (periodText(it) + '；' + (it.counts.coverCandidates ? '封面候选 ' + it.counts.coverCandidates + ' 款' : '未发现独立封面候选') + '，内页候选 ' + it.counts.editorialCandidates + ' 张' + (it.counts.interviews ? '，访谈 ' + it.counts.interviews + ' 篇' : '') + '。');
+    var c = it.counts || {};
+    var metaLine = [it.publication || '刊名待核实', it.editionRegion, it.appendixOnly ? '附录资料' : (FORMAT_LABEL[it.format] || it.format), SCOPE_LABEL[it.peopleScope] || '待确认专题'].concat(it.issueYear ? [] : ['刊期待核验']).filter(Boolean).join(' · ');
+    var lead = it.reviewNote || (periodText(it) + '；' + (c.coverCandidates ? '封面候选 ' + c.coverCandidates + ' 款' : '未发现独立封面候选') + '，内页候选 ' + c.editorialCandidates + ' 张' + (c.appendixCandidates ? '，附录 ' + c.appendixCandidates + ' 张' : '') + (c.interviews ? '，访谈 ' + c.interviews + ' 篇' : '') + '。');
 
     var html = '';
     html += '<div class="mz-detail-head">' +
@@ -278,8 +525,8 @@
       var hero = g[0];
       html += '<button class="mz-hero" type="button" data-mz-hero aria-label="查看 ' + esc(it.displayTitle) + ' 大图（可在封面与内页间连续翻看）">' +
         '<img id="mzHeroImg" src="' + esc(hero.thumb) + '" alt="' + esc(it.displayTitle) + ' 候选图" decoding="async">' +
-        (covers.length ? '' : '<span class="mz-cover-tag">内页画报</span>') +
-        '<span class="mz-hero-hint">点击查看大图 · 可连续翻看全部封面与内页</span>' +
+        (covers.length ? '' : '<span class="mz-cover-tag">' + (it.appendixOnly ? '附录资料' : '内页画报') + '</span>') +
+        '<span class="mz-hero-hint">点击查看大图 · 可连续翻看' + (c.appendixCandidates ? '全部封面、内页与附录' : '全部封面与内页') + '</span>' +
       '</button>';
       if (covers.length) {
         html += '<div class="mz-versions" role="group" aria-label="封面候选版本切换">' + covers.map(function (a, i) {
@@ -288,7 +535,12 @@
             '<span class="mz-ver-img"><img src="' + esc(a.thumb) + '" alt="' + esc(label) + '" loading="lazy" decoding="async"></span>' +
             '<span class="mz-ver-label">' + esc(label) + '</span></button>';
         }).join('') + '</div>';
-        html += '<p class="mz-versions-note">候选封面 ' + covers.length + ' 款（已核实 0 款）· 点击版本切换预览，点击大图查看完整封面；不同裁切不另算新封面，版式待对照原刊核实。</p>';
+        var onlyVariants = covers.every(function (a) { return a.role === 'cover_variant'; });
+        html += '<p class="mz-versions-note">' + (onlyVariants
+          ? '封面版本候选 ' + covers.length + ' 款（已核实 0 款）· 点击版本切换预览，点击大图查看完整封面；版式待对照原刊核实。'
+          : '候选封面 ' + covers.length + ' 款（已核实 0 款）· 点击版本切换预览，点击大图查看完整封面；不同裁切不另算新封面，版式待对照原刊核实。') + '</p>';
+      } else if (it.appendixOnly) {
+        html += '<p class="mz-versions-note">未发现独立封面候选图；本期为附录资料（' + esc(appendixBreakdown(it).join('、') || '独立分区') + '），不计正式封面或内页。</p>';
       } else {
         html += '<p class="mz-versions-note">未发现独立封面候选图；本期仅以编辑内页呈现（已标注「内页画报」，不冒称封面）。</p>';
       }
@@ -300,16 +552,17 @@
     // 右栏 / 手机下半：原有详情、内页、访谈、来源
     html += '<div class="mz-detail-body">';
     var meta = [
-      ['刊期', periodText(it) + (it.issueSeason && it.issueMonth ? ' · ' + it.issueSeason : '')],
+      ['刊期', it.issueYear ? periodText(it) + (it.issueSeason && it.issueMonth ? ' · ' + it.issueSeason : '') : '刊期待核验（不虚构日期）'],
       ['专题范围', SCOPE_LABEL[it.peopleScope] || '待确认'],
-      ['出版形态', (FORMAT_LABEL[it.format] || it.format) + '（候选）'],
+      ['出版形态', it.appendixOnly ? '附录资料（独立分区）' : (FORMAT_LABEL[it.format] || it.format) + '（候选）'],
+      ['图片构成', countsBreakdown(it)],
       ['别名 / 合并标签', (it.aliases || []).filter(function (a) { return a !== it.displayTitle; }).join('；') || '—'],
       ['同组拍摄关联', (it.relatedIssues && it.relatedIssues.length) ? it.relatedIssues.join('、') : '无（独立刊期）'],
       ['核实状态', '待核实候选（来源 / 版次 / 授权待核）']
     ];
     html += '<dl class="mz-meta">' + meta.map(function (kv) { return '<div><dt>' + esc(kv[0]) + '</dt><dd>' + esc(kv[1]) + '</dd></div>'; }).join('') + '</dl>';
 
-    // 编辑内页（灯箱索引接着封面之后，跨区连续翻页）
+    // 编辑内页（大图索引接着封面之后，跨区连续翻页）
     html += '<section class="mz-sec"><h4 class="mz-sec-title">编辑内页 <i>EDITORIAL</i><small>' + (eds.length ? '内页候选 ' + eds.length + ' 张' : '暂无') + '</small></h4>';
     if (eds.length) {
       html += '<div class="mz-thumbs">' + eds.map(function (a) {
@@ -323,6 +576,23 @@
       html += '<p class="mz-none">本期暂无可展示的内页候选图。</p>';
     }
     html += '</section>';
+
+    // 附录分区（独立标签；缩略图索引接在封面与内页之后，仍属同一期连续大图序列）
+    var appendixNoteShown = false;
+    APPENDIX_SECTIONS.forEach(function (sec) {
+      var list = appendixAssetList(it, sec.role);
+      if (!list.length) return;
+      html += '<section class="mz-sec"><h4 class="mz-sec-title">' + esc(sec.label) + ' <i>' + esc(sec.en) + '</i><small>附录 ' + list.length + ' 张</small></h4>';
+      html += '<div class="mz-thumbs">' + list.map(function (a) {
+        var gi = g.findIndex(function (x) { return x.id === a.id; });
+        return thumbHTML(a, gi, '');
+      }).join('') + '</div>';
+      if (!appendixNoteShown) {
+        html += '<p class="mz-none">附录资料独立分区，不计正式封面或内页候选；点击可在大图序列中连续翻看。</p>';
+        appendixNoteShown = true;
+      }
+      html += '</section>';
+    });
 
     // 访谈
     html += '<section class="mz-sec"><h4 class="mz-sec-title">访谈与报道 <i>INTERVIEWS</i><small>' + ((it.interviews || []).length ? '已整理 ' + it.interviews.length + ' 条' : '暂无已核实访谈') + '</small></h4>';
@@ -362,127 +632,65 @@
     if (!modal || !modal.classList.contains('is-open')) return;
     modal.classList.remove('is-open');
     modal.setAttribute('aria-hidden', 'true');
-    if (!lb || !lb.classList.contains('is-open')) document.body.classList.remove('is-locked');
+    if (!isLightboxOpen()) document.body.classList.remove('is-locked');
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
   }
 
-  // ---------- 灯箱（v2.1：同一期封面 + 内页合并为一个图集；触屏滑动；保存图片） ----------
-  var lbState = { list: [], idx: 0, title: '', issueId: '' };
-  function ensureLightbox() {
-    if (lb) return lb;
-    lb = document.createElement('div');
-    lb.className = 'mz-lb';
-    lb.id = 'mzLb';
-    lb.setAttribute('role', 'dialog');
-    lb.setAttribute('aria-modal', 'true');
-    lb.setAttribute('aria-label', '图片查看');
-    lb.innerHTML = '<span class="mz-lb-count" id="mzLbCount"></span><button class="mz-lb-btn mz-lb-close" type="button" data-mz-lb-close aria-label="关闭图片">×</button>' +
-      '<button class="mz-lb-btn" type="button" data-mz-lb-prev aria-label="上一张">‹</button>' +
-      '<div class="mz-lb-stage"><img id="mzLbImg" src="" alt=""><div class="mz-lb-meta"><p class="mz-lb-cap" id="mzLbCap"></p><a class="mz-lb-save" id="mzLbSave" href="#" download>保存图片 ↓</a></div></div>' +
-      '<button class="mz-lb-btn" type="button" data-mz-lb-next aria-label="下一张">›</button>';
-    document.body.appendChild(lb);
-    lb.addEventListener('click', function (e) {
-      if (e.target === lb) { closeLightbox(); return; }
-      if (e.target.closest('[data-mz-lb-close]')) { closeLightbox(); return; }
-      if (e.target.closest('[data-mz-lb-prev]')) { stepLightbox(-1); return; }
-      if (e.target.closest('[data-mz-lb-next]')) { stepLightbox(1); }
-    });
-    // 触屏左右滑动翻页（不与保存链接冲突）
-    var sx = 0, sy = 0, tracking = false;
-    var stage = $('.mz-lb-stage', lb);
-    stage.addEventListener('touchstart', function (e) {
-      if (!e.touches || e.touches.length !== 1) return;
-      if (e.target.closest && e.target.closest('a')) return;
-      sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true;
-    }, { passive: true });
-    stage.addEventListener('touchend', function (e) {
-      if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
-      tracking = false;
-      var dx = e.changedTouches[0].clientX - sx;
-      var dy = e.changedTouches[0].clientY - sy;
-      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) { e.preventDefault(); stepLightbox(dx < 0 ? 1 : -1); }
-    }, { passive: false });
-    return lb;
-  }
-  function renderLightbox() {
-    var a = lbState.list[lbState.idx];
-    if (!a) return;
-    var it = issues.filter(function (x) { return x.issueId === lbState.issueId; })[0];
-    var img = $('#mzLbImg', lb);
-    img.src = a.path;
-    img.alt = a.id + ' 候选原图';
-    var part = a.role === 'cover' ? '封面' : '内页';
-    var covers = it ? coverAssetList(it).length : 0;
-    var total = lbState.list.length;
-    var label = it ? variantLabel(it, a.id) : '';
-    $('#mzLbCap', lb).innerHTML = '<b>' + esc(lbState.title) + '</b> · ' + part + (label ? ' · ' + esc(label) : '') + ' · ' + esc(a.id) + ' · 图源：' + esc(a.sourceLabel || a.sourceType || '待核实') + ' · 待核实候选，版权归原权利人所有';
-    $('#mzLbCount', lb).textContent = (lbState.idx + 1) + ' / ' + total + (covers ? ' · 含封面 ' + covers + ' 款' : '');
-    var save = $('#mzLbSave', lb);
-    if (save) {
-      var name = String(a.path).split('/').pop() || (a.id + '.jpg');
-      save.setAttribute('href', a.path);
-      save.setAttribute('download', name);
-    }
-    var single = total < 2;
-    $$('[data-mz-lb-prev],[data-mz-lb-next]', lb).forEach(function (b) { b.style.visibility = single ? 'hidden' : 'visible'; });
-  }
-  function openLightbox(index) {
-    var it = currentIssue();
-    if (!it) return;
-    var list = galleryList(it);
-    if (!list.length) return;
-    var idx = Math.max(0, Math.min(list.length - 1, Number(index) || 0));
-    lbState = { list: list, idx: idx, title: it.displayTitle, issueId: it.issueId };
-    ensureLightbox();
-    renderLightbox();
-    lb.classList.add('is-open');
-    document.body.classList.add('is-locked');
-    var cb = $('[data-mz-lb-close]', lb);
-    if (cb) cb.focus({ preventScroll: true });
-  }
-  function stepLightbox(delta) {
-    var n = lbState.list.length;
-    if (n < 2) return;
-    lbState.idx = (lbState.idx + delta + n) % n;
-    renderLightbox();
-  }
-  function closeLightbox() {
-    if (!lb || !lb.classList.contains('is-open')) return;
-    lb.classList.remove('is-open');
-    $('#mzLbImg', lb).removeAttribute('src');
-    if (!modal || !modal.classList.contains('is-open')) document.body.classList.remove('is-locked');
-    var m = $('.mz-hero', modal || document);
-    if (m) { try { m.focus({ preventScroll: true }); } catch (e) {} }
-  }
-
   // ---------- 事件 ----------
-  var currentIssueId = '';
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
-    var scope = t.closest('[data-mz-scope]');
-    if (scope) { state.scope = scope.getAttribute('data-mz-scope'); state.shown = PAGE; renderAll(); return; }
-    var fmt = t.closest('[data-mz-format]');
-    if (fmt) { state.format = fmt.getAttribute('data-mz-format'); state.shown = PAGE; renderAll(); return; }
-    var yr = t.closest('[data-mz-year]');
-    if (yr) { state.year = yr.getAttribute('data-mz-year'); state.shown = PAGE; renderAll(); return; }
-    var more = t.closest('[data-mz-more]');
-    if (more) { state.shown += PAGE; renderGrid(); return; }
+    var menuBtn = t.closest('[data-mz-menu]');
+    if (menuBtn) { toggleMenu(menuBtn.getAttribute('data-mz-menu'), menuBtn); return; }
+    var opt = t.closest('[data-mz-opt]');
+    if (opt) {
+      var dim = opt.getAttribute('data-mz-opt'), val = opt.getAttribute('data-mz-val');
+      closeMenus();
+      if (dim === 'sort') state.sort = val; else state[dim] = val;
+      renderAll();
+      return;
+    }
+    if (t.closest('#mzFilterBtn')) { openSheet(); return; }
+    if (t.closest('[data-mz-sheet-close]')) { closeSheet(); return; }
+    if (t.closest('#mzSheetReset')) { resetDraft(); return; }
+    if (t.closest('#mzSheetApply')) { applySheet(); return; }
+    var chip = t.closest('[data-mz-draft]');
+    if (chip) { draft[chip.getAttribute('data-mz-draft')] = chip.getAttribute('data-mz-val'); renderSheet(); return; }
+    if (openMenu && !t.closest('#mzControls')) closeMenus(); // 点击工具栏外部收起下拉
+    var lbOpen = t.closest('[data-mz-lb-open]');
+    if (lbOpen) { openIssueLightbox(issueById(lbOpen.getAttribute('data-mz-lb-open')), 0); return; }
     var open = t.closest('[data-mz-open]');
-    if (open) { currentIssueId = open.getAttribute('data-mz-open'); openDetail(currentIssueId); return; }
+    if (open) { openDetail(open.getAttribute('data-mz-open')); return; }
   });
   document.addEventListener('change', function (e) {
-    if (e.target && e.target.id === 'mzPublication') { state.pub = e.target.value; state.shown = PAGE; renderGrid(); }
+    var sel = e.target;
+    if (sel && sel.getAttribute && sel.getAttribute('data-mz-draft-select')) {
+      draft[sel.getAttribute('data-mz-draft-select')] = sel.value;
+      updateApplyLabel();
+    }
   });
   document.addEventListener('keydown', function (e) {
+    if (isLightboxOpen()) return; // 大图灯箱的 ←/→ 翻页与 Esc 关闭由 app.js 统一处理
     if (e.key === 'Escape') {
-      if (lb && lb.classList.contains('is-open')) { closeLightbox(); return; }
+      if (sheetOpen) { closeSheet(); return; }
+      if (openMenu) {
+        var trigger = openMenu === 'sort' ? $('#mzSort') : $('#mzControls [data-mz-menu="' + openMenu + '"]');
+        closeMenus();
+        if (trigger) { try { trigger.focus({ preventScroll: true }); } catch (err) {} }
+        return;
+      }
       if (modal && modal.classList.contains('is-open')) closeModal();
       return;
     }
-    if (lb && lb.classList.contains('is-open')) {
-      if (e.key === 'ArrowLeft') { e.preventDefault(); stepLightbox(-1); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); stepLightbox(1); }
+    if (openMenu && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      var panel = openMenu === 'sort' ? $('#mzSortMenu') : $('#mzMenu-' + openMenu);
+      if (!panel || !panel.contains(document.activeElement)) return;
+      var items = $$('.mz-opt', panel);
+      var i = items.indexOf(document.activeElement);
+      if (i < 0) return;
+      e.preventDefault();
+      var nx = (i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+      items[nx].focus();
     }
   });
 
@@ -492,43 +700,80 @@
     if (!img || img.tagName !== 'IMG') return;
     if (!img.hasAttribute('data-mz-fallback')) return;
     img.removeAttribute('data-mz-fallback');
-    var box = img.closest('.mz-cover');
+    var box = img.closest('.magazine-cover, .mz-cover');
     if (box) {
       img.style.display = 'none';
       var ph = document.createElement('span');
       ph.className = 'mz-none';
-      ph.style.cssText = 'display:flex;align-items:center;justify-content:center;height:100%;padding:10px;text-align:center';
+      ph.style.cssText = 'display:flex;align-items:center;justify-content:center;height:100%;padding:10px;text-align:center;color:#f7f2ea';
       ph.textContent = '候选图待核实';
       box.appendChild(ph);
     }
   }, true);
 
   // 吸顶筛选条状态：滚动到列表时加强描边/投影（与原版杂志工具栏一致）
+  // 滚动监听只绑定一次；元素引用在 mount() 时更新（软导航会替换整个 <main>）
+  var barEl = null;
+  var syncBar = function () {
+    if (!barEl) return;
+    var hh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 76;
+    var r = barEl.getBoundingClientRect();
+    barEl.classList.toggle('is-stuck', r.height > 0 && r.top <= hh - 1);
+  };
   (function () {
-    var bar = $('#mzControls');
-    if (!bar) return;
     var ticking = false;
-    var sync = function () {
-      var hh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 76;
-      var r = bar.getBoundingClientRect();
-      bar.classList.toggle('is-stuck', r.height > 0 && r.top <= hh - 1);
-    };
     window.addEventListener('scroll', function () {
       if (ticking) return;
       ticking = true;
-      window.requestAnimationFrame(function () { sync(); ticking = false; });
+      window.requestAnimationFrame(function () { syncBar(); ticking = false; });
     }, { passive: true });
-    window.addEventListener('resize', sync);
-    sync();
+    window.addEventListener('resize', syncBar);
+  })();
+  // 列数随视口变化（4 → 3 → 2 → 1 列）时，重新计算哪些年份交界格在行首（行首只显示年份标记，不画竖线）
+  (function () {
+    var raf = 0;
+    window.addEventListener('resize', function () {
+      if (raf) return;
+      raf = window.requestAnimationFrame(function () { raf = 0; markColumns(); });
+    });
   })();
 
-  // ---------- 启动 ----------
-  var sortBtn = $('#mzSort');
-  if (sortBtn) sortBtn.addEventListener('click', function () { state.sort = state.sort === 'desc' ? 'asc' : 'desc'; state.shown = PAGE; renderAll(); });
-  var note = $('#mzNote');
-  if (note) {
-    var s = D.stats || {};
-    note.textContent = '封面、内页与访谈按正式刊期整理；图片版权归原杂志与原权利人所有，仅作非商业粉丝展示。';
+  // ---------- 启动 / 软导航重挂载 ----------
+  function mount() {
+    var g = $('#mzGrid');
+    if (!g) return;
+    grid = g;
+    barEl = $('#mzControls');
+    openMenu = '';
+    sheetOpen = false;
+    // 清理软导航前遗留在 body 的筛选面板，并确保页面可滚动
+    $$('body > #mzSheet').forEach(function (el) { el.remove(); });
+    if (!isLightboxOpen() && !(modal && modal.classList.contains('is-open'))) document.body.classList.remove('is-locked');
+    var note = $('#mzNote');
+    if (note) note.textContent = '封面、内页与访谈按正式刊期整理；图片版权归原杂志与原权利人所有，仅作非商业粉丝展示。';
+    renderAll();
+    syncBar();
+    window.requestAnimationFrame(markColumns);
   }
-  renderAll();
+  mount();
+  // 软导航切回杂志页：<main> 被整体替换为新的空 #mzGrid，检测到新节点即重新渲染
+  (function () {
+    var mainEl = document.getElementById('main');
+    if (!mainEl || typeof MutationObserver === 'undefined') return;
+    var mo = new MutationObserver(function () {
+      var g = document.getElementById('mzGrid');
+      if (g && g !== grid) { mount(); return; }
+      // 软导航切走时：若筛选面板仍开着则关闭并解除滚动锁定；清理遗留在 body 的面板节点
+      if (!g) {
+        if (sheetOpen) {
+          sheetOpen = false;
+          var sh = document.getElementById('mzSheet');
+          if (sh) sh.classList.remove('is-open');
+          document.body.classList.remove('is-locked');
+        }
+        $$('body > #mzSheet').forEach(function (el) { el.remove(); });
+      }
+    });
+    mo.observe(mainEl, { childList: true });
+  })();
 })();
