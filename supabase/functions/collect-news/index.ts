@@ -15,6 +15,13 @@
 // SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY 由 Supabase 自动注入，无需配置。
 // ============================================================================
 
+// V1.6 动态质量：分级 / 事件去重 / 发布判定 / 关键词规则统一在 ./news-core.mjs（与静态采集脚本共用）
+import {
+  ruleModeration as coreRuleModeration,
+  decidePublish, sameEvent, eventKeyOf, assessRelevance,
+  hasSubstantiveBody, isChineseTitle, isTitleOnly, tierOfSource, betterTier, normalizeTier
+} from './news-core.mjs';
+
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -40,37 +47,9 @@ const WEIBO_COOKIE = Deno.env.get('WEIBO_COOKIE') || '';
 const AI_MODERATE = (Deno.env.get('NEWS_AI_MODERATE') || 'true').toLowerCase() !== 'false';
 const HOLD_KEYWORDS_ENV = (Deno.env.get('NEWS_HOLD_KEYWORDS') || '').split(',').map((s) => s.trim()).filter(Boolean);
 const BLOCK_KEYWORDS_ENV = (Deno.env.get('NEWS_BLOCK_KEYWORDS') || '').split(',').map((s) => s.trim()).filter(Boolean);
-const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-// BLACKPINK 相关（团体名 + 成员名）：仅在「没有同时提到 JISOO」时才转人工审核；
-// 媒体稿标题常常是「BLACKPINK 지수 …」这种带团名的 JISOO 新闻，标题同时出现 JISOO/지수/智秀 时交给 AI 正常判断。
-const HOLD_BP_RE = new RegExp([
-  'black\\s*pink', 'blackpink', '블랙핑크', '블핑', '粉墨',
-  '\\bjennie\\b', '\\blisa\\b', '\\bros[eé]\\b'
-].join('|'), 'i');
-// 通过 NEWS_HOLD_KEYWORDS 追加的关键词仍然无条件转人工审核
-const HOLD_ENV_RE = HOLD_KEYWORDS_ENV.length ? new RegExp(HOLD_KEYWORDS_ENV.map(escapeRegExp).join('|'), 'i') : null;
-const JISOO_MENTION_RE = /jisoo|지수|智秀|kim\s*jisoo/i;
-// 关键词限制：命中即直接拒绝（不调用 AI）
-const NEWS_BLOCK_RULES: Array<[RegExp, string]> = [
-  // 注意：不要把 t.cn 短链、单独「代购」列入黑名单——微博粉丝站的正常图集/资讯帖也常带 t.cn 链接和「专辑代GO」
-  [/(加|\+)\s*(微信|vx|v信|薇信|qq|telegram|tg)|微信\s*[:：]?\s*[a-z0-9_-]{5,}|vx\s*[:：]?\s*[a-z0-9_-]{5,}|刷单|兼职日结|免费领取|扫码领取|低价代充|刷粉|买粉|博彩|赌场|裸聊|约炮|色情视频|成人视频/i, '广告 / 引流信息'],
-  [/(傻逼|操你妈|去死吧|贱人|婊子|fuck\s*you|bitch|asshole)/i, '辱骂 / 攻击性内容'],
-  [/(杀你|弄死你|人肉搜索|开盒|曝光隐私|报复社会)/i, '威胁 / 隐私相关内容'],
-  [/(中奖了|点击领取|免费送手机|加群领|私聊我领|低价充值)/i, '诈骗 / 诱导信息']
-];
-
 type RuleResult = { action: 'reject' | 'hold' | null; reason: string };
 function ruleModeration(text: string): RuleResult {
-  const hay = String(text || '');
-  for (const [re, label] of NEWS_BLOCK_RULES) {
-    if (re.test(hay)) return { action: 'reject', reason: `关键词限制：${label}` };
-  }
-  for (const k of BLOCK_KEYWORDS_ENV) {
-    if (hay.toLowerCase().includes(k.toLowerCase())) return { action: 'reject', reason: `关键词限制：${k}` };
-  }
-  if (HOLD_ENV_RE && HOLD_ENV_RE.test(hay)) return { action: 'hold', reason: '命中人工审核关键词，转人工审核' };
-  if (HOLD_BP_RE.test(hay) && !JISOO_MENTION_RE.test(hay)) return { action: 'hold', reason: '含 BLACKPINK 相关词且未提及 JISOO，转人工审核' };
-  return { action: null, reason: '' };
+  return coreRuleModeration(text, { holdKeywords: HOLD_KEYWORDS_ENV, blockKeywords: BLOCK_KEYWORDS_ENV }) as RuleResult;
 }
 
 const rest = (path: string) => `${SUPABASE_URL}/rest/v1/${path}`;
@@ -154,6 +133,8 @@ function clip(s: string, n: number) {
 }
 function classify(item: { title: string; text: string; hint?: string; platform: string }) {
   const t = `${item.title} ${item.text}`;
+  // 官方公告 / 生日贺卡等正式发布优先归入「官方公告」
+  if (/\b(notice|announcement|statement|birthday\s*card)\b|公告|通知|声明|官宣|生日贺卡|生日祝福|생일\s*카드|공지/i.test(t)) return '官方公告';
   // 英文关键词统一加词边界，避免 "host" 里的 "ost"、"window" 里的 "win" 这类误判
   if (/\b(tour|concert|fan ?meeting|meet ?& ?greet|meet and greet|event|party|birthday)\b|见面会|演唱会|巡演|活动|生日|见面/i.test(t) && !/music show|\bmv\b|album|single|behind/i.test(t)) return '公开行程';
   if (/\b(stage|performance|performs?|fancam|music show|red carpet|mc|host|hosting)\b|무대|직캠|特别舞台|舞台|红毯|主持/i.test(t) && !/\b(album|single|comeback)\b|预售/i.test(t)) return '舞台';
@@ -193,16 +174,7 @@ function bigrams(s: string) {
   for (let i = 0; i < t.length - 1; i++) set.add(t.slice(i, i + 2));
   return set;
 }
-// 标题相似度（字符二元组 Dice 系数）：用于跨来源 / 同账号重复搬运的合并
-function titleSim(a: string, b: string) {
-  const A = bigrams(a), B = bigrams(b);
-  if (A.size < 3 || B.size < 3) return 0;
-  let inter = 0;
-  A.forEach((g) => { if (B.has(g)) inter += 1; });
-  return (2 * inter) / (A.size + B.size);
-}
-const SIM_THRESHOLD = 0.62;
-const SIM_WINDOW_MS = 72 * 3600 * 1000;
+// 标题相似度 / 事件判定已统一到 news-core.mjs（sameEvent：人物 + 类型 + 作品/活动实体 + 日期）
 
 // ---------------------------------------------------------------------------
 // 适配器：每个平台一个独立函数，返回统一结构
@@ -211,6 +183,8 @@ type RawItem = {
   external_id: string; original_title: string; original_text: string; source_url: string;
   cover_url?: string | null; published_at: string; language: string; event_at?: string | null;
   category_hint?: string;
+  publisher?: string | null;   // 真实发布媒体 / 账号名（Google News 取 RSS <source>，微博取账号）
+  is_repost?: boolean;         // 微博转帖 / 搬运标记
 };
 
 // 官方 YouTube Data API v3（可选，优先于 RSS）：需要环境变量 YOUTUBE_API_KEY。
@@ -357,7 +331,8 @@ async function adaptGoogleNewsRss(src: any): Promise<RawItem[]> {
     out.push({
       external_id: ext, original_title: title, original_text: `${source} 报道：${title}`,
       source_url: link, cover_url: null, published_at: new Date(pub).toISOString(),
-      language: hl.startsWith('ko') ? 'ko' : (hl.startsWith('ja') ? 'ja' : 'en'), category_hint: '公开行程'
+      language: hl.startsWith('ko') ? 'ko' : (hl.startsWith('ja') ? 'ja' : 'en'), category_hint: '公开行程',
+      publisher: source || null
     });
     if (out.length >= 10) break;
   }
@@ -438,7 +413,9 @@ async function adaptWeiboAjax(src: any): Promise<RawItem[]> {
         cover_url: null,
         published_at: created.toISOString(),
         language: 'zh',
-        category_hint: '社交媒体'
+        category_hint: '社交媒体',
+        publisher: src.account || src.name || null,
+        is_repost: !!m.retweeted_status
       });
     }
     if (out.length >= 20) break;
@@ -491,12 +468,20 @@ async function llmFetch(body: unknown, timeoutMs = 20000): Promise<Response> {
 }
 
 // ---------------------------------------------------------------------------
-// 翻译 / 摘要（仅在配置了 LLM_API_KEY 时调用；提示词严格限定「只翻译和摘要，不补充事实」）
+// 翻译 / 摘要（仅在配置了 LLM_API_KEY 时调用）
+// V1.6：标题必须是简体中文；只有标题时 summary_zh 必须为空（不虚构正文）；粉丝搬运不得写成官方原文
 // ---------------------------------------------------------------------------
-async function translateItem(item: RawItem, hint: string, allowLLM = true): Promise<{ title_zh: string; summary_zh: string; category: string; tags: string[]; status: 'ai' | 'fallback'; model: string | null; verdict: 'approve' | 'reject' | 'review'; reason: string }> {
+const TIER_NOTE: Record<string, string> = {
+  A: 'A（JISOO / BLISSOO 官方账号或官网）',
+  B: 'B（合作品牌、电视台、所属团体等官方账号）',
+  C: 'C（可靠媒体）',
+  D: 'D（粉丝搬运 / 搜索聚合，默认转人工审核，不自动发布）'
+};
+async function translateItem(item: RawItem, hint: string, allowLLM = true, meta: { tier?: string; publisher?: string | null; isRepost?: boolean } = {}): Promise<{ title_zh: string; summary_zh: string; category: string; tags: string[]; status: 'ai' | 'fallback'; model: string | null; verdict: 'approve' | 'reject' | 'review'; reason: string }> {
+  const titleOnly = isTitleOnly(item);
   const fallback = {
     title_zh: item.original_title,
-    summary_zh: clip(item.original_text || item.original_title, 140),
+    summary_zh: titleOnly ? '' : clip(item.original_text || item.original_title, 140),
     category: classify({ title: item.original_title, text: item.original_text, hint: item.category_hint || hint, platform: '' }),
     tags: [],
     status: 'fallback' as const,
@@ -506,21 +491,26 @@ async function translateItem(item: RawItem, hint: string, allowLLM = true): Prom
   };
   if (!LLM_KEY || !allowLLM) return fallback;
   try {
+    const tier = normalizeTier(meta.tier) || 'D';
     const prompt = [
-      '你是韩娱资讯编辑与内容审核员。请只根据给出的原文完成以下任务，不得补充原文没有的事实、数字、日期或引语。',
-      '1) 将标题翻译成自然准确的简体中文（若原文已是中文则保留）；',
-      '2) 写一段 50–150 字的中文摘要，只概括原文信息；',
+      '你是韩娱资讯编辑与内容审核员。只能依据给出的原文工作，不得补充原文没有的事实、数字、日期、引语、评价或夸张表述。',
+      '1) 把标题写成准确、简洁、平实的简体中文（原文已是中文则保持简体，不得改写事实；禁止「震撼 / 炸裂 / 重磅 / 全网热议 / 绝美」等夸张或评价词，不得添加原文没有的结论）；',
+      titleOnly
+        ? '2) 原文只有标题、没有正文：summary_zh 必须返回空字符串 ""，禁止根据标题扩写或编造新闻正文；'
+        : '2) 写一段 50–150 字的中文摘要，只概括原文信息，不得添加原文没有的内容；',
       `3) 从这些分类中选一个：${CATEGORIES.join('、')}；`,
       '4) 给出 2–5 个中文关键词标签；',
+      `5) 来源等级：${TIER_NOTE[tier]}。粉丝站 / 微博搬运不是官方原文，不得在标题或摘要里写成「官方发布 / 官方原文」；D 级或明显搬运、转载的内容，moderation 应为 review；`,
       `背景（用于判断真伪，不要写进摘要）：今天是 ${new Date().toISOString().slice(0, 10)}；JISOO 首张正规专辑《blur》已官宣 2027-04-02 发行（预售中），《2026 GAYO DAEJEON》是 2026-12-25 已播出的节目；官方简介里的 jisoo.app / jisoo.io / jisoo.lnk.to / blissoo.co.kr / youtu.be 等是官方链接。`,
-      '5) 审核：判断这条内容是否适合自动发布到 JISOO（金智秀）粉丝档案站的公开动态区：',
+      '6) 审核：判断这条内容是否适合自动发布到 JISOO（金智秀）粉丝档案站的公开动态区：',
       '   - approve：与 JISOO 本人相关、内容正常、来源可信的资讯（官方公告、音乐/影视作品、品牌时尚、舞台、公开行程、画报、奖项等）；',
       '   - reject：广告引流、垃圾信息、色情赌博、诈骗、辱骂攻击、与 JISOO 完全无关的推广或软文，以及饭圈噪音（应援任务/大屏解锁/投票打投/集资抽奖/代购团购/饭拍饭制搬运）；',
       '   - 官方来源（JISOO / BLACKPINK 官方 YouTube、BLISSOO 官网、官方微博 @sooyaaa_智秀）发布的内容默认可信：已结束的活动回顾、已官宣的未来发行日期（如 2027 年专辑/杂志）、官方简介里的官方链接（jisoo.app / jisoo.io / jisoo.lnk.to / blissoo.co.kr / youtu.be）都不算虚假信息或引流，与 JISOO 相关就应 approve；',
-      '   - review：拿不准、信息可疑、涉及绯闻/争议/负面舆情/未经证实的爆料，或与 JISOO 只是弱相关。',
+      '   - review：拿不准、信息可疑、涉及绯闻/争议/负面舆情/未经证实的爆料、只有标题没有正文、或与 JISOO 只是弱相关。',
       '只输出 JSON：{"title_zh":"","summary_zh":"","category":"","tags":[""],"moderation":{"decision":"approve|reject|review","reason":"不超过 30 字的中文理由"}}',
+      `来源：${tier === 'A' ? 'JISOO/BLISSOO 官方' : (tier === 'B' ? '合作方官方' : (tier === 'C' ? '媒体' : '粉丝搬运/搜索聚合'))}${meta.publisher ? `（${meta.publisher}）` : ''}${meta.isRepost ? ' · 转帖' : ''}`,
       `标题：${item.original_title}`,
-      `正文：${clip(item.original_text, 1200)}`
+      `正文：${titleOnly ? '（无正文，仅有标题）' : clip(item.original_text, 1200)}`
     ].join('\n');
     const res = await llmFetch({ model: LLM_MODEL, temperature: 0.2, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: prompt }] });
     if (!res.ok) return fallback;
@@ -528,12 +518,13 @@ async function translateItem(item: RawItem, hint: string, allowLLM = true): Prom
     const content = data?.choices?.[0]?.message?.content || '{}';
     const parsed = JSON.parse(content);
     const titleZh = stripHtml(parsed.title_zh || '') || fallback.title_zh;
-    const summaryZh = stripHtml(parsed.summary_zh || '') || fallback.summary_zh;
+    const summaryZh = titleOnly ? '' : (stripHtml(parsed.summary_zh || '') || fallback.summary_zh);
     const category = CATEGORIES.includes(parsed.category) ? parsed.category : fallback.category;
     const tags = Array.isArray(parsed.tags) ? parsed.tags.map((t: unknown) => stripHtml(String(t))).filter(Boolean).slice(0, 5) : [];
     const mv = parsed?.moderation || {};
-    const verdict: 'approve' | 'reject' | 'review' = ['approve', 'reject', 'review'].includes(mv.decision) ? mv.decision : 'review';
-    const reason = clip(stripHtml(String(mv.reason || '')), 60) || (verdict === 'approve' ? 'AI 审核通过' : verdict === 'reject' ? 'AI 判定不适合发布' : 'AI 拿不准，转人工审核');
+    let verdict: 'approve' | 'reject' | 'review' = ['approve', 'reject', 'review'].includes(mv.decision) ? mv.decision : 'review';
+    let reason = clip(stripHtml(String(mv.reason || '')), 60) || (verdict === 'approve' ? 'AI 审核通过' : verdict === 'reject' ? 'AI 判定不适合发布' : 'AI 拿不准，转人工审核');
+    if (!isChineseTitle(titleZh)) { verdict = 'review'; reason = '标题未能转为简体中文'; }
     return { title_zh: titleZh, summary_zh: clip(summaryZh, 180), category, tags, status: 'ai', model: LLM_MODEL, verdict, reason };
   } catch (_err) {
     return fallback;
@@ -565,24 +556,38 @@ async function collectSource(src: any, runId: string, trigger: string) {
     log.items_found = items.length;
     let newestAt: string | null = null;
     let cursor: string | null = null;
-    // 近期条目（4 天内、未拒绝）：用于跨来源同事件去重（YouTube 链接 / 标题相似度）
+    const tier = tierOfSource(src);
+    // 近期条目（4 天内、未拒绝）：用于跨来源同事件合并（结构化事件签名 + YouTube 链接）
     let recent: any[] = [];
     try {
       const sinceIso = new Date(Date.now() - 4 * 86400000).toISOString();
-      const got = await restGet(`news?select=id,source_id,source_platform,external_id,original_title,title_zh,source_url,published_at&published_at=gte.${encodeURIComponent(sinceIso)}&publish_status=neq.rejected&order=published_at.desc&limit=400`);
-      if (Array.isArray(got)) recent = got;
-    } catch (_e) { recent = []; }
-    const findSimilar = (text: string, publishedAt: string) => {
-      const t = Date.parse(publishedAt) || Date.now();
-      let best: any = null;
-      let bestScore = 0;
-      for (const r of recent) {
-        const rt = Date.parse(r.published_at) || 0;
-        if (Math.abs(rt - t) > SIM_WINDOW_MS) continue;
-        const s = Math.max(titleSim(text, r.original_title || ''), r.title_zh ? titleSim(text, r.title_zh) : 0);
-        if (s > bestScore) { bestScore = s; best = r; }
+      const baseCols = 'id,source_id,source_platform,source_account,external_id,original_title,original_text,title_zh,summary_zh,source_url,published_at,category,verification_status';
+      try {
+        const got = await restGet(`news?select=${baseCols},source_tier&published_at=gte.${encodeURIComponent(sinceIso)}&publish_status=neq.rejected&order=published_at.desc&limit=400`);
+        if (Array.isArray(got)) recent = got;
+      } catch (_e1) {
+        // V1.6 迁移执行前 source_tier 列可能还不存在：退回旧列，仍可用事件签名合并
+        const got = await restGet(`news?select=${baseCols}&published_at=gte.${encodeURIComponent(sinceIso)}&publish_status=neq.rejected&order=published_at.desc&limit=400`);
+        if (Array.isArray(got)) recent = got;
       }
-      return bestScore >= SIM_THRESHOLD ? best : null;
+    } catch (_e) { recent = []; }
+    const NEW_COLS = ['source_tier', 'publisher', 'is_repost', 'event_key', 'pending_reason'];
+    const stripNewCols = (row: Record<string, unknown>) => { const r = { ...row }; NEW_COLS.forEach((k) => delete r[k]); return r; };
+    const insertNewsRow = async (row: Record<string, unknown>) => {
+      try { return await restPost('news?on_conflict=source_id,external_id', row, 'resolution=ignore-duplicates,return=representation'); }
+      catch (err) { if (!/column|schema|PGRST204/i.test(String(err))) throw err; return restPost('news?on_conflict=source_id,external_id', stripNewCols(row), 'resolution=ignore-duplicates,return=representation'); }
+    };
+    const patchNewsRow = async (id: string, fields: Record<string, unknown>) => {
+      try { await restPatch(`news?id=eq.${encodeURIComponent(id)}`, fields); }
+      catch (err) { if (!/column|schema|PGRST204/i.test(String(err))) throw err; await restPatch(`news?id=eq.${encodeURIComponent(id)}`, stripNewCols(fields)); }
+    };
+    const verification = tier === 'A' || tier === 'B' ? 'official' : (tier === 'C' ? 'reported' : 'unverified');
+    // 事件命中：结构化签名（人物 + 类型 + 作品/活动实体 + 事件日期），标题相似度只作补充
+    const findEventHit = (probe: { original_title: string; original_text?: string; published_at: string }) => {
+      for (const r of recent) {
+        if (sameEvent({ original_title: probe.original_title, original_text: probe.original_text || '', published_at: probe.published_at }, r)) return r;
+      }
+      return null;
     };
     const addRef = async (targetId: string, item: RawItem) => {
       await restPost('news_references?on_conflict=news_id,source_url', { news_id: targetId, source_platform: src.platform, source_account: src.account, source_url: item.source_url, original_title: item.original_title, published_at: item.published_at }, 'resolution=ignore-duplicates,return=minimal');
@@ -591,91 +596,102 @@ async function collectSource(src: any, runId: string, trigger: string) {
     // 每次运行每个来源最多调用 8 次 LLM，避免首次全量入库时超出 Edge Function 执行时限；
     // 超出预算的条目回退原文并保持「待审核」，审核时手动改写中文标题与摘要即可。
     let llmBudget = 8;
+    const decideFor = (item: RawItem, rule: RuleResult, tr: { verdict: 'approve' | 'reject' | 'review'; reason: string; status: 'ai' | 'fallback'; title_zh: string }) => {
+      const legacyAuto = AUTO_PUBLISH && src.auto_publish === true && (tier === 'A' || tier === 'B');
+      // 相关性判定：只收录以 JISOO 个人为核心的内容（Google News 不得仅凭 BLACKPINK 关键词判定相关）
+      const relevance = assessRelevance(item, { tier, platform: src.platform });
+      if (!relevance.relevant) return { status: 'rejected', verdict: 'reject' as const, reason: relevance.reason };
+      const d = decidePublish({
+        tier, sourceType: src.source_type, ruleAction: rule.action, ruleReason: rule.reason,
+        relevance,
+        aiVerdict: tr.verdict, aiReason: tr.reason, aiStatus: tr.status === 'ai' ? 'ai' : 'fallback',
+        hasBody: hasSubstantiveBody(item), chineseTitle: isChineseTitle(tr.title_zh), isRepost: !!item.is_repost,
+        autoPublishOfficial: true, legacyAuto
+      });
+      if (!AI_MODERATE && rule.action === null) return { status: 'pending', verdict: 'review' as const, reason: 'AI 审核已关闭（NEWS_AI_MODERATE=false），转人工审核' };
+      return d;
+    };
+    const primaryFields = (item: RawItem, tr: any, decision: { status: string; reason: string }, dedupeKey: string) => ({
+      source_id: src.id, source_platform: src.platform, source_account: src.account, external_id: item.external_id,
+      original_title: item.original_title, title_zh: tr.title_zh, original_text: item.original_text, summary_zh: tr.summary_zh,
+      source_url: item.source_url, cover_url: item.cover_url || null, category: tr.category, tags: tr.tags,
+      published_at: item.published_at, event_at: item.event_at || null, language: item.language || 'en',
+      verification_status: verification, dedupe_key: dedupeKey,
+      source_tier: tier, publisher: item.publisher || null, is_repost: !!item.is_repost,
+      event_key: eventKeyOf(item), pending_reason: decision.status === 'pending' ? decision.reason : null
+    });
+    // 合并到已有条目：低等级来源只追加引用；更高等级来源（如官方公告晚于粉丝搬运到达）升级为主记录，旧主记录转为引用
+    const mergeInto = async (hit: any, item: RawItem) => {
+      // 非 JISOO 核心内容不并入已有事件（不把无关报道 / 其他成员资讯挂到 JISOO 动态下）
+      const rel = assessRelevance(item, { tier, platform: src.platform });
+      if (!rel.relevant) return;
+      const hitTier = normalizeTier(hit.source_tier) || 'A';
+      const promote = hit.source_id !== src.id && betterTier(tier, hitTier) === tier && tier !== hitTier;
+      if (!promote) {
+        if (hit.source_id !== src.id) await addRef(hit.id, item);
+        return;
+      }
+      const rule = ruleModeration(`${item.original_title} ${item.original_text}`);
+      const tr = await translateItem(item, src.category_hint || '公开行程', llmBudget > 0 && rule.action !== 'reject', { tier, publisher: item.publisher || null, isRepost: !!item.is_repost });
+      if (tr.status === 'ai') llmBudget -= 1;
+      const decision = decideFor(item, rule, tr);
+      const dedupeKey = await sha256Hex(normKey(item.original_title));
+      await restPost('news_references?on_conflict=news_id,source_url', { news_id: hit.id, source_platform: hit.source_platform, source_account: hit.source_account || null, source_url: hit.source_url, original_title: hit.original_title, published_at: hit.published_at }, 'resolution=ignore-duplicates,return=minimal');
+      const fields = primaryFields(item, tr, decision, dedupeKey);
+      await patchNewsRow(hit.id, {
+        ...fields,
+        publish_status: decision.status, ai_verdict: decision.verdict, ai_reason: decision.reason, ai_moderated_at: new Date().toISOString()
+      });
+      Object.assign(hit, fields, { publish_status: decision.status, source_tier: tier });
+      log.items_merged = Number(log.items_merged) + 1;
+    };
     for (const item of items) {
       const dedupeKey = await sha256Hex(normKey(item.original_title));
       // 1) 同来源同外部 ID 已存在 → 跳过（幂等）
       const same = await restGet(`news?select=id&source_id=eq.${encodeURIComponent(src.id)}&external_id=eq.${encodeURIComponent(item.external_id)}&limit=1`);
       if (Array.isArray(same) && same.length) continue;
-      // 2) 同一事件已被其它来源报道 → 只追加来源引用
-      const dup = await restGet(`news?select=id,source_id&or=(dedupe_key.eq.${dedupeKey},source_url.eq.${encodeURIComponent(item.source_url)})&limit=1`);
-      if (Array.isArray(dup) && dup.length && dup[0].source_id !== src.id) {
-        await addRef(dup[0].id, item);
+      // 2) 同一原文链接 / 同标题哈希已存在 → 合并或跳过
+      const dup = await restGet(`news?select=id,source_id,source_platform,source_account,source_url,original_title,published_at,source_tier&or=(dedupe_key.eq.${dedupeKey},source_url.eq.${encodeURIComponent(item.source_url)})&limit=1`);
+      if (Array.isArray(dup) && dup.length) {
+        if (dup[0].source_id !== src.id) await mergeInto(dup[0], item);
         continue;
       }
-      if (Array.isArray(dup) && dup.length) continue;
-      // 2b) 搬运官方 YouTube 视频：命中同一个视频 ID → 挂到原条目下，不新建
+      // 2b) 搬运官方 YouTube 视频：命中同一个视频 ID → 合并
       const ytId = extractYoutubeId(item.original_text) || extractYoutubeId(item.source_url);
       if (ytId && src.platform !== 'youtube') {
         const ytHit = recent.find((r) => (r.source_platform === 'youtube' && String(r.external_id) === ytId) || (r.source_url && String(r.source_url).includes(ytId)));
-        if (ytHit) { await addRef(ytHit.id, item); continue; }
+        if (ytHit) { await mergeInto(ytHit, item); continue; }
       }
-      // 2c) 微博里「YouTube 更新 / 油管更新」的纯搬运（没有链接）：近期已有 YouTube 条目就跳过
+      // 2c) 微博里「YouTube 更新 / 油管更新」的纯搬运（没有链接）：近期已有 YouTube 条目就合并
       if (src.platform === 'weibo' && /(youtube|油管|youtu\.be)/i.test(item.original_text) && /(更新|上传|公开|视频)/i.test(item.original_text)) {
         const t0 = Date.parse(item.published_at) || Date.now();
         const near = recent.find((r) => r.source_platform === 'youtube' && Math.abs((Date.parse(r.published_at) || 0) - t0) <= 6 * 3600 * 1000);
-        if (near) { await addRef(near.id, item); continue; }
+        if (near) { await mergeInto(near, item); continue; }
       }
-      // 2d) 标题相似（多来源报道同一事件 / 同一账号重复搬运）→ 合并为引用或跳过
-      const simHit = findSimilar(item.original_title, item.published_at);
-      if (simHit) {
-        if (simHit.source_id !== src.id) await addRef(simHit.id, item);
-        continue;
-      }
-      // 3) 新条目：规则预审 → 翻译 / 分类 / AI 审核 → 入库
+      // 2d) 结构化事件签名命中（同一人物 + 事件类型 + 作品/活动实体 + 事件日期）→ 合并
+      const eventHit = findEventHit(item);
+      if (eventHit) { await mergeInto(eventHit, item); continue; }
+      // 3) 新条目：规则预审 → 翻译 / 分类 / AI 审核 → 按来源等级判定是否发布
       const rule = ruleModeration(`${item.original_title} ${item.original_text}`);
-      const tr = await translateItem(item, src.category_hint || '公开行程', llmBudget > 0 && rule.action !== 'reject');
+      const tr = await translateItem(item, src.category_hint || '公开行程', llmBudget > 0 && rule.action !== 'reject', { tier, publisher: item.publisher || null, isRepost: !!item.is_repost });
       if (tr.status === 'ai') llmBudget -= 1;
-      // 3b) 翻译成中文后再按中文标题比对一次（跨语言同事件，如韩媒报道 vs 微博搬运）
+      // 3b) 翻译成中文后再比对一次（跨语言同事件，如韩媒报道 vs 微博搬运）
       if (tr.status === 'ai') {
-        const zhHit = findSimilar(tr.title_zh, item.published_at);
-        if (zhHit) {
-          if (zhHit.source_id !== src.id) await addRef(zhHit.id, item);
-          continue;
-        }
+        const zhHit = findEventHit({ original_title: tr.title_zh, original_text: item.original_text, published_at: item.published_at });
+        if (zhHit) { await mergeInto(zhHit, item); continue; }
       }
-      const verification = src.source_type === 'official' ? 'official' : (src.source_type === 'reference' ? 'verified' : (src.source_type === 'media' ? 'reported' : 'unverified'));
-      const legacyAuto = AUTO_PUBLISH && src.auto_publish === true && src.source_type === 'official';
-      let publishStatus = 'pending';
-      let aiVerdict: 'approve' | 'reject' | 'review' | null = null;
-      let aiReason: string | null = null;
-      if (rule.action === 'reject') {
-        // 关键词限制命中：直接拒绝，不进入公开区
-        publishStatus = 'rejected'; aiVerdict = 'reject'; aiReason = rule.reason;
-      } else if (rule.action === 'hold') {
-        // BLACKPINK / 自定义人工审核关键词：留在后台等人工审核
-        publishStatus = 'pending'; aiVerdict = 'review'; aiReason = rule.reason;
-      } else if (AI_MODERATE) {
-        // AI 审核：通过 → 发布；拒绝 → rejected；拿不准 / AI 不可用 → 待审核
-        aiVerdict = tr.verdict; aiReason = tr.reason;
-        publishStatus = tr.verdict === 'approve' ? 'published' : (tr.verdict === 'reject' ? 'rejected' : 'pending');
-        // 官方来源（官方 YouTube / BLISSOO / 官方微博）在 AI 未返回结论（限流 / 超时 / 预算用尽）时直接发布，
-        // 避免官方内容卡在待审核；AI 明确给出 review 时仍保持待审核
-        if (src.source_type === 'official' && rule.action === null) {
-          if (tr.verdict === 'reject') {
-            // 官方来源被 AI 判为不适合时，不直接拒绝，转人工复核（避免 AI 误判官方内容）
-            publishStatus = 'pending'; aiReason = `官方来源转人工复核（AI 原判：${tr.reason}）`;
-          } else if (tr.verdict === 'review' && tr.status !== 'ai') {
-            publishStatus = 'published'; aiVerdict = 'approve'; aiReason = '官方来源（AI 未返回结论时自动通过）';
-          }
-        }
-      } else if (legacyAuto) {
-        publishStatus = 'published'; aiVerdict = 'approve'; aiReason = '官方来源自动发布';
-      }
+      const decision = decideFor(item, rule, tr);
       const row = {
-        source_id: src.id, source_platform: src.platform, source_account: src.account, external_id: item.external_id,
-        original_title: item.original_title, title_zh: tr.title_zh, original_text: item.original_text, summary_zh: tr.summary_zh,
-        source_url: item.source_url, cover_url: item.cover_url || null, category: tr.category, tags: tr.tags,
-        published_at: item.published_at, event_at: item.event_at || null, language: item.language || 'en',
-        verification_status: verification, publish_status: publishStatus,
-        is_featured: false, dedupe_key: dedupeKey, translation_status: tr.status, ai_model: tr.model,
-        ai_verdict: aiVerdict, ai_reason: aiReason, ai_moderated_at: aiVerdict ? new Date().toISOString() : null
+        ...primaryFields(item, tr, decision, dedupeKey),
+        publish_status: decision.status, is_featured: false, translation_status: tr.status, ai_model: tr.model,
+        ai_verdict: decision.verdict, ai_reason: decision.reason, ai_moderated_at: new Date().toISOString()
       };
-      const inserted = await restPost('news?on_conflict=source_id,external_id', row, 'resolution=ignore-duplicates,return=representation');
+      const inserted = await insertNewsRow(row);
       if (Array.isArray(inserted) && inserted.length) {
         log.items_new = Number(log.items_new) + 1;
         if (!newestAt || item.published_at > newestAt) newestAt = item.published_at;
         cursor = item.external_id;
-        recent.push({ id: inserted[0].id, source_id: src.id, source_platform: src.platform, external_id: item.external_id, original_title: item.original_title, title_zh: tr.title_zh, source_url: item.source_url, published_at: item.published_at });
+        recent.push({ id: inserted[0].id, source_id: src.id, source_platform: src.platform, source_account: src.account, external_id: item.external_id, original_title: item.original_title, original_text: item.original_text, title_zh: tr.title_zh, source_url: item.source_url, published_at: item.published_at, source_tier: tier });
       }
     }
     const nowIso = new Date().toISOString();
@@ -713,8 +729,15 @@ async function translatePending(limit: number, trigger: string) {
   const log: Record<string, unknown> = { trigger, source_id: null, started_at: new Date().toISOString(), status: 'success', items_found: 0, items_new: 0, items_merged: 0 };
   const n = Math.min(Math.max(Math.round(limit) || 10, 1), 25);
   let rows: any[] = [];
+  let srcTierMap = new Map<string, string>();
   try {
-    rows = await restGet(`news?select=id,original_title,original_text,category,language&publish_status=eq.pending&translation_status=eq.fallback&order=published_at.desc&limit=${n}`);
+    let srows: any[] = [];
+    try { srows = await restGet('news_sources?select=id,source_type,tier'); }
+    catch (_e1) { srows = await restGet('news_sources?select=id,source_type'); }
+    if (Array.isArray(srows)) srows.forEach((r: any) => srcTierMap.set(String(r.id), tierOfSource(r)));
+  } catch (_e) { /* ignore */ }
+  try {
+    rows = await restGet(`news?select=id,source_id,original_title,original_text,category,language&publish_status=eq.pending&translation_status=eq.fallback&order=published_at.desc&limit=${n}`);
   } catch (err) {
     return { ok: false, error: 'query_failed', message: clip(err instanceof Error ? err.message : String(err), 200) };
   }
@@ -726,7 +749,7 @@ async function translatePending(limit: number, trigger: string) {
       original_text: String(row.original_text || row.original_title || ''), source_url: '',
       published_at: new Date().toISOString(), language: row.language || 'en', category_hint: row.category || '公开行程'
     };
-    const tr = await translateItem(item, row.category || '公开行程', true);
+    const tr = await translateItem(item, row.category || '公开行程', true, { tier: srcTierMap.get(String(row.source_id)) || 'D' });
     if (tr.status !== 'ai') { failed += 1; results.push({ id: row.id, status: 'fallback' }); continue; }
     try {
       await restPatch(`news?id=eq.${encodeURIComponent(row.id)}`, {
@@ -768,7 +791,7 @@ async function llmModerateNews(title: string, text: string): Promise<Moderation>
       '- approve：与 JISOO 本人相关、内容正常、来源可信的资讯（官方公告、音乐/影视作品、品牌与时尚、舞台、公开行程、画报、奖项等）；',
       '- reject：广告引流、垃圾信息、色情赌博、诈骗、辱骂攻击、与 JISOO 完全无关的推广或软文，以及饭圈噪音（应援任务/大屏解锁/投票打投/集资抽奖/代购团购/饭拍饭制搬运）；',
       '- 官方来源（JISOO / BLACKPINK 官方 YouTube、BLISSOO 官网、官方微博 @sooyaaa_智秀）发布的内容默认可信：已结束的活动回顾、已官宣的未来发行日期、官方简介里的官方链接都不算虚假信息或引流，与 JISOO 相关就应 approve；',
-      '- review：拿不准、信息可疑、涉及绯闻/争议/负面舆情/未经证实的爆料，或与 JISOO 只是弱相关。',
+      '- review：拿不准、信息可疑、涉及绯闻/争议/负面舆情/未经证实的爆料、只有标题没有正文、粉丝搬运/转载、或与 JISOO 只是弱相关。',
       '只输出 JSON：{"decision":"approve|reject|review","reason":"不超过 30 字的中文理由"}',
       `标题：${clip(title, 160)}`,
       `正文：${clip(text, 600)}`
@@ -795,17 +818,24 @@ async function llmModerateNews(title: string, text: string): Promise<Moderation>
 async function moderatePending(limit: number, trigger: string, force = false) {
   const started = Date.now();
   if (!LLM_KEY) return { ok: false, error: 'llm_not_configured', message: '未配置 LLM_API_KEY，无法进行 AI 审核' };
-  // 官方来源在 AI 审核时只作参考：AI 判 reject 时降级为待人工复核，不直接拒绝
-  let officialSources = new Set<string>();
+  // 来源分级（V1.6）：D 级（粉丝搬运 / 搜索聚合）与缺少原文的媒体不自动发布；官方来源 AI 判 reject 时降级为待人工复核
+  let srcTier = new Map<string, string>();
   try {
-    const srows = await restGet('news_sources?select=id&source_type=eq.official');
-    if (Array.isArray(srows)) officialSources = new Set(srows.map((r: any) => String(r.id)));
+    let srows: any[] = [];
+    try { srows = await restGet('news_sources?select=id,source_type,tier'); }
+    catch (_e1) { srows = await restGet('news_sources?select=id,source_type'); }
+    if (Array.isArray(srows)) srows.forEach((r: any) => srcTier.set(String(r.id), tierOfSource(r)));
   } catch (_e) { /* ignore */ }
   const log: Record<string, unknown> = { trigger, source_id: null, started_at: new Date().toISOString(), status: 'success', items_found: 0, items_new: 0, items_merged: 0 };
   const n = Math.min(Math.max(Math.round(limit) || 10, 1), 25);
   let rows: any[] = [];
   try {
-    rows = await restGet(`news?select=id,source_id,original_title,original_text,title_zh,summary_zh&publish_status=eq.pending${force ? '' : '&ai_verdict=is.null'}&order=published_at.desc&limit=${n}`);
+    const base = 'id,source_id,original_title,original_text,title_zh,summary_zh';
+    try {
+      rows = await restGet(`news?select=${base},source_tier,is_repost&publish_status=eq.pending${force ? '' : '&ai_verdict=is.null'}&order=published_at.desc&limit=${n}`);
+    } catch (_e1) {
+      rows = await restGet(`news?select=${base}&publish_status=eq.pending${force ? '' : '&ai_verdict=is.null'}&order=published_at.desc&limit=${n}`);
+    }
   } catch (err) {
     return { ok: false, error: 'query_failed', message: clip(err instanceof Error ? err.message : String(err), 200) };
   }
@@ -814,6 +844,7 @@ async function moderatePending(limit: number, trigger: string, force = false) {
   for (const row of rows) {
     const hay = [row.original_title, row.original_text, row.title_zh, row.summary_zh].filter(Boolean).join(' ');
     const rule = ruleModeration(hay);
+    const tier = normalizeTier(row.source_tier) || srcTier.get(String(row.source_id)) || 'D';
     let verdict: Moderation;
     let status = 'pending';
     if (rule.action === 'reject') {
@@ -823,7 +854,18 @@ async function moderatePending(limit: number, trigger: string, force = false) {
     } else {
       verdict = await llmModerateNews(String(row.title_zh || row.original_title || ''), String(row.summary_zh || row.original_text || ''));
       status = verdict.decision === 'approve' ? 'published' : (verdict.decision === 'reject' ? 'rejected' : 'pending');
-      if (officialSources.has(String(row.source_id)) && verdict.decision === 'reject') {
+      if (tier === 'D' && verdict.decision !== 'reject') {
+        // D 级来源（粉丝搬运 / 搜索聚合）默认待审核，不自动发布
+        status = 'pending';
+        verdict = { decision: verdict.decision, reason: `D 级来源默认待审核，需人工审核（AI 建议：${verdict.reason}）` };
+      } else if (tier === 'C' && verdict.decision === 'approve') {
+        const titleZh = String(row.title_zh || row.original_title || '');
+        const bodyOk = hasSubstantiveBody({ original_title: row.original_title, original_text: row.original_text });
+        if (row.is_repost || !isChineseTitle(titleZh) || !bodyOk) {
+          status = 'pending';
+          verdict = { decision: 'review', reason: row.is_repost ? '转载 / 搬运内容不自动发布' : (!isChineseTitle(titleZh) ? '标题尚未转为简体中文' : '媒体来源缺少原文，证据不足，待人工核实') };
+        }
+      } else if ((tier === 'A' || tier === 'B') && verdict.decision === 'reject') {
         // 官方来源不被 AI 直接拒绝：转人工复核
         verdict = { decision: 'review', reason: `官方来源转人工复核（AI 原判：${verdict.reason}）` };
         status = 'pending';

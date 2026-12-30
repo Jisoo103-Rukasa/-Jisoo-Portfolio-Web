@@ -1,6 +1,6 @@
 {
-  "version": "1.4",
-  "autoPublishOfficial": false,
+  "version": "2.0",
+  "autoPublishOfficial": true,
   "defaultIntervalMinutes": 30,
   "sources": [
     {
@@ -15,10 +15,11 @@
         "handle": "@sooyaaa__"
       },
       "enabled": true,
-      "autoPublish": false,
+      "autoPublish": true,
       "intervalMinutes": 15,
       "categoryHint": "音乐",
-      "filter": null
+      "filter": null,
+      "tier": "A"
     },
     {
       "id": "yt_blackpink",
@@ -32,10 +33,11 @@
         "handle": "@BLACKPINK"
       },
       "enabled": true,
-      "autoPublish": false,
+      "autoPublish": true,
       "intervalMinutes": 30,
       "categoryHint": "舞台",
-      "filter": "JISOO|지수|Jisoo"
+      "filter": "JISOO|지수|Jisoo",
+      "tier": "B"
     },
     {
       "id": "blissoo_site",
@@ -49,10 +51,11 @@
         "lang": "ko"
       },
       "enabled": true,
-      "autoPublish": false,
+      "autoPublish": true,
       "intervalMinutes": 30,
       "categoryHint": "官方公告",
-      "filter": null
+      "filter": null,
+      "tier": "A"
     },
     {
       "id": "wikipedia_en",
@@ -69,7 +72,8 @@
       "autoPublish": false,
       "intervalMinutes": 1440,
       "categoryHint": "公开行程",
-      "filter": null
+      "filter": null,
+      "tier": "C"
     },
     {
       "id": "google_news_en",
@@ -82,14 +86,15 @@
         "query": "JISOO OR \"Kim Jisoo\" when:2d",
         "hl": "en-US",
         "gl": "US",
-        "ceid": "US:en",
-        "filter": "JISOO|Jisoo|Kim Jisoo|BLACKPINK"
+        "ceid": "US:en"
       },
       "enabled": true,
       "autoPublish": false,
       "intervalMinutes": 45,
       "categoryHint": "公开行程",
-      "filter": "JISOO|Jisoo|Kim Jisoo|BLACKPINK"
+      "filter": null,
+      "tier": "D",
+      "relevanceMode": "subject"
     },
     {
       "id": "google_news_ko",
@@ -102,14 +107,15 @@
         "query": "\"블랙핑크 지수\" OR \"JISOO\" when:2d",
         "hl": "ko",
         "gl": "KR",
-        "ceid": "KR:ko",
-        "filter": "^(?!.*(?:\\[[^\\]]*포토[^\\]]*\\]|\\[사진\\]|\\[움짤\\]|포토엔)).*(?:JISOO|블랙핑크|BLACKPINK|BLISSOO)"
+        "ceid": "KR:ko"
       },
       "enabled": true,
       "autoPublish": false,
       "intervalMinutes": 45,
       "categoryHint": "公开行程",
-      "filter": "JISOO|블랙핑크|BLACKPINK|BLISSOO"
+      "filter": null,
+      "tier": "D",
+      "relevanceMode": "subject"
     },
     {
       "id": "wb_echo",
@@ -128,7 +134,9 @@
       "autoPublish": false,
       "intervalMinutes": 45,
       "categoryHint": "社交媒体",
-      "filter": null
+      "filter": null,
+      "tier": "D",
+      "role": "supplement"
     },
     {
       "id": "wb_official",
@@ -144,10 +152,11 @@
         "includeRetweets": true
       },
       "enabled": true,
-      "autoPublish": false,
+      "autoPublish": true,
       "intervalMinutes": 60,
       "categoryHint": "社交媒体",
-      "filter": null
+      "filter": null,
+      "tier": "A"
     },
     {
       "id": "wb_stardust",
@@ -166,7 +175,9 @@
       "autoPublish": false,
       "intervalMinutes": 45,
       "categoryHint": "社交媒体",
-      "filter": null
+      "filter": null,
+      "tier": "D",
+      "role": "supplement"
     },
     {
       "id": "x_blissoo",
@@ -179,11 +190,12 @@
         "userId": ""
       },
       "enabled": false,
-      "autoPublish": false,
+      "autoPublish": true,
       "intervalMinutes": 15,
       "categoryHint": "官方公告",
       "filter": null,
-      "disabledReason": "需要 X API v2 Bearer Token（付费套餐或免费额度），未配置密钥前保持禁用"
+      "disabledReason": "需要 X API v2 Bearer Token（付费套餐或免费额度），未配置密钥前保持禁用",
+      "tier": "A"
     },
     {
       "id": "ig_sooyaaa",
@@ -196,11 +208,12 @@
         "igUserId": ""
       },
       "enabled": false,
-      "autoPublish": false,
+      "autoPublish": true,
       "intervalMinutes": 30,
       "categoryHint": "社交媒体",
       "filter": null,
-      "disabledReason": "需要 Instagram Graph API / Business Discovery 权限与长期令牌，未配置前保持禁用"
+      "disabledReason": "需要 Instagram Graph API / Business Discovery 权限与长期令牌，未配置前保持禁用",
+      "tier": "A"
     },
     {
       "id": "naver_news",
@@ -217,7 +230,8 @@
       "intervalMinutes": 30,
       "categoryHint": "公开行程",
       "filter": null,
-      "disabledReason": "需要 Naver 开放平台 Search API 的 Client ID / Secret（个人可免费申请），未配置前保持禁用"
+      "disabledReason": "需要 Naver 开放平台 Search API 的 Client ID / Secret（个人可免费申请），未配置前保持禁用",
+      "tier": "D"
     }
   ]
 }

@@ -5700,38 +5700,47 @@
   }
 
   /* ---------------------------------------------------------
-     V1.2 智能动态 · 前端读取与展示层
+     V2.0 智能动态 · 前端读取与展示层
      · 读取顺序：Supabase 云端数据库（RLS 只返回已发布）→ 静态快照
        assets/data/news-live.json（GitHub Actions 定时采集）→ data.js 历史归档。
-     · 统一数据模型：采集动态与 data.js 旧动态按原文链接 / 标题去重合并，
-       年表与旧动态保持原样，不重复收录。
-     · 第一版默认关闭自动发布：只有 publish_status = 'published' 的条目会进入页面。
+     · 展示层用 assets/js/news-core.js（与采集端同一份规则）按事件合并去重、
+       选重要动态、来源实名；不显示 wb_echo / google_news_ko 等内部代码。
+     · 首页最新动态：最多 4 条（1 条重要 + 3 条最新；无重要动态时按最新时间 4 条）。
+     · 动态页：重要官宣最多 1 条 + 按日期分组的紧凑单列流；详情弹窗 / 手机底部详情面板。
      --------------------------------------------------------- */
+  const NC = window.JISOO_NEWS_CORE || {};
   const NW_TZ = { cn: 8 * 3600000, kr: 9 * 3600000 };
   const NW = {
     cfg: window.JISOO_NEWS || {},
     mode: 'legacy',          // 'db' | 'feed' | 'legacy'
     ready: false,
-    loading: null,           // 正在进行的加载 / 刷新 Promise（完成后清空，便于后续刷新）
+    loading: null,           // 正在进行的加载 / 刷新 Promise
     checking: false,
-    lastFetchAt: 0,          // 本地上次成功读取时间（用于节流自动检查）
-    lastNewCount: 0,         // 最近一次刷新新增的条数
-    refreshTimer: 0,         // 自动刷新定时器（单例，不重复创建）
-    timerCreates: 0,         // 定时器创建次数（调试用：应始终为 1）
+    lastFetchAt: 0,
+    lastNewCount: 0,
+    refreshTimer: 0,
+    timerCreates: 0,
     visBound: false,
-    live: [],                // 已发布的采集动态（统一模型）
-    archive: [],             // data.js 历史动态（统一模型）
-    items: [],               // 合并去重后的全部动态（置顶优先，其次按时间倒序）
-    sources: [],             // 来源状态（仅管理端展示）
+    rawCount: 0,             // 原始已发布条数（去重前，用于判断是否有新内容）
+    pendingCount: 0,         // 自动检查发现的新增条数（等待用户点击查看）
+    srcMap: {},
+    live: [],                // 已发布的采集动态（按事件去重合并后）
+    archive: [],             // data.js 历史动态
+    items: [],               // 合并后的全部动态（按发布时间倒序）
+    sources: [],
     meta: { lastCheckedAt: 0, lastPublishedAt: 0, lastReviewedAt: 0, lastContentAt: 0 },
-    state: { tab: '全部', source: 'all', date: 'all', kw: '', shown: 0 },
+    state: { tab: '全部', source: 'all', date: 'all', kw: '', sort: 'desc', shown: 0 },
     TABS: ['全部', '官方公告', '社交媒体', '音乐', '影视', '时尚', '舞台', '综艺', '荣誉', '公开行程'],
     SOCIAL: ['instagram', 'x', 'twitter', 'weibo', 'tiktok', 'facebook', 'threads'],
     VERIFY: { official: '官方发布', verified: '已核实', reported: '媒体报道', unverified: '待核实', archived: '本站归档' },
-    PLATFORM: { youtube: 'YouTube', website: '官方网站', wikipedia: '维基百科', news_rss: '新闻 RSS', instagram: 'Instagram', x: 'X', twitter: 'X', weibo: '微博', tiktok: 'TikTok', naver: 'Naver', brand: '品牌', archive: '历史归档' }
+    PLATFORM: { youtube: 'YouTube', website: '官方网站', wikipedia: '维基百科', news_rss: '新闻 RSS', instagram: 'Instagram', x: 'X', twitter: 'X', weibo: '微博', tiktok: 'TikTok', naver: 'Naver', brand: '品牌', archive: '历史归档' },
+    menu: '', sheetOpen: false, sheetDraft: null, searchOpen: false,
+    detailId: '', detailScroll: 0
   };
   NW.CATS = NW.TABS.slice(1);
-  NW.REFRESH_MS = 4 * 60 * 1000;   // 页面可见时每 4 分钟轻量检查一次更新（3–5 分钟区间）
+  NW.REFRESH_MS = 4 * 60 * 1000;   // 页面可见时每 4 分钟轻量检查一次更新
+  NW.PAGE = () => NW.cfg.pageSize || 10;
+  const nwGlobal = { bound: false, kwTimer: 0 };
 
   function nwParts(ms, offset) {
     const d = new Date(ms + offset);
@@ -5746,6 +5755,29 @@
     if (!ms) return '';
     const p = nwParts(ms, offset);
     return `${p.y}.${pad2(p.m)}.${pad2(p.d)} ${pad2(p.hh)}:${pad2(p.mm)}`;
+  }
+  function nwShortTime(ms) {
+    if (!ms) return '';
+    const p = nwParts(ms, NW_TZ.cn);
+    return `${pad2(p.hh)}:${pad2(p.mm)}`;
+  }
+  function nwMonthDayTime(ms) {
+    if (!ms) return '';
+    const p = nwParts(ms, NW_TZ.cn);
+    return `${pad2(p.m)}.${pad2(p.d)} ${pad2(p.hh)}:${pad2(p.mm)}`;
+  }
+  function nwDayKey(ms) {
+    const p = nwParts(ms, NW_TZ.cn);
+    return `${p.y}-${pad2(p.m)}-${pad2(p.d)}`;
+  }
+  function nwDayLabel(key) {
+    const now = Date.now();
+    if (key === nwDayKey(now)) return '今天';
+    if (key === nwDayKey(now - 86400000)) return '昨天';
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
+    if (!m) return key;
+    const curY = nwParts(now, NW_TZ.cn).y;
+    return (+m[1] === curY ? '' : m[1] + ' 年 ') + `${+m[2]} 月 ${+m[3]} 日`;
   }
   function nwCat(c) {
     const v = String(c || '').trim();
@@ -5794,42 +5826,95 @@
     if (short.length >= 10 && nwDice(ta, tb) >= 0.78) return true;
     return false;
   }
+  function nwCleanSummary(s) {
+    return String(s || '')
+      .replace(/https?:\/\/\S+/gi, ' ')
+      .replace(/(?:^|\s)www\.\S+/gi, ' ')
+      .replace(/\s*[/|｜·,，、]\s*(?=\s|$)/g, ' ')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
+  // 只有标题 / 「来源 报道：标题」壳不算摘要，不编造正文
+  function nwIsShellText(text, title) {
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return true;
+    const stripped = t.replace(/^[^：:]{1,40}(报道|報導|report(?:s|ed)?)[：:]\s*/i, '').trim();
+    const clean = (x) => String(x || '').replace(/https?:\/\/\S+/gi, '').replace(/[·\-—|｜:：\s]+/g, '');
+    const a = clean(stripped), b = clean(title);
+    return a === b || (!!b && (a === b || a.indexOf(b) === 0 && a.length - b.length <= 6));
+  }
+  function nwDetailSummary(it) {
+    const s = nwCleanSummary(it.summary);
+    if (s && !nwIsShellText(s, it.title)) return s;
+    if (it.origin === 'legacy') return nwCleanSummary(it.summary);
+    const raw = nwCleanSummary(it.originalText);
+    if (raw && !nwIsShellText(raw, it.title) && raw.length >= 24) return raw;
+    return '';
+  }
+  function nwRefName(r) {
+    const pub = String((r && r.publisher) || '').trim();
+    const sid = String((r && r.source_id) || '');
+    const plat = String((r && r.source_platform) || '').toLowerCase();
+    const isAgg = plat === 'news_rss' || /^google_news/i.test(sid);
+    if (pub && !/^google\s*news$/i.test(pub)) return isAgg ? `${pub}（Google News）` : pub;
+    if (sid && NC.sourceLabelOf) return NC.sourceLabelOf(sid, NW.srcMap);
+    if (plat === 'weibo') return '微博' + (r.source_account ? ' ' + r.source_account : '');
+    if (plat === 'news_rss') return 'Google News';
+    return (NW.PLATFORM[plat] || '公开来源') + (r.source_account ? ' ' + r.source_account : '');
+  }
   function nwRefs(raw) {
     const arr = Array.isArray(raw.references) ? raw.references : (Array.isArray(raw.news_references) ? raw.news_references : []);
-    return arr.filter((r) => r && r.source_url).map((r) => {
-      const plat = NW.PLATFORM[String(r.source_platform || '').toLowerCase()] || r.source_platform || '来源';
-      return { name: plat + (r.source_account ? ' ' + r.source_account : ''), url: r.source_url, title: r.original_title || '' };
+    const seen = new Set();
+    const out = [];
+    arr.forEach((r) => {
+      if (!r || !r.source_url || seen.has(r.source_url)) return;
+      seen.add(r.source_url);
+      out.push({ name: nwRefName(r), url: r.source_url, title: r.original_title || '', platform: String(r.source_platform || '').toLowerCase() });
     });
+    return out;
   }
-  // 公开元信息不再返回来源列表，这里用与 news-sources.json 一致的展示名兜底（数据库模式下来源名称不再显示成原始 ID）
-  const NW_SOURCE_NAMES = {
+  // 公开元信息在数据库模式下不返回来源列表：用与 news-sources.json 一致的展示名兜底（不显示内部 ID）
+  const NW_SOURCE_NAMES = (NC.SOURCE_LABELS && Object.assign({}, NC.SOURCE_LABELS)) || {
     yt_jisoo: 'JISOO 官方 YouTube', yt_blackpink: 'BLACKPINK 官方 YouTube', blissoo_site: 'BLISSOO 官方网站',
     wikipedia_en: 'Wikipedia · Jisoo (EN)', google_news_en: 'Google News · JISOO (EN)', google_news_ko: 'Google News · 지수 (KO)',
-    x_blissoo: 'X · @officialBLISSOO', ig_sooyaaa: 'Instagram · @sooyaaa__', naver_news: 'Naver News Search · 지수'
+    wb_echo: '微博 · @金智秀_KimJisooEcho', wb_official: '微博 · @sooyaaa_智秀（官方）', wb_stardust: '微博 · @KimJisoo金智秀_StarDust',
+    x_blissoo: 'X · @officialBLISSOO', ig_sooyaaa: 'Instagram · @sooyaaa__', naver_news: 'Naver News · 지수', archive: '本站历史归档'
   };
+  function nwSourceNameOf(raw, srcMap) {
+    const name = String(raw.source_name || '').trim();
+    if (name && !/^[a-z0-9_\-]+$/i.test(name)) return name;
+    if (NC.displaySourceOf) {
+      const d = NC.displaySourceOf(raw, srcMap);
+      if (d && !/^[a-z0-9_\-]+$/i.test(d)) return d;
+    }
+    const src = srcMap[raw.source_id] || {};
+    return src.name || NW_SOURCE_NAMES[raw.source_id] || '公开来源';
+  }
   function nwNormLive(raw, srcMap) {
     const src = srcMap[raw.source_id] || {};
     const platform = String(raw.source_platform || src.platform || '').toLowerCase();
-    const sourceName = raw.source_name || src.name || NW_SOURCE_NAMES[raw.source_id] || raw.source_id || '未知来源';
     const title = raw.title_zh || raw.original_title || '（无标题）';
-    const summary = raw.summary_zh || raw.original_text || '';
     const url = raw.source_url || '';
+    const publishedMs = Date.parse(raw.published_at || '') || Date.parse(raw.fetched_at || '') || 0;
     return {
       id: String(raw.id), origin: 'live',
-      title, originalTitle: raw.original_title || '', summary,
+      title, originalTitle: raw.original_title || '', summary: raw.summary_zh || '', originalText: raw.original_text || '',
       category: nwCat(raw.category),
-      sourceId: raw.source_id || '', sourceName,
+      sourceId: raw.source_id || '', sourceName: nwSourceNameOf(raw, srcMap), publisher: raw.publisher || '',
       platform, platformLabel: NW.PLATFORM[platform] || raw.source_platform || '来源',
       account: raw.source_account || src.account || '',
       verify: raw.verification_status || 'unverified',
+      tier: raw.source_tier || (NC.tierOfSource ? NC.tierOfSource({ source_id: raw.source_id, source_type: src.sourceType }) : 'D'),
       url, uKey: nwUrlKey(url), tKey: nwTitleKey(title),
       refs: nwRefs(raw), cover: (window.JISOO_NEWS_COVERS || {})[String(raw.id)] || raw.cover_url || '',
-      publishedMs: Date.parse(raw.published_at || '') || Date.parse(raw.fetched_at || '') || 0,
-      fetchedMs: Date.parse(raw.fetched_at || '') || 0,
+      published_at: raw.published_at || new Date(publishedMs || 0).toISOString(),
+      publishedMs, fetchedMs: Date.parse(raw.fetched_at || '') || 0,
       updatedMs: Date.parse(raw.updated_at || '') || 0,
       reviewedMs: Date.parse(raw.reviewed_at || '') || 0,
       featured: !!raw.is_featured, lang: raw.language || '', trans: raw.translation_status || 'fallback',
-      thumbTitle: '', thumbSub: '', legacyDate: ''
+      importance: typeof raw.importance === 'number' ? raw.importance : (NC.importanceScore ? NC.importanceScore(raw) : 0),
+      mergedCount: raw.merged_count || 1, mergedIds: Array.isArray(raw.merged_ids) ? raw.merged_ids.map(String) : [],
+      legacyDate: '', thumbTitle: '', thumbSub: ''
     };
   }
   function nwNormLegacy(n) {
@@ -5837,15 +5922,17 @@
     const url = links.length ? links[0].url : '';
     return {
       id: String(n.id), origin: 'legacy',
-      title: n.title || '', originalTitle: '', summary: n.body || '',
+      title: n.title || '', originalTitle: '', summary: n.body || '', originalText: '',
       category: nwCat(n.cat),
       sourceId: 'archive', sourceName: '本站历史归档',
       platform: 'archive', platformLabel: '历史归档', account: '',
-      verify: 'archived', url, uKey: nwUrlKey(url), tKey: nwTitleKey(n.title || ''),
-      refs: links.map((l) => ({ name: l.label || '原文', url: l.url, title: '' })),
+      verify: 'archived', tier: 'A',
+      url, uKey: nwUrlKey(url), tKey: nwTitleKey(n.title || ''),
+      refs: links.map((l) => ({ name: l.label || '原文', url: l.url, title: '', platform: '' })),
       cover: n.img || '',
-      publishedMs: nwLegacyMs(n.date),
-      featured: false, lang: 'zh', trans: 'manual',
+      published_at: new Date(nwLegacyMs(n.date) || 0).toISOString(),
+      publishedMs: nwLegacyMs(n.date), fetchedMs: 0, updatedMs: 0, reviewedMs: 0,
+      featured: false, lang: 'zh', trans: 'manual', importance: 0, mergedCount: 1, mergedIds: [],
       thumbTitle: n.thumbTitle || '', thumbSub: n.thumbSub || '', legacyDate: n.date || ''
     };
   }
@@ -5854,43 +5941,48 @@
       id: s.id, name: s.name || s.id, platform: String(s.platform || '').toLowerCase(),
       account: s.account || '',
       sourceType: s.source_type || s.sourceType || 'media',
+      tier: s.tier || '',
       enabled: s.enabled !== false,
       autoPublish: !!(s.auto_publish || s.autoPublish),
       interval: s.interval_minutes || s.intervalMinutes || 0,
-      disabledReason: s.disabled_reason || s.disabledReason || '',
       lastCheckedAt: Date.parse(s.last_checked_at || s.lastCheckedAt || '') || 0,
-      lastSuccessAt: Date.parse(s.last_success_at || s.lastSuccessAt || '') || 0,
-      lastFailureAt: Date.parse(s.last_failure_at || s.lastFailureAt || '') || 0,
-      failureCount: Number(s.failure_count || s.failureCount || 0),
       lastContentAt: Date.parse(s.last_content_at || s.lastContentAt || '') || 0,
+      failureCount: Number(s.failure_count || s.failureCount || 0),
       lastError: s.last_error || s.lastError || '',
       itemCount: s.item_count || s.itemCount || 0
     };
   }
   function nwSort(list) {
-    return list.sort((a, b) => (Number(b.featured) - Number(a.featured)) || (b.publishedMs - a.publishedMs) || (a.origin === 'live' ? -1 : 1));
+    return list.sort((a, b) => (b.publishedMs - a.publishedMs) || (a.origin === 'live' ? -1 : 1));
   }
   function nwMerge(live, archive) {
-    const pool = live.concat(archive);
-    const out = [];
-    pool.forEach((it) => { if (!out.some((o) => nwSameEvent(o, it))) out.push(it); });
+    const out = live.slice();
+    archive.forEach((it) => { if (!out.some((o) => nwSameEvent(o, it))) out.push(it); });
     return nwSort(out);
   }
   function nwApplyLive(mode, rawItems, rawSources, meta) {
     const srcMap = {};
     (rawSources || []).forEach((s) => { if (s && s.id) srcMap[s.id] = s; });
+    NW.srcMap = srcMap;
     NW.mode = mode;
     NW.sources = (rawSources || []).filter((s) => s && s.id).map(nwNormSource);
-    NW.live = (rawItems || []).map((r) => nwNormLive(r, srcMap)).filter((it) => it.publishedMs && it.title);
+    const pubRaw = (rawItems || []).filter((r) => r && (!r.publish_status || r.publish_status === 'published'));
+    NW.rawCount = pubRaw.length;
+    // 展示层按事件合并去重（与采集端同一份 news-core 规则）：同事件多来源只显示一条，其他链接作为参考来源
+    let mergedRaw = pubRaw;
+    if (NC.mergeDuplicates) {
+      try { mergedRaw = NC.mergeDuplicates(pubRaw, srcMap).list || pubRaw; } catch (_e) { mergedRaw = pubRaw; }
+    }
+    NW.live = mergedRaw.map((r) => nwNormLive(r, srcMap)).filter((it) => it.publishedMs && it.title);
     const srcChecked = NW.sources.reduce((m, s) => Math.max(m, s.lastCheckedAt), 0);
-    // 最近内容发布时间 = 已发布内容里最新一条的「原文发布时间」published_at；
-    // 审核时间（reviewed_at）、采集时间（fetched_at）、修改时间（updated_at）都不参与这个数字。
+    const fetched = NW.live.reduce((m, it) => Math.max(m, it.fetchedMs), 0);
+    // 最近内容发布时间 = 已发布内容里最新一条的原文发布时间；最近采集检查时间单独记录（不用审核 / 修改时间冒充）
     const liveNewest = NW.live.reduce((m, it) => Math.max(m, it.publishedMs), 0);
     const archiveNewest = NW.archive.reduce((m, it) => Math.max(m, it.publishedMs), 0);
     const reviewed = NW.live.reduce((m, it) => Math.max(m, it.reviewedMs), 0);
     const published = liveNewest || archiveNewest;
     NW.meta = {
-      lastCheckedAt: (meta && meta.lastCheckedAt) || srcChecked,
+      lastCheckedAt: (meta && meta.lastCheckedAt) || srcChecked || fetched,
       lastPublishedAt: published,
       lastReviewedAt: (meta && meta.lastReviewedAt) || reviewed,
       lastContentAt: published
@@ -5936,7 +6028,6 @@
     try { sessionStorage.removeItem(NW_DB_CACHE_KEY); } catch (_e) { /* ignore */ }
   }
   function nwLoadDb() {
-    // 同一会话 2 分钟内复用上一次拉到的已发布动态（访问高峰时减少对 Supabase 的重复请求）
     const cached = nwReadDbCache();
     if (cached) return Promise.resolve(cached);
     const base = String(NW.cfg.supabase.url || '').replace(/\/+$/, '');
@@ -5973,10 +6064,10 @@
   }
 
   // 读取最新动态：db → feed → data.js 三级回退（仅首次加载时逐级回退）。
-  // 已经处于 db / feed 模式时的「刷新失败」不会降级覆盖现有数据：只记录错误并保留当前内容。
-  // 每次结束后清空 NW.loading，因此后续定时检查 / 手动刷新都能再次触发。
-  function loadLiveNews() {
+  // 已经处于 db / feed 模式时的「刷新失败」不会降级覆盖现有数据。
+  function loadLiveNews(opts) {
     if (NW.loading) return NW.loading;
+    const silent = !!(opts && opts.silent);
     NW.checking = true;
     NW.loading = (async () => {
       const prevMode = NW.mode, prevReady = NW.ready;
@@ -5988,7 +6079,7 @@
           nwApplyLive('db', rows, meta.sources || [], nwMetaFromDb(meta));
           NW.ready = true;
           NW.error = '';
-          return nwFinishLoad(prevIds, prevReady);
+          return nwFinishLoad(prevIds, prevReady, silent);
         } catch (err) { dbErr = String((err && err.message) || err); }
       }
       if (prevReady && (prevMode === 'db' || prevMode === 'feed')) {
@@ -6005,23 +6096,29 @@
         NW.error = dbErr ? `${dbErr}; feed failed` : String((err && err.message) || err);
         NW.live = [];
         NW.sources = [];
+        NW.rawCount = 0;
         NW.items = nwMerge([], NW.archive);
         NW.meta = { lastCheckedAt: 0, lastPublishedAt: NW.archive.reduce((m, it) => Math.max(m, it.publishedMs), 0), lastReviewedAt: 0, lastContentAt: 0 };
         NW.ready = true;
       }
-      return nwFinishLoad(prevIds, prevReady);
+      return nwFinishLoad(prevIds, prevReady, silent);
     })().finally(() => { NW.loading = null; NW.checking = false; NW.lastFetchAt = Date.now(); });
     return NW.loading;
   }
-  function nwFinishLoad(prevIds, prevReady) {
+  function nwFinishLoad(prevIds, prevReady, silent) {
     NW.lastNewCount = prevReady ? NW.live.filter((it) => !prevIds.has(it.id)).length : 0;
-    nwAfterLoad();
+    nwAfterLoad({ silent: !!silent });
     return NW;
   }
-  function nwAfterLoad() {
+  function nwAfterLoad(opts) {
+    const silent = !!(opts && opts.silent);
     nwAddSearchEntries();
     if (search && search.classList.contains('is-open') && searchInput && searchInput.value.trim()) renderSearch(searchInput.value);
-    // 同步当前页面视图（不整页刷新，筛选条件与输入框内容保持不变）
+    // 自动检查（silent）：不重排首页 / 动态页，避免阅读位置跳动；只更新状态条并提示有新动态
+    if (silent) {
+      if ($('#newsStatus')) nwRenderStatus();
+      return;
+    }
     if ($('#newsPageGrid')) nwRenderAll();
     if ($('#homeNewsGrid')) renderHomeNews();
     if ($('#newsGrid')) renderNews();
@@ -6029,17 +6126,17 @@
     if (detailCount) detailCount.textContent = String(NW.items.length);
   }
 
-  // 轻量检查：只读元信息 / 小快照，不拉全量列表；只有确实变化时才重新读取
+  // 轻量检查：只读元信息 / 小快照；只有确实变化时才重新读取（无新消息保持原状，不重复提示）
   async function nwPeekChanged() {
     if (nwDbReady()) {
       try {
         const base = String(NW.cfg.supabase.url || '').replace(/\/+$/, '');
         const meta = await nwFetchJSON(`${base}/rest/v1/rpc/${NW.cfg.rpc.meta}`, { method: 'POST', headers: Object.assign(nwHeaders(), { 'Content-Type': 'application/json' }), body: '{}' }, 5000);
-        if (NW.mode !== 'db') return true;   // 数据库恢复可用 → 升级到实时数据
+        if (NW.mode !== 'db') return true;
         const latest = Date.parse((meta && meta.last_published_at) || '') || 0;
         const count = Number(meta && meta.published_count);
         if (latest && latest !== NW.meta.lastPublishedAt) return true;
-        if (Number.isFinite(count) && count !== NW.live.length) return true;
+        if (Number.isFinite(count) && count !== NW.rawCount) return true;
         return false;
       } catch (err) { /* 数据库暂时不可达：继续尝试快照比较 */ }
     }
@@ -6047,7 +6144,7 @@
       try {
         const { feed, published } = await nwLoadFeed();
         const latest = Date.parse(feed.lastPublishedAt || feed.lastContentAt || '') || 0;
-        return latest !== NW.meta.lastPublishedAt || published.length !== NW.live.length;
+        return latest !== NW.meta.lastPublishedAt || published.length !== NW.rawCount;
       } catch (err) { return false; }
     }
     if (NW.mode === 'legacy') {
@@ -6061,19 +6158,31 @@
     if (NW.loading) return NW.loading;
     const btn = manual ? $('[data-nw-refresh]') : null;
     if (btn) { btn.classList.add('is-spinning'); btn.disabled = true; }
-    const before = { mode: NW.mode, count: NW.live.length, last: NW.meta.lastPublishedAt };
+    const before = { mode: NW.mode, count: NW.live.length, raw: NW.rawCount, last: NW.meta.lastPublishedAt };
     try {
       if (!manual && NW.ready) {
         const changed = await nwPeekChanged();
         if (!changed) { NW.lastFetchAt = Date.now(); return { changed: false, added: 0 }; }
+        // 自动检查发现更新：静默拉取，不立即重排页面；提示用户点击查看（保持阅读位置）
+        nwClearDbCache();
+        await loadLiveNews({ silent: true });
+        const added = Math.max(0, NW.live.length - before.count);
+        const changedNow = NW.mode !== before.mode || NW.live.length !== before.count || NW.meta.lastPublishedAt !== before.last || NW.rawCount !== before.raw;
+        if (changedNow && added > 0) {
+          NW.pendingCount = added;
+          nwShowNotice(added);
+        }
+        return { changed: changedNow, added };
       }
       nwClearDbCache();
       await loadLiveNews();
       const added = NW.mode === before.mode ? Math.max(0, NW.live.length - before.count) : 0;
       const changed = NW.mode !== before.mode || NW.live.length !== before.count || NW.meta.lastPublishedAt !== before.last;
       const failed = !!NW.error && NW.mode === before.mode && !changed;
-      if (manual) toast(failed ? '刷新失败，已保留当前内容' : (changed ? (added ? `已更新：新增 ${added} 条动态` : '已更新到最新内容') : '已是最新，没有新动态'));
-      else if (added > 0 && $('#news')) nwShowNotice(added);
+      if (manual) {
+        NW.pendingCount = 0; nwHideNotice();
+        toast(failed ? '刷新失败，已保留当前内容' : (changed ? (added ? `已更新：新增 ${added} 条动态` : '已更新到最新内容') : '已是最新，没有新动态'));
+      }
       return { changed, added, failed };
     } catch (err) {
       if (manual) toast('刷新失败，请稍后再试');
@@ -6084,23 +6193,29 @@
   }
 
   function nwShowNotice(count) {
-    const status = $('#newsStatus');
-    if (!status || !status.parentNode) return;
-    let bar = $('.nw-notice');
+    const host = $('#newsStatus') || $('#homeNewsGrid');
+    if (!host || !host.parentNode) return;
+    let bar = document.querySelector('.nw-notice');
     if (!bar) {
       bar = document.createElement('div');
       bar.className = 'nw-notice';
       bar.setAttribute('role', 'status');
-      status.parentNode.insertBefore(bar, status);
+      host.parentNode.insertBefore(bar, host);
     }
-    bar.innerHTML = `<span class="nw-notice-text"><i aria-hidden="true">✿</i> 刚刚更新：新增 ${count} 条动态</span><button class="nw-notice-btn" type="button" data-nw-notice-ok>知道了</button>`;
+    bar.innerHTML = `<span class="nw-notice-text">有 ${count} 条新动态</span><button class="nw-notice-btn" type="button" data-nw-apply-update>查看更新</button><button class="nw-notice-btn nw-notice-btn--ghost" type="button" data-nw-notice-ok>稍后</button>`;
     bar.classList.add('is-show');
     window.clearTimeout(nwShowNotice.timer);
-    nwShowNotice.timer = window.setTimeout(() => bar.classList.remove('is-show'), 12000);
+    nwShowNotice.timer = window.setTimeout(() => bar.classList.remove('is-show'), 15000);
   }
   function nwHideNotice() {
     const bar = $('.nw-notice');
     if (bar) bar.classList.remove('is-show');
+  }
+  function nwApplyPendingUpdate() {
+    NW.pendingCount = 0;
+    nwHideNotice();
+    if ($('#newsPageGrid')) nwRenderAll();
+    if ($('#homeNewsGrid')) renderHomeNews();
   }
 
   // 自动刷新：单个定时器 + 页面可见性 / 网络恢复监听；不会重复创建定时器
@@ -6150,8 +6265,16 @@
     });
   }
 
+  // 首页最新动态：最多 4 条 = 1 条重要动态 + 3 条最新动态；无重要动态则按最新时间 4 条；同事件不重复；不足按实际数量
   function nwHomeList() {
-    return (NW.ready ? NW.items : nwSort(NW.archive.slice())).slice(0, 6);
+    const list = NW.ready ? NW.items : nwSort(NW.archive.slice());
+    if (NC.pickHomeNews) {
+      try {
+        const picked = NC.pickHomeNews(list, 4);
+        return picked.map((p) => list.find((x) => x.id === p.id)).filter(Boolean);
+      } catch (_e) { /* fall through */ }
+    }
+    return list.slice(0, 4);
   }
 
   function nwTabMatch(it, tab) {
@@ -6166,7 +6289,7 @@
     const now = Date.now();
     const days = st.date === 'all' ? 0 : (Number(st.date) || 0);
     const cutoff = days ? now - days * 86400000 : 0;
-    return NW.items.filter((it) => {
+    const list = NW.items.filter((it) => {
       if (!nwTabMatch(it, st.tab)) return false;
       if (st.source !== 'all' && it.sourceId !== st.source) return false;
       if (cutoff && it.publishedMs < cutoff) return false;
@@ -6176,21 +6299,30 @@
       }
       return true;
     });
+    if (st.sort === 'asc') list.sort((a, b) => a.publishedMs - b.publishedMs);
+    else list.sort((a, b) => b.publishedMs - a.publishedMs);
+    return list;
+  }
+  function nwIsDefaultView() {
+    const st = NW.state;
+    return st.tab === '全部' && st.source === 'all' && st.date === 'all' && !String(st.kw || '').trim();
   }
 
-  // 普通访客只看到：最近更新时间（= 已发布内容里最新一条的原文发布时间）、动态总数、刷新按钮。
-  // 来源状态 / 检查时间 / 错误信息 / 采集间隔等全部只在管理后台显示。
+  // 普通访客只看到：最新内容发布时间、最近采集检查时间、动态总数、刷新按钮
   function nwRenderStatus() {
     const box = $('#newsStatus');
     if (!box) return;
     box.dataset.nwMode = NW.mode;
     const lastPub = NW.meta.lastPublishedAt;
     const updated = lastPub ? nwDateTimeStr(lastPub, NW_TZ.cn) : '暂无更新';
+    const checked = NW.meta.lastCheckedAt ? nwDateTimeStr(NW.meta.lastCheckedAt, NW_TZ.cn) : '—';
     box.innerHTML = `<div class="nw-status-bar">
         <div class="nw-status-main">
-          <span class="nw-status-item"><b>最近更新</b><em>${escapeHTML(updated)}</em><small>北京时间</small></span>
+          <span class="nw-status-item"><b>最新内容</b><em>${escapeHTML(updated)}</em><small>发布时间 · 北京时间</small></span>
           <span class="nw-status-sep" aria-hidden="true"></span>
-          <span class="nw-status-item"><b>动态总数</b><em><strong>${NW.items.length}</strong> 条</em></span>
+          <span class="nw-status-item"><b>最近采集检查</b><em>${escapeHTML(checked)}</em><small>北京时间</small></span>
+          <span class="nw-status-sep" aria-hidden="true"></span>
+          <span class="nw-status-item"><b>收录动态</b><em><strong>${NW.items.length}</strong> 条</em></span>
         </div>
         <button class="nw-refresh" type="button" data-nw-refresh aria-label="刷新动态" title="刷新动态">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"></path><path d="M20 4.5V10h-5.5"></path></svg><span>刷新</span>
@@ -6198,229 +6330,307 @@
       </div>`;
   }
 
-  function nwRenderTabs() {
-    const box = $('#newsCatFilters');
-    if (!box) return;
+  // ---------- 筛选控件（电脑端单行下拉工具栏；手机端 44px 紧凑栏 + 底部筛选面板） ----------
+  function nwTabOptions() {
     const counts = {};
     NW.items.forEach((it) => { NW.TABS.forEach((t) => { if (nwTabMatch(it, t)) counts[t] = (counts[t] || 0) + 1; }); });
-    // 暂时没有内容的分类不显示（如尚未接入的「社交媒体」）；若当前选中项被隐藏则回到「全部」
-    const tabs = NW.TABS.filter((t) => t === '全部' || (counts[t] || 0) > 0);
-    if (!tabs.includes(NW.state.tab)) NW.state.tab = '全部';
-    box.innerHTML = tabs.map((t) => `<button class="chip chip--sm${NW.state.tab === t ? ' is-active' : ''}" type="button" role="tab" aria-selected="${NW.state.tab === t}" data-nw-tab="${escapeHTML(t)}">${escapeHTML(t)}<i>${counts[t] || 0}</i></button>`).join('');
+    return NW.TABS.filter((t) => t === '全部' || (counts[t] || 0) > 0).map((t) => ({ key: t, label: t === '全部' ? '全部分类' : t, count: counts[t] || 0 }));
   }
-
-  function nwRenderSourceSelect() {
-    const sel = $('#newsSourceFilter');
-    if (!sel) return;
+  function nwSourceOptions() {
     const counts = {};
     NW.items.forEach((it) => { counts[it.sourceId] = (counts[it.sourceId] || 0) + 1; });
     const nameOf = (id) => {
-      if (id === 'archive') return '本站历史归档';
       const s = NW.sources.find((x) => x.id === id);
-      return s ? s.name : id;
+      return s ? s.name : (NW_SOURCE_NAMES[id] || '公开来源');
     };
-    if (NW.state.source !== 'all' && !counts[NW.state.source]) NW.state.source = 'all';
     const ids = Object.keys(counts).sort((a, b) => (counts[b] - counts[a]) || a.localeCompare(b));
-    sel.innerHTML = `<option value="all">全部来源（${NW.items.length}）</option>` + ids.map((id) => `<option value="${escapeHTML(id)}">${escapeHTML(nameOf(id))}（${counts[id]}）</option>`).join('');
-    sel.value = NW.state.source;
+    return [{ key: 'all', label: '全部来源', count: NW.items.length }].concat(ids.map((id) => ({ key: id, label: nameOf(id), count: counts[id] })));
+  }
+  const NW_TIME_OPTIONS = [
+    { key: 'all', label: '全部时间' }, { key: '1', label: '今天（24 小时内）' }, { key: '7', label: '最近 7 天' },
+    { key: '30', label: '最近 30 天' }, { key: '365', label: '最近一年' }
+  ];
+  const NW_SORT_OPTIONS = [{ key: 'desc', label: '最新优先' }, { key: 'asc', label: '最早优先' }];
+  function nwOptionsFor(dim) {
+    if (dim === 'tab') return nwTabOptions();
+    if (dim === 'source') return nwSourceOptions();
+    if (dim === 'date') return NW_TIME_OPTIONS;
+    if (dim === 'sort') return NW_SORT_OPTIONS;
+    return [];
+  }
+  function nwCurrentLabel(dim) {
+    const cur = String(NW.state[dim] == null ? '' : NW.state[dim]);
+    const opts = nwOptionsFor(dim);
+    for (let i = 0; i < opts.length; i++) if (String(opts[i].key) === cur) return opts[i].label;
+    return opts[0] ? opts[0].label : '';
+  }
+  function nwMenuOptionsHTML(dim) {
+    const cur = String(NW.state[dim] == null ? '' : NW.state[dim]);
+    return nwOptionsFor(dim).map((o) => {
+      const on = String(o.key) === cur;
+      return `<button class="nw-opt${on ? ' is-active' : ''}" type="button" role="option" aria-selected="${on}" data-nw-opt="${dim}" data-nw-val="${escapeHTML(o.key)}">` +
+        `<span class="nw-opt-check" aria-hidden="true">${on ? '✓' : ''}</span>` +
+        `<span class="nw-opt-label">${escapeHTML(o.label)}</span>` +
+        (o.count != null ? `<span class="nw-opt-count">${o.count}</span>` : '') +
+      '</button>';
+    }).join('');
+  }
+  function nwRenderBar() {
+    const tabs = nwTabOptions();
+    if (NW.state.tab !== '全部' && !tabs.some((t) => t.key === NW.state.tab)) NW.state.tab = '全部';
+    const srcs = nwSourceOptions();
+    if (NW.state.source !== 'all' && !srcs.some((o) => o.key === NW.state.source)) NW.state.source = 'all';
+    const fields = $('#newsBarFields');
+    if (fields) {
+      const dims = [['tab', '分类'], ['source', '来源'], ['date', '时间']];
+      fields.innerHTML = dims.map(([dim, label]) => {
+        const scroll = dim === 'source' ? ' nw-menu--scroll' : '';
+        return `<div class="nw-field" data-nw-field="${dim}">` +
+          `<span class="nw-field-label">${label}</span>` +
+          `<button class="nw-field-btn" type="button" data-nw-menu="${dim}" aria-haspopup="listbox" aria-expanded="false" aria-controls="nwMenu-${dim}">` +
+            `<span class="nw-field-val">${escapeHTML(nwCurrentLabel(dim))}</span><i class="nw-caret" aria-hidden="true">▾</i>` +
+          '</button>' +
+          `<div class="nw-menu${scroll}" id="nwMenu-${dim}" role="listbox" aria-label="按${label}筛选" hidden><div class="nw-menu-list">${nwMenuOptionsHTML(dim)}</div></div>` +
+        '</div>';
+      }).join('') +
+      `<label class="nw-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>` +
+        `<input id="newsKeyword" type="search" placeholder="搜索标题、摘要或来源…" autocomplete="off" aria-label="搜索动态" value="${escapeHTML(NW.state.kw || '')}"></label>` +
+      `<span class="nw-result" id="newsCountTotal">共 ${nwFiltered().length} 条</span>`;
+    }
+    const mob = $('#newsCountM'); if (mob) mob.textContent = '共 ' + nwFiltered().length + ' 条';
+    const sortBtn = $('#newsSortBtn');
+    if (sortBtn) sortBtn.innerHTML = escapeHTML(nwCurrentLabel('sort')) + ' <i class="nw-caret" aria-hidden="true">▾</i>';
+    const sortMenu = $('#nwSortMenu'); if (sortMenu) sortMenu.innerHTML = nwMenuOptionsHTML('sort');
+    const srow = $('#newsSearchRow');
+    if (srow) srow.classList.toggle('is-open', !!NW.searchOpen);
+    NW.menu = '';
+    nwRenderSheetBody();
+  }
+  function nwUpdateCounts() {
+    const n = nwFiltered().length;
+    const total = $('#newsCountTotal'); if (total) total.textContent = '共 ' + n + ' 条';
+    const mob = $('#newsCountM'); if (mob) mob.textContent = '共 ' + n + ' 条';
+  }
+  function nwCloseMenus() {
+    NW.menu = '';
+    $$('#newsBar .nw-menu, #nwSortMenu').forEach((m) => { m.hidden = true; });
+    $$('#newsBar [data-nw-menu], #newsSortBtn').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    $$('#newsBar .nw-field.is-open, .nw-sort-wrap.is-open').forEach((el) => el.classList.remove('is-open'));
+  }
+  function nwToggleMenu(dim, btn) {
+    if (NW.menu === dim) { nwCloseMenus(); return; }
+    nwCloseMenus();
+    const panel = dim === 'sort' ? $('#nwSortMenu') : $('#nwMenu-' + dim);
+    if (!panel || !btn) return;
+    NW.menu = dim;
+    panel.hidden = false;
+    const wrap = btn.closest('.nw-field') || btn.closest('.nw-sort-wrap');
+    if (wrap) wrap.classList.add('is-open');
+    btn.setAttribute('aria-expanded', 'true');
+    const act = panel.querySelector('.nw-opt.is-active');
+    if (act && act.scrollIntoView) { try { act.scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignore */ } }
+  }
+  function nwToggleMobileSearch() {
+    NW.searchOpen = !NW.searchOpen;
+    const row = $('#newsSearchRow');
+    if (row) row.classList.toggle('is-open', NW.searchOpen);
+    const inp = $('#newsSearchM');
+    if (NW.searchOpen && inp) { inp.value = NW.state.kw || ''; window.setTimeout(() => { try { inp.focus(); } catch (e) { /* ignore */ } }, 30); }
+  }
+  function nwResetFilters() {
+    NW.state.tab = '全部'; NW.state.source = 'all'; NW.state.date = 'all'; NW.state.kw = ''; NW.state.sort = 'desc'; NW.state.shown = 0;
+    nwCloseMenus();
+    nwRenderAll();
+  }
+  function nwRenderSheetBody() {
+    const body = $('#newsSheetBody');
+    if (!body || !NW.sheetDraft) return;
+    const d = NW.sheetDraft;
+    const tabs = nwTabOptions(), srcs = nwSourceOptions();
+    body.innerHTML =
+      '<section class="nw-sheet-sec"><h4 class="nw-sheet-label">分类</h4><div class="nw-sheet-chips" id="newsSheetTabs" role="group" aria-label="按分类筛选">' +
+        tabs.map((o) => `<button class="nw-sheet-chip${d.tab === o.key ? ' is-active' : ''}" type="button" data-nw-draft="tab" data-nw-val="${escapeHTML(o.key)}" aria-pressed="${d.tab === o.key}">${escapeHTML(o.label)}<i>${o.count}</i></button>`).join('') +
+      '</div></section>' +
+      '<section class="nw-sheet-sec"><h4 class="nw-sheet-label">时间</h4><div class="nw-sheet-chips" id="newsSheetDates" role="group" aria-label="按时间筛选">' +
+        NW_TIME_OPTIONS.map((o) => `<button class="nw-sheet-chip${d.date === o.key ? ' is-active' : ''}" type="button" data-nw-draft="date" data-nw-val="${escapeHTML(o.key)}" aria-pressed="${d.date === o.key}">${escapeHTML(o.label)}</button>`).join('') +
+      '</div></section>' +
+      '<section class="nw-sheet-sec"><label class="nw-sheet-label" for="newsSheetSource">来源</label><div class="nw-sheet-select">' +
+        '<select id="newsSheetSource" data-nw-draft-select="source">' + srcs.map((o) => `<option value="${escapeHTML(o.key)}"${d.source === o.key ? ' selected' : ''}>${escapeHTML(o.label)}（${o.count}）</option>`).join('') + '</select>' +
+      '</div></section>';
+    nwUpdateSheetApply();
+  }
+  function nwDraftCount() {
+    const d = NW.sheetDraft || { tab: '全部', source: 'all', date: 'all' };
+    const now = Date.now(); const days = d.date === 'all' ? 0 : (Number(d.date) || 0); const cutoff = days ? now - days * 86400000 : 0;
+    return NW.items.filter((it) => nwTabMatch(it, d.tab) && (d.source === 'all' || it.sourceId === d.source) && (!cutoff || it.publishedMs >= cutoff)).length;
+  }
+  function nwUpdateSheetApply() {
+    const btn = $('#newsSheetApply'); if (btn) btn.textContent = '查看 ' + nwDraftCount() + ' 条';
+  }
+  function nwOpenSheet() {
+    if (window.innerWidth > 960) return;
+    const sheet = $('#newsSheet'); if (!sheet) return;
+    NW.sheetDraft = { tab: NW.state.tab, source: NW.state.source, date: NW.state.date };
+    nwCloseMenus();
+    nwRenderSheetBody();
+    if (sheet.parentNode !== document.body) document.body.appendChild(sheet);
+    sheet.classList.add('is-open'); sheet.setAttribute('aria-hidden', 'false');
+    NW.sheetOpen = true;
+    document.body.classList.add('nw-locked');
+    const btn = $('#newsFilterBtn'); if (btn) btn.setAttribute('aria-expanded', 'true');
+    const closeBtn = sheet.querySelector('.nw-sheet-close'); if (closeBtn) { try { closeBtn.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  }
+  function nwCloseSheet() {
+    const sheet = document.getElementById('newsSheet');
+    if (!sheet || !sheet.classList.contains('is-open')) return;
+    sheet.classList.remove('is-open'); sheet.setAttribute('aria-hidden', 'true');
+    NW.sheetOpen = false;
+    document.body.classList.remove('nw-locked');
+    const btn = $('#newsFilterBtn'); if (btn) { btn.setAttribute('aria-expanded', 'false'); try { btn.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  }
+  function nwApplySheet() {
+    const d = NW.sheetDraft || { tab: '全部', source: 'all', date: 'all' };
+    NW.state.tab = d.tab; NW.state.source = d.source; NW.state.date = d.date; NW.state.shown = 0;
+    nwCloseSheet();
+    nwRenderAll();
   }
 
-  function nwCardHTML(it, opts) {
-    const isLive = it.origin === 'live';
-    const hero = !!(opts && opts.hero);
-    const cat = it.category || 'JISOO';
-    const dateStr = isLive ? nwDateTimeStr(it.publishedMs, NW_TZ.cn).slice(0, 10) : (it.legacyDate || '');
-    const badge = hero ? '<span class="nw-hero-badge"><i>✦</i>本期头条 · LATEST</span>' : '';
-    // 没有封面时用纸色/酒红的编辑风格占位（分类 + 来源 + 日期），不再是一整块重复的粉色标签条
-    const cover = it.cover
-      ? `<div class="nw-cover">${badge}<img src="${escapeHTML(it.cover)}" alt="${escapeHTML(it.title)}" width="1600" height="900" loading="${hero ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer"></div>`
-      : `<div class="nw-cover nw-cover--fallback" data-cat="${escapeHTML(cat)}" aria-hidden="true">${badge}<span class="nw-fallback-wm">JISOO</span><span class="nw-fallback-kicker">JISOO ARCHIVE · ${isLive ? 'DAILY NEWS' : 'ARCHIVE'}</span><span class="nw-fallback-text"><b>${escapeHTML(cat)}</b><small>${escapeHTML(it.sourceName || 'JISOO ARCHIVE')}${dateStr ? ' · ' + escapeHTML(dateStr) : ''}</small></span></div>`;
-    const times = isLive
-      ? `<div class="nw-times"><span><b>发布时间</b>${nwDateTimeStr(it.publishedMs, NW_TZ.cn)} <i>北京时间</i></span><span>${nwDateTimeStr(it.publishedMs, NW_TZ.kr)} <i>韩国时间</i></span></div>`
-      : `<div class="nw-times"><span><b>发布日期</b>${escapeHTML(it.legacyDate)}</span><span class="nw-times-note">历史资料仅记录日期</span></div>`;
-    const seenRef = new Set();
-    const refs = (it.refs || []).filter((r) => {
-      if (!r.url || nwUrlKey(r.url) === it.uKey) return false;
-      const key = String(r.name || r.url);
-      if (seenRef.has(key)) return false;
-      seenRef.add(key);
-      return true;
-    });
-    const refHTML = refs.length
-      ? `<span class="nw-refs"><i>其他来源</i>${refs.map((r) => `<a href="${escapeHTML(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(r.name)}</a>`).join('')}</span>`
-      : '';
-    const orig = it.url ? `<a class="nw-link" href="${escapeHTML(it.url)}" target="_blank" rel="noopener noreferrer">查看原文 ↗</a>` : '';
-    const origin = isLive
-      ? `<span class="nw-src">${escapeHTML(it.sourceName)}${it.account ? ' · ' + escapeHTML(it.account) : ''}</span>`
-      : `<span class="nw-src">${escapeHTML(it.sourceName)}</span>`;
-    const share = `<button class="nw-share" type="button" data-nw-share="${escapeHTML(it.id)}" aria-label="分享这条动态"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4"></path><path d="M8 7.5L12 3.5l4 4"></path><path d="M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12"></path></svg><span>分享</span></button>`;
-    return `<article class="nw-card${hero ? ' is-hero' : ''}${it.featured ? ' is-featured' : ''}${isLive ? '' : ' is-archive'}" data-nw-id="${escapeHTML(it.id)}">
-      ${cover}
-      <div class="nw-body">
-        <div class="nw-meta">
-          <span class="nw-tag">${escapeHTML(it.category)}</span>
-          <span class="nw-verify nw-verify--${escapeHTML(it.verify)}">${escapeHTML(NW.VERIFY[it.verify] || it.verify)}</span>
-          ${origin}
-          ${it.featured ? '<span class="nw-pin">置顶</span>' : ''}
-        </div>
-        <h3>${escapeHTML(it.title)}</h3>
-        ${nwCleanSummary(it.summary) ? `<p>${escapeHTML(nwCleanSummary(it.summary))}</p>` : ''}
-        ${times}
-        <div class="nw-foot">${orig}${refHTML}<span class="nw-foot-spacer"></span>${share}</div>
+  // ---------- 动态流（重要官宣最多 1 条 + 按日期分组的紧凑单列列表） ----------
+  function nwThumbHTML(it, cls) {
+    if (!it.cover) return '';
+    return `<span class="${cls}"><img src="${escapeHTML(it.cover)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>`;
+  }
+  function nwRowHTML(it) {
+    const when = it.origin === 'live' ? nwShortTime(it.publishedMs) : (it.legacyDate || '');
+    return `<article class="nw-row${it.cover ? ' has-thumb' : ''}" data-nw-detail="${escapeHTML(it.id)}" tabindex="0" role="button" aria-label="查看详情：${escapeHTML(it.title)}">
+      <div class="nw-row-body">
+        <div class="nw-row-meta"><span class="nw-tag">${escapeHTML(it.category)}</span><span class="nw-row-time">${escapeHTML(when)}</span><span class="nw-row-src">${escapeHTML(it.sourceName)}</span></div>
+        <h3 class="nw-row-title">${escapeHTML(it.title)}</h3>
+      </div>
+      ${nwThumbHTML(it, 'nw-thumb')}
+    </article>`;
+  }
+  function nwFeatureHTML(it) {
+    const when = it.origin === 'live' ? nwMonthDayTime(it.publishedMs) : (it.legacyDate || '');
+    const summary = nwDetailSummary(it);
+    return `<article class="nw-feature${it.cover ? '' : ' is-text'}" data-nw-detail="${escapeHTML(it.id)}" tabindex="0" role="button" aria-label="查看详情：${escapeHTML(it.title)}">
+      ${it.cover ? `<div class="nw-feature-media"><img src="${escapeHTML(it.cover)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>` : ''}
+      <div class="nw-feature-body">
+        <div class="nw-feature-kicker"><span class="nw-kicker">重要动态</span><span class="nw-tag">${escapeHTML(it.category)}</span></div>
+        <h3 class="nw-feature-title">${escapeHTML(it.title)}</h3>
+        ${summary ? `<p class="nw-feature-sum">${escapeHTML(summary)}</p>` : ''}
+        <div class="nw-row-meta"><span class="nw-row-src">${escapeHTML(it.sourceName)}</span><span class="nw-row-time">${escapeHTML(when)}</span></div>
       </div>
     </article>`;
   }
-
-  // 外链封面图加载失败（如 YouTube 缩略图 i.ytimg.com 在部分网络不可达）→ 回退成纸色标签条，不显示破图
-  function nwSwapBrokenCover(img) {
-    if (!img || img.tagName !== 'IMG') return;
-    const nwBox = img.closest ? img.closest('.nw-cover') : null;
-    if (nwBox) {
-      const card = img.closest('.nw-card');
-      if (!card || nwBox.dataset.fallback === '1') return;
-      nwBox.dataset.fallback = '1';
-      const cat = (card.querySelector('.nw-tag') || {}).textContent || 'JISOO';
-      const src = (card.querySelector('.nw-src') || {}).textContent || (card.classList.contains('is-archive') ? 'JISOO ARCHIVE' : 'JISOO');
-      const fb = document.createElement('div');
-      fb.className = 'nw-cover nw-cover--fallback';
-      fb.setAttribute('data-cat', cat);
-      fb.setAttribute('aria-hidden', 'true');
-      fb.innerHTML = `<span class="nw-fallback-wm">JISOO</span><span class="nw-fallback-kicker">JISOO ARCHIVE · ${card.classList.contains('is-archive') ? 'ARCHIVE' : 'DAILY NEWS'}</span><span class="nw-fallback-text"><b>${escapeHTML(cat)}</b><small>${escapeHTML(src)}</small></span>`;
-      nwBox.replaceWith(fb);
-      return;
-    }
-    const hnBox = img.closest ? img.closest('.hn-thumb') : null;
-    if (hnBox) {
-      const card = img.closest('.hn-card');
-      if (!card || hnBox.dataset.fallback === '1') return;
-      hnBox.dataset.fallback = '1';
-      const cat = (card.querySelector('.tag--light') || {}).textContent || 'JISOO';
-      const src = (card.querySelector('.hn-src') || {}).textContent || '';
-      const fb = document.createElement('span');
-      fb.className = 'hn-thumb hn-thumb--text';
-      fb.innerHTML = `<b>${escapeHTML(cat)}</b><small>${escapeHTML(src)}</small>`;
-      hnBox.replaceWith(fb);
-      return;
-    }
-    // 年表·详细模式（旧版 news-card）：封面加载失败同样回退成文字占位，不显示破图
-    const newsBox = img.closest ? img.closest('.news-thumb') : null;
-    if (newsBox) {
-      const card = img.closest('.news-card');
-      if (!card || newsBox.dataset.fallback === '1') return;
-      newsBox.dataset.fallback = '1';
-      const cat = (card.querySelector('.tag--light') || {}).textContent || 'JISOO';
-      const fb = document.createElement('div');
-      fb.className = 'news-thumb news-thumb--text';
-      fb.innerHTML = `<b>${escapeHTML(cat)}</b><span>JISOO ARCHIVE</span>`;
-      newsBox.replaceWith(fb);
-    }
-  }
-  document.addEventListener('error', (event) => { nwSwapBrokenCover(event.target); }, true);
-
-  function nwRenderGrid() {
+  function nwRenderFeed() {
     const grid = $('#newsPageGrid');
     if (!grid) return;
     const list = nwFiltered();
-    const size = NW.cfg.pageSize || 12;
+    const size = NW.PAGE();
     const shown = NW.state.shown || size;
     if (!list.length) {
-      grid.innerHTML = `<div class="nw-empty"><b>没有符合条件的动态</b><span>试试切换分类、放宽时间范围，或清空关键词。</span><button class="btn btn--ghost" type="button" data-nw-reset>重置筛选</button></div>`;
+      grid.innerHTML = `<div class="nw-empty"><b>没有符合条件的动态</b><span>试试切换分类、放宽时间范围，或清空关键词。</span><button class="nw-btn" type="button" data-nw-reset>重置筛选</button></div>`;
       return;
     }
-    const heroView = NW.state.tab === '全部' && NW.state.source === 'all' && NW.state.date === 'all' && !String(NW.state.kw || '').trim();
     const slice = list.slice(0, shown);
-    let heroId = '';
-    if (heroView && slice.length) {
-      // 头条优先选带封面的最新一条，保证首屏视觉冲击力；若本页都没有封面则用第一条
-      const heroIdx = slice.findIndex((it) => !!it.cover);
-      const pick = heroIdx > 0 ? heroIdx : 0;
-      if (pick > 0) { const [h] = slice.splice(pick, 1); slice.unshift(h); }
-      heroId = slice[0].id;
+    let feature = null;
+    if (nwIsDefaultView()) {
+      const threshold = NC.IMPORTANT_THRESHOLD || 24;
+      const cands = list.filter((it) => it.origin === 'live' && it.importance >= threshold);
+      if (cands.length) {
+        cands.sort((a, b) => (b.importance - a.importance) || (b.publishedMs - a.publishedMs));
+        feature = cands[0];
+      }
     }
-    grid.innerHTML = slice.map((it) => nwCardHTML(it, { hero: heroView && it.id === heroId })).join('')
-      + (list.length > shown ? `<div class="nw-more-wrap"><button class="btn btn--ghost nw-more" type="button" data-nw-more>显示更多（还有 ${list.length - shown} 条）</button></div>` : '');
+    const rest = feature ? slice.filter((it) => it.id !== feature.id) : slice;
+    let html = feature ? nwFeatureHTML(feature) : '';
+    let curKey = '';
+    rest.forEach((it) => {
+      const key = it.origin === 'live' ? nwDayKey(it.publishedMs) : 'legacy';
+      if (key !== curKey) {
+        html += `<h3 class="nw-day">${escapeHTML(it.origin === 'live' ? nwDayLabel(key) : '更早')}</h3>`;
+        curKey = key;
+      }
+      html += nwRowHTML(it);
+    });
+    if (list.length > shown) {
+      html += `<div class="nw-more-wrap"><button class="nw-more" type="button" data-nw-more>加载更多（还有 ${list.length - shown} 条）</button></div>`;
+    }
+    grid.innerHTML = html;
   }
-
+  function nwRenderNote() {
+    const note = $('#newsPageNote');
+    if (note) note.innerHTML = '动态由编辑整理与审核后发布，同事件多来源已合并为一条并在详情保留全部来源链接；如发现内容有误，欢迎到 <a href="letters.html">留言墙</a> 告诉我们。 · <a href="feed.xml" target="_blank" rel="noopener">订阅更新（Atom / RSS）</a>';
+  }
   function nwRenderAll() {
     nwRenderStatus();
-    nwRenderTabs();
-    nwRenderSourceSelect();
-    nwRenderGrid();
-    const note = $('#newsPageNote');
-    if (note) note.innerHTML = '动态由编辑整理与审核后发布，每条均标注来源与原文链接；如发现内容有误，欢迎到 <a href="letters.html">留言墙</a> 告诉我们。 · <a href="feed.xml" target="_blank" rel="noopener">订阅更新（Atom / RSS）</a>';
+    nwRenderBar();
+    nwRenderFeed();
+    nwRenderNote();
   }
 
-  function initNewsPage() {
-    const section = $('#news');
-    if (!section || section.dataset.nwBound === '1') return;
-    section.dataset.nwBound = '1';
-    // 刷新按钮 / 新动态提示 / 分享按钮（事件委托，重新渲染后依然有效）
-    section.addEventListener('click', (event) => {
-      if (event.target.closest('[data-nw-refresh]')) { refreshLiveNews({ manual: true }); return; }
-      if (event.target.closest('[data-nw-notice-ok]')) { nwHideNotice(); return; }
-      const shareBtn = event.target.closest('[data-nw-share]');
-      if (shareBtn) { nwShare(shareBtn.dataset.nwShare); }
-    });
-    const tabs = $('#newsCatFilters');
-    if (tabs) tabs.addEventListener('click', (event) => {
-      const btn = event.target.closest('[data-nw-tab]');
-      if (!btn) return;
-      NW.state.tab = btn.dataset.nwTab;
-      NW.state.shown = 0;
-      nwRenderAll();
-    });
-    const srcSel = $('#newsSourceFilter');
-    if (srcSel) srcSel.addEventListener('change', () => { NW.state.source = srcSel.value; NW.state.shown = 0; nwRenderGrid(); });
-    const dateSel = $('#newsDateFilter');
-    if (dateSel) dateSel.addEventListener('change', () => { NW.state.date = dateSel.value; NW.state.shown = 0; nwRenderGrid(); });
-    const kw = $('#newsKeyword');
-    if (kw) {
-      let timer = 0;
-      kw.addEventListener('input', () => {
-        window.clearTimeout(timer);
-        timer = window.setTimeout(() => { NW.state.kw = kw.value; NW.state.shown = 0; nwRenderGrid(); }, 140);
-      });
-    }
-    const grid = $('#newsPageGrid');
-    if (grid) grid.addEventListener('click', (event) => {
-      if (event.target.closest('[data-nw-more]')) { NW.state.shown = (NW.state.shown || (NW.cfg.pageSize || 12)) + (NW.cfg.pageSize || 12); nwRenderGrid(); return; }
-      if (event.target.closest('[data-nw-reset]')) {
-        NW.state.tab = '全部'; NW.state.source = 'all'; NW.state.date = 'all'; NW.state.kw = ''; NW.state.shown = 0;
-        const k = $('#newsKeyword'); if (k) k.value = '';
-        const d = $('#newsDateFilter'); if (d) d.value = 'all';
-        nwRenderAll();
-      }
-    });
+  // ---------- 详情弹窗（电脑弹窗 / 手机底部详情面板）：完整摘要、北京时间与韩国时间、全部来源、原文、分享 ----------
+  function nwDetailHTML(it) {
+    const refs = it.refs || [];
+    const sources = [];
+    const seen = new Set();
+    const push = (name, url, title, primary) => {
+      const key = url || ('name:' + name);
+      if (seen.has(key)) return;
+      seen.add(key);
+      sources.push({ name: name || '公开来源', url: url || '', title: title || '', primary: !!primary });
+    };
+    if (it.url) push(it.sourceName, it.url, it.originalTitle, true);
+    else push(it.sourceName, '', it.originalTitle, true);
+    refs.forEach((r) => push(r.name, r.url, r.title, false));
+    const summary = nwDetailSummary(it);
+    const times = it.origin === 'live'
+      ? `<div class="nw-detail-times"><span><b>北京时间</b>${nwDateTimeStr(it.publishedMs, NW_TZ.cn)}</span><span><b>韩国时间</b>${nwDateTimeStr(it.publishedMs, NW_TZ.kr)}</span></div>`
+      : `<div class="nw-detail-times"><span><b>发布日期</b>${escapeHTML(it.legacyDate || '')}</span><span class="nw-detail-note">历史资料仅记录日期</span></div>`;
+    return `<div class="nw-detail-kicker"><span class="nw-tag">${escapeHTML(it.category)}</span><span class="nw-verify nw-verify--${escapeHTML(it.verify)}">${escapeHTML(NW.VERIFY[it.verify] || it.verify)}</span>${it.featured ? '<span class="nw-pin">置顶</span>' : ''}</div>
+      <h3 class="nw-detail-title">${escapeHTML(it.title)}</h3>
+      ${times}
+      <div class="nw-detail-sec"><h4>摘要</h4>${summary ? `<p>${escapeHTML(summary)}</p>` : '<p class="nw-detail-empty">该条动态暂无更多摘要，请查看原文。</p>'}</div>
+      ${it.originalTitle && it.originalTitle !== it.title ? `<div class="nw-detail-sec"><h4>原文标题</h4><p class="nw-detail-orig">${escapeHTML(it.originalTitle)}</p></div>` : ''}
+      <div class="nw-detail-sec"><h4>全部来源（${sources.length}）</h4><ul class="nw-detail-sources">${sources.map((s) => `<li><div class="nw-detail-src-main"><span class="nw-detail-srcname">${escapeHTML(s.name)}${s.primary ? '<em>主来源</em>' : ''}</span>${s.title ? `<small>${escapeHTML(s.title)}</small>` : ''}</div>${s.url ? `<a href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer">查看原文 ↗</a>` : ''}</li>`).join('')}</ul></div>
+      <div class="nw-detail-actions">${it.url ? `<a class="nw-btn nw-btn--primary" href="${escapeHTML(it.url)}" target="_blank" rel="noopener noreferrer">查看原文 ↗</a>` : ''}<button class="nw-btn" type="button" data-nw-share="${escapeHTML(it.id)}">分享</button></div>
+      <p class="nw-detail-foot">动态由编辑整理与审核后发布；如发现内容有误，欢迎到 <a href="letters.html">留言墙</a> 告诉我们。</p>`;
+  }
+  function nwOpenDetail(id) {
+    const key = String(id || '');
+    const it = NW.items.find((x) => x.id === key || (x.mergedIds || []).indexOf(key) !== -1);
+    const box = $('#newsDetail'), body = $('#newsDetailBody');
+    if (!it || !box || !body) return false;
+    NW.detailId = it.id;
+    NW.detailScroll = window.scrollY || window.pageYOffset || 0;
+    body.innerHTML = nwDetailHTML(it);
+    box.classList.add('is-open');
+    box.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('nw-locked');
+    const closeBtn = box.querySelector('.nw-detail-close');
+    if (closeBtn) { try { closeBtn.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+    return true;
+  }
+  function nwCloseDetail() {
+    const box = $('#newsDetail');
+    if (!box || !box.classList.contains('is-open')) return;
+    box.classList.remove('is-open');
+    box.setAttribute('aria-hidden', 'true');
+    NW.detailId = '';
+    if (!NW.sheetOpen) document.body.classList.remove('nw-locked');
+    window.scrollTo(0, NW.detailScroll || 0); // 关闭后保持原浏览位置
   }
 
   function nwFocus(id) {
-    if (!id || !NW.items.some((it) => it.id === id)) return false;
-    const size = NW.cfg.pageSize || 12;
-    const idx = nwFiltered().findIndex((it) => it.id === id);
-    if (idx < 0 || idx >= (NW.state.shown || size)) {
-      NW.state.tab = '全部'; NW.state.source = 'all'; NW.state.date = 'all'; NW.state.kw = ''; NW.state.shown = 0;
-      const k = $('#newsKeyword'); if (k) k.value = '';
-      const d = $('#newsDateFilter'); if (d) d.value = 'all';
-      const allIdx = nwFiltered().findIndex((it) => it.id === id);
-      NW.state.shown = Math.max(size, allIdx + 1);
-      nwRenderAll();
-    }
-    const card = document.querySelector(`.nw-card[data-nw-id="${String(id).replace(/"/g, '')}"]`);
-    if (!card) return false;
-    window.setTimeout(() => {
-      card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
-      card.classList.remove('is-flash');
-      void card.offsetWidth;
-      card.classList.add('is-flash');
-      window.setTimeout(() => card.classList.remove('is-flash'), 2800);
-    }, 80);
-    return true;
+    if (!id) return false;
+    if (NW.items.some((it) => it.id === id || (it.mergedIds || []).indexOf(id) !== -1)) return nwOpenDetail(id);
+    return false;
   }
   function nwHandleHash() {
     const m = /^#nw-(.+)$/.exec(location.hash || '');
     if (m) nwFocus(decodeURIComponent(m[1]));
   }
-  // 分享：手机优先系统分享面板，桌面复制带定位锚点的链接
   function nwCopyFallback(text, done) {
     try {
       const ta = document.createElement('textarea');
@@ -6439,12 +6649,10 @@
     if (!it) return;
     let url = '';
     try {
-      // 优先用带独立分享卡片的静态页（share/<id>.html：有自己的 og:title / og:image），没有则回退到带锚点的动态页
       const hasSharePage = !!(window.JISOO_SHARE_PAGES && window.JISOO_SHARE_PAGES[id]);
       url = new URL(hasSharePage ? 'share/' + encodeURIComponent(id) + '.html' : 'news.html#nw-' + encodeURIComponent(id), location.href).href;
     } catch (err) { url = location.href; }
     const data = { title: it.title, text: `${it.title} · JISOO ARCHIVE`, url };
-    // 仅触屏设备（手机 / 平板）使用系统分享面板；桌面浏览器直接复制链接，避免弹出系统分享窗口
     const nativeShare = typeof navigator.share === 'function' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     if (nativeShare) {
       navigator.share(data).then(() => {}).catch(() => { /* 用户取消分享 */ });
@@ -6462,13 +6670,92 @@
     navigateTo('news.html#nw-' + encodeURIComponent(id), () => window.setTimeout(() => nwFocus(id), 120));
   }
 
+  function nwBindGlobal() {
+    if (nwGlobal.bound) return;
+    nwGlobal.bound = true;
+    document.addEventListener('click', (e) => {
+      const t = e.target;
+      if (!t || !t.closest) return;
+      const menuBtn = t.closest('[data-nw-menu]');
+      if (menuBtn) { nwToggleMenu(menuBtn.getAttribute('data-nw-menu'), menuBtn); return; }
+      const opt = t.closest('[data-nw-opt]');
+      if (opt) {
+        const dim = opt.getAttribute('data-nw-opt'), val = opt.getAttribute('data-nw-val');
+        nwCloseMenus();
+        if (dim === 'sort') NW.state.sort = val; else NW.state[dim] = val;
+        NW.state.shown = 0;
+        if (dim === 'tab' || dim === 'source' || dim === 'date') NW.sheetDraft = { tab: NW.state.tab, source: NW.state.source, date: NW.state.date };
+        nwRenderAll();
+        return;
+      }
+      const share = t.closest('[data-nw-share]');
+      if (share) { nwShare(share.getAttribute('data-nw-share')); return; }
+      if (t.closest('[data-nw-refresh]')) { refreshLiveNews({ manual: true }); return; }
+      if (t.closest('[data-nw-notice-ok]')) { nwHideNotice(); return; }
+      if (t.closest('[data-nw-apply-update]')) { nwApplyPendingUpdate(); return; }
+      if (t.closest('[data-nw-more]')) { NW.state.shown = (NW.state.shown || NW.PAGE()) + NW.PAGE(); nwRenderFeed(); return; }
+      if (t.closest('[data-nw-reset]')) { nwResetFilters(); return; }
+      if (t.closest('#newsFilterBtn')) { nwOpenSheet(); return; }
+      if (t.closest('[data-nw-sheet-close]')) { nwCloseSheet(); return; }
+      if (t.closest('#newsSheetReset')) { NW.sheetDraft = { tab: '全部', source: 'all', date: 'all' }; nwRenderSheetBody(); return; }
+      if (t.closest('#newsSheetApply')) { nwApplySheet(); return; }
+      const chip = t.closest('[data-nw-draft]');
+      if (chip) { const d = chip.getAttribute('data-nw-draft'); if (NW.sheetDraft) NW.sheetDraft[d] = chip.getAttribute('data-nw-val'); nwRenderSheetBody(); return; }
+      if (t.closest('#newsSearchBtn')) { nwToggleMobileSearch(); return; }
+      if (t.closest('[data-nw-detail-close]')) { nwCloseDetail(); return; }
+      const open = t.closest('[data-nw-detail]');
+      if (open) { nwOpenDetail(open.getAttribute('data-nw-detail')); return; }
+      if (NW.menu && !t.closest('#newsBar')) nwCloseMenus();
+    });
+    document.addEventListener('change', (e) => {
+      const sel = e.target;
+      if (sel && sel.id === 'newsSheetSource' && NW.sheetDraft) { NW.sheetDraft.source = sel.value; nwUpdateSheetApply(); }
+    });
+    document.addEventListener('input', (e) => {
+      const el = e.target;
+      if (!el || (el.id !== 'newsKeyword' && el.id !== 'newsSearchM')) return;
+      const v = el.value;
+      const other = el.id === 'newsKeyword' ? $('#newsSearchM') : $('#newsKeyword');
+      if (other && other.value !== v) other.value = v;
+      window.clearTimeout(nwGlobal.kwTimer);
+      nwGlobal.kwTimer = window.setTimeout(() => { NW.state.kw = v; NW.state.shown = 0; nwRenderFeed(); nwUpdateCounts(); nwRenderSheetBody(); }, 140);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (NW.detailId) { nwCloseDetail(); return; }
+        if (NW.sheetOpen) { nwCloseSheet(); return; }
+        if (NW.menu) { nwCloseMenus(); return; }
+      }
+      if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.closest) {
+        const card = e.target.closest('[data-nw-detail]');
+        if (card && e.target === card) { e.preventDefault(); nwOpenDetail(card.getAttribute('data-nw-detail')); }
+      }
+      if (NW.menu && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        const panel = NW.menu === 'sort' ? $('#nwSortMenu') : $('#nwMenu-' + NW.menu);
+        if (!panel || !panel.contains(document.activeElement)) return;
+        const items = $$('.nw-opt', panel);
+        const i = items.indexOf(document.activeElement);
+        if (i < 0) return;
+        e.preventDefault();
+        items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+      }
+    });
+    // 外链封面加载失败：隐藏缩略图，不留空白 / 破图占位
+    document.addEventListener('error', (e) => {
+      const img = e.target;
+      if (!img || img.tagName !== 'IMG') return;
+      const box = img.closest && img.closest('.hn-item-thumb, .hn-lead-media, .nw-thumb, .nw-feature-media');
+      if (box) box.classList.add('is-broken');
+    }, true);
+  }
+
   function renderNewsPage() {
     const grid = $('#newsPageGrid');
     if (!grid) return;
-    initNewsPage();
+    nwBindGlobal();
     if (!NW.ready) {
       nwRenderStatus();
-      grid.innerHTML = Array.from({ length: 6 }, (_, i) => `<div class="nw-skel${i === 0 ? ' is-hero' : ''}" aria-hidden="true"><div class="nw-skel-cover"></div><div class="nw-skel-body"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>`).join('')
+      grid.innerHTML = Array.from({ length: 5 }, () => '<div class="nw-skel" aria-hidden="true"><i></i><i></i></div>').join('')
         + '<div class="nw-loading-line" role="status"><span class="nw-spin" aria-hidden="true">✿</span>正在读取最新动态…</div>';
       loadLiveNews().then(() => {
         if (!$('#newsPageGrid')) return;
@@ -6488,14 +6775,16 @@
   NW.items = nwMerge([], NW.archive);
   // 只读调试摘要（供本地 QA 与排查数据源使用，不暴露任何密钥或写入能力）
   window.JISOO_NEWS_DEBUG = () => ({
-    mode: NW.mode, ready: NW.ready, live: NW.live.length, archive: NW.archive.length, items: NW.items.length,
+    mode: NW.mode, ready: NW.ready, live: NW.live.length, rawCount: NW.rawCount, archive: NW.archive.length, items: NW.items.length,
     mergedArchiveIds: NW.archive.filter((a) => !NW.items.includes(a)).map((a) => a.id),
     lastCheckedAt: NW.meta.lastCheckedAt, lastPublishedAt: NW.meta.lastPublishedAt, lastReviewedAt: NW.meta.lastReviewedAt, lastContentAt: NW.meta.lastContentAt,
-    lastFetchAt: NW.lastFetchAt, lastNewCount: NW.lastNewCount, refreshTimer: !!NW.refreshTimer, timerCreates: NW.timerCreates || 0, checking: NW.checking, error: NW.error || '',
-    sources: NW.sources.map((s) => ({ id: s.id, enabled: s.enabled, lastCheckedAt: s.lastCheckedAt, failureCount: s.failureCount, lastError: s.lastError }))
+    lastFetchAt: NW.lastFetchAt, lastNewCount: NW.lastNewCount, pendingCount: NW.pendingCount, refreshTimer: !!NW.refreshTimer, timerCreates: NW.timerCreates || 0, checking: NW.checking, error: NW.error || '',
+    sources: NW.sources.map((s) => ({ id: s.id, enabled: s.enabled, tier: s.tier, lastCheckedAt: s.lastCheckedAt, failureCount: s.failureCount, lastError: s.lastError }))
   });
   // 供本地 QA 与手动调试使用（等同于点击「刷新」按钮）
   window.JISOO_NEWS_REFRESH = (manual) => refreshLiveNews({ manual: manual !== false });
+  window.JISOO_NEWS_OPEN = (id) => nwOpenDetail(id);
+  window.JISOO_NEWS_HOME = () => nwHomeList().map((it) => ({ id: it.id, title: it.title, category: it.category, source: it.sourceName, importance: it.importance, featured: it.featured }));
 
   /* ---------------------------------------------------------
      Boot
@@ -6638,27 +6927,32 @@
     if (!box) return;
     const list = nwHomeList();
     if (!list.length) { box.innerHTML = ''; return; }
-    box.innerHTML = list.map((n, i) => {
-      const body = nwCleanSummary(n.summary);
-      const thumb = n.cover
-        ? `<span class="hn-thumb"><img src="${escapeHTML(n.cover)}" alt="${escapeHTML(n.title)}" loading="lazy" decoding="async" width="480" height="300" referrerpolicy="no-referrer"></span>`
-        : `<span class="hn-thumb hn-thumb--text"><b>${escapeHTML(n.thumbTitle || n.category || 'JISOO')}</b><small>${escapeHTML(n.thumbSub || n.sourceName || '')}</small></span>`;
-      const when = n.origin === 'live' ? nwDateStr(n.publishedMs, NW_TZ.cn) : escapeHTML(n.legacyDate || '');
-      const action = n.origin === 'live'
-        ? `<button class="text-link" type="button" data-open-live-news="${escapeHTML(n.id)}">查看详情</button>`
-        : `<button class="text-link" type="button" data-open-news="${escapeHTML(n.id)}">查看完整动态</button>`;
-      const orig = n.url ? `<a class="hn-orig" href="${escapeHTML(n.url)}" target="_blank" rel="noopener noreferrer">原文 ↗</a>` : '';
-      return `<article class="hn-card reveal" style="--delay:${(i * 0.06).toFixed(2)}s">
-        ${thumb}
-        <div class="hn-body">
-          <div class="hn-meta"><span class="date">${when}</span><span class="tag tag--light">${escapeHTML(n.category)}</span><span class="hn-src">${escapeHTML(n.sourceName)}</span></div>
-          <h3>${escapeHTML(n.title)}</h3>
-          <p>${escapeHTML(body.slice(0, 62))}${body.length > 62 ? '…' : ''}</p>
-          <div class="hn-foot">${action}${orig}</div>
+    const lead = list[0];
+    const rest = list.slice(1);
+    const leadMedia = lead.cover
+      ? `<div class="hn-lead-media"><img src="${escapeHTML(lead.cover)}" alt="${escapeHTML(lead.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>`
+      : '';
+    const leadMeta = [lead.sourceName, lead.origin === 'live' ? nwMonthDayTime(lead.publishedMs) : lead.legacyDate].filter(Boolean).join(' · ');
+    const leadHTML = `<article class="hn-lead${lead.cover ? '' : ' is-text'}" data-nw-detail="${escapeHTML(lead.id)}" tabindex="0" role="button" aria-label="查看详情：${escapeHTML(lead.title)}">
+      ${leadMedia}
+      <div class="hn-lead-body">
+        <span class="hn-kicker">重要动态</span>
+        <h3 class="hn-lead-title">${escapeHTML(lead.title)}</h3>
+        <div class="hn-meta">${escapeHTML(leadMeta)}</div>
+      </div>
+    </article>`;
+    const sideHTML = rest.map((it) => {
+      const meta = [it.category, it.sourceName, it.origin === 'live' ? nwShortTime(it.publishedMs) : it.legacyDate].filter(Boolean).join(' · ');
+      return `<article class="hn-item" data-nw-detail="${escapeHTML(it.id)}" tabindex="0" role="button" aria-label="查看详情：${escapeHTML(it.title)}">
+        <div class="hn-item-body">
+          <h4 class="hn-item-title">${escapeHTML(it.title)}</h4>
+          <div class="hn-meta">${escapeHTML(meta)}</div>
         </div>
+        ${it.cover ? `<span class="hn-item-thumb"><img src="${escapeHTML(it.cover)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>` : ''}
       </article>`;
     }).join('');
-    observeReveals();
+    box.innerHTML = leadHTML + (rest.length ? `<div class="hn-side">${sideHTML}</div>` : '');
+    nwBindGlobal();
     if (!NW.ready && !NW.loading) loadLiveNews().then(() => { if ($('#homeNewsGrid')) renderHomeNews(); });
   }
 

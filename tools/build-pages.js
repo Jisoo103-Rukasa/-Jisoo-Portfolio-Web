@@ -45,7 +45,7 @@ const PAGES = [
     blocks: ['留言'] },
   { key: 'news', file: 'news.html', label: '动态',
     title: '最新动态 · JISOO 作品档案',
-    desc: 'JISOO 最新公开动态：官方 YouTube、BLISSOO 官网、维基百科与公开新闻源自动采集，去重、翻译、人工审核后发布，支持按分类、来源、时间与关键词筛选。',
+    desc: 'JISOO 最新公开动态：官方 YouTube、BLISSOO 官网、维基百科与公开新闻源自动采集，按事件去重、翻译、人工审核后发布，支持按分类、来源、时间与关键词筛选。',
     blocks: ['动态'], pageScripts: ['assets/js/share-pages.js?v=20261226z84'] }
 ];
 

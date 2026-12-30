@@ -41,9 +41,9 @@
   }
   </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236b1f2b'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-style='italic' font-size='38' font-weight='600' fill='%23f7f2ea' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261230z96">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261230z101">
   <link rel="preload" as="script" href="assets/js/data.js?v=20261226z84">
-  <link rel="preload" as="script" href="assets/js/app.js?v=20261230z100">
+  <link rel="preload" as="script" href="assets/js/app.js?v=20261230z101">
   <link rel="preload" href="assets/fonts/cormorant-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/cormorant-500-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -276,14 +276,14 @@
       <div class="container">
         <header class="section-head home-news-head reveal">
           <div class="section-label"><span>NEWS</span> 最新动态 <i>/ LATEST</i></div>
-          <div class="section-head-row">
+          <div class="home-news-titlebar">
             <h2 class="section-title">她最近的消息，<br><em>都在这里。</em></h2>
-            <p class="section-desc">只收录 JISOO 的个人动态与官方公告——自动采集自官方 YouTube、BLISSOO 官网与公开新闻源，经去重、翻译与人工审核后发布，首页展示最新 6 条。</p>
+            <a class="home-news-all" href="news.html">查看全部动态 <span aria-hidden="true">→</span></a>
           </div>
         </header>
         <div class="home-news-grid" id="homeNewsGrid"></div>
         <div class="home-news-more reveal">
-          <a class="btn btn--ghost" href="news.html">进入最新动态</a>
+          <a class="home-news-more-link" href="news.html">查看全部动态 <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
@@ -428,6 +428,18 @@
         </button>
       </div>
       <div class="modal-content" id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- ============ 动态详情弹窗（首页 / news.html 共用） ============ -->
+  <div class="nw-detail" id="newsDetail" aria-hidden="true" role="dialog" aria-modal="true" aria-label="动态详情">
+    <div class="nw-detail-backdrop" data-nw-detail-close></div>
+    <div class="nw-detail-panel" role="document">
+      <div class="nw-detail-head">
+        <span class="nw-detail-kicker-label">NEWS · 动态详情</span>
+        <button class="nw-detail-close" type="button" data-nw-detail-close aria-label="关闭详情">×</button>
+      </div>
+      <div class="nw-detail-body" id="newsDetailBody"></div>
     </div>
   </div>
 
@@ -606,6 +618,7 @@
   <script defer src="assets/js/search-static.js?v=20261230z96"></script>
   <script defer src="assets/js/news-config.js?v=20261226z84"></script>
   <script defer src="assets/js/news-covers.js?v=20261226z84"></script>
-  <script defer src="assets/js/app.js?v=20261230z100"></script>
+  <script defer src="assets/js/news-core.js?v=20261230z101"></script>
+  <script defer src="assets/js/app.js?v=20261230z101"></script>
 </body>
 </html>

@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>最新动态 · JISOO 作品档案</title>
-  <meta name="description" content="JISOO 最新公开动态：官方 YouTube、BLISSOO 官网、维基百科与公开新闻源自动采集，去重、翻译、人工审核后发布，支持按分类、来源、时间与关键词筛选。">
+  <meta name="description" content="JISOO 最新公开动态：官方 YouTube、BLISSOO 官网、维基百科与公开新闻源自动采集，按事件去重、翻译、人工审核后发布，支持按分类、来源、时间与关键词筛选。">
   <meta name="theme-color" content="#f7f2ea">
   <meta property="og:title" content="最新动态 · JISOO 作品档案">
-  <meta property="og:description" content="JISOO 最新公开动态：官方 YouTube、BLISSOO 官网、维基百科与公开新闻源自动采集，去重、翻译、人工审核后发布，支持按分类、来源、时间与关键词筛选。">
+  <meta property="og:description" content="JISOO 最新公开动态：官方 YouTube、BLISSOO 官网、维基百科与公开新闻源自动采集，按事件去重、翻译、人工审核后发布，支持按分类、来源、时间与关键词筛选。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://jisooforever.click/news.html">
   <meta property="og:image" content="https://jisooforever.click/assets/img/hero-red.webp?v=20261227">
@@ -17,7 +17,7 @@
   <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="最新动态 · JISOO 作品档案">
-  <meta name="twitter:description" content="JISOO 最新公开动态：官方 YouTube、BLISSOO 官网、维基百科与公开新闻源自动采集，去重、翻译、人工审核后发布，支持按分类、来源、时间与关键词筛选。">
+  <meta name="twitter:description" content="JISOO 最新公开动态：官方 YouTube、BLISSOO 官网、维基百科与公开新闻源自动采集，按事件去重、翻译、人工审核后发布，支持按分类、来源、时间与关键词筛选。">
   <meta name="twitter:image" content="https://jisooforever.click/assets/img/hero-red.webp?v=20261227">
   <link rel="canonical" href="https://jisooforever.click/news.html">
   <link rel="alternate" type="application/atom+xml" title="JISOO ARCHIVE · 最新动态（Atom）" href="https://jisooforever.click/feed.xml">
@@ -41,9 +41,9 @@
   }
   </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236b1f2b'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-style='italic' font-size='38' font-weight='600' fill='%23f7f2ea' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261230z96">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261230z101">
   <link rel="preload" as="script" href="assets/js/data.js?v=20261226z84">
-  <link rel="preload" as="script" href="assets/js/app.js?v=20261230z100">
+  <link rel="preload" as="script" href="assets/js/app.js?v=20261230z101">
   <link rel="preload" href="assets/fonts/cormorant-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/cormorant-500-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -167,33 +167,54 @@
     <!-- ============ 动态 ============ -->
     <section class="section news-page" id="news">
       <div class="container">
-        <header class="section-head reveal">
+        <header class="section-head news-head reveal">
           <div class="section-label"><span>02</span> 最新动态 <i>/ NEWS</i></div>
           <div class="section-head-row">
             <h1 class="section-title">她最近的消息，<br><em>都在这里。</em></h1>
-            <p class="section-desc">只收录JISOO的个人动态，均采集自官方与公开新闻源，经翻译与审核发布，每条都标注真实来源。</p>
+            <p class="section-desc">只收录 JISOO 的个人动态与官方活动，均采集自官方与公开新闻源，经去重、翻译与审核后发布，每条都标注真实来源。</p>
           </div>
         </header>
         <div class="nw-status" id="newsStatus" aria-live="polite"></div>
-        <div class="nw-tools reveal">
-          <div class="filter-chips" id="newsCatFilters" role="tablist" aria-label="动态分类"></div>
-          <div class="nw-tools-row">
-            <label class="nw-select"><span>来源</span><select id="newsSourceFilter" aria-label="按来源筛选"></select></label>
-            <label class="nw-select"><span>时间</span><select id="newsDateFilter" aria-label="按时间筛选">
-              <option value="all">全部时间</option>
-              <option value="1">最近 24 小时</option>
-              <option value="7">最近 7 天</option>
-              <option value="30">最近 30 天</option>
-              <option value="365">最近一年</option>
-            </select></label>
-            <label class="nw-search">
+        <div class="nw-tools" id="newsTools">
+          <div class="nw-bar" id="newsBar" role="toolbar" aria-label="动态筛选与搜索">
+            <button class="nw-bar-filter" id="newsFilterBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="newsSheet">
+              <svg class="nw-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg>
+              <span>筛选</span>
+            </button>
+            <span class="nw-bar-count" id="newsCountM">共 0 条</span>
+            <div class="nw-bar-fields" id="newsBarFields"></div>
+            <button class="nw-bar-search-btn" id="newsSearchBtn" type="button" aria-label="搜索动态" aria-controls="newsSearchRow" aria-expanded="false">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
-              <input id="newsKeyword" type="search" placeholder="搜索标题或摘要…" autocomplete="off" aria-label="搜索动态">
+            </button>
+            <div class="nw-sort-wrap" id="nwSortWrap">
+              <button class="nw-bar-sort" id="newsSortBtn" type="button" data-nw-menu="sort" aria-haspopup="listbox" aria-expanded="false" aria-controls="nwSortMenu">最新优先 <i class="nw-caret" aria-hidden="true">▾</i></button>
+              <div class="nw-menu nw-menu--sort" id="nwSortMenu" role="listbox" aria-label="动态排序" hidden></div>
+            </div>
+          </div>
+          <div class="nw-msearch" id="newsSearchRow">
+            <label class="nw-search nw-search--mobile">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
+              <input id="newsSearchM" type="search" placeholder="搜索标题、摘要或来源…" autocomplete="off" aria-label="搜索动态">
             </label>
           </div>
         </div>
-        <div class="nw-grid" id="newsPageGrid" aria-live="polite"></div>
+        <div class="nw-feed" id="newsPageGrid" aria-live="polite"></div>
         <p class="section-note section-note--light nw-note" id="newsPageNote"></p>
+        <div class="nw-sheet" id="newsSheet" aria-hidden="true">
+          <div class="nw-sheet-backdrop" data-nw-sheet-close></div>
+          <div class="nw-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="nwSheetTitle">
+            <span class="nw-sheet-grab" aria-hidden="true"></span>
+            <div class="nw-sheet-head">
+              <h3 class="nw-sheet-title" id="nwSheetTitle">筛选动态</h3>
+              <button class="nw-sheet-close" type="button" data-nw-sheet-close aria-label="关闭筛选">×</button>
+            </div>
+            <div class="nw-sheet-body" id="newsSheetBody"></div>
+            <div class="nw-sheet-foot">
+              <button class="nw-sheet-reset" id="newsSheetReset" type="button">重置</button>
+              <button class="nw-sheet-apply" id="newsSheetApply" type="button">查看 0 条</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -272,6 +293,18 @@
         </button>
       </div>
       <div class="modal-content" id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- ============ 动态详情弹窗（首页 / news.html 共用） ============ -->
+  <div class="nw-detail" id="newsDetail" aria-hidden="true" role="dialog" aria-modal="true" aria-label="动态详情">
+    <div class="nw-detail-backdrop" data-nw-detail-close></div>
+    <div class="nw-detail-panel" role="document">
+      <div class="nw-detail-head">
+        <span class="nw-detail-kicker-label">NEWS · 动态详情</span>
+        <button class="nw-detail-close" type="button" data-nw-detail-close aria-label="关闭详情">×</button>
+      </div>
+      <div class="nw-detail-body" id="newsDetailBody"></div>
     </div>
   </div>
 
@@ -450,6 +483,7 @@
   <script defer src="assets/js/search-static.js?v=20261230z96"></script>
   <script defer src="assets/js/news-config.js?v=20261226z84"></script>
   <script defer src="assets/js/news-covers.js?v=20261226z84"></script>
-  <script defer src="assets/js/app.js?v=20261230z100"></script>
+  <script defer src="assets/js/news-core.js?v=20261230z101"></script>
+  <script defer src="assets/js/app.js?v=20261230z101"></script>
 </body>
 </html>
