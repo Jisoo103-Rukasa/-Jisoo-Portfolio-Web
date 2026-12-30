@@ -339,19 +339,19 @@ window.JISOO_SEARCH_STATIC = {
   },
   {
    "name": "Alo Yoga",
-   "role": "运动生活方式",
-   "note": "2024 年成为 Alo Yoga 代言人，2026 年在香港拍摄「A little Alo moment」系列，把舞台上的能量带进日常。",
+   "role": "运动与健康生活方式",
+   "note": "2024 年 1 月成为 Alo Yoga 全球品牌大使，参与春季系列广告、2025 年 West Coast Wellness 企划与 Sunset 特别版运动鞋推广，并出镜 2026 年秋季系列广告。",
    "since": "2024 — 至今",
-   "badge": "品牌代言人",
+   "badge": "全球品牌大使",
    "year": "2024",
    "idx": 3
   },
   {
    "name": "Self-Portrait",
    "role": "伦敦设计师品牌",
-   "note": "2024 年成为 Self-Portrait 首位由音乐人担任的形象代言人，蕾丝与蝴蝶结的少女感成了她的另一面。",
+   "note": "2024 年 3 月开启品牌合作，出镜春夏系列广告，随后参与 Diary of a Pop Star、2025 年秋冬及 2026 年 Portraits of a Screen Star 等系列企划。",
    "since": "2024 — 至今",
-   "badge": "品牌代言人",
+   "badge": "品牌合作",
    "year": "2024",
    "idx": 4
   },
@@ -397,7 +397,7 @@ window.JISOO_SEARCH_STATIC = {
   },
   {
    "year": "2024",
-   "text": "成为 Self-Portrait 首位音乐人代言人，并接连拿下 Tommy Hilfiger、Alo Yoga 与 Dyson",
+   "text": "与 Self-Portrait 开启品牌合作；成为 Alo Yoga、Tommy Hilfiger 全球品牌大使。",
    "idx": 4
   },
   {
