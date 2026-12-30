@@ -3,14 +3,14 @@
 **JISOO ARCHIVE · 金智秀作品档案**（https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/）
 非官方粉丝站 · 酒红与奶油白复古杂志风 · 纯静态多页站点
 
-> 当前资源版本：`20261230z90`（2026-12-30，线上）· 待发布：`20261230z96`（杂志图库 V2 导入 + 原版卡片布局 + 跨年连续网格 + 画报同款灯箱 + 筛选工具栏改版，含 z91–z95 全部改动；本地已合并，待推送与部署）
+> 当前资源版本：`20261230z96`（2026-12-30 22:2x 上线：香港主站 + GitHub Pages）· 含 z91–z96：杂志档案 V2 图库（110 期 / 846 张原图）+ 原版卡片布局 + 跨年连续网格与年份分隔 + 画报同款大图灯箱 + 筛选工具栏改版 + 时尚足迹 2015
 > 在线地址：https://jisooforever.click/ （腾讯云香港 · HTTPS）· https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/ （GitHub Pages）
 
 ---
 
-## 2026-12-30 · 杂志图库 V2 导入（z96）· 本地预览中（未提交、未推送、未发布）
+## 2026-12-30 · 杂志图库 V2 导入（z96）· 已部署且验证通过（含 z91–z95 全部改动）
 
-> 状态：**本地工作区修改，未提交、未推送、未发布**（基于 `style/magazine-ui-polish` z94；线上仍为 z90 `cbf6935`）。按用户提供的 `D:/JISOO-Magazine-V2` 两个压缩包及 `WORKBUDDY_最新执行说明.md`，仅替换 / 补充杂志图片与分类数据：846 张原图（主图 732 + 附录 114）入库，备查 202 张不复制不上页面；页面布局、样式、标题、文字、筛选与灯箱连续翻页保持 z94 原样，其他页面未改。
+> 状态：**已部署且验证通过**（2026-12-30 22:18–22:33 北京时间）。代码提交 `646d4e8`（图库 V2 + 页面改版 + 缩略图 + 旧图移出）、`1981487`（846 张 V2 原图入库）、`746909b`（合并 z95 时尚足迹）、`789370a`（统一版本并重建页面）、`8ec20b1`（合并 origin/main 自动采集提交）；`main` 已推送 GitHub（`788547f..8ec20b1`）；香港主站与 GitHub Pages 均已上线 z96。最初按用户提供的 `D:/JISOO-Magazine-V2` 两个压缩包及 `WORKBUDDY_最新执行说明.md`，仅替换 / 补充杂志图片与分类数据：846 张原图（主图 732 + 附录 114）入库，备查 202 张不复制不上页面；后续按用户反馈依次恢复原版卡片布局、改跨年连续网格与年份分隔、灯箱改用画报同款、筛选工具栏改版与字体优化（见下方追加修订）。
 
 ### 改动前后数量
 | 项目 | 改动前（z94 数据层） | 改动后（V2 · z96） |
@@ -89,8 +89,20 @@
   - 字体优化后复测：`magazine-toolbar-qa.mjs` 电脑 21/21、手机 360/390/430 各 19/19；`magazine-ui-qa.mjs` 电脑 40/40、手机 390 41/41；`magazine-v2-qa.mjs` 电脑 111/111；截图 `output/magazine-v2/*-v43-font-*.png`。
   - 截图：`output/magazine-v2/desktop-v42-bar.png`、`desktop-v42-year-open.png`、`desktop-v42-pub-open.png`、`desktop-v42-sort-open.png`、`m360/m390/m430-v42-bar.png`、`*-v42-sheet.png`。仅模拟视口，未做真机 Safari。
 
+### 发布记录（2026-12-30 22:18–22:33 · 已部署且验证通过）
+- **发布内容**：z96 = 杂志档案 V2（110 期 / 846 张：主图 732 + 附录 114；原版卡片布局；跨年连续网格 + 年份分隔竖线/标记；画报同款 `#lightbox` 大图灯箱；筛选工具栏改版 + 字体优化）+ z91–z94 杂志页重构 + z95 时尚足迹 2015；`app.js` / `style.css` / `magazine-archive*.js` / `search-static.js` / `admin-news.html` 版本统一 `z96`。
+- **提交与推送**：`646d4e8`（代码 / 数据 / 846 缩略图 / 旧 `orig` 1023 + `thumbs` 157 移出仓库）→ `1981487`（846 张原图 716MB 入库）→ `746909b`（合并 `fix/fashion-miles-2015`，CHANGELOG 冲突保留 z96 与 z95 两条）→ `789370a`（search-static / admin-news 版本 z96，`node tools/build-pages.js` 重建 10 页）→ `8ec20b1`（合并 origin/main 的新闻自动采集提交）。`git push origin main`：`788547f..8ec20b1`（含 740MB 新对象，经 gh-proxy 18888 一次推送成功；`.git` 约 1.2GB）。
+- **香港主站 `43.132.151.203` `/var/www/jisoo`**：发布前备份 `/var/backups/jisoo-pre-z96-20261230-221805.tar.gz`（10 页 + admin-news.html + app.js / search-static.js / style.css 及其 .gz，333KB）；旧图库 `assets/img/magazine/orig`（1023）与 `thumbs`（157）移至 `/var/backups/jisoo-pre-z96-magazine-assets/`（未删除，可回滚）；上传 `jisoo-z96-web.tar`（743,157,760 字节 / 2000 条目，sftp 708.7MB，283.8s，约 2.5MB/s）→ 解包到 `/var/www/jisoo` → `chown -R www-data:www-data` → `/usr/local/bin/jisoo-gzip-static.sh`。校验：`v2` 846 文件、`v2-thumbs` 846 文件、`magazine-archive.js` 43143B + `.gz` 13117B、`magazine-archive-data.js` 781108B、`app.js` 314314B、`style.css` 297172B、`search-static.js` 14192B、`magazine.html` 27549B。
+- **GitHub Pages**：push 后约 2 分钟构建完成；`magazine.html` / `fashion.html` / `index.html` / `magazine-archive*.js` / `app.js` / `style.css` / `v2` 原图 / `v2-thumbs` 均 200。
+- **线上验证**：
+  - 主站 curl：`magazine.html` 引用 `magazine-archive-data.js?v=20261230z96`、`magazine-archive.js?v=20261230z96`、`style.css?v=20261230z96`，含新工具栏 `mzBarFields` / `mzSheet`；`fashion.html` 含「与 iKON」1 次、「与 Rosé」0 次、「2015–2026」3 次、「从 2015 年的第一支广告」；`index.html` 为 `app.js?v=z96` / `search-static.js?v=z96` / `style.css?v=z96`；V2 原图与缩略图 200。
+  - 主站 Playwright 冒烟（`/tmp/live-z96-smoke.mjs`，桌面 1440 + 手机 390）**12/12**：110 期连续网格 / 13 年份标记 / 工具栏 48px / 共 110 期；年份下拉选 2025 → 25 期；点封面灯箱 1 / 26 原图加载成功；→ 翻页 `is-out-next → is-in-next` 到 2 / 26；`202311_elle` 详情 23 缩略图；点附录缩略图灯箱 14 / 26 原图成功；手机 44px 工具栏 + 底部面板选「内页画报」→ 查看 37 本 → 37 期；其他 9 页无 404 无报错；时尚页 2015 足迹生效。
+  - GitHub Pages Playwright 冒烟 **4/4**：110 期 / 13 标记 / 工具栏 48px / 缩略图加载；灯箱 1 / 26 原图加载成功；→ 2 / 26 成功；无 404 无报错。
+  - 截图：`output/magazine-v2/live-z96-desktop.png`、`live-z96-desktop-year.png`、`live-z96-mobile-sheet.png`。
+- **回滚方式**：主站把 `/var/backups/jisoo-pre-z96-20261230-221805.tar.gz` 解包回 `/var/www/jisoo`、把 `/var/backups/jisoo-pre-z96-magazine-assets/{orig,thumbs}` 移回 `assets/img/magazine/`、删除 `v2` / `v2-thumbs` 与 `magazine-archive*.js*`，`chown www-data` 后重跑 gzip 脚本；GitHub revert `8ec20b1`（或 `789370a`）后推送等 Pages 重建。
+
 ### 已知问题 / 待确认
-- **未提交、未推送、未发布**，等用户本地预览确认后才提交与发布；线上仍为 z90。
+- 已发布（见上方发布记录）；线上为 z96（`8ec20b1`）。
 - 推送前需评估仓库体积：新增 846 张原图约 716MB（旧 `orig` 649MB 仍在 git 历史中），GitHub Pages 站点有 1GB 建议上限；ECS 主站不受此限。可选方案待确认：原图与缩略图一并提交 / 仅提交缩略图与数据、原图由服务器托管 / Git LFS。
 - 未核实来源与授权仍为 `needs_review`，不自动公开发布；`202205_bazaar-indonesia` 等仅存封面版本候选（无独立封面主图）；39 期保留原统一说明模板。
 - 筛选栏未新增「待核验」年份或「附录」形态筛选项（按「筛选功能不变」保持原控件）；7 期待核验刊期在「全部年份」与对应刊名分组下可见并排在列表末尾。
@@ -245,9 +257,9 @@
 
 ---
 
-## 2026-12-30 · 时尚足迹起始年份改为 2015（z95）· 已提交未发布
+## 2026-12-30 · 时尚足迹起始年份改为 2015（z95）· 已随 z96 发布（2026-12-30 22:2x）
 
-> 状态：**已提交但未发布**（分支 `fix/fashion-miles-2015`，基于 `main` `cbf6935` z90；代码提交 `66cbe32`；线上仍为 z90）。仅更新 `fashion.html` 的「时尚足迹」列表与时间范围文案、SEO 描述年份范围；页面样式、品牌卡片、其他内容与全局组件均未改；未推送、未部署。
+> 状态：**已随 z96 发布**（2026-12-30 22:18–22:33）。代码提交 `66cbe32`（分支 `fix/fashion-miles-2015`），已合并入 `style/magazine-ui-polish`（合并提交 `746909b`）并随 z96 推送 GitHub、部署香港主站与 GitHub Pages（`fashion.html` 线上含「与 iKON」1 次、无「与 Rosé」、2015–2026 足迹与 SEO 生效）。仅更新 `fashion.html` 的「时尚足迹」列表与时间范围文案、SEO 描述年份范围；页面样式、品牌卡片、其他内容与全局组件均未改。
 > 版本号说明：`z91–z94` 属于未合并的杂志档案分支（`feat/magazine-archive-v2` / `style/magazine-ui-polish`），本次时尚页使用 `z95` 避免冲突。
 
 ### 任务目标（用户原始要求摘要）
