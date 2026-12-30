@@ -106,11 +106,14 @@
     if (!letterOverlay) return;
     if (letterOverlay.contains(document.activeElement)) document.activeElement.blur();
     letterOverlay.classList.add('is-hidden');
+    // Never leave the page locked if a media operation fails on mobile.
+    syncBodyLock();
+    window.setTimeout(() => {
+      if (letterOverlay.classList.contains('is-hidden')) letterOverlay.setAttribute('aria-hidden', 'true');
+    }, 850);
     if (choice === 'music') bgmChooseMusic();
     else if (choice === 'quiet') bgmChooseQuiet();
     else bgmMaybeStart();
-    syncBodyLock();
-    window.setTimeout(() => { letterOverlay.setAttribute('aria-hidden', 'true'); }, 850);
   }
   function openLetter() {
     if (!letterOverlay) return;
@@ -122,8 +125,8 @@
   }
   function initLetter() {
     if (!letterOverlay) { syncBodyLock(); return; }
-    letterOverlay.classList.remove('is-hidden');
-    letterOverlay.setAttribute('aria-hidden', 'false');
+    // The inline entry handler may already have dismissed the letter.
+    letterOverlay.setAttribute('aria-hidden', String(letterOverlay.classList.contains('is-hidden')));
     syncBodyLock();
     const skip = $('#letterSkip'); if (skip) skip.addEventListener('click', () => closeLetter('skip'));
     const quiet = $('#letterOpen'); if (quiet) quiet.addEventListener('click', () => closeLetter('quiet'));
@@ -2773,7 +2776,7 @@
   const BGM_SRC = 'assets/audio/bgm-flower-instrumental.mp3';
   const BGM_STORE = 'jisoo_bgm_v1';
   const BGM_GESTURES = ['pointerdown', 'touchstart', 'keydown'];
-  const bgmAudio = new Audio(BGM_SRC);
+  const bgmAudio = $('#entryAudio') || new Audio(BGM_SRC);
   bgmAudio.loop = true;
   bgmAudio.preload = 'none'; // loaded only when the home page actually starts it (no wasted bytes on sub-pages)
   // 默认静音（'paused'）：只有访客主动选择「伴随音乐进入」或点击控制器播放后才出声
@@ -2993,11 +2996,21 @@
   }
   function initBgm() {
     bgmLoad();
+    const choice = letterOverlay && letterOverlay.dataset.entry;
+    if (choice === 'quiet' || choice === 'music') {
+      const pausedByVisitor = bgmAudio.paused && bgmAudio.currentTime > 0;
+      bgm.mode = choice === 'music' && !pausedByVisitor ? 'on' : 'paused';
+      bgmSave();
+    }
     bgmAudio.addEventListener('playing', () => { bgm.pending = false; disarmBgmGesture(); syncBgmUI(); });
     bgmAudio.addEventListener('play', syncBgmUI);
     bgmAudio.addEventListener('pause', syncBgmUI);
     bgmAudio.addEventListener('error', () => { bgm.failed = true; syncBgmUI(); });
     bindBgmCtl();
+    if (bgmAudio.id === 'entryAudio') {
+      bgmAudio.controls = false;
+      bgmAudio.hidden = true;
+    }
     bgmMaybeStart();
 
     // 视频与背景音乐协调：B 站 iframe 无法可靠读取播放状态，这里用「焦点进入视频 iframe」作为近似信号：
@@ -4705,6 +4718,14 @@
   const pageCache = new Map();
   const loadedPageScripts = new Set();
   let navToken = 0;
+  const navMessage = '正在加载下一页…';
+  function cancelPendingNavigation() {
+    ++navToken;
+    const main = $('#main');
+    if (main) main.classList.remove('is-leaving');
+    const status = $('#toast');
+    if (status && status.textContent === navMessage) status.classList.remove('is-show');
+  }
   let renderedFile = ''; // the page currently mounted in <main> (location may already point elsewhere during popstate)
   const waitMs = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
@@ -4719,22 +4740,31 @@
 
   function loadPageScripts(srcs) {
     const pending = (srcs || []).filter((src) => src && !loadedPageScripts.has(src));
-    return pending.reduce((chain, src) => chain.then(() => new Promise((resolve) => {
+    return pending.reduce((chain, src) => chain.then(() => new Promise((resolve, reject) => {
       const el = document.createElement('script');
+      const fail = () => {
+        clearTimeout(timer);
+        el.onload = el.onerror = null;
+        el.remove();
+        reject(new Error('Page script unavailable'));
+      };
+      const timer = setTimeout(fail, 12000);
       el.src = src;
-      el.onload = () => { loadedPageScripts.add(src); resolve(); };
-      el.onerror = () => resolve();
+      el.onload = () => { clearTimeout(timer); loadedPageScripts.add(src); resolve(); };
+      el.onerror = fail;
       document.body.appendChild(el);
     })), Promise.resolve());
   }
 
-  function fetchPage(url) {
+  async function fetchPage(url) {
     const key = url.split('#')[0];
-    if (pageCache.has(key)) return Promise.resolve(pageCache.get(key));
-    return fetch(key, { credentials: 'same-origin' }).then((res) => {
+    if (pageCache.has(key)) return pageCache.get(key);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const res = await fetch(key, { credentials: 'same-origin', signal: controller.signal });
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.text();
-    }).then((text) => {
+      const text = await res.text();
       const doc = new DOMParser().parseFromString(text, 'text/html');
       const main = doc.querySelector('#main');
       if (!main) throw new Error('missing main');
@@ -4747,7 +4777,9 @@
       };
       pageCache.set(key, data);
       return data;
-    });
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   function navigateTo(url, after, opts = {}) {
@@ -4755,14 +4787,25 @@
     if (!mainEl) { window.location.href = url; return; }
     const [rawFile, hash] = String(url).split('#');
     const file = rawFile || 'index.html';
+    cancelPendingNavigation();
     if (file === (renderedFile || currentPageFile())) {
       if (hash) scrollToSection('#' + hash);
       if (typeof after === 'function') after();
       return;
     }
-    const token = ++navToken;
-    fetchPage(file).then((data) => loadPageScripts(data.scripts).then(() => data)).then(async (data) => {
+    const token = navToken;
+    const prompt = setTimeout(() => {
+      if (token === navToken) toast(navMessage);
+    }, 1500);
+    fetchPage(file).then(async (data) => {
       if (token !== navToken) return;
+      await loadPageScripts(data.scripts);
+      return data;
+    }).then(async (data) => {
+      clearTimeout(prompt);
+      if (token !== navToken) return;
+      const status = $('#toast');
+      if (status && status.textContent === navMessage) status.classList.remove('is-show');
       mainEl.classList.add('is-leaving');
       await waitMs(reduceMotion ? 0 : 150);
       if (token !== navToken) return;
@@ -4790,7 +4833,17 @@
       refreshScrollUI();
       if (hash) window.setTimeout(() => scrollToSection('#' + hash), 420);
       if (typeof after === 'function') after();
-    }).catch(() => { window.location.href = url; });
+    }).catch(() => {
+      clearTimeout(prompt);
+      if (token !== navToken) return;
+      mainEl.classList.remove('is-leaving');
+      // Keep the working page when a mobile connection stalls mid-navigation.
+      if (!opts.pop && renderedFile !== file) {
+        toast('页面暂时加载不了，请检查网络后再点一次。', 4500);
+        return;
+      }
+      window.location.href = url;
+    });
   }
 
   function initPjax() {
@@ -4815,6 +4868,7 @@
       const hash = url.hash || '';
       event.preventDefault();
       if (file === (renderedFile || currentPageFile())) {
+        cancelPendingNavigation();
         if (hash) scrollToSection(hash); else window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
         return;
       }
@@ -4826,6 +4880,7 @@
       const file = ((stateUrl || currentPageFile()).split('#')[0].split('?')[0]) || 'index.html';
       const hash = location.hash || '';
       if (file === (renderedFile || currentPageFile())) {
+        cancelPendingNavigation();
         if (hash) scrollToSection(hash);
         return;
       }
@@ -6411,6 +6466,7 @@
   }
 
   function boot() {
+    if (!DATA) return; // Leave the static homepage, early controls and retry link usable.
     document.addEventListener('pointerdown', () => { if (finalePlaying) stopFinaleAudio(); }, true);
     initLetter();
     initPlayer();
@@ -6421,6 +6477,7 @@
     initBottomBounce();
     initEvents();
     mountPage();
+    document.dispatchEvent(new Event('jisoo:ready'));
     nwStartAutoRefresh();
     window.addEventListener('hashchange', () => { if (currentPageKey() === 'news') nwHandleHash(); });
     refreshScrollUI();

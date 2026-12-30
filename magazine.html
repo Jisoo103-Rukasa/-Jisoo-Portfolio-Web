@@ -41,11 +41,12 @@
   }
   </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236b1f2b'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-style='italic' font-size='38' font-weight='600' fill='%23f7f2ea' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261226z84">
+  <link rel="preload" as="script" href="assets/js/data.js?v=20261226z84">
+  <link rel="preload" as="script" href="assets/js/app.js?v=20261230z86">
   <link rel="preload" href="assets/fonts/cormorant-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/cormorant-500-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/noto-serif-sc-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261226z84">
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
   <noscript><style>body.is-locked{overflow:auto}.letter-overlay{display:none}.reveal{opacity:1;transform:none}</style></noscript>
 </head>
@@ -53,6 +54,83 @@
 
   <div class="progress" id="progress" aria-hidden="true"></div>
   <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <!-- ============ 弱网启动 ============ -->
+  <!-- 只在完整交互就绪前接管开场信和菜单，不等待图片或外部脚本。 -->
+  <style>
+    .entry-pending .reveal { opacity: 1; transform: none; }
+    .entry-pending .site-header { background: var(--paper); }
+    .entry-pending.theme-dark-top .site-header { background: var(--ink); }
+    .entry-pending #bgmCtl, .entry-pending #searchBtn { display: none; }
+    #entryRetry { position:fixed; z-index:1600; left:50%; transform:translateX(-50%);
+      bottom:calc(16px + env(safe-area-inset-bottom, 0px)); max-width:95vw; width:max-content;
+      background:#46141e; color:#fff; border-radius:24px; padding:12px 18px; font-size:14px; }
+    #entryRetry[hidden] { display:none; }
+    #entryRetry u { margin-left:10px; }
+    #entryAudio { position:fixed; left:12px; top:80px; max-width:85vw; z-index:1500; }
+  </style>
+  <button hidden type="button" id="entryRetry">部分功能仍在加载<u>重新加载</u></button>
+  <script>
+    (function () {
+      const get = id => document.getElementById(id);
+      const letter = get('letterOverlay');
+      const retry = get('entryRetry');
+      let timer;
+      function fallback() {
+        document.body.classList.add('entry-pending');
+        retry.hidden = false;
+      }
+      if (!letter) timer = setTimeout(fallback, 6000);
+      function enter(choice) {
+        if (!letter || letter.classList.contains('is-hidden')) return;
+        letter.dataset.entry = choice;
+        if (letter.contains(document.activeElement)) document.activeElement.blur();
+        letter.classList.add('is-hidden');
+        letter.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('is-locked');
+        document.body.classList.add('entry-pending');
+        timer = setTimeout(fallback, 6000);
+        // iOS 需要在用户点击时发起播放。播放器接管前保留原生暂停键。
+        if (choice === 'music') {
+          const audio = new Audio('assets/audio/bgm-flower-instrumental.mp3');
+          audio.id = 'entryAudio';
+          audio.controls = audio.loop = true;
+          audio.volume = 0.3;
+          document.body.appendChild(audio);
+          const play = audio.play();
+          if (play) play.catch(() => {}); // 网络恢复后由 initBgm 接管重试
+        }
+      }
+      function earlyClick(event) {
+        const button = event.target.closest('button');
+        if (!button) return;
+        if (button === retry) { location.reload(); return; }
+        if (button.id === 'letterSkip') return enter('skip');
+        if (button.id === 'letterMusic') return enter('music');
+        if (button.id === 'letterOpen') return enter('quiet');
+        const open = button.id === 'menuBtn';
+        if (!open && button.id !== 'mobileClose' && button.id !== 'mobileNavBackdrop') return;
+        const nav = get('mobileNav');
+        if (!nav) return;
+        nav.classList.toggle('is-open', open);
+        nav.setAttribute('aria-hidden', String(!open));
+        get('menuBtn').setAttribute('aria-expanded', String(open));
+        document.body.classList.toggle('is-locked', open);
+      }
+      document.addEventListener('click', earlyClick);
+      document.addEventListener('jisoo:ready', function () {
+        document.removeEventListener('click', earlyClick);
+        clearTimeout(timer);
+        retry.hidden = true;
+        if (document.body.classList.contains('entry-pending')) {
+          document.querySelectorAll('#main .reveal').forEach(el => {
+            if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in');
+          });
+          document.body.classList.remove('entry-pending');
+        }
+      }, { once: true });
+    })();
+  </script>
 
   <!-- ============ 导航 ============ -->
   <header class="site-header" id="siteHeader">
@@ -110,7 +188,7 @@
       <a class="page-pager-link page-pager-link--next" href="fashion.html"><span>下一栏 →</span><b>时尚</b></a>
     </nav>
   
-    <script src="assets/js/magazine-data.js?v=20261226z84" data-page-script></script>
+    <script defer src="assets/js/magazine-data.js?v=20261226z84" data-page-script></script>
   </main>
 
   <!-- ============ 页脚 ============ -->
@@ -353,11 +431,11 @@
   <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
   <div class="egg-ribbon" id="eggRibbon" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/data.js?v=20261226z84"></script>
-  <script src="assets/js/guestbook-config.js?v=20261226z84"></script>
-  <script src="assets/js/search-static.js?v=20261226z84"></script>
-  <script src="assets/js/news-config.js?v=20261226z84"></script>
-  <script src="assets/js/news-covers.js?v=20261226z84"></script>
-  <script src="assets/js/app.js?v=20261226z84"></script>
+  <script defer src="assets/js/data.js?v=20261226z84"></script>
+  <script defer src="assets/js/guestbook-config.js?v=20261226z84"></script>
+  <script defer src="assets/js/search-static.js?v=20261226z84"></script>
+  <script defer src="assets/js/news-config.js?v=20261226z84"></script>
+  <script defer src="assets/js/news-covers.js?v=20261226z84"></script>
+  <script defer src="assets/js/app.js?v=20261230z86"></script>
 </body>
 </html>

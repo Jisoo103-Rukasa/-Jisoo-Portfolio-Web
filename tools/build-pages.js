@@ -95,10 +95,10 @@ function makeHead(base, page) {
 }
 
 const LETTER_START = '  <!-- ============ 开场信 ============ -->';
-const NAV_COMMENT = '  <!-- ============ 导航 ============ -->';
+const ENTRY_START = '  <!-- ============ 弱网启动 ============ -->';
 function stripLetter(base) {
   const a = base.indexOf(LETTER_START);
-  const b = base.indexOf(NAV_COMMENT);
+  const b = base.indexOf(ENTRY_START);
   if (a < 0 || b < 0) return base;
   return base.slice(0, a) + base.slice(b);
 }
@@ -123,7 +123,7 @@ for (const page of PAGES) {
   const headEnd = base.indexOf('</head>');
   const head = makeHead(base.slice(0, headEnd), page);
   const bodyTop = base.slice(headEnd);
-  const scripts = (page.pageScripts || []).map((s) => `\n    <script src="${s}" data-page-script></script>`).join('');
+  const scripts = (page.pageScripts || []).map((s) => `\n    <script defer src="${s}" data-page-script></script>`).join('');
   // 非首页把首屏主标题提升为 h1（每页一个 h1，利于可访问性与搜索收录；样式由 .section-title 控制不变）
   let pageBlocks = blocks.get(page.key);
   if (page.key !== 'home') pageBlocks = pageBlocks.replace(/<h2 class="section-title">([\s\S]*?)<\/h2>/, '<h1 class="section-title">$1</h1>');
