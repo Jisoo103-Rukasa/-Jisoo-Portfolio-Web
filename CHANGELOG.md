@@ -3,8 +3,63 @@
 **JISOO ARCHIVE · 金智秀作品档案**（https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/）
 非官方粉丝站 · 酒红与奶油白复古杂志风 · 纯静态多页站点
 
-> 当前资源版本：`20261230z90`（2026-12-30，线上）· 上一版本：`20261230z89`
+> 当前资源版本：`20261230z90`（2026-12-30，线上）· 开发中：`20261230z91`（杂志档案 v2 重构，已提交未发布，本地预览待确认）
 > 在线地址：https://jisooforever.click/ （腾讯云香港 · HTTPS）· https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/ （GitHub Pages）
+
+---
+
+## 2026-12-30 · 杂志档案 v2 重构（z91）· 已提交未发布（本地预览待确认）
+
+> 状态：**已提交但未发布**（开发分支 `feat/magazine-archive-v2`，代码提交 `10c870c`；线上仍为 z90 `cbf6935`）。按 `WORKBUDDY_MAGAZINE_REBUILD.md` 与 `READ_ME_CN.md` 要求先做本地预览，未推送 GitHub、未部署主站/Pages；**图片与缩略图未入库**（待确认并核实授权后迁移）。
+
+### 任务目标
+以 01–06 CSV 与图片包为准重构杂志档案：新建规范数据层（刊期 / 版本 / 资产 / 访谈分离）、修复年份与刊期标签错位、饭制与无关素材移出主图库、封面与内页不混称、旧数据保留 legacy 映射；新版页面按「封面、内页与访谈」组织，未核实内容不得计入 verified 统计、不自动公开；先交迁移清单、预览与交接文件，经确认才发布。
+
+### 迁移结果（前 → 后）
+- 旧版：`assets/js/magazine-data.js` 157 条微博来源帖 / 105 个原始刊期标签 / 1273 次图片引用 / 1023 张不同原图（保留未动，作为回滚与 legacy 对照）。
+- 输入：1313 张逐图分类（仓库现有 1023 + 补充包 290）；保留候选 **749**（封面候选 165、内页候选 584，其中 54 张早期团体画报标「团体待核」）；重复 **209**（8 完全重复 + 201 近似，映射 canonical_image_id 写入 `duplicateMap`）；移出主图库独立归档 **255**；排除 **54**；待核验暂不上线 **46**。
+- 主列表：06 表 98 个正式候选刊期 → **94 期**进入主列表（剔除 4 期 period=unknown 的 `review_*` 候选，单列 `pendingUnknown`，不进入网页主列表）；独立归档/待核验 29 条单列 `excludedIssues`。
+- 主列表资产：**740 张**（封面候选 **158** 款 + 内页候选 **582** 张；另 9 张属于 unknown 刊期不入主列表）；访谈 **21 篇**全部映射到对应刊期。
+- 专题范围：个人 32 / 双人 2 / 团体 21 / 待确认 39；形态：纸本封面 49 / 数字封面 11 / 专刊·特刊 4 / 别册 3 / 内页画报 27。
+- 已核实统计：**0 期 / 0 款封面**（所有候选均为 `needs_review`，未核实不计入）。
+- legacy：157 条旧帖中 123 条映射到新刊期（`legacyToIssue`），34 条旧帖图片全部属于移出/待核/unknown 或并入其他条目，映射为 null 保留记录。
+
+### 刊期与别名修正（依据 06 表与说明文档）
+- `202009_dazed` → 2020 年 10 月刊（第 155 期，9 月公布）；`202701_elle-japan` → 2027 年 1 月刊（announcedAt 2026-11，公布时间不改正式刊期）；`202609_w` → 2026 年 9 月刊（Vol.9），合并「W Korea 2026 Vol.9」别名；`202611_vogue-china` → 2026 年 11 月刊，合并中英文别名；`202605_vmagazine` → V160 2026 夏季刊，普通 / 特别 / 韩文翻译版作为别名关联同一刊期（3 款封面候选）；`202006_elle-unknown` 保持刊期待核；`202503_billboard` 准确刊期待核；`202601-02_vogue-sg-digital`、`2023_elle-hongkong-digital` 月份留空。
+- 同组拍摄关联：05 表的 17 组跨刊关系写入 `relations` 并生成 `editorialId` / `relatedIssues`；不同地区版本各自保留独立刊期，不重复上传同组画报。
+
+### 数据结构（`assets/js/magazine-archive-data.js` → `window.JISOO_MAGAZINE_ARCHIVE`）
+- `issues[]`：`issueId / publication / editionRegion / issueYear / issueMonth / issueSeason / volumeOrNumber / issueLabel / displayTitle / announcedAt / aliases / format / peopleScope / editorialId / relatedIssues / status / summaryZh / reviewNote / counts / variants[] / assets[] / interviews[] / sourceLinks[] / legacyIds[]`。
+- `variants[]`：`id / label / format / imageId / sourceUrl / verificationStatus:'needs_review' / credit`；`assets[]`：`id / role(cover|editorial) / roleReview / path / thumb / width / height / sha256 / sourceUrl / sourceType / sourceLabel / credit / origin / rightsStatus / verificationStatus`。
+- `stats`、`pendingUnknown[]`、`excludedIssues[]`、`relations[]`、`duplicateMap{}`、`legacyToIssue{}`。
+
+### 界面（仅 magazine.html，不与其他页面联动）
+- H1「杂志档案 / MAGAZINE ARCHIVE」+ 副标题「封面、内页与访谈。按正式刊期与发行版本整理…」；统计条区分「已核实 0 期（个人 0 · 双人 0 · 团体 0）/ 已核实封面 0 款」与「候选待核实 94 期 / 封面候选 158 款 / 内页候选 582 张 / 访谈 21 篇」。
+- 筛选：一级 全部 / 个人专题 / 双人专题 / 团体专题；二级 全部形态 / 纸本封面 / 数字封面 / 专刊·特刊 / 内页画报；年份动态 2016–2027；刊名下拉；最新 / 最早排序；每次 24 期 + 加载更多。
+- 卡片：4 列桌面 / 3 列 ≤1180 / 2 列手机；封面统一 3:4 图框 `object-fit: contain` 不裁切；无独立封面候选的刊期标注「内页画报」且不冒称封面；每卡显示刊名·地区、刊期、专题、候选款数 / 内页数 / 访谈标记、待核实状态。
+- 详情弹层：刊期元信息（别名、同组关联、核实状态）、正式封面候选（每款注明版本，不同裁切不另算）、编辑内页（团体待核标记）、访谈与报道（原创摘要 + 原文链接；无原文不显示入口）、核对来源（含旧微博 legacy ID）。
+- 灯箱：按需加载原图，Esc 关闭、←/→ 切图、计数与图源/版权说明；仅轻微 hover，无新增粒子/渐变/闪光/轮播。
+- 未改其他页面、音乐、首页倒计时、全局样式；旧 `magazine-data.js` 保留但不再加载。
+
+### 文件
+- 新增：`assets/js/magazine-archive-data.js`（规范数据层，约 565KB）、`assets/js/magazine-archive.js`（页面渲染与交互）、`tools/build-magazine-archive.mjs`（CSV → 数据层构建脚本）
+- 修改：`src/index.html`（杂志区块标记 + style.css 版本）、`assets/css/style.css`（末尾 V2.0 `mz-` 样式块）、`tools/build-pages.js`（杂志页脚本引用）、`magazine.html` 及 9 个根目录页（仅 `style.css?v=20261230z91` 版本号）、`admin-news.html`（同上）、`CHANGELOG.md`
+- 未入库（待确认后迁移）：补充包 259 张原图（仍在 `D:/JISOO-Archive-*`）、740 张预览缩略图（仅本地 `.tools/magazine-preview/thumbs/`，21MB，WebP 560px）
+
+### 测试
+- `node tools/build-magazine-archive.mjs`：生成 94 期 / 740 资产 / 21 访谈 / 123 legacy 映射；统计与 summary.json 一致。
+- Playwright（`.tools/magazine-qa.mjs`，桌面 1440 + 手机 390）→ **56 通过 / 0 失败**：统计区分已核实 0 与候选 94；年份 2016–2027；2027 筛选仅 ELLE Japan 2027-01；DAZED 第 155 期归 2020 年 10 月刊；内页画报筛选全部标「内页画报」且封面候选 0 款；个人专题 32 期（加载更多）；VOGUE 刊名筛选；排序切换；VOGUE HK 2024-06 详情（封面 3 / 内页 13 / 访谈原文链接 voguehk.com / 无溢出）；纯内页刊期显示「未发现独立封面候选」；灯箱打开加载原图、→ 切图、Esc 关闭；本地资源无 404、无 JS 报错、手机无横向滚动。
+- 跨页 sanity：index / fashion / magazine 无 JS 报错。仅模拟视口（系统 Chrome），未做真机 Safari。
+
+### 已知问题 / 待人工确认
+- 未发布：仅本地分支提交与本地预览（`http://127.0.0.1:8792/magazine.html`，由 `.tools/magazine-preview-server.mjs` 映射本地缩略图与补充包原图）。
+- 全部 94 期与 740 张资产均为 `needs_review`：刊期归属、封面版本、图源与转载授权需人工逐项核实；`verified` 计数保持 0。
+- 39 期专题范围待确认（仅在「全部」显示）；4 期 unknown 与 29 条独立归档不入主列表；34 条旧微博帖未映射到主列表（图片被移出/待核/unknown）。
+- 补充包 259 张原图与 740 张缩略图尚未入库；确认上线并核实授权后再复制/生成并提交，否则线上会出现 404。
+- 旧版 `magazine-data.js` 与新数据并存（旧文件未加载）；如需彻底清理需确认回滚窗口结束。
+
+### 回滚
+- 旧文件备份：`.tools/backups/magazine-pre-v2-20261230/`（magazine-data.js、magazine.html、src/index.html、style.css）；`git revert 10c870c` 并重建页面即可恢复旧版；旧 `magazine-data.js` 未被修改。
 
 ---
 
