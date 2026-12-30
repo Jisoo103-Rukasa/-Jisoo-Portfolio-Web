@@ -3,14 +3,14 @@
 **JISOO ARCHIVE · 金智秀作品档案**（https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/）
 非官方粉丝站 · 酒红与奶油白复古杂志风 · 纯静态多页站点
 
-> 当前资源版本：`20261230z88`（2026-12-30，线上）· 开发中：`20261230z89`（时尚页品牌身份修正，已提交未发布）
+> 当前资源版本：`20261230z89`（2026-12-30，线上）· 上一版本：`20261230z88`
 > 在线地址：https://jisooforever.click/ （腾讯云香港 · HTTPS）· https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/ （GitHub Pages）
 
 ---
 
-## 2026-12-30 · 时尚页品牌身份修正：Alo Yoga / Self-Portrait（z89）· 已提交未发布
+## 2026-12-30 · 时尚页品牌身份修正：Alo Yoga / Self-Portrait（z89）· 已部署且验证通过
 
-> 状态：**已提交但未发布**（开发分支 `fix/fashion-alo-selfportrait`，代码提交 `45ec565`；线上仍为 z88 `ffffc4e`）。仅修改文字与 SEO 描述，未调整页面布局、样式、动画或任何代码逻辑；未推送 GitHub、未部署。
+> 状态：**已部署且验证通过**（2026-12-30 17:14–17:17 北京时间）。代码提交 `45ec565`，文档提交 `f9bb643`，发布记录提交见 `git log`。分支 `fix/fashion-alo-selfportrait` 已合并进 `main` 并推送 GitHub；香港主站与 GitHub Pages 均已上线 z89。仅修改文字与 SEO 描述，未调整页面布局、样式、动画或任何代码逻辑。
 
 ### 任务目标（用户原始要求摘要）
 仅修正 `fashion.html` 中 Alo Yoga 和 Self-Portrait 的品牌身份及相关文字，不调整页面布局、样式或动画：
@@ -64,11 +64,19 @@
 - 仅模拟视口（系统 Chrome），未做真机 iPhone Safari 复测。
 
 ### 已知问题 / 待人工确认
-- 未发布：线上仍为 z88；发布后需确认 `fashion.html`、`assets/js/search-static.js?v=20261230z89` 在线上生效。
+- 线上 `fashion.html`、`assets/js/search-static.js?v=20261230z89` 已确认生效；未做真机 iPhone Safari 复测。
 - 首页「关于」段落仍写「先后与 Tommy Hilfiger、Alo、Self-Portrait、Dyson、Salomon 等品牌合作」，属泛称合作、未称代言，本次按要求未改（如需统一口径可另行确认）。
 
-### 部署
-- 未部署（按要求仅本地修改与测试）。
+### 发布记录（2026-12-30）
+- **版本**：z89（资源 `assets/js/search-static.js?v=20261230z89`；`style.css`/`app.js` 未变仍为 z88/z86） · **发布日期**：2026-12-30 17:14–17:17（北京时间）
+- **commit SHA**：`45ec565`（z89 文案与重建页）、`f9bb643`（CHANGELOG 预记录）、发布记录提交见 `git log`
+- **部署目标**：香港主站 `43.132.151.203` `/var/www/jisoo`（Nginx）；GitHub Pages（`Jisoo103-Rukasa/-Jisoo-Portfolio-Web` main）
+- **主站发布结果**：成功。发布前备份 `/var/backups/jisoo-pre-z89-20261230-171404.tar.gz`（fashion.html 等 10 个页面、search-static.js）；上传 11 个文件解包，chown www-data，执行 `/usr/local/bin/jisoo-gzip-static.sh`。
+- **线上验证**：
+  - 主站：`fashion.html` meta description 为「…JISOO 的品牌大使与合作档案，以及 2018–2026 时尚足迹。」；页面「品牌代言人」出现 0 次；含「与 Self-Portrait 开启品牌合作；成为 Alo Yoga、Tommy Hilfiger 全球品牌大使。」；`index.html` 引用 `search-static.js?v=20261230z89`，搜索索引已含新文案（200，13079 字节）。
+  - GitHub Pages：`fashion.html` meta 描述、Self-Portrait 新详情与 2024 时尚足迹均为新版，「品牌代言人」0 次；`index.html` 为 `search-static.js?v=20261230z89`，搜索索引含新 Alo 文案（推送后约 2 分钟构建完成）。
+- **回滚方式**：主站 `sudo tar xzf /var/backups/jisoo-pre-z89-20261230-171404.tar.gz -C /var/www/jisoo && sudo chown -R www-data:www-data /var/www/jisoo && sudo /usr/local/bin/jisoo-gzip-static.sh`；GitHub/Pages `git revert` 发布提交后推送并等重建。
+- **已知问题**：无线上异常；未做真机 iPhone Safari 复测。
 
 ---
 
