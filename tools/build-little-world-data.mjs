@@ -82,7 +82,7 @@ function labelDuplicates(items) {
 const strip = ({ rel, category, ...rest }) => rest;
 
 // ---------------- 月熊 DALGOM ----------------
-const dSoloRep = byRel(dalgomRows, 'solo/2022-07-15-weverse.jpg');
+const dSoloRep = byRel(dalgomRows, 'solo/DALGOM_001_2018-07-06-ig-story.jpg');
 const dSolo = [
   dSoloRep,
   ...dalgomRows.filter((r) => r.category === '单照' && r !== dSoloRep).sort((a, b) => dateKey(a.date).localeCompare(dateKey(b.date)) || a.rel.localeCompare(b.rel))
@@ -100,7 +100,7 @@ const dalgom = {
   tagline: '2015.05.15 · 马尔济斯犬',
   rep: {
     img: dSoloRep.img, thumb: `assets/img/little-world/thumbs/dalgom/${dSoloRep.id}-rep.webp`,
-    credit: 'JISOO 公开 Weverse 动态（2022-07-15）', w: dSoloRep.w, h: dSoloRep.h
+    credit: 'JISOO 公开 IG Story（2018-07-06，TheQoo 存档）', w: dSoloRep.w, h: dSoloRep.h
   },
   intro: '月熊（Dalgom，달곰；也被称为 Bandalgom，반달곰）是金智秀从练习生时期开始饲养的白色马尔济斯犬。2018 年，智秀带着当时 3 岁的月熊出现在 SBS 综艺《We Will Channel You》中，展示了月熊的日常和握手小绝技。月熊也是她不时在公开社交平台分享的生活伙伴。',
   facts: [

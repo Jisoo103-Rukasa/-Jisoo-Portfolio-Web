@@ -3,7 +3,7 @@
    decoration / reference 素材未进入图集。 */
 window.JISOO_LITTLE_WORLD = {
  "version": "1.0.0",
- "generatedAt": "2026-12-30T16:50:35.396Z",
+ "generatedAt": "2026-12-30T16:57:58.237Z",
  "title": "智秀的小宇宙",
  "subtitle": "JISOO'S LITTLE WORLD",
  "rightsNote": "素材来自公开网页与官方渠道，版权归原权利人所有；仅作非商业粉丝档案展示，网站再发布授权待核，确认具备展示权限后再发布。",
@@ -16,11 +16,11 @@ window.JISOO_LITTLE_WORLD = {
    "badge": "JISOO 的狗狗",
    "tagline": "2015.05.15 · 马尔济斯犬",
    "rep": {
-    "img": "assets/img/little-world/dalgom/solo/2022-07-15-weverse.jpg",
-    "thumb": "assets/img/little-world/thumbs/dalgom/dalgom-solo-2022-07-15-weverse-rep.webp",
-    "credit": "JISOO 公开 Weverse 动态（2022-07-15）",
-    "w": 1414,
-    "h": 1885
+    "img": "assets/img/little-world/dalgom/solo/DALGOM_001_2018-07-06-ig-story.jpg",
+    "thumb": "assets/img/little-world/thumbs/dalgom/dalgom-solo-DALGOM_001_2018-07-06-ig-story-rep.webp",
+    "credit": "JISOO 公开 IG Story（2018-07-06，TheQoo 存档）",
+    "w": 1241,
+    "h": 1516
    },
    "intro": "月熊（Dalgom，달곰；也被称为 Bandalgom，반달곰）是金智秀从练习生时期开始饲养的白色马尔济斯犬。2018 年，智秀带着当时 3 岁的月熊出现在 SBS 综艺《We Will Channel You》中，展示了月熊的日常和握手小绝技。月熊也是她不时在公开社交平台分享的生活伙伴。",
    "facts": [
@@ -59,20 +59,6 @@ window.JISOO_LITTLE_WORLD = {
      "en": "SOLO",
      "desc": "月熊的单人照片与生日礼物记录（2022 年 Weverse 公开原照为推荐代表图）。",
      "items": [
-      {
-       "id": "dalgom-solo-2022-07-15-weverse",
-       "img": "assets/img/little-world/dalgom/solo/2022-07-15-weverse.jpg",
-       "thumb": "assets/img/little-world/thumbs/dalgom/dalgom-solo-2022-07-15-weverse.webp",
-       "w": 1414,
-       "h": 1885,
-       "title": "智秀本人公开Weverse月熊单照",
-       "date": "2022-07-15",
-       "dateNote": "",
-       "sourceType": "本人公开动态",
-       "credit": "JISOO，Weverse公开动态",
-       "sourcePage": "https://weverse.io/blackpink/artist/0-101210972?hl=zh-cn",
-       "rights": "来源公开，网站再发布授权待核"
-      },
       {
        "id": "dalgom-solo-DALGOM_001_2018-07-06-ig-story",
        "img": "assets/img/little-world/dalgom/solo/DALGOM_001_2018-07-06-ig-story.jpg",
@@ -117,6 +103,20 @@ window.JISOO_LITTLE_WORLD = {
        "sourcePage": "https://theqoo.net/square/776594180",
        "rights": "来源公开，网站再发布授权待核",
        "sub": "03 / 03"
+      },
+      {
+       "id": "dalgom-solo-2022-07-15-weverse",
+       "img": "assets/img/little-world/dalgom/solo/2022-07-15-weverse.jpg",
+       "thumb": "assets/img/little-world/thumbs/dalgom/dalgom-solo-2022-07-15-weverse.webp",
+       "w": 1414,
+       "h": 1885,
+       "title": "智秀本人公开Weverse月熊单照",
+       "date": "2022-07-15",
+       "dateNote": "",
+       "sourceType": "本人公开动态",
+       "credit": "JISOO，Weverse公开动态",
+       "sourcePage": "https://weverse.io/blackpink/artist/0-101210972?hl=zh-cn",
+       "rights": "来源公开，网站再发布授权待核"
       },
       {
        "id": "dalgom-solo-DALGOM_066_2023-05-15-birthday-carrier",
