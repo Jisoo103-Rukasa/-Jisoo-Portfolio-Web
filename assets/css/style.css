@@ -3963,3 +3963,25 @@ body.nw-locked { overflow: hidden; }
 @media (max-width: 960px) {
   .page-main > section.news-page:first-child { padding-top: calc(var(--header-h) + 10px); padding-bottom: 48px; }
 }
+
+/* ---------- V3.0.2 动态标题字体与样式统一（z101）：与站点现有标题体系一致 ----------
+   站点现有卡片 / 文章标题：Noto Serif SC（--font-serif）、字重 600、负字距、行高约 1.5（见 .magazine-title / .news-card h3 / .hn-card h3）
+   这里只统一首页最新动态与动态页的条目标题（字重 700 → 600，去掉正字距，行高与字号对齐站点），不改布局与交互 */
+.hn-lead-title, .hn-item-title, .nw-feature-title, .nw-row-title, .nw-detail-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  color: var(--ink);
+}
+.hn-lead-title { font-size: clamp(22px, 2.1vw, 30px); line-height: 1.42; letter-spacing: -.015em; }
+.hn-item-title { font-size: 16.5px; line-height: 1.5; letter-spacing: -.005em; }
+.nw-feature-title { font-size: clamp(21px, 2vw, 28px); line-height: 1.42; letter-spacing: -.015em; }
+.nw-row-title { font-size: 17px; line-height: 1.5; letter-spacing: -.005em; }
+.nw-detail-title { font-size: clamp(20px, 2.2vw, 26px); line-height: 1.45; letter-spacing: -.01em; }
+.news-head .section-title { font-weight: 600; letter-spacing: -.025em; }
+@media (max-width: 960px) {
+  .hn-lead-title { font-size: 15.5px; line-height: 1.5; letter-spacing: -.005em; }
+  .hn-item-title { font-size: 15px; line-height: 1.5; letter-spacing: -.005em; }
+  .nw-feature-title { font-size: 19px; line-height: 1.45; letter-spacing: -.01em; }
+  .nw-row-title { font-size: 15px; line-height: 1.5; letter-spacing: -.005em; }
+  .nw-detail-title { font-size: 19px; line-height: 1.5; letter-spacing: -.005em; }
+}
