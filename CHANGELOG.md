@@ -52,7 +52,11 @@
 - 改动：`tools/build-little-world-data.mjs` 中月熊 `rep` 改为 `solo/DALGOM_001_2018-07-06-ig-story.jpg`（credit：JISOO 公开 IG Story（2018-07-06，TheQoo 存档）），「月熊独照」组顺序随之为 001 打头（001 → 002 → 003 → 2022 Weverse → 066，共 5 张不变）；重新生成 `assets/js/little-world-data.js`；`assets/img/little-world/thumbs/dalgom/dalgom-solo-DALGOM_001_2018-07-06-ig-story-rep.webp`（900px）新代表图缩略图，删除旧代表图缩略图 `…weverse-rep.webp`（仅生成缩略图，原图保留）；`src/index.html` 入口卡片图片/尺寸（1241×1516 比例 → width 900 height 1100）同步；`style.css` 对月熊卡片封面加 `object-position: 50% 22%`，1:1 裁切保留头部；`gallery.html` 重建。小灰尘封面与全部图集/文案/交互不变。
 - 复测：`little-world-qa.mjs` 桌面 **27/27**、手机 360/390/430 各 **28/28**（新增断言：入口代表图与弹窗封面均为 DALGOM_001_2018-07-06-ig-story.jpg）；截图 `output/little-world/*-gallery-section.png`、`*-dalgom-modal.png` 已更新；版本仍 `20261231z102`。
 
-### 六、待确认 / 下一步
+### 六、追加修订（01:03 用户反馈：去掉「档案说明」「资料来源」）
+- 用户要求月熊与小灰尘档案里的「档案说明」和「资料来源」不要。`assets/js/little-world.js` 不再渲染 `.lw-notes` 与 `.lw-sources` 两个区块（数据文件中的 notes/sources 保留不动，仅不展示）；弹窗末尾只保留一行简短版权说明（`.lw-rights`：「素材来自公开网页与官方渠道，版权归原权利人所有；仅作非商业粉丝档案展示，网站再发布授权待核，确认具备展示权限后再发布。」）；`style.css` 删除不再使用的 `.lw-notes` / `.lw-sources` 规则。图片真实来源仍见缩略图图注与灯箱图注。
+- 复测：`little-world-qa.mjs` 桌面 **27/27**、手机 360 / 390 / 430 各 **28/28**（断言更新：弹窗不含 `.lw-notes` / `.lw-sources` 与「档案说明 / 资料来源」文字，保留版权说明）；截图 `output/little-world/*-modal.png` 已更新；版本仍 `20261231z102`。
+
+### 七、待确认 / 下一步
 - 等用户本地预览确认后再推送 / 合并 / 部署；线上仍为 z100，`main` 未动。分支依赖关系：`feat/gallery-little-world`（z102）基于 `feat/news-v2`（z101）；发布时需一并发布两分支改动，或先合并 z101 再合并 z102（两分支的 CHANGELOG / 页面版本需统一）。
 - 版权：37 张图片均为来源公开但再发布授权待核；用户需确认具备展示权限（或提供授权说明）后再发布上线；若某张不允许，可只保留来源链接或删除对应条目（修改 `tools/build-little-world-data.mjs` 的分组映射后重新生成，或直接从 `little-world-data.js` 移除并重新导入）。
 - 入口代表图/缩略图为 WebP（原图字节保留用于灯箱）；未新增搜索索引条目（画报搜索仍只覆盖原画报）。

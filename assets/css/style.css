@@ -4097,14 +4097,7 @@ body.lw-locked { overflow: hidden; }
 .lw-thumb-cap b { display: block; font-family: var(--font-serif); font-size: 11.5px; font-weight: 600; line-height: 1.45; color: #f7f2ea; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .lw-thumb-cap small { display: block; margin-top: 2px; font-size: 10px; line-height: 1.5; color: rgba(247, 242, 234, .52); }
 
-.lw-notes ul, .lw-sources ul { list-style: none; margin: 0; padding: 0; }
-.lw-notes li { position: relative; padding-left: 12px; margin-bottom: 7px; font-size: 12px; line-height: 1.8; color: rgba(247, 242, 234, .66); }
-.lw-notes li::before { content: '·'; position: absolute; left: 0; color: var(--rose); font-weight: 700; }
-.lw-sources li { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 7px 0; border-bottom: 1px dashed rgba(233, 196, 189, .14); font-size: 12px; line-height: 1.65; color: rgba(247, 242, 234, .74); }
-.lw-sources li span { min-width: 0; overflow-wrap: anywhere; }
-.lw-sources li a { flex: 0 0 auto; font-family: var(--font-serif); font-size: 11.5px; font-weight: 600; letter-spacing: .03em; color: var(--rose-soft); border-bottom: 1px solid rgba(233, 196, 189, .3); padding-bottom: 1px; white-space: nowrap; }
-.lw-sources li a:hover { color: #fff3ec; border-color: rgba(243, 217, 164, .6); }
-.lw-rights { margin: 14px 0 0 !important; padding-top: 12px; border-top: 1px solid rgba(233, 196, 189, .14); font-size: 11.5px !important; line-height: 1.75 !important; color: rgba(247, 242, 234, .5) !important; }
+.lw-rights { margin: 20px 0 0; padding-top: 14px; border-top: 1px solid rgba(233, 196, 189, .14); font-size: 11.5px; line-height: 1.75; color: rgba(247, 242, 234, .5); }
 
 /* ---------- 响应式 ---------- */
 @media (max-width: 960px) {
@@ -4147,7 +4140,6 @@ body.lw-locked { overflow: hidden; }
   .lw-thumb-cap { padding: 6px 7px 7px; }
   .lw-thumb-cap b { font-size: 11px; }
   .lw-thumb-cap small { font-size: 9.5px; }
-  .lw-sources li { padding: 6px 0; font-size: 11.5px; }
 }
 @media (max-width: 380px) {
   .lw-card-body { padding: 9px 9px 11px; }

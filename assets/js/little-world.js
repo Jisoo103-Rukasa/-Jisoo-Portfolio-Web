@@ -89,16 +89,8 @@
       '</section>';
     });
 
-    if ((entry.notes || []).length) {
-      html += '<section class="lw-block lw-notes"><h3 class="lw-block-title">档案说明 <i>NOTES</i></h3><ul>' +
-        entry.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></section>';
-    }
-
-    html += '<section class="lw-block lw-sources"><h3 class="lw-block-title">资料来源 <i>SOURCES</i></h3><ul>' +
-      (entry.sources || []).map(function (s) {
-        return '<li><span>' + esc(s[0]) + '</span>' + (s[1] ? '<a href="' + esc(s[1]) + '" target="_blank" rel="noopener noreferrer">来源链接 ↗</a>' : '') + '</li>';
-      }).join('') + '</ul>' +
-      '<p class="lw-rights">' + esc(D.rightsNote || '素材来自公开网页与官方渠道，版权归原权利人所有；仅作非商业粉丝档案展示。') + '</p></section>';
+    // 按用户要求：不展示「档案说明」「资料来源」区块；仅在末尾保留一行简短版权说明（图片真实来源见缩略图图注与灯箱图注）
+    html += '<p class="lw-rights">' + esc(D.rightsNote || '素材来自公开网页与官方渠道，版权归原权利人所有；仅作非商业粉丝档案展示。') + '</p>';
     return html;
   }
 
