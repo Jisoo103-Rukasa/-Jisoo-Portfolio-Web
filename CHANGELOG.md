@@ -3,8 +3,34 @@
 **JISOO ARCHIVE · 金智秀作品档案**（https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/）
 非官方粉丝站 · 酒红与奶油白复古杂志风 · 纯静态多页站点
 
-> 当前资源版本：`20261230z90`（2026-12-30，线上）· 开发中：`20261230z93`（杂志档案 v2 重构 + 列表/详情视觉优化及反馈微调，已提交未发布，本地预览待确认）
+> 当前资源版本：`20261230z90`（2026-12-30，线上）· 开发中：`20261230z94`（杂志档案 v2 重构 + 列表/详情视觉优化 + 筛选栏恢复原版吸顶悬浮，已提交未发布，本地预览待确认）
 > 在线地址：https://jisooforever.click/ （腾讯云香港 · HTTPS）· https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/ （GitHub Pages）
+
+---
+
+## 2026-12-30 · 杂志筛选栏恢复原版吸顶悬浮样式（z94）· 已提交未发布（本地预览待确认）
+
+> 状态：**已提交但未发布**（分支 `style/magazine-ui-polish`；线上仍为 z90 `cbf6935`）。仅调整杂志页筛选栏（`#mzControls`）的视觉样式与吸顶状态，控件、筛选逻辑、数据、卡片、详情、灯箱均未改；未推送、未部署。
+
+### 修改内容
+- 按用户反馈与截图，将杂志页筛选栏从普通区块恢复为网站原版 `.magazine-toolbar` 的样式：
+  - `position: sticky; top: calc(var(--header-h) - 2px); z-index: 40` 吸顶悬浮；圆角 22px（手机 ≤960px 为 18px）、边框 `rgba(107,31,43,.12)`、半透明底 `rgba(250,246,240,.44)` + `backdrop-filter: blur(18px) saturate(1.35)`、投影 `0 12px 30px rgba(60,30,25,.08)`。
+  - 滚动吸顶后加 `.is-stuck`：描边加深为 `rgba(107,31,43,.2)`、底色加深为 `rgba(250,246,240,.6)`、投影加强为 `0 16px 38px rgba(60,30,25,.16)`；由 `magazine-archive.js` 内独立 scroll 监听同步（不改 `app.js`）。
+  - 胶囊恢复原版 999px 圆角与悬停上浮（`translateY(-1px)`、酒红描边/文字）；桌面居中排列；手机端宽度 100%、各筛选行单行横向滚动（隐藏滚动条）、间距与字号更紧凑。
+  - 保留原有控件与逻辑：专题（全部/个人/双人/团体）、形态（全部/纸本/数字/专刊特刊/内页画报）、年份 2016–2027、刊名下拉、排序；未新增筛选项。
+- 版本号：`style.css?v=20261230z94`、`magazine-archive.js?v=20261230z94`；`node tools/build-pages.js` 重建 10 页。
+
+### 文件
+- 修改：`assets/css/style.css`（末尾 V2.2 `mz-` 块）、`assets/js/magazine-archive.js`（增加 `#mzControls` 吸顶 `.is-stuck` 同步）、`src/index.html`、`admin-news.html`（style.css 版本）、`tools/build-pages.js`（脚本版本）、`magazine.html` 等生成页（版本号）、`CHANGELOG.md`
+- 未改：`magazine-archive-data.js`、旧 `magazine-data.js`、`app.js`、图片、其他页面区块。
+
+### 测试
+- `.tools/magazine-ui-qa.mjs`：桌面 1440 **36/36**；手机 360 / 390 / 430 各 **38/38**（合计 150 项全过）。新增断言：筛选栏 `position: sticky`、半透明底 `rgba(250,246,240,.44)`、`blur(18px) saturate(1.35)`、圆角 22px / 手机 18px、胶囊 999px、投影存在；滚动 900px 后 `is-stuck`、吸顶位置 = header-h-2、底色加深为 `.6`、投影加强；原有列表 / 筛选 / 排序 / 加载更多 / 详情 / 版本切换 / 灯箱跨封面内页翻页 / 触屏滑动 / 保存图片 / 纯内页刊期 / 无 404 / 无 JS 报错 / 其他页面无报错全部通过。
+- 截图：`output/magazine-ui/*-sticky-v4.png`（桌面与手机吸顶态）、`*-list-v3.png`（顶部原版标题 + 新筛选栏）；仅模拟视口，未做真机 Safari。
+
+### 已知问题 / 待确认
+- 未发布；图片与缩略图仍未入库（上线前需按授权迁移）。
+- 手机端筛选栏含 4 行控件（专题/形态/年份/刊名+排序），吸顶时约占 160px 高度；如需更矮可再合并行或精简，需用户确认。
 
 ---
 
