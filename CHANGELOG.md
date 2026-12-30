@@ -3,14 +3,14 @@
 **JISOO ARCHIVE · 金智秀作品档案**（https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/）
 非官方粉丝站 · 酒红与奶油白复古杂志风 · 纯静态多页站点
 
-> 当前资源版本：`20261230z89`（2026-12-30，线上）· 开发中：`20261230z90`（时尚页其余品牌卡与时尚足迹修正，已提交未发布）
+> 当前资源版本：`20261230z90`（2026-12-30，线上）· 上一版本：`20261230z89`
 > 在线地址：https://jisooforever.click/ （腾讯云香港 · HTTPS）· https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/ （GitHub Pages）
 
 ---
 
-## 2026-12-30 · 时尚页其余品牌卡与时尚足迹按核实文案修正（z90）· 已提交未发布
+## 2026-12-30 · 时尚页其余品牌卡与时尚足迹按核实文案修正（z90）· 已部署且验证通过
 
-> 状态：**已提交但未发布**（开发分支 `fix/fashion-brands-rest`，代码提交 `fe598da`；线上仍为 z89 `0015123`）。仅修改文字与资料来源说明，未调整布局、图片、样式、动画或任何代码逻辑；未推送 GitHub、未部署。
+> 状态：**已部署且验证通过**（2026-12-30 17:19–17:23 北京时间）。代码提交 `fe598da`，文档提交 `488cb2e`，发布记录提交见 `git log`。分支 `fix/fashion-brands-rest` 已合并进 `main` 并推送 GitHub；香港主站与 GitHub Pages 均已上线 z90。仅修改文字与资料来源说明，未调整布局、图片、样式、动画或任何代码逻辑。
 
 ### 任务目标（用户原始要求摘要）
 继续修正 `fashion.html` 中其余五个品牌卡片（Dior、Cartier、Tommy Hilfiger、Dyson、Salomon）及「时尚足迹」，严格使用用户提供的核实文案，不自行扩写或添加未经证实的身份；保留上一轮 Alo Yoga 和 Self-Portrait 的修订；区分品牌合作、地区大使、品牌大使、全球品牌大使；页面资料来源改为品牌官方公告、BLISSOO 官方新闻与可靠时尚媒体，不以维基百科作为唯一来源；不调整布局、图片、效果或无关功能；按 `AGENTS.md` 更新交接档案及 `CHANGELOG.md`，完成后汇报，不自动推送或发布。
@@ -79,12 +79,20 @@
 - 仅模拟视口（系统 Chrome），未做真机 iPhone Safari 复测。
 
 ### 已知问题 / 待人工确认
-- 未发布：线上仍为 z89；发布后需确认 `fashion.html` 与 `assets/js/search-static.js?v=20261230z90` 生效。
+- 线上 `fashion.html` 与 `assets/js/search-static.js?v=20261230z90` 已确认生效；未做真机 iPhone Safari 复测。
 - Dior 的「（2019 为品牌合作起始年份）」与 Dyson 的「（2023—2024 为已核实公开活动年份，不代表合约终止日期）」以括号附在详情末尾展示，避免撑破顶部时间标签；如希望放在时间标签旁或改用脚注，可再调整。
 - 首页「关于」段落仍写「先后与 Tommy Hilfiger、Alo、Self-Portrait、Dyson、Salomon 等品牌合作」（泛称合作，未称代言），本次未改。
 
-### 部署
-- 未部署（按要求仅本地修改与测试）。
+### 发布记录（2026-12-30）
+- **版本**：z90（资源 `assets/js/search-static.js?v=20261230z90`；`style.css`/`app.js` 未变） · **发布日期**：2026-12-30 17:19–17:23（北京时间）
+- **commit SHA**：`fe598da`（z90 文案与重建页）、`488cb2e`（CHANGELOG 预记录）、发布记录提交见 `git log`
+- **部署目标**：香港主站 `43.132.151.203` `/var/www/jisoo`（Nginx）；GitHub Pages（`Jisoo103-Rukasa/-Jisoo-Portfolio-Web` main）
+- **主站发布结果**：成功。发布前备份 `/var/backups/jisoo-pre-z90-20261230-171914.tar.gz`（fashion.html 等 10 个页面、search-static.js）；上传 11 个文件解包，chown www-data，执行 `/usr/local/bin/jisoo-gzip-static.sh`。
+- **线上验证**：
+  - 主站：`fashion.html` 含「时装与美妆全球大使」2 处、「护发品牌大使」3 处、「首位获此身份的韩国艺人」、「参与 Alo Sunset 特别版运动鞋企划」、新 2024 足迹与资料来源说明；「维基百科」0 次；`index.html` 引用 `search-static.js?v=20261230z90`，搜索索引含新品牌/足迹文案（200，13789 字节）。
+  - GitHub Pages：`fashion.html` 上述新文案均生效、「维基百科」0 次；`index.html` 为 `search-static.js?v=20261230z90`，搜索索引含新 Salomon 文案（推送后约 2 分钟构建完成）。
+- **回滚方式**：主站 `sudo tar xzf /var/backups/jisoo-pre-z90-20261230-171914.tar.gz -C /var/www/jisoo && sudo chown -R www-data:www-data /var/www/jisoo && sudo /usr/local/bin/jisoo-gzip-static.sh`；GitHub/Pages `git revert` 发布提交后推送并等重建。
+- **已知问题**：无线上异常；未做真机 iPhone Safari 复测。
 
 ---
 
