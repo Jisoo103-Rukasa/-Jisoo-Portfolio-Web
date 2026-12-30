@@ -41,7 +41,7 @@
   }
   </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236b1f2b'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-style='italic' font-size='38' font-weight='600' fill='%23f7f2ea' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261230z88">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261230z91">
   <link rel="preload" as="script" href="assets/js/data.js?v=20261226z84">
   <link rel="preload" as="script" href="assets/js/app.js?v=20261230z86">
   <link rel="preload" href="assets/fonts/cormorant-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -168,18 +168,31 @@
     <section class="section magazine-section" id="magazine">
       <div class="container">
         <header class="section-head reveal">
-          <div class="section-label"><span>07</span> 杂志封面 <i>/ MAGAZINE</i></div>
+          <div class="section-label"><span>07</span> 杂志档案 <i>/ MAGAZINE ARCHIVE</i></div>
           <div class="section-head-row">
-            <h1 class="section-title">在封面里，<br><em>遇见另一种她。</em></h1>
-            <p class="section-desc">JISOO 的杂志封面与内页大片：VOGUE、ELLE、BAZAAR、W Korea、GQ、Dazed……每一次登封，都是一次新的定格。</p>
+            <h1 class="section-title magazine-h1">杂志档案<br><em>MAGAZINE ARCHIVE</em></h1>
+            <p class="section-desc">封面、内页与访谈。按正式刊期与发行版本整理；未核实的候选刊期、封面款数与图片来源均单独标注，不计入已核实统计。</p>
           </div>
         </header>
-        <div class="magazine-toolbar" id="magazineToolbar" hidden>
-          <div class="filter-chips" id="magazineYears" role="tablist" aria-label="按年份筛选"></div>
-          <div class="filter-chips" id="magazineFilters" role="tablist" aria-label="按杂志筛选"></div>
+        <div class="mz-stats" id="mzStats" aria-live="polite"></div>
+        <p class="mz-notice" role="note"><strong>待核实说明：</strong>本页刊期与图片均为候选素材——刊期归属、封面版本、图源与转载授权需逐项核对原刊、出版社 / 品牌官方与可靠书商后再上线；未核实内容不计入「已核实」统计，也不会自动发布。</p>
+        <div class="mz-controls" id="mzControls">
+          <div class="mz-row">
+            <div class="mz-chips" id="mzScope" role="tablist" aria-label="按专题类型筛选"></div>
+            <div class="mz-chips" id="mzFormat" role="tablist" aria-label="按出版形态筛选"></div>
+          </div>
+          <div class="mz-row">
+            <div class="mz-chips mz-chips--years" id="mzYears" role="tablist" aria-label="按年份筛选"></div>
+            <div class="mz-tools">
+              <label class="mz-select"><span>刊名</span><select id="mzPublication" aria-label="按刊名筛选"></select></label>
+              <button class="mz-sort" id="mzSort" type="button" aria-label="切换刊期排序">最新刊期优先 ▾</button>
+            </div>
+          </div>
+          <p class="mz-hint" id="mzHint"></p>
         </div>
-        <div class="magazine-list" id="magazineGrid"></div>
-        <p class="section-note" id="magazineNote" hidden>整理自微博 @Perisoo_小球、@逻辑画像 等公开内容（转发帖取原博原图与原文），文字为本站整理摘要，按年份分类；原图保留原始分辨率，仅作非商业粉丝展示，版权归原杂志与原权利人所有。</p>
+        <div class="mz-grid" id="mzGrid"></div>
+        <div class="mz-more" id="mzMore"></div>
+        <p class="section-note section-note--light" id="mzNote"></p>
       </div>
     </section>
 
@@ -188,7 +201,8 @@
       <a class="page-pager-link page-pager-link--next" href="fashion.html"><span>下一栏 →</span><b>时尚</b></a>
     </nav>
   
-    <script defer src="assets/js/magazine-data.js?v=20261226z84" data-page-script></script>
+    <script defer src="assets/js/magazine-archive-data.js?v=20261230z91" data-page-script></script>
+    <script defer src="assets/js/magazine-archive.js?v=20261230z91" data-page-script></script>
   </main>
 
   <!-- ============ 页脚 ============ -->
