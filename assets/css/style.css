@@ -3145,3 +3145,78 @@ body.has-player .page-pager { margin-bottom: 104px; }
 @media (prefers-reduced-motion: reduce) {
   .egg-hint.is-tap { animation: none; }
 }
+
+/* =========================================================
+   V1.7 首页倒计时卡片背景（z88）
+   · 按事件 ID（data-event）绑定，不按卡片顺序：blur / birthday / party
+   · 背景铺满卡片（cover）并保持原始比例，主体在右侧；左侧加遮罩留出文字空间
+   · 只改视觉：不改卡片结构、倒计时计算、日期、外链与响应式逻辑
+   ========================================================= */
+.now-card[data-event="blur"] {
+  background-color: #2a1017;
+  background-image:
+    linear-gradient(90deg, rgba(34, 12, 19, .94) 0%, rgba(40, 15, 23, .84) 34%, rgba(46, 17, 26, .42) 60%, rgba(46, 17, 26, .10) 84%, rgba(46, 17, 26, 0) 100%),
+    url("../img/countdown/countdown-blur.webp");
+  background-position: left center, 70% 46%;
+  background-size: cover, cover;
+  background-repeat: no-repeat;
+}
+.now-card[data-event="blur"]::before { opacity: .12; }
+
+.now-mini[data-event="birthday"],
+.now-mini[data-event="party"] {
+  background-color: #fbf3ea;
+  background-repeat: no-repeat;
+  background-size: cover, cover;
+  background-position: left center, right center;
+}
+.now-mini[data-event="birthday"] {
+  background-image:
+    linear-gradient(90deg, rgba(253, 248, 241, .95) 0%, rgba(253, 248, 241, .86) 34%, rgba(253, 248, 241, .34) 60%, rgba(253, 248, 241, 0) 84%),
+    url("../img/countdown/countdown-jisoo-day.webp");
+}
+.now-mini[data-event="party"] {
+  background-image:
+    linear-gradient(90deg, rgba(253, 247, 241, .95) 0%, rgba(253, 247, 241, .84) 34%, rgba(253, 247, 241, .30) 60%, rgba(253, 247, 241, 0) 84%),
+    url("../img/countdown/countdown-chugether.webp");
+}
+.now-mini[data-event="birthday"]::before,
+.now-mini[data-event="party"]::before { display: none; }
+
+/* 手机端：窄卡片会裁切两侧，遮罩加重一点，保证标题、倒计时数字与按钮清晰可读 */
+@media (max-width: 720px) {
+  .now-card[data-event="blur"] {
+    background-image:
+      linear-gradient(90deg, rgba(30, 11, 17, .95) 0%, rgba(36, 13, 21, .88) 46%, rgba(42, 16, 24, .52) 78%, rgba(42, 16, 24, .30) 100%),
+      url("../img/countdown/countdown-blur.webp");
+    background-position: left center, 66% 46%;
+  }
+  .now-mini[data-event="birthday"],
+  .now-mini[data-event="party"] {
+    background-position: left center, right center;
+  }
+  .now-mini[data-event="birthday"] {
+    background-image:
+      linear-gradient(90deg, rgba(253, 248, 241, .96) 0%, rgba(253, 248, 241, .88) 44%, rgba(253, 248, 241, .46) 76%, rgba(253, 248, 241, .12) 100%),
+      url("../img/countdown/countdown-jisoo-day.webp");
+  }
+  .now-mini[data-event="party"] {
+    background-image:
+      linear-gradient(90deg, rgba(253, 247, 241, .96) 0%, rgba(253, 247, 241, .88) 44%, rgba(253, 247, 241, .44) 76%, rgba(253, 247, 241, .10) 100%),
+      url("../img/countdown/countdown-chugether.webp");
+  }
+}
+
+/* 平板 / 小笔记本（601–1100px）：迷你卡变窄、标题相对更大，右侧遮罩加厚，避免标题压到深色主体上 */
+@media (min-width: 601px) and (max-width: 1100px) {
+  .now-mini[data-event="birthday"] {
+    background-image:
+      linear-gradient(90deg, rgba(253, 248, 241, .97) 0%, rgba(253, 248, 241, .93) 46%, rgba(253, 248, 241, .80) 70%, rgba(253, 248, 241, .34) 88%, rgba(253, 248, 241, .08) 100%),
+      url("../img/countdown/countdown-jisoo-day.webp");
+  }
+  .now-mini[data-event="party"] {
+    background-image:
+      linear-gradient(90deg, rgba(253, 247, 241, .97) 0%, rgba(253, 247, 241, .93) 46%, rgba(253, 247, 241, .82) 70%, rgba(253, 247, 241, .36) 88%, rgba(253, 247, 241, .08) 100%),
+      url("../img/countdown/countdown-chugether.webp");
+  }
+}
