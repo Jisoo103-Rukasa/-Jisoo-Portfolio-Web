@@ -3,7 +3,7 @@
 **JISOO ARCHIVE · 金智秀作品档案**（https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/）
 非官方粉丝站 · 酒红与奶油白复古杂志风 · 纯静态多页站点
 
-> 当前资源版本：`20261230z90`（2026-12-30，线上）· 本地预览中：`20261230z96`（杂志图库 V2 导入：846 张原图入库 + 附录分区，**未提交、未发布**，待确认）· 已提交未发布：`20261230z95`（时尚足迹 2015，分支 `fix/fashion-miles-2015`）、`20261230z94`（杂志视觉/筛选栏，分支 `style/magazine-ui-polish`）
+> 当前资源版本：`20261230z90`（2026-12-30，线上）· 待发布：`20261230z96`（杂志图库 V2 导入 + 原版卡片布局 + 跨年连续网格 + 画报同款灯箱 + 筛选工具栏改版，含 z91–z95 全部改动；本地已合并，待推送与部署）
 > 在线地址：https://jisooforever.click/ （腾讯云香港 · HTTPS）· https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/ （GitHub Pages）
 
 ---
@@ -242,6 +242,48 @@
 
 ### 回滚
 - 旧文件备份：`.tools/backups/magazine-pre-v2-20261230/`（magazine-data.js、magazine.html、src/index.html、style.css）；`git revert 10c870c` 并重建页面即可恢复旧版；旧 `magazine-data.js` 未被修改。
+
+---
+
+## 2026-12-30 · 时尚足迹起始年份改为 2015（z95）· 已提交未发布
+
+> 状态：**已提交但未发布**（分支 `fix/fashion-miles-2015`，基于 `main` `cbf6935` z90；代码提交 `66cbe32`；线上仍为 z90）。仅更新 `fashion.html` 的「时尚足迹」列表与时间范围文案、SEO 描述年份范围；页面样式、品牌卡片、其他内容与全局组件均未改；未推送、未部署。
+> 版本号说明：`z91–z94` 属于未合并的杂志档案分支（`feat/magazine-archive-v2` / `style/magazine-ui-polish`），本次时尚页使用 `z95` 避免冲突。
+
+### 任务目标（用户原始要求摘要）
+仅更新时尚页面的「时尚足迹」，起始年份改为 2015；只保留 JISOO 个人品牌经历及重要时尚活动，不收录 BLACKPINK 团体代言；2015–2022 使用用户提供的精简文案（个人共同出演的广告注明合作对象，不称个人独家代言）；2023–2026 原有时尚足迹保留不变；调整时间范围，保持当前页面样式及其他内容不变；完成后更新交接档案。随后用户补充：把 2017、2018 两条中的「与 Rosé」删掉。
+
+### 修改内容
+- 「时尚足迹」列表由 9 条（2018–2026）改为 **12 条（2015–2026）**：
+  - 2015：出演 Samsonite RED、Nikon、AngelStone 广告；与 iKON 担任 SMART 学生服品牌模特。
+  - 2016：出演 LG 手机系列广告。
+  - 2017：担任 moonshot 气垫产品模特。（已按补充要求删去「与 Rosé」）
+  - 2018：担任 KISS ME 广告模特；出席 Coach 纽约及上海时装秀。（已按补充要求删去「与 Rosé」）
+  - 2019：合作 Cartier 珠宝画报，出席 Burberry 伦敦时装周；12月成为 Dior Beauty 韩国大使。
+  - 2020：参与 Dior Bobby 手袋及 Pasha de Cartier 腕表企划。
+  - 2021：成为 it MICHAA 品牌缪斯、Dior 时装与美妆全球大使及 CELEBe 品牌广告模特。
+  - 2022：成为 Cartier 全球品牌大使。
+  - 2023–2026：保留原内容不变（2023 Dunst 官方品牌大使 / 12 月 Dyson 护发品牌大使；2024 Self-Portrait 品牌合作 + Alo Yoga、Tommy Hilfiger 全球品牌大使；2025 Alo Sunset 特别版运动鞋企划；2026 首次出席 Met Gala + Salomon 全球品牌大使）。
+- 时间范围文案：`.fashion-foot-head p` 由「从 2018 年的第一排，到 2026 年的 Met Gala 阶梯。」改为「从 2015 年的第一支广告，到 2026 年的 Met Gala 阶梯。」；`tools/build-pages.js` 中 fashion 页 SEO 描述由「2018–2026 时尚足迹」改为「2015–2026 时尚足迹」。
+- 列表不含 BLACKPINK 团体商业合作；共同出演仅注明合作对象（iKON），未使用「个人独家代言 / 个人代言」等表述。
+- 版本号：`assets/js/search-static.js?v=20261230z95`（搜索索引含 12 条时尚足迹）；`node tools/build-pages.js` 重建 10 页。
+
+### 文件
+- 修改：`src/index.html`（时尚足迹列表 2015–2022 + 时间范围文案 + search-static 版本号）、`tools/build-pages.js`（fashion SEO 描述 2015–2026）、`fashion.html`（重建）、其余 9 个根目录页与 `assets/js/search-static.js`（仅版本号 / 搜索索引随母版重建）、`CHANGELOG.md`
+- 未改：`assets/css/style.css`、`assets/js/app.js`、`assets/js/data.js`、品牌卡片与其他区块、其他页面内容。
+
+### 测试
+- `.tools/fashion-miles-qa.mjs`（Playwright，本地 `http://127.0.0.1:8792/fashion.html`）：桌面 1440 与手机 390 各 8 项，合计 **16 通过 / 0 失败**：12 条时尚足迹（2015–2026）逐字匹配；起始年份文案为 2015；2023–2026 原内容不变；不含 BLACKPINK 团体代言；仅保留 iKON 合作对象、已删去 Rosé 且未称个人独家代言；品牌卡 7 张未改动；SEO 描述为 2015–2026；页面无横向溢出、无 JS 报错。
+- 截图：`output/fashion-qa2/desktop-miles-2015.png`、`mobile-miles-2015.png`（桌面双列 / 手机单列，样式未变）。仅模拟视口，未做真机 Safari。
+
+### 已知问题 / 待确认
+- 未发布：仅本地分支提交；确认后再合并发布。
+- 2015 条目中「与 iKON 担任 SMART 学生服品牌模特」按用户提供的核实文案保留（已注明合作对象，不称个人独家代言）；如需同样删去合作对象请告知。
+- 2023–2026 按原样保留（含 12 月 Dyson 护发品牌大使等），未改。
+
+### 回滚
+- `git revert 66cbe32` 后运行 `node tools/build-pages.js` 即可恢复 2018–2026 九条版本；旧文案在 git 历史与 z90 线上版本中均保留。
+
 
 ---
 

@@ -376,49 +376,64 @@ window.JISOO_SEARCH_STATIC = {
  ],
  "fashionMiles": [
   {
-   "year": "2018",
-   "text": "出席 Coach 纽约及上海时装秀。",
+   "year": "2015",
+   "text": "出演 Samsonite RED、Nikon、AngelStone 广告；与 iKON 担任 SMART 学生服品牌模特。",
    "idx": 0
   },
   {
-   "year": "2019",
-   "text": "成为 Dior Beauty 韩国大使；参与 Cartier 珠宝杂志拍摄；出席 Burberry 伦敦时装周秀场。",
+   "year": "2016",
+   "text": "出演 LG 手机系列广告。",
    "idx": 1
   },
   {
-   "year": "2020",
-   "text": "参与 Dior Bobby 手袋及 Pasha de Cartier 腕表相关企划。",
+   "year": "2017",
+   "text": "担任 moonshot 气垫产品模特。",
    "idx": 2
   },
   {
-   "year": "2021",
-   "text": "成为 Dior 时装与美妆全球大使。",
+   "year": "2018",
+   "text": "担任 KISS ME 广告模特；出席 Coach 纽约及上海时装秀。",
    "idx": 3
+  },
+  {
+   "year": "2019",
+   "text": "合作 Cartier 珠宝画报，出席 Burberry 伦敦时装周；12月成为 Dior Beauty 韩国大使。",
+   "idx": 4
+  },
+  {
+   "year": "2020",
+   "text": "参与 Dior Bobby 手袋及 Pasha de Cartier 腕表企划。",
+   "idx": 5
+  },
+  {
+   "year": "2021",
+   "text": "成为 it MICHAA 品牌缪斯、Dior 时装与美妆全球大使及 CELEBe 品牌广告模特。",
+   "idx": 6
   },
   {
    "year": "2022",
    "text": "成为 Cartier 全球品牌大使。",
-   "idx": 4
+   "idx": 7
   },
   {
    "year": "2023",
    "text": "成为 Dunst 官方品牌大使；12 月成为 Dyson 护发品牌大使。",
-   "idx": 5
+   "idx": 8
   },
   {
    "year": "2024",
    "text": "开启 Self-Portrait 品牌合作；成为 Alo Yoga、Tommy Hilfiger 全球品牌大使。",
-   "idx": 6
+   "idx": 9
   },
   {
    "year": "2025",
    "text": "参与 Alo Sunset 特别版运动鞋企划。",
-   "idx": 7
+   "idx": 10
   },
   {
    "year": "2026",
    "text": "首次出席 Met Gala；成为 Salomon 全球品牌大使。",
-   "idx": 8
+   "idx": 11
   }
  ]
 };
