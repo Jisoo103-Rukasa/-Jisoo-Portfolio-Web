@@ -3,8 +3,55 @@
 **JISOO ARCHIVE · 金智秀作品档案**（https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/）
 非官方粉丝站 · 酒红与奶油白复古杂志风 · 纯静态多页站点
 
-> 当前线上版本：`20261230z100`（2026-12-30 23:17 上线：香港主站 + GitHub Pages；含 z91–z100）· 本地预览待确认：`20261230z101`（实时动态 V2.0：采集/审核/去重规则 + 首页最新动态与 news.html 改版；分支 `feat/news-v2`，**已提交未发布**）
+> 当前线上版本：`20261230z100`（2026-12-30 23:17 上线：香港主站 + GitHub Pages；含 z91–z100）· 本地预览待确认：`20261230z101`（实时动态 V2.0；分支 `feat/news-v2`）、`20261231z102`（画报页「智秀的小宇宙」板块；分支 `feat/gallery-little-world`，基于 feat/news-v2）——均为**已提交未发布**
 > 在线地址：https://jisooforever.click/ （腾讯云香港 · HTTPS）· https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/ （GitHub Pages）
+
+---
+
+## 2026-12-31 · 画报页新增「智秀的小宇宙 / JISOO'S LITTLE WORLD」板块（z102）· 已提交未发布（分支 feat/gallery-little-world，本地预览待确认）
+
+> 状态：**已提交但未发布**（分支 `feat/gallery-little-world`，基于 `feat/news-v2` z101，即同时包含尚未发布的实时动态 V2.0；未推送、未合并、未部署；线上仍为 z100）。按用户效果图（仅作方向）与要求，在 `gallery.html` 原有标题/简介下方、原图集筛选栏与瀑布流上方新增独立板块，并新增同页档案弹窗；未新增顶部导航项、未改其他页面、未改画报瀑布流/筛选/原有图片。
+
+### 一、板块与交互
+- **位置**：`gallery.html` 的 `#littleWorld`（`<section id="gallery">` 内，原 `.section-head` 之后、`.gallery-toolbar` 之前）；标题「智秀的小宇宙 / JISOO'S LITTLE WORLD」（居中，两侧细线），延续画报页深色背景 `#120c0d`、米白文字、玫瑰/酒红点缀与细边框，无大面积渐变/闪烁/复杂动画。
+- **两个入口卡片**（整卡可点击，`data-lw-open="dalgom|shumon"`）：
+  - 月熊 DALGOM：代表图 `solo/2022-07-15-weverse.jpg`（智秀 2022-07-15 公开 Weverse 原照，缩略图 900px WebP），文案「月熊 / DALGOM / 2015.05.15 · 马尔济斯犬 / 查看档案 ↗」。
+  - 小灰尘 SHUMON：代表图 `official_character_png/SH-land-finalsh-P-001.png` 官方透明角色图（米白底展示），文案「小灰尘 / SHUMON / 智秀亲手创作的角色 / 查看档案 ↗」。
+  - 电脑端两卡横向并排、图文左右排列（图片占卡片约 42%）；手机端（≤720px）两卡并排、图片在上文字在下，单卡约 260px 高，不占满首屏；悬停轻微上浮 + 图片 1.03–1.04 缩放，尊重 `prefers-reduced-motion`。
+- **独立档案弹窗 `#lwModal`**（同页打开，不跳转；深色画报风格，电脑居中 / 手机底部面板）：
+  - 月熊档案：中文简介、事实（英文名 DALGOM（달곰；亦称 Bandalgom / 반달곰）、生日 2015 年 5 月 15 日、品种 马尔济斯犬、与智秀从练习生时期相伴）、「与智秀的故事」、分类图集「月熊独照 5 / 与智秀的合照 13 / 公开日常 3」、档案说明、资料来源（10 条）、版权说明。
+  - 小灰尘档案：中文简介、事实（英文名 SHUMON（슈몬）、中文 小灰尘、创作者 金智秀 JISOO、起源 中学时期的手绘灰尘团）、「创作背景与灵感」、分类图集「官方角色形象 3 / 与智秀的合照 1 / 官方周边 4 / 地区快闪限定 4 / 联名与合作 4」、档案说明（尘团/logo 为装饰素材、其他 IP 不归为 SHUMON）、资料来源（16 条）、版权说明。
+  - 文字全部依据两个素材包内 `README.md`、`image-manifest.csv`、`WORKBUDDY_GUIDE.md`；未编造生日/创作日期/形态名/角色数量，未把其他宠物或 IP 归为月熊 / SHUMON；月熊「公开日常」中 2025-01-09 双犬拼图明确标注「月熊（白）与 Kuma（棕）同框（非单照）」。
+  - 弹窗支持内部滚动、× / 遮罩 / Esc 关闭；打开记录滚动位置、关闭后恢复原页面位置；`body.lw-locked` 锁定背景滚动；软导航离开画报页时自动关闭。
+- **灯箱（复用画报 `#lightbox`）**：点击任意缩略图调用 `window.JISOO_ARCHIVE_LIGHTBOX.open(flat, index)`——当前档案内左右翻页（键盘 ←/→、按钮）、手机滑动、图片序号、关闭、保存原图；月熊图集固定 21 张、小灰尘固定 16 张，**各自独立不串图**；图注含真实来源、日期/日期类型、分组与版权说明。
+- **懒加载**：入口卡片只加载代表图缩略图；档案内 37 张缩略图 `loading="lazy"`，点击后才在灯箱加载高清原图（原文件字节，不拉伸、不裁剪、保持比例）。
+
+### 二、素材与图片规则
+- **来源**：`C:/Users/VIP/Downloads/JISOO-DALGOM-月熊档案/DALGOM`、`C:/Users/VIP/Downloads/JISOO-SHUMON-小灰尘档案/SHUMON`（只读取，不改动原包）。
+- **正式展示图（`display_role = gallery`）共 37 张**：
+  - 月熊 21 张（清单 21 张全部为 gallery）：单照 5（`solo/`：2022 Weverse 原照、2018-07-06 早期日常 3 张、2023 Dior 宠物包）、智秀合影 13（`with_jisoo/`）、公开日常 3（`broadcast_stills/DALGOM_010` 2018 SBS 节目图、`social_stills/DALGOM_046` 2021 公开自拍截图、`friends/2025-01-09-dalgom-kuma` 双犬拼图）。
+  - 小灰尘 16 张：官方角色透明 PNG 3（`official_character_png/SH-land-finalsh-P-001~003`）、与智秀合照 1（`with_jisoo/2025-03-25-jisoo-ig.jpg`）、官方周边 4（`merch/`：2026 会员礼盒、AMORTAGE Baby / 靠垫 / 挂件）、地区快闪限定 4（`regional/sg-black|pink|combination|pouch`）、联名与合作 4（`music_collab/SHUMON_011|012` Sun Showers、`collab_products/hello-kitty-mirror.png`、`events/kaohsiung-announcement-more.jpg`）。
+- **未进入正式图集**：小灰尘 `decoration` 7 张（品牌 logo + 官网尘团透明 PNG 6 张）、`reference` 21 张（官网手机版同款 9、favicon 2、商品说明长图 5、低清同产品视角 2、生活衍生造型参考 1、区域媒体拼图 1、Hello Kitty 手镜详情长图 1）均未复制进站点；月熊清单全部为 gallery，无参考图混入。`friends/` 双犬图已单列并注明对象，不混入月熊单照。
+- **存储（独立目录，不混入原画报）**：`assets/img/little-world/dalgom/**`（21 个原图，与素材包 SHA256 逐张一致）、`assets/img/little-world/shumon/**`（16 个原图，SHA256 一致）；缩略图 `assets/img/little-world/thumbs/dalgom|shumon/*.webp`（39 张：37 张 640px + 2 张代表图 900px，等比缩放、PNG 保留透明通道）。原 `assets/img/gallery/`、`assets/img/wb/` 等画报图库未改动、未删除、未替换；全站原图库数量不变（画报页仍为 2787 张）。
+- **版权**：全部素材 `rights_status = 来源公开，网站再发布授权待核`；弹窗「资料来源」与「版权说明」已标注「素材来自公开网页与官方渠道，版权归原权利人所有；仅作非商业粉丝档案展示，网站再发布授权待核，确认具备展示权限后再发布」。本次仅本地预览，未公开发布。
+
+### 三、文件与版本
+- 新增：`assets/js/little-world-data.js`（由脚本生成，30KB：2 个档案、37 张图、8 个分组、事实/故事/说明/来源）、`assets/js/little-world.js`（弹窗渲染、事件委托、灯箱调用、滚动恢复、键盘/软导航处理）、`tools/build-little-world-data.mjs`（读取素材包清单生成数据并校验文件存在；`--dalgom` / `--shumon` 可指定路径）、`assets/img/little-world/**`（37 原图 + 39 缩略图，约 8.4MB）。
+- 修改：`src/index.html`（画报页 `#littleWorld` 板块 + 共用 `#lwModal` 弹窗节点；`style.css` / `app.js` 版本 → `20261231z102`）、`assets/css/style.css`（末尾 V4.0 小宇宙样式，仅 `.lw-*` / `#littleWorld` / `#lwModal`）、`assets/js/app.js`（`syncBodyLock()` 增加 `isOpen('#lwModal')`，仅 1 处）、`tools/build-pages.js`（画报页 `pageScripts` 增加 `little-world-data.js?v=20261231z102`、`little-world.js?v=20261231z102`）、重建的 10 个页面（版本号；`gallery.html` 新增板块、弹窗与脚本；其余 9 页仅版本号与共用弹窗节点）。
+- 未改：顶部导航、其他页面内容与功能、画报原有标题/简介/文字/图片/分类/筛选/瀑布流/灯箱/翻页、实时动态 z101 功能（已回归）、`assets/js/search-static.js`。
+- 工具（`.tools`，不提交）：`import-little-world.py`（复制原图 + SHA 校验 + 生成 WebP 缩略图）、`little-world-qa.mjs`（前端回归）、`little-world-assets-report.json`（素材导入报告：各分类数量/大小/SHA）。
+
+### 四、测试与验证（本地 `http://127.0.0.1:8787`，真实数据）
+- 素材校验（Python）：月熊 21/21、小灰尘 16/16 原图与素材包 SHA256 逐张一致、无多余文件；`little-world-data.js` 引用 37 张原图 + 37 张缩略图 + 2 张代表图缩略图全部存在；缩略图 39 张；装饰/参考素材 28 张未复制。
+- `.tools/little-world-qa.mjs`（Playwright + 系统 Chrome）：电脑 1440 **25 / 25**；手机 360 / 390 / 430 各 **26 / 26**。覆盖：板块位置（标题下方、筛选栏/瀑布流上方）、标题文案、两卡文案与代表图加载、电脑并排/手机并排紧凑（≤320px 高）、无横向溢出、未新增导航项、原画报瀑布流与筛选保留且未混入小宇宙卡片；月熊弹窗内容/分组 5·13·3=21/内部滚动/无破图；点击缩略图灯箱 1/21、→ 2/21、← 1/21、手机左滑、关闭灯箱后弹窗保留、关闭弹窗恢复滚动位置；小灰尘弹窗内容/分组 3·1·4·4·4=16/透明 PNG 米白底（`rgb(244, 237, 228)`）；小灰尘灯箱 1/16 → 2/16 不串图；遮罩关闭；原画报 Instagram 筛选（1155 张）与分页（第 1 页 → 第 2 页）正常；软导航首页→画报后板块与弹窗正常；其他 5 页无 404/无 JS 报错。
+- 回归：`news-v2-qa.mjs` 桌面 41/41、手机 390 43/43（`syncBodyLock` 改动未影响动态页）；`test-news-quality.mjs` 102/102。
+- 截图：`output/little-world/`（desktop / m360 / m390 / m430 的 `gallery-section`、`dalgom-modal`、`shumon-modal`、`dalgom-lightbox`）。仅模拟视口，未做真机 Safari。
+
+### 五、待确认 / 下一步
+- 等用户本地预览确认后再推送 / 合并 / 部署；线上仍为 z100，`main` 未动。分支依赖关系：`feat/gallery-little-world`（z102）基于 `feat/news-v2`（z101）；发布时需一并发布两分支改动，或先合并 z101 再合并 z102（两分支的 CHANGELOG / 页面版本需统一）。
+- 版权：37 张图片均为来源公开但再发布授权待核；用户需确认具备展示权限（或提供授权说明）后再发布上线；若某张不允许，可只保留来源链接或删除对应条目（修改 `tools/build-little-world-data.mjs` 的分组映射后重新生成，或直接从 `little-world-data.js` 移除并重新导入）。
+- 入口代表图/缩略图为 WebP（原图字节保留用于灯箱）；未新增搜索索引条目（画报搜索仍只覆盖原画报）。
+- 未新增顶部导航项（按要求）。
 
 ---
 

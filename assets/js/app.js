@@ -91,7 +91,7 @@
   function syncBodyLock() {
     const letterEl = $('#letterOverlay');
     const letterOpen = !!(letterEl && !letterEl.classList.contains('is-hidden'));
-    const anyOpen = letterOpen || isOpen('#modal') || isOpen('#mzModal') || isOpen('#lightbox') || isOpen('#search') || isOpen('#mobileNav');
+    const anyOpen = letterOpen || isOpen('#modal') || isOpen('#mzModal') || isOpen('#lwModal') || isOpen('#lightbox') || isOpen('#search') || isOpen('#mobileNav');
     document.body.classList.toggle('is-locked', anyOpen);
   }
 

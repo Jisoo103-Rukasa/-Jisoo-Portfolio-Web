@@ -41,9 +41,9 @@
   }
   </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236b1f2b'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-style='italic' font-size='38' font-weight='600' fill='%23f7f2ea' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261230z101">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261231z102">
   <link rel="preload" as="script" href="assets/js/data.js?v=20261226z84">
-  <link rel="preload" as="script" href="assets/js/app.js?v=20261230z101">
+  <link rel="preload" as="script" href="assets/js/app.js?v=20261231z102">
   <link rel="preload" href="assets/fonts/cormorant-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/cormorant-500-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -719,6 +719,37 @@
           </div>
         </header>
       </div>
+      <!-- 智秀的小宇宙 / JISOO'S LITTLE WORLD：独立板块（不进入下方画报瀑布流与筛选） -->
+      <div class="container lw-section" id="littleWorld">
+        <div class="lw-head reveal">
+          <span class="lw-head-line" aria-hidden="true"></span>
+          <div class="lw-head-text">
+            <h2 class="lw-title">智秀的小宇宙</h2>
+            <p class="lw-subtitle">JISOO'S LITTLE WORLD</p>
+          </div>
+          <span class="lw-head-line" aria-hidden="true"></span>
+        </div>
+        <div class="lw-cards">
+          <article class="lw-card" tabindex="0" role="button" data-lw-open="dalgom" aria-label="查看月熊 DALGOM 档案">
+            <span class="lw-card-media"><img src="assets/img/little-world/thumbs/dalgom/dalgom-solo-2022-07-15-weverse-rep.webp" alt="月熊 DALGOM 的公开照片" width="900" height="1200" loading="lazy" decoding="async"></span>
+            <div class="lw-card-body">
+              <h3 class="lw-card-name">月熊</h3>
+              <p class="lw-card-en">DALGOM</p>
+              <p class="lw-card-tag">2015.05.15 · 马尔济斯犬</p>
+              <span class="lw-card-link">查看档案 <i aria-hidden="true">↗</i></span>
+            </div>
+          </article>
+          <article class="lw-card lw-card--shumon" tabindex="0" role="button" data-lw-open="shumon" aria-label="查看小灰尘 SHUMON 档案">
+            <span class="lw-card-media"><img src="assets/img/little-world/thumbs/shumon/shumon-official_character_png-SH-land-finalsh-P-001-rep.webp" alt="小灰尘 SHUMON 官方透明角色图" width="468" height="454" loading="lazy" decoding="async"></span>
+            <div class="lw-card-body">
+              <h3 class="lw-card-name">小灰尘</h3>
+              <p class="lw-card-en">SHUMON</p>
+              <p class="lw-card-tag">智秀亲手创作的角色</p>
+              <span class="lw-card-link">查看档案 <i aria-hidden="true">↗</i></span>
+            </div>
+          </article>
+        </div>
+      </div>
       <div class="gallery-toolbar" id="galleryToolbar">
         <div class="gallery-toolbar-inner">
           <div class="filter-chips" id="galleryFilters" role="tablist" aria-label="画报分类"></div>
@@ -997,6 +1028,18 @@
     </div>
   </div>
 
+  <!-- ============ 智秀的小宇宙 · 档案弹窗（画报页内） ============ -->
+  <div class="lw-modal" id="lwModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lwModalTitle">
+    <div class="lw-modal-backdrop" data-lw-close></div>
+    <div class="lw-modal-panel" role="document">
+      <div class="lw-modal-head">
+        <span class="lw-modal-kicker">JISOO'S LITTLE WORLD · 档案</span>
+        <button class="lw-modal-close" type="button" data-lw-close aria-label="关闭档案">×</button>
+      </div>
+      <div class="lw-modal-body" id="lwModalBody"></div>
+    </div>
+  </div>
+
   <!-- ============ 图片灯箱 ============ -->
   <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="图片预览">
     <a class="lb-save" id="lbSave" href="#" download aria-label="保存这张图片" title="保存图片">
@@ -1173,6 +1216,6 @@
   <script defer src="assets/js/news-config.js?v=20261226z84"></script>
   <script defer src="assets/js/news-covers.js?v=20261226z84"></script>
   <script defer src="assets/js/news-core.js?v=20261230z101"></script>
-  <script defer src="assets/js/app.js?v=20261230z101"></script>
+  <script defer src="assets/js/app.js?v=20261231z102"></script>
 </body>
 </html>
