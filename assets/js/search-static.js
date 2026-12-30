@@ -312,17 +312,17 @@ window.JISOO_SEARCH_STATIC = {
  "brands": [
   {
    "name": "Dior",
-   "role": "时装 · 美妆 双线全球大使",
-   "note": "2019 年 12 月成为 Dior Beauty 韩国大使，2021 年 3 月升任时装与美妆双线全球大使；2026 年出席 Jonathan Anderson 时代的 Dior 秀场与高订系列，也是她 Met Gala 首秀的造型来源。",
+   "role": "时装与美妆",
+   "note": "2019 年成为 Dior Beauty 韩国大使，2021 年 3 月升任时装与美妆双线全球大使。参与 Lady Dior、Dior Beauty 等广告企划，2026 年身着 Dior 礼服首次出席 Met Gala。（2019 为品牌合作起始年份）",
    "since": "2019 — 至今",
-   "badge": "全球品牌大使",
+   "badge": "时装与美妆全球大使",
    "year": "2019",
    "idx": 0
   },
   {
    "name": "Cartier",
    "role": "珠宝与腕表",
-   "note": "2019 年首次为 Cartier 拍摄杂志封面，2022 年 5 月成为全球品牌大使；Panthère、Clash、Trinity 等系列广告均有出镜。",
+   "note": "2019 年参与 Cartier 珠宝杂志拍摄，2022 年 5 月成为全球品牌大使，加入 Panthère de Cartier 家族。2024 年参与 Trinity 百年企划，2026 年佩戴 Cartier 珠宝出席 Met Gala。",
    "since": "2022 — 至今",
    "badge": "全球品牌大使",
    "year": "2022",
@@ -331,7 +331,7 @@ window.JISOO_SEARCH_STATIC = {
   {
    "name": "Tommy Hilfiger",
    "role": "美式经典服饰",
-   "note": "2024 年起担任全球品牌大使，以 #TommyFamily 的家族叙事出镜节日短片与纽约、上海的品牌活动。",
+   "note": "2024 年 10 月官宣全球品牌大使，出镜品牌秋季广告，随后参与跨年度新年系列、2025 年春季女装及 2026 年 Only in New York 秋季企划。",
    "since": "2024 — 至今",
    "badge": "全球品牌大使",
    "year": "2024",
@@ -358,16 +358,16 @@ window.JISOO_SEARCH_STATIC = {
   {
    "name": "Dyson",
    "role": "护发科技",
-   "note": "2023 年起担任 Dyson 护发全球品牌大使，以一头黑长直出镜品牌广告与活动。",
+   "note": "2023 年 12 月成为 Dyson 护发品牌大使，首个合作项目为 Ceramic Pop 限定配色 Airwrap 多功能造型器。2024 年 3 月与品牌创始人 James Dyson 共同出席新品发布活动。（2023—2024 为已核实公开活动年份，不代表合约终止日期）",
    "since": "2023 — 2024",
-   "badge": "全球品牌大使",
+   "badge": "护发品牌大使",
    "year": "2023",
    "idx": 5
   },
   {
    "name": "Salomon",
    "role": "户外与越野跑",
-   "note": "2026 年 5 月官宣成为 Salomon 全球品牌大使，以 XT-Whisper GTX 等鞋款出镜，开启了「运动机能」的新章节。",
+   "note": "2026 年 5 月成为 Salomon 全球品牌大使，是首位获此身份的韩国艺人。随后在首尔拍摄 IN THE OPEN 2026 秋冬系列广告，呈现城市与户外运动风格。",
    "since": "2026 — 至今",
    "badge": "全球品牌大使",
    "year": "2026",
@@ -377,33 +377,48 @@ window.JISOO_SEARCH_STATIC = {
  "fashionMiles": [
   {
    "year": "2018",
-   "text": "与 Coach 合作，出席纽约与上海时装周",
+   "text": "出席 Coach 纽约及上海时装秀。",
    "idx": 0
   },
   {
    "year": "2019",
-   "text": "首次为 Cartier 拍摄杂志封面；出席 Burberry 伦敦时装周",
+   "text": "成为 Dior Beauty 韩国大使；参与 Cartier 珠宝杂志拍摄；出席 Burberry 伦敦时装周秀场。",
    "idx": 1
   },
   {
    "year": "2020",
-   "text": "被 Dior 称为品牌缪斯；出演 Cartier Panthère 广告",
+   "text": "参与 Dior Bobby 手袋及 Pasha de Cartier 腕表相关企划。",
    "idx": 2
   },
   {
-   "year": "2023",
-   "text": "成为 Dunst 全球品牌大使",
+   "year": "2021",
+   "text": "成为 Dior 时装与美妆全球大使。",
    "idx": 3
   },
   {
-   "year": "2024",
-   "text": "与 Self-Portrait 开启品牌合作；成为 Alo Yoga、Tommy Hilfiger 全球品牌大使。",
+   "year": "2022",
+   "text": "成为 Cartier 全球品牌大使。",
    "idx": 4
   },
   {
-   "year": "2026",
-   "text": "首度出席 Met Gala；成为 Salomon 全球品牌大使",
+   "year": "2023",
+   "text": "成为 Dunst 官方品牌大使；12 月成为 Dyson 护发品牌大使。",
    "idx": 5
+  },
+  {
+   "year": "2024",
+   "text": "开启 Self-Portrait 品牌合作；成为 Alo Yoga、Tommy Hilfiger 全球品牌大使。",
+   "idx": 6
+  },
+  {
+   "year": "2025",
+   "text": "参与 Alo Sunset 特别版运动鞋企划。",
+   "idx": 7
+  },
+  {
+   "year": "2026",
+   "text": "首次出席 Met Gala；成为 Salomon 全球品牌大使。",
+   "idx": 8
   }
  ]
 };
