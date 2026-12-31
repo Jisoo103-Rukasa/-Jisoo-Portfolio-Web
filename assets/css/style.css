@@ -4150,3 +4150,18 @@ body.lw-locked { overflow: hidden; }
   .lw-card, .lw-card-media img, .lw-thumb, .lw-thumb img, .lw-card-link i { transition: none; }
   .lw-modal-backdrop, .lw-modal-panel { animation: none; }
 }
+
+/* =========================================================
+   V4.1 杂志年份标记与筛选工具栏间距修复（z103）
+   仅作用于 magazine.html 的 #mzControls 与 #mzGrid 之间
+   原因：工具栏 margin-bottom 与 .magazine-grid margin-top 发生外边距合并，
+   实际间距只有 14px（手机）/ 24px（桌面），而年份标记 top:-22px / -25px 浮在网格上方，
+   导致手机端第一个年份「2027」顶部被工具栏压住约 8px（桌面也贴边 1px）。
+   修复：#mzGrid 建立独立格式化上下文阻止外边距合并，手机端网格上间距设为 18px；
+   工具栏底边到年份标记顶部稳定留出约 10px（手机）/ 15px（桌面）；
+   不改卡片、年份标记位置、吸顶逻辑与其他页面。
+   ========================================================= */
+#mzGrid.magazine-list { display: flow-root; }
+@media (max-width: 960px) {
+  #mzGrid .magazine-grid { margin-top: 18px; }
+}
