@@ -8,6 +8,14 @@
 
 ---
 
+## 2026-12-31 · 20261231z107 · 全站装饰编号清理与首页「关于智秀」精简
+
+- 全站栏目小标题取消纯装饰编号（01–09 与动态 02 共 10 处），保留中文栏目名、英文栏目名及 NEWS、MV 文字徽标；移动端导航抽屉九项取消前置 01–09 编号与数字列占位，原文字左对齐，保留当前页酒红小点、选中字重、点击热区与关闭 / 焦点逻辑。
+- 首页「关于智秀」删除六条资料（本名 / 出生 / 出道 / 职业 / 厂牌 / 时尚）与四个统计大数字（2016 / 5 / 6 / 2026）两块，不新增替代卡片或统计；完整正文首句合并为「金智秀（김지수 / KIM JI-SOO，艺名 JISOO）是韩国歌手、演员、主持人，1995年1月3日出生于韩国京畿道。」其余五段正文、引语、三张拼贴照片、xiuqi 署名互动、徽章与默认折叠的「展开完整介绍 / 收起介绍」保留；首屏 hero 的本名、职业与资料未改。
+- 出生城市：原页面写「果川市」，韩国版 Marie Claire 标签页（https://www.marieclairekorea.com/tag/%EC%A7%80%EC%88%98/ ）报道军浦、果川为就学地，未取得艺人官方出生城市证据；按稳妥口径只写省级「韩国京畿道」，不声称军浦已获官方证实。
+- 其他功能与文字未改：欢迎信、三张倒计时、实时动态、新闻数据、九项导航、小游戏、杂志 110 期、品牌 7 个 520 张及原筛选 / 灯箱功能保持原样。
+- 已在 Chrome 桌面 1440 与模拟手机 360 / 390 宽度验证折叠与展开、编号清理、真实年份 / 计数与原有功能；无横向溢出、无脚本报错。尚未在真机 iOS Safari 上验证。
+
 ## 2026-12-31 · 20261231z106 · 导航与移动端阅读优化
 
 - 保留原花标、九个主栏目和搜索。顶部以文字和小圆点标明当前页，滚动时使用单层磨砂背景。手机端保留右侧菜单、独立滚动和键盘关闭。
@@ -30,7 +38,7 @@
 - **commit SHA**：`e363b52`（z103 修复 + CHANGELOG）→ `da4f3dd`（合并 origin/main 自动采集提交 `cba75c5`、`00cf79f`，无冲突）。推送：`git push origin main` → `00cf79f..da4f3dd`。
 - **香港主站**：发布前备份相关文件（110,450B：`assets/css/style.css`、`assets/js/search-static.js`、10 个页面）；上传 `jisoo-z103-web.tar`（686,080B / 13 文件）→ 解包并重建预压缩文件。校验：`style.css` 346,524B（`.gz` 65,889B）、`index.html` 39,637B、`magazine.html` 28,908B，10 页均引用 `style.css?v=20261231z103`。
 - **GitHub Pages**：`da4f3dd` 构建完成（约 1 分钟后 `magazine.html` 已引用 `style.css?v=20261231z103`）。
-- **线上验证**（`https://jisooforever.click` 与 `https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web` 各 **5/5**）：360 / 390 / 430 / 960 / 1440 宽度下工具栏底边到首个年份标记「2027」顶部：10 / 10 / 10 / 7 / 15px，无重叠、无横向滚动、110 本卡片正常、无脚本报错；截图 `output/mz-gap-fix/live-*.jpg`。
+- **线上验证**（`https://jisooforever.click` 与 `https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web` 各 **5/5**）：360 / 390 / 430 / 960 / 1440 宽度下工具栏底边到首个年份标记「2027」顶部：10 / 10 / 10 / 7 / 15px，无重叠、无横向滚动、110 本卡片正常、无脚本报错；截图 测试截图。
 
 ---
 
@@ -41,7 +49,7 @@
 - **线上体检（只读，未改文件）**：主站 `https://jisooforever.click/` 桌面 1440 + 手机 390/360（补测 430/768/960/1024–1920）共 11 页，滚到底触发懒加载并操作首页入场信/搜索、手机菜单、杂志排序下拉/底部筛选/灯箱、动态详情/筛选/加载更多、小宇宙弹窗、画报灯箱、时间线详细等。脚本报错 0、请求 4xx/5xx 0、破图 0、横向滚动 0、文字裁切溢出 0、链接/锚点/重复 ID 正常。
 - **修复问题**：`magazine.html` 手机端（≤960px）筛选工具栏底边压住第一个年份标记「2027」顶部约 8px（360/390/430/768/960 复现；桌面 1440 贴边 1px 不可见）。根因：`#mzControls` 的 `margin-bottom`（14px）与 `#mzGrid .magazine-grid` 的 `margin-top`（12px）发生外边距合并，实际间距只有 14px，而年份标记 `top: -22px` 浮在网格上方。修复（`assets/css/style.css` 末尾 V4.1 块，z103）：`#mzGrid.magazine-list { display: flow-root; }` 阻止外边距合并 + `@media (max-width: 960px) { #mzGrid .magazine-grid { margin-top: 18px; } }`。修复后工具栏底边到年份标记顶部：手机 10px（≤600）/ 7px（768–960），桌面 15px；不改卡片、年份标记位置、吸顶逻辑与其他页面。
 - **版本**：`style.css?v=20261231z103`（`src/index.html` + `node tools/build-pages.js` 重新生成 10 页；`search-static.js` 的 `generatedAt` 随构建更新为 2026-12-31）。
-- **本地验证**（`http://127.0.0.1:8787/magazine.html`）：360/390/430/600/768/960/961/1024/1440 均无重叠、无横向滚动、无报错；手机筛选 2020（6 本，仅「2020」标记，间距 10px）、灯箱 1/8、软导航切走再切回正常；桌面排序「最早刊期优先」（2016 起，标记 2016–2019）正常。截图 `output/mz-gap-fix/`。
+- **本地验证**（本地预览）：360/390/430/600/768/960/961/1024/1440 均无重叠、无横向滚动、无报错；手机筛选 2020（6 本，仅「2020」标记，间距 10px）、灯箱 1/8、软导航切走再切回正常；桌面排序「最早刊期优先」（2016 起，标记 2016–2019）正常。截图 测试截图。
 - **未处理（有意保留）**：画报页底部悬浮分页胶囊 / 左下角音乐悬浮条在部分滚动位置盖住内容，属既有 `position: fixed` 悬浮控件设计，未改；线上动态页走 Supabase DB（81 条）而静态兜底 `news-live.json` 为 35 条，属数据层现象，未改。
 
 ---
@@ -58,8 +66,8 @@
 - **GitHub Pages**：Actions `pages build and deployment` 对 `7c43812` 构建成功（17:09:25Z 开始，约 3 分钟）；`gallery.html` 29,677B、`little-world.js` 9,936B、`news-core.js` 42,897B、`style.css` 345,558B、`news-live.json` version 2.0 / 35 条、`assets/img/little-world/...` 均 200。
 - **线上验证**：
   - 主站 curl：页面 / 脚本 / 样式 / 快照 / 小宇宙代表图与原图均 200；`gallery.html` 含 `data-lw-open="dalgom|shumon"`、`lwModal`、`little-world*.js?v=20261231z102`；`news.html` 含 `newsBar` / `newsDetail` / `app.js?v=20261231z102`。
-  - 主站 Playwright 冒烟（`/tmp/live-z102-smoke.mjs`，桌面 1440 + 手机 390）**13/13**：画报页小宇宙两卡与代表图（月熊封面 DALGOM_001）、原瀑布流保留未混入、月熊弹窗（21 张 = 5+13+3、无档案说明/资料来源）、灯箱 1/21 原图加载、小灰尘弹窗（16 张 = 3+1+4+4+4、透明 PNG 3）、手机 390 两卡并排紧凑与弹窗无溢出、画报页无 404/报错；news.html 工具栏 46px / 重要动态 / 列表、DB 模式 49→35 去重、搜索「生日贺卡」1 条；首页 1 重要 + 3 最新、来源实名；首页/动态页无 404/报错。截图 `output/little-world/live-*.png`。
-  - GitHub Pages Playwright 冒烟（`/tmp/pages-z102-smoke.mjs`）**7/7**：小宇宙两卡与代表图、月熊弹窗 21 张 + 灯箱 1/21、小灰尘弹窗 16 张 + 透明 PNG 3、news.html 工具栏/重要动态/列表、搜索「生日贺卡」1 条、无 404/报错。
+  - 主站 Playwright 冒烟（本地脚本，桌面 1440 + 手机 390）**13/13**：画报页小宇宙两卡与代表图（月熊封面 DALGOM_001）、原瀑布流保留未混入、月熊弹窗（21 张 = 5+13+3、无档案说明/资料来源）、灯箱 1/21 原图加载、小灰尘弹窗（16 张 = 3+1+4+4+4、透明 PNG 3）、手机 390 两卡并排紧凑与弹窗无溢出、画报页无 404/报错；news.html 工具栏 46px / 重要动态 / 列表、DB 模式 49→35 去重、搜索「生日贺卡」1 条；首页 1 重要 + 3 最新、来源实名；首页/动态页无 404/报错。截图 测试截图。
+  - GitHub Pages Playwright 冒烟（本地脚本）**7/7**：小宇宙两卡与代表图、月熊弹窗 21 张 + 灯箱 1/21、小灰尘弹窗 16 张 + 透明 PNG 3、news.html 工具栏/重要动态/列表、搜索「生日贺卡」1 条、无 404/报错。
 - **遗留 / 待确认**：① 小宇宙 37 张图片再发布授权待用户确认（来源公开，网站再发布授权待核）；② 生产数据库迁移未执行（`20261230_v1.6_news_quality.sql`、`20261230_v2_news_dedup.sql`），Edge Function 未部署（需 Supabase CLI / Deno 环境）；③ GitHub Actions 定时采集将在下次运行使用新采集器（首次无缓存，会从公开快照迁移队列），若产生新提交需留意；④ `feed.xml` / `share/` 未重新生成；`admin-news.html` 版本仍为旧版（未改动）。
 
 ---
@@ -95,22 +103,22 @@
 - 新增：`assets/js/little-world-data.js`（由脚本生成，30KB：2 个档案、37 张图、8 个分组、事实/故事/说明/来源）、`assets/js/little-world.js`（弹窗渲染、事件委托、灯箱调用、滚动恢复、键盘/软导航处理）、`tools/build-little-world-data.mjs`（读取素材包清单生成数据并校验文件存在；`--dalgom` / `--shumon` 可指定路径）、`assets/img/little-world/**`（37 原图 + 39 缩略图，约 8.4MB）。
 - 修改：`src/index.html`（画报页 `#littleWorld` 板块 + 共用 `#lwModal` 弹窗节点；`style.css` / `app.js` 版本 → `20261231z102`）、`assets/css/style.css`（末尾 V4.0 小宇宙样式，仅 `.lw-*` / `#littleWorld` / `#lwModal`）、`assets/js/app.js`（`syncBodyLock()` 增加 `isOpen('#lwModal')`，仅 1 处）、`tools/build-pages.js`（画报页 `pageScripts` 增加 `little-world-data.js?v=20261231z102`、`little-world.js?v=20261231z102`）、重建的 10 个页面（版本号；`gallery.html` 新增板块、弹窗与脚本；其余 9 页仅版本号与共用弹窗节点）。
 - 未改：顶部导航、其他页面内容与功能、画报原有标题/简介/文字/图片/分类/筛选/瀑布流/灯箱/翻页、实时动态 z101 功能（已回归）、`assets/js/search-static.js`。
-- 工具（`.tools`，不提交）：`import-little-world.py`（复制原图 + SHA 校验 + 生成 WebP 缩略图）、`little-world-qa.mjs`（前端回归）、`little-world-assets-report.json`（素材导入报告：各分类数量/大小/SHA）。
+- 工具（本地工具，不提交）：`import-little-world.py`（复制原图 + SHA 校验 + 生成 WebP 缩略图）、`little-world-qa.mjs`（前端回归）、`little-world-assets-report.json`（素材导入报告：各分类数量/大小/SHA）。
 
-### 四、测试与验证（本地 `http://127.0.0.1:8787`，真实数据）
+### 四、测试与验证（本地 本地预览，真实数据）
 - 素材校验（Python）：月熊 21/21、小灰尘 16/16 原图与素材包 SHA256 逐张一致、无多余文件；`little-world-data.js` 引用 37 张原图 + 37 张缩略图 + 2 张代表图缩略图全部存在；缩略图 39 张；装饰/参考素材 28 张未复制。
-- `.tools/little-world-qa.mjs`（Playwright + 系统 Chrome）：电脑 1440 **25 / 25**；手机 360 / 390 / 430 各 **26 / 26**。覆盖：板块位置（标题下方、筛选栏/瀑布流上方）、标题文案、两卡文案与代表图加载、电脑并排/手机并排紧凑（≤320px 高）、无横向溢出、未新增导航项、原画报瀑布流与筛选保留且未混入小宇宙卡片；月熊弹窗内容/分组 5·13·3=21/内部滚动/无破图；点击缩略图灯箱 1/21、→ 2/21、← 1/21、手机左滑、关闭灯箱后弹窗保留、关闭弹窗恢复滚动位置；小灰尘弹窗内容/分组 3·1·4·4·4=16/透明 PNG 米白底（`rgb(244, 237, 228)`）；小灰尘灯箱 1/16 → 2/16 不串图；遮罩关闭；原画报 Instagram 筛选（1155 张）与分页（第 1 页 → 第 2 页）正常；软导航首页→画报后板块与弹窗正常；其他 5 页无 404/无 JS 报错。
+- 本地验收脚本（Playwright + 系统 Chrome）：电脑 1440 **25 / 25**；手机 360 / 390 / 430 各 **26 / 26**。覆盖：板块位置（标题下方、筛选栏/瀑布流上方）、标题文案、两卡文案与代表图加载、电脑并排/手机并排紧凑（≤320px 高）、无横向溢出、未新增导航项、原画报瀑布流与筛选保留且未混入小宇宙卡片；月熊弹窗内容/分组 5·13·3=21/内部滚动/无破图；点击缩略图灯箱 1/21、→ 2/21、← 1/21、手机左滑、关闭灯箱后弹窗保留、关闭弹窗恢复滚动位置；小灰尘弹窗内容/分组 3·1·4·4·4=16/透明 PNG 米白底（`rgb(244, 237, 228)`）；小灰尘灯箱 1/16 → 2/16 不串图；遮罩关闭；原画报 Instagram 筛选（1155 张）与分页（第 1 页 → 第 2 页）正常；软导航首页→画报后板块与弹窗正常；其他 5 页无 404/无 JS 报错。
 - 回归：`news-v2-qa.mjs` 桌面 41/41、手机 390 43/43（`syncBodyLock` 改动未影响动态页）；`test-news-quality.mjs` 102/102。
-- 截图：`output/little-world/`（desktop / m360 / m390 / m430 的 `gallery-section`、`dalgom-modal`、`shumon-modal`、`dalgom-lightbox`）。仅模拟视口，未做真机 Safari。
+- 截图：测试截图（desktop / m360 / m390 / m430 的 `gallery-section`、`dalgom-modal`、`shumon-modal`、`dalgom-lightbox`）。仅模拟视口，未做真机 Safari。
 
 ### 五、追加修订（00:58 用户反馈：更换月熊封面）
 - 用户指定用 `DALGOM_001_2018-07-06-ig-story.jpg` 作为月熊档案封面（原为 `solo/2022-07-15-weverse.jpg`）。
 - 改动：`tools/build-little-world-data.mjs` 中月熊 `rep` 改为 `solo/DALGOM_001_2018-07-06-ig-story.jpg`（credit：JISOO 公开 IG Story（2018-07-06，TheQoo 存档）），「月熊独照」组顺序随之为 001 打头（001 → 002 → 003 → 2022 Weverse → 066，共 5 张不变）；重新生成 `assets/js/little-world-data.js`；`assets/img/little-world/thumbs/dalgom/dalgom-solo-DALGOM_001_2018-07-06-ig-story-rep.webp`（900px）新代表图缩略图，删除旧代表图缩略图 `…weverse-rep.webp`（仅生成缩略图，原图保留）；`src/index.html` 入口卡片图片/尺寸（1241×1516 比例 → width 900 height 1100）同步；`style.css` 对月熊卡片封面加 `object-position: 50% 22%`，1:1 裁切保留头部；`gallery.html` 重建。小灰尘封面与全部图集/文案/交互不变。
-- 复测：`little-world-qa.mjs` 桌面 **27/27**、手机 360/390/430 各 **28/28**（新增断言：入口代表图与弹窗封面均为 DALGOM_001_2018-07-06-ig-story.jpg）；截图 `output/little-world/*-gallery-section.png`、`*-dalgom-modal.png` 已更新；版本仍 `20261231z102`。
+- 复测：`little-world-qa.mjs` 桌面 **27/27**、手机 360/390/430 各 **28/28**（新增断言：入口代表图与弹窗封面均为 DALGOM_001_2018-07-06-ig-story.jpg）；截图 测试截图、`*-dalgom-modal.png` 已更新；版本仍 `20261231z102`。
 
 ### 六、追加修订（01:03 用户反馈：去掉「档案说明」「资料来源」）
 - 用户要求月熊与小灰尘档案里的「档案说明」和「资料来源」不要。`assets/js/little-world.js` 不再渲染 `.lw-notes` 与 `.lw-sources` 两个区块（数据文件中的 notes/sources 保留不动，仅不展示）；弹窗末尾只保留一行简短版权说明（`.lw-rights`：「素材来自公开网页与官方渠道，版权归原权利人所有；仅作非商业粉丝档案展示，网站再发布授权待核，确认具备展示权限后再发布。」）；`style.css` 删除不再使用的 `.lw-notes` / `.lw-sources` 规则。图片真实来源仍见缩略图图注与灯箱图注。
-- 复测：`little-world-qa.mjs` 桌面 **27/27**、手机 360 / 390 / 430 各 **28/28**（断言更新：弹窗不含 `.lw-notes` / `.lw-sources` 与「档案说明 / 资料来源」文字，保留版权说明）；截图 `output/little-world/*-modal.png` 已更新；版本仍 `20261231z102`。
+- 复测：`little-world-qa.mjs` 桌面 **27/27**、手机 360 / 390 / 430 各 **28/28**（断言更新：弹窗不含 `.lw-notes` / `.lw-sources` 与「档案说明 / 资料来源」文字，保留版权说明）；截图 测试截图 已更新；版本仍 `20261231z102`。
 
 ### 七、待确认 / 下一步
 - 等用户本地预览确认后再推送 / 合并 / 部署；线上仍为 z100，`main` 未动。分支依赖关系：`feat/gallery-little-world`（z102）基于 `feat/news-v2`（z101）；发布时需一并发布两分支改动，或先合并 z101 再合并 z102（两分支的 CHANGELOG / 页面版本需统一）。
@@ -133,16 +141,16 @@
 - **来源实名**：新增 `SOURCE_LABELS` / `sourceLabelOf()` / `displaySourceOf()`——公开快照每条带 `source_name`；Google News 条目优先显示真实媒体名（`媒体名（Google News）`）；前端不再出现 `wb_echo`、`google_news_ko` 等内部代码。
 - **展示层合并去重**：新增 `mergeDuplicates()`（与采集端同一份规则）——同一事件多来源合并为一条主记录，其余链接写入 `references`，`merged_ids` 记录被合并 ID（旧分享链接 / `#nw-<id>` 仍可定位到合并后主记录）；主记录优先级：置顶 > 来源等级 > 官方/已核实/报道 > 中文标题 > 有摘要/封面 > 更早发布。
 - **信息源分级**（`news-sources.json` v2.0）：A = JISOO 官方 YouTube / BLISSOO 官网 / 官方微博 / X / Instagram；B = BLACKPINK 官方 YouTube；C = Wikipedia；D = Google News（EN/KO）、微博粉丝站（Echo / StarDust，仅作补充线索）、Naver；`autoPublishOfficial: true`，A/B 允许官方中文内容自动发布，C 需 AI 通过 + 实质正文 + 中文标题，D 始终待审核。未配置的 X / Instagram / Naver 仍保持禁用，未假装接入。
-- **共用与降级**：Edge Function `index.ts` 与静态采集 `tools/collect-news.mjs` 均接入 `assessRelevance` 与 `news-core.mjs`；新增 `tools/build-news-core.mjs` 生成浏览器版 `assets/js/news-core.js`（`--check` 校验同步）；Edge Function 仍对新增列缺失自动降级；旧 `news-live.json` 的待审条目迁移到私有队列 `.jisoo-news/news-queue.json`（已 gitignore）。
+- **共用与降级**：Edge Function `index.ts` 与静态采集 `tools/collect-news.mjs` 均接入 `assessRelevance` 与 `news-core.mjs`；新增 `tools/build-news-core.mjs` 生成浏览器版 `assets/js/news-core.js`（`--check` 校验同步）；Edge Function 仍对新增列缺失自动降级；旧 `news-live.json` 的待审条目迁移到私有队列 私有采集队列（已 gitignore）。
 
 ### 二、已发布旧数据规范化（先备份，不删除历史）
 - **备份**（执行前）：本地资料包 —— 旧 `assets/data/news-live.json`（101 条）、`news-sources.json`、`app.js` / `style.css` / `news-config.js` / `news-covers.js` / `admin-news.js` / `share-pages.js`、`src/index.html`、`news.html` / `index.html` / `admin-news.html` / `feed.xml`、`tools/collect-news.mjs` / `build-feed.mjs` / `build-share.mjs` / `build-pages.js`、`supabase/functions/collect-news/index.ts`、`supabase/schema.sql`、`.github/workflows/collect-news.yml`、旧私有队列 `news-queue.pre.json`，以及只读导出的数据库已发布行快照 `news-db-published.json`（49 行，公开 anon 只读接口，未写生产库）。
-- **数据变化**（`tools/news-normalize-published.mjs`，离线运行；报告 `.tools/news-v2-migration-report.json`）：
+- **数据变化**（`tools/news-normalize-published.mjs`，离线运行；报告 本地验收脚本）：
   | 项目 | 改动前 | 改动后 |
   | --- | --- | --- |
   | 公开静态快照 `assets/data/news-live.json` | 101 条（其中已发布 3、待审核 98 条混在公开文件；含内部代码 source_id） | **35 条**（仅已发布、已去重合并、`source_name` 实名、含 `importance` 与 `references`；无待审 / 日志 / 内部 ID 字段） |
   | 数据库已发布行（公开快照） | 49 条（含重复事件） | 与旧快照 3 条合并为 52 条池 → **35 条唯一事件**（合并 7 组、归档 17 条，`merged_into` 关联，不删除） |
-  | 私有队列 `.jisoo-news/news-queue.json` | 99 条（旧分支队列） | **150 条**：published 35 / archived 17（被合并归档）/ pending 82 / rejected 16（按相关性判定拒绝：团体通稿、其他成员为主等，保留原因） |
+  | 私有队列 私有采集队列 | 99 条（旧分支队列） | **150 条**：published 35 / archived 17（被合并归档）/ pending 82 / rejected 16（按相关性判定拒绝：团体通稿、其他成员为主等，保留原因） |
 - **实际案例验证**（规则单测 + 浏览器 QA 均通过）：
   - **生日贺卡**：wb_echo（`9e7ee49d`）与 wb_stardust（`96e3d1b2`）同事件合并为 1 条，保留 2 个来源链接；`event_key = jisoo|social|birthday|2026-12-30`。
   - **扎克伯格合照**：Google News EN（`fc1f59e5`）与 KO（`cc9c4945`）同事件合并为 1 条，保留 2 个来源链接；韩文「저커버그」不再误判为杂志封面。
@@ -172,25 +180,25 @@
 
 ### 六、测试与验证（本地）
 - 规则单测 `node tools/test-news-quality.mjs`：**102 / 102** 通过（信息源分级、发布判定、原文/标题规则、结构化事件去重、采集合并/升级、相关性判定 13 项、实际案例 18 项、采集器相关性/传闻/饭圈/来源实名/公开快照 13 项）；`node tools/build-news-core.mjs --check` 同步。
-- 浏览器回归 `.tools/news-v2-qa.mjs`（Playwright + 系统 Chrome，本地 `http://127.0.0.1:8787`，DB 模式真实数据）：电脑 1440 **38 / 38**；手机 360 / 390 / 430 各 **40 / 40**。覆盖：首页 4 条与 1+3 选取、来源实名、无摘要/占位、两列/单列布局、点击详情与 Esc 关闭；动态页紧凑标题区（不遮挡栏目小标）、状态条时间区分、重要官宣 ≤1 与日期分组、单列流、无渐变占位、手机行高 80–110px、电脑单行工具栏与下拉（奶油底 / ✓ / 内部滚动 / 单开 / Esc / 外部点击 / 选择生效收起 / 时间筛选）、手机 44px 栏 + 底部面板（草稿 / 应用 / 回显 / 重置 / × 与遮罩关闭 / 排序）、加载更多、搜索、手动刷新、静默自动检查不跳动、关闭详情保持滚动位置；实际案例「生日贺卡 / 扎克伯格 / Dior Addict」各仅 1 条且详情来源数 2 / 2 / 3；首页 → 动态页站内切页与返回；其他页面无 404 / 无 JS 报错。
+- 浏览器回归 本地验收脚本（Playwright + 系统 Chrome，本地 本地预览，DB 模式真实数据）：电脑 1440 **38 / 38**；手机 360 / 390 / 430 各 **40 / 40**。覆盖：首页 4 条与 1+3 选取、来源实名、无摘要/占位、两列/单列布局、点击详情与 Esc 关闭；动态页紧凑标题区（不遮挡栏目小标）、状态条时间区分、重要官宣 ≤1 与日期分组、单列流、无渐变占位、手机行高 80–110px、电脑单行工具栏与下拉（奶油底 / ✓ / 内部滚动 / 单开 / Esc / 外部点击 / 选择生效收起 / 时间筛选）、手机 44px 栏 + 底部面板（草稿 / 应用 / 回显 / 重置 / × 与遮罩关闭 / 排序）、加载更多、搜索、手动刷新、静默自动检查不跳动、关闭详情保持滚动位置；实际案例「生日贺卡 / 扎克伯格 / Dior Addict」各仅 1 条且详情来源数 2 / 2 / 3；首页 → 动态页站内切页与返回；其他页面无 404 / 无 JS 报错。
 - 回退模式验证：阻断 Supabase 请求后自动切到静态快照（feed 模式，35 条 live + 45 条历史归档 = 79 条），首页与动态页渲染正常；软导航 动态 → 音乐 → 后退回动态正常。
-- 截图：`output/news-v2/`（desktop / m360 / m390 / m430 的 `home`、`home-detail`、`news`、`news-detail`、`news-menu`、`sheet`）。仅模拟视口，未做真机 Safari。
+- 截图：测试截图（desktop / m360 / m390 / m430 的 `home`、`home-detail`、`news`、`news-detail`、`news-menu`、`sheet`）。仅模拟视口，未做真机 Safari。
 - 未验证：Edge Function 在 Deno / Supabase 环境部署运行（本机无 Deno；TS 改动仅做代码审查与规则单测覆盖）；数据库迁移未执行；未在真机测试。
 
 ### 七、追加修订（00:32 用户反馈：标题样式与字体和网站保持一致）
 - 用户反馈「最新动态里标题的样式还有字体」与「全部动态里的标题样式和字体」要和网站现在保持一致。对照站点现有标题体系（`.magazine-title` 17px / `.news-card h3` 17px / `.hn-card h3` 16.5px / `.section-title`：Noto Serif SC `--font-serif`、字重 600、负字距、行高约 1.5），新增 `style.css` V3.0.2 块（仅覆盖标题排版，不改布局与交互）：首页重点标题与动态页头条标题字重 700 → 600、行高 1.42–1.45、字距 -.015em / -.01em（字号 clamp 22–30px / 21–28px）；首页列表标题 16.5px（手机 15px）、动态页列表标题 17px（手机 15px），统一字重 600、行高 1.5、字距 -.005em；详情标题字重 600、行高 1.45（手机 19px）；动态页栏目标题保持 600 字重与 -.025em 字距。
-- 复测：`news-v2-qa.mjs` 桌面 38/38、手机 390 40/40；截图 `output/news-v2/*-home.png`、`*-news.png` 已更新；版本仍为 `20261230z101`（CSS 本地预览 no-store，无需改版本号）。
+- 复测：`news-v2-qa.mjs` 桌面 38/38、手机 390 40/40；截图 测试截图、`*-news.png` 已更新；版本仍为 `20261230z101`（CSS 本地预览 no-store，无需改版本号）。
 
 ### 八、追加修订（00:40 用户反馈：栏目标题 / 分类标签 / 重要动态徽标与站点统一）
 - 对照站点其他页面同类型元素：栏目标题 `.section-label + .section-title`（Noto Serif SC 600、clamp(38–70px)、行高 1.16、字距 -.025em、`em` 为 Cormorant 斜体酒红；手机 ≤720px clamp(33–46px)）+ `.section-desc` 14px / 1.95；分类标签 `.tag / .tag--light`（胶囊 999px、padding 4px 10px、9.5px / 700 / .08em、`rgba(107,31,43,.08)` 底 + `var(--wine)` 字）；重要动态徽标沿用站点实心酒红胶囊（`.season-pill` 配色 `var(--wine)` + `#f9e9e2`，尺寸同 `.tag`）；核实 / 置顶徽标恢复站点原有胶囊（`.nw-verify` / `.nw-pin`）。
 - 实现（`style.css` V3.0.3 块 + `app.js` 首页 `renderHomeNews` 小改）：动态页栏目标题恢复站点 `.section-title` / `.section-desc` 原有设计（只保留紧凑的顶部留白与头部下间距）；首页重点动态新增「重要动态」徽标 + 分类标签（`.hn-flags`），右侧三条与动态页列表 / 头条 / 详情统一使用 `.hn-tag` / `.nw-tag` 胶囊分类标签；`重要动态` 徽标 `.hn-kicker / .nw-kicker` 改实心酒红胶囊；手机端标签仅收紧为 padding 3px 9px / 9px，同一套样式不挤占正文。
-- 仅样式调整：未改动态内容、抓取逻辑、页面结构与其他页面；版本仍 `20261230z101`。复测 `news-v2-qa.mjs`：桌面 41/41、手机 360 / 390 / 430 各 43/43（新增栏目标题与首页一致、徽标 / 标签圆角·配色·字号·字重·内边距断言）；截图 `output/news-v2/*-home.png`、`*-news.png` 已更新。
+- 仅样式调整：未改动态内容、抓取逻辑、页面结构与其他页面；版本仍 `20261230z101`。复测 `news-v2-qa.mjs`：桌面 41/41、手机 360 / 390 / 430 各 43/43（新增栏目标题与首页一致、徽标 / 标签圆角·配色·字号·字重·内边距断言）；截图 测试截图、`*-news.png` 已更新。
 
 ### 九、待确认 / 下一步
 - 等用户本地预览确认后再提交推送 / 合并 / 部署；线上仍为 z100，`main` 未动。
 - 如需让数据库侧也去掉重复已发布行（目前前端已按事件合并显示）：按 `20261230_v1.6_news_quality.sql` → 部署 Edge Function → `20261230_v2_news_dedup.sql` 顺序人工执行（先备份表，重复行归档不删除）。
 - 顶部导航未新增「动态」入口（按用户要求如需新增先单独提方案）。
-- `news-live.json` 已按「公开快照只含已发布」重建；GitHub Actions 下次运行新采集器时会把待审条目写入私有队列缓存（`.jisoo-news/`，已 gitignore，工作流已配置 actions/cache）。
+- `news-live.json` 已按「公开快照只含已发布」重建；GitHub Actions 下次运行新采集器时会把待审条目写入私有队列缓存（私有采集队列，已 gitignore，工作流已配置 actions/cache）。
 
 ---
 
@@ -231,16 +239,16 @@
 - 修改：`tools/build-magazine-archive.mjs`（重写）、`assets/js/magazine-archive-data.js`（重建，781KB）、`assets/js/magazine-archive.js`（v3.0 渲染 + v3.1 软导航重挂载）、`tools/build-pages.js`（杂志页脚本版本 z96）、`magazine.html`（重建）、`CHANGELOG.md`。
 - 新增（未跟踪）：`assets/img/magazine/v2/**`（846 个原图）、`assets/img/magazine/v2-thumbs/**`（846 个 WebP）。
 - 迁移出站点（工作区显示为删除，实际整体移至备份，未删除）：`assets/img/magazine/orig/**`（1023）、`assets/img/magazine/thumbs/**`（157）。
-- 工具（`.tools`，不提交）：`import-magazine-v2.py`、`magazine-v2-qa.mjs`、`magazine-softnav-qa.mjs`、`magazine-preview-server.mjs`（去掉旧缩略图映射，改为直接服务仓库内 v2 资源）、`magazine-ui-qa.mjs`（内页画报断言兼容附录刊期）。
+- 工具（本地工具，不提交）：`import-magazine-v2.py`、`magazine-v2-qa.mjs`、`magazine-softnav-qa.mjs`、`magazine-preview-server.mjs`（去掉旧缩略图映射，改为直接服务仓库内 v2 资源）、`magazine-ui-qa.mjs`（内页画报断言兼容附录刊期）。
 - 备份：本地副本（657MB：`assets/img/magazine/orig` 1023、`thumbs` 157、`assets/js/magazine-archive-data.js` / `magazine-archive.js` / `magazine-data.js` / `search-static.js`、`assets/css/style.css`、`magazine.html`、`src/index.html`、`tools/build-pages.js`、`tools/build-magazine-archive.mjs`）。
-- 导入报告：`.tools/magazine-v2-import-report.json`（846 条逐图 `id / issueId / role / path / bytes / sha256`）。
+- 导入报告：本地验收脚本（846 条逐图 `id / issueId / role / path / bytes / sha256`）。
 
 ### 测试
 - 数据 / 文件校验（Python）：110 期、846 张（主图 732 + 附录 114）；846 个原图路径全部存在且 SHA256 与 `gallery-data.json` 一致；846 个缩略图全部存在；站点 `v2/` 846 个文件、`v2-thumbs/` 846 个文件，无多余文件；846 原图 + 846 缩略图共 1692 个 URL 本地 HTTP 全部 200（无 404 / 空图）；备份 `orig` 1023 个文件（1015 唯一 SHA）全部命中 01 清单，未列入清单 0 张；备份 `thumbs` 157。
-- `.tools/magazine-v2-qa.mjs`（Playwright + 系统 Chrome，本地 `http://127.0.0.1:8792/magazine.html`）：桌面 1440 **91/91**；手机 360 **97/97**、390 **97/97**、430 **97/97**。覆盖：数据层数量与角色分布、附录 / 待核验刊期清单、加载更多后 110 期卡片数量与标签逐卡核对、110 张卡片缩略图加载成功、待核验刊期排序置末（最新 / 最早排序均置末）、筛选计数（专题 32/2/20/56、形态合计 110）、7 期代表性刊期详情（`202311_elle` 26 张 = 3 封面 + 10 内页 + 9 实体刊页扫描 + 4 采访页扫描；`202609_w` 40 张含花絮 15；`202510_vogue-china-ad` 1 封面 + 8 刊内广告；`202601_elle_editions_review` 4 封面版本；`2024_cartier-yearbook` 9 品牌刊物附录刊期；`review_k-society-27` 待核验刊期；`202205_bazaar-indonesia` 2 封面版本）的分区、缩略图数、图片构成行、灯箱逐张连续翻页顺序 / 页码 / 角色标注 / 原图 v2 路径 / 循环回第 1 张、手机触屏左滑、点附录缩略图定位 14 / 26、保存图片链接；无 404、无 JS 报错；其他 9 页无报错无 404。
-- `.tools/magazine-ui-qa.mjs`（z92–z94 回归）：桌面 **36/36**，手机 360 / 390 / 430 各 **38/38**（标题原版、统计块已移除、底部翻页导航、两列 / 四列栅格、筛选 / 排序 / 加载更多、详情双栏 / 手机纵向、封面版本切换、灯箱跨封面内页翻页、触屏滑动、保存图片、纯内页刊期、筛选栏 sticky 半透明毛玻璃 / `is-stuck`、其他页面无报错）。
-- `.tools/magazine-softnav-qa.mjs`（软导航回归）：桌面 **17/17**、手机 390 **17/17** —— 杂志 → 音乐 → 杂志切回后列表 / 筛选 / 说明恢复；切回后排序单次切换、年份 2024 筛选、打开详情（3 封面版本 + 13 内页）、灯箱 3 / 16 → 4 / 16 跨封面进内页、筛选栏 `is-stuck` 吸顶；年份 2025 往返保留；页底「下一栏 时尚」切走 + 浏览器后退回杂志；多次往返；从首页软导航进入杂志（脚本动态加载）后渲染与含附录刊期详情；全程无 404、无 JS 报错。
-- 截图：`output/magazine-v2/*`（desktop / m360 / m390 / m430 的 `list`、`detail-appendix`、`detail-appendix-only`、`appendix-lightbox`，以及 `desktop-softnav-back.png`、`m390-softnav-back.png`）。仅模拟视口，未做真机 Safari。
+- 本地验收脚本（Playwright + 系统 Chrome，本地 本地预览）：桌面 1440 **91/91**；手机 360 **97/97**、390 **97/97**、430 **97/97**。覆盖：数据层数量与角色分布、附录 / 待核验刊期清单、加载更多后 110 期卡片数量与标签逐卡核对、110 张卡片缩略图加载成功、待核验刊期排序置末（最新 / 最早排序均置末）、筛选计数（专题 32/2/20/56、形态合计 110）、7 期代表性刊期详情（`202311_elle` 26 张 = 3 封面 + 10 内页 + 9 实体刊页扫描 + 4 采访页扫描；`202609_w` 40 张含花絮 15；`202510_vogue-china-ad` 1 封面 + 8 刊内广告；`202601_elle_editions_review` 4 封面版本；`2024_cartier-yearbook` 9 品牌刊物附录刊期；`review_k-society-27` 待核验刊期；`202205_bazaar-indonesia` 2 封面版本）的分区、缩略图数、图片构成行、灯箱逐张连续翻页顺序 / 页码 / 角色标注 / 原图 v2 路径 / 循环回第 1 张、手机触屏左滑、点附录缩略图定位 14 / 26、保存图片链接；无 404、无 JS 报错；其他 9 页无报错无 404。
+- 本地验收脚本（z92–z94 回归）：桌面 **36/36**，手机 360 / 390 / 430 各 **38/38**（标题原版、统计块已移除、底部翻页导航、两列 / 四列栅格、筛选 / 排序 / 加载更多、详情双栏 / 手机纵向、封面版本切换、灯箱跨封面内页翻页、触屏滑动、保存图片、纯内页刊期、筛选栏 sticky 半透明毛玻璃 / `is-stuck`、其他页面无报错）。
+- 本地验收脚本（软导航回归）：桌面 **17/17**、手机 390 **17/17** —— 杂志 → 音乐 → 杂志切回后列表 / 筛选 / 说明恢复；切回后排序单次切换、年份 2024 筛选、打开详情（3 封面版本 + 13 内页）、灯箱 3 / 16 → 4 / 16 跨封面进内页、筛选栏 `is-stuck` 吸顶；年份 2025 往返保留；页底「下一栏 时尚」切走 + 浏览器后退回杂志；多次往返；从首页软导航进入杂志（脚本动态加载）后渲染与含附录刊期详情；全程无 404、无 JS 报错。
+- 截图：测试截图（desktop / m360 / m390 / m430 的 `list`、`detail-appendix`、`detail-appendix-only`、`appendix-lightbox`，以及 `desktop-softnav-back.png`、`m390-softnav-back.png`）。仅模拟视口，未做真机 Safari。
 
 ### 追加修订（20:40）· 列表恢复原版布局 + 大图灯箱改用画报同款（用户反馈）
 - **用户反馈**：附原版杂志卡片截图——「杂志的布局，按照咱们现在的样子来；杂志在点开大图翻页的时候，翻页的动画效果和动作，按咱们画报的大图翻页效果来」。
@@ -249,7 +257,7 @@
 - **保留**：页面标题 / 小字 / 底部翻页导航 / 筛选栏（专题 / 形态 / 年份 / 刊名 / 排序，吸顶毛玻璃）/「本期详情」双栏弹层（封面版本切换、编辑内页、附录独立分区、访谈与报道、核对来源）/ 待核验刊期置末 / 软导航切回重挂载。
 - **年份筛选 chips 倒序（20:53 用户反馈）**：`#mzYears` 由 2016→2027 改为倒序 `全部年份, 2027, 2026, 2025, …, 2016`（`renderControls` 年份排序 `b - a`），与年份分组及原版一致；`magazine-ui-qa.mjs` 增加断言（桌面 35/35、手机 390 36/36）。
 - **文件**：`assets/js/magazine-archive.js`（v4.0）、`assets/js/app.js`、`assets/css/style.css`（V2.3 块）、`src/index.html`（`#mzGrid` 容器类 + app.js / style.css 版本）、`tools/build-pages.js` 生成的全部 10 个页面（版本号）、`magazine.html`；未改 `magazine-archive-data.js`、其他页面区块与功能。备份：本地副本（改动前的 `magazine-archive.js` / `magazine-archive-data.js` / `app.js` / `style.css` / `src/index.html` / `build-pages.js` / `magazine.html`）。
-- **测试**：`.tools/magazine-v2-qa.mjs`（重写）：桌面 **107/107**、手机 360 / 390 / 430 各 **112/112**；`.tools/magazine-ui-qa.mjs`（重写）：桌面 **34/34**、手机各 **35/35**；`.tools/magazine-softnav-qa.mjs`（更新）：桌面 **17/17**、手机 390 **17/17**。覆盖：13 组年份分组与数量、110 期卡片文案逐卡核对、110 张缩略图加载、排序（待核验置末）、筛选、原版卡片样式（22px 圆角 / cover / 3:4）、详情 7 期代表刊期分区与数量、点封面 /「查看全部 N 张」/ 详情大图 / 缩略图四类入口打开 `#lightbox`、翻页动效类 `is-out-next`→`is-in-next`、26 / 40 / 9 / 4 / 3 / 2 张连续翻页顺序、循环回第 1 张、触屏左滑、保存链接、Esc 关灯箱后详情保留、软导航往返、其他 9 页无报错无 404、画报灯箱回归正常。截图：`output/magazine-v2/*-v4-*.png`、`desktop-softnav-back.png` 等。仅模拟视口，未做真机 Safari。
+- **测试**：本地验收脚本（重写）：桌面 **107/107**、手机 360 / 390 / 430 各 **112/112**；本地验收脚本（重写）：桌面 **34/34**、手机各 **35/35**；本地验收脚本（更新）：桌面 **17/17**、手机 390 **17/17**。覆盖：13 组年份分组与数量、110 期卡片文案逐卡核对、110 张缩略图加载、排序（待核验置末）、筛选、原版卡片样式（22px 圆角 / cover / 3:4）、详情 7 期代表刊期分区与数量、点封面 /「查看全部 N 张」/ 详情大图 / 缩略图四类入口打开 `#lightbox`、翻页动效类 `is-out-next`→`is-in-next`、26 / 40 / 9 / 4 / 3 / 2 张连续翻页顺序、循环回第 1 张、触屏左滑、保存链接、Esc 关灯箱后详情保留、软导航往返、其他 9 页无报错无 404、画报灯箱回归正常。截图：测试截图、`desktop-softnav-back.png` 等。仅模拟视口，未做真机 Safari。
 
 ### 追加修订（21:01）· 年份分组改为连续网格 + 年份交界竖线 / 年份标记（用户反馈）
 - **用户要求**（附效果图）：仅改杂志列表的年份排列方式——取消每年独立占行，全部杂志按当前刊期排序进入同一个连续网格（桌面 4 列），前一年结束后下一年直接用剩余列；在不同年份交界处加一条细酒红竖线，并在下一年份第一张卡片上方显示年份；分隔线与年份标记不得额外占列；位置按实际数据动态判断；筛选 / 排序后重算；同一年内不重复；手机保持原有列数与响应式；保留卡片尺寸 / 圆角 / 图片 / 标题 / 文字 / 详情按钮 / 灯箱 / 数据；不改筛选栏、导航、其他页面。
@@ -259,7 +267,7 @@
   - 竖线：`.magazine-cell.is-boundary:not(.is-col-first)::before`，`width: 2px; background: var(--wine); left: calc(var(--mz-gap-x)/-2 - 1px); top: -28px; bottom: 0`——画在列间距正中，从年份标记高度延伸到卡片底部，不占列；行首换行处的年份交界只显示年份标记、不画竖线（`is-col-first` 时 `::before` 不生成）。手机单列时全部年份交界均为行首 → 仅年份标记。
   - 年份标记 `.magazine-year-mark` 绝对定位在卡片上方（`top: -25px`，手机 `-22px`），不占行、不遮挡封面；网格 `row-gap` 由 28px 调为 38px（手机 32px）并加 `margin-top: 16px`（手机 12px）为标记留出空间，避免与上一行卡片重叠。
   - 数据层未改：仍为 110 期 / 846 张（主图 732 + 附录 114）；排序 / 筛选仍用原 `filtered()`，分隔位置随结果动态计算。
-- **测试**：`.tools/magazine-v2-qa.mjs` 桌面 **111/111**、手机 360 / 390 / 430 各 **116/116**（单一网格 110 格、13 个年份标记仅出现在各年第一张、首行 2027×1 后紧接 2026 占满剩余列、所有行连续填满仅末行可不满、桌面 11 处竖线为 2px `rgb(107,31,43)` 且 2 处行首交界无竖线、手机 0 竖线 13 标记、标记不遮挡封面不溢出、排序 / 筛选后标记重算、原有详情与灯箱全部断言）；`.tools/magazine-ui-qa.mjs` 桌面 **38/38**、手机各 **39/39**；`.tools/magazine-softnav-qa.mjs` 桌面 **18/18**、手机 390 **18/18**。截图：`output/magazine-v2/desktop-v41-flow-top.png`、`desktop-v41-boundary.png`、`m390-v41-flow-top.png`、`m900-v41-flow.png` 等。仅模拟视口，未做真机 Safari。
+- **测试**：本地验收脚本 桌面 **111/111**、手机 360 / 390 / 430 各 **116/116**（单一网格 110 格、13 个年份标记仅出现在各年第一张、首行 2027×1 后紧接 2026 占满剩余列、所有行连续填满仅末行可不满、桌面 11 处竖线为 2px `rgb(107,31,43)` 且 2 处行首交界无竖线、手机 0 竖线 13 标记、标记不遮挡封面不溢出、排序 / 筛选后标记重算、原有详情与灯箱全部断言）；本地验收脚本 桌面 **38/38**、手机各 **39/39**；本地验收脚本 桌面 **18/18**、手机 390 **18/18**。截图：测试截图、`desktop-v41-boundary.png`、`m390-v41-flow-top.png`、`m900-v41-flow.png` 等。仅模拟视口，未做真机 Safari。
 - **说明**：桌面 4 列时 13 处年份交界中 11 处位于行中（画竖线），2 处（2027 起始、2022 起始）正好在新一行第 1 列，按「竖线只在列与列之间」只显示年份标记；如需行首也画线可再调整。
 
 ### 追加修订（21:13）· 筛选工具栏改版：电脑端单行下拉 + 手机端底部筛选面板（用户反馈 + 3 张效果图）
@@ -270,10 +278,10 @@
 - **字体优化（21:43 用户反馈「字体太生硬」）**：`style.css` 追加 V2.6 块（仅字体属性，不改尺寸 / 布局 / 颜色 / 交互）——筛选栏全部文字（筛选 / 专题·形态·年份·刊名标签 / 按钮当前值 / 排序 / 共 N 期 / 全部 N / 下拉选项 / 面板标题·标签·胶囊·下拉·底部按钮）改用站点正文衬线 `Noto Serif SC`（`--font-serif`，字重 500/600，略加字距 .02–.12em，去掉原先 Manrope + 系统黑体的生硬感）；下拉选项数量（110 / 25 / 1…）改用站点展示字体 `Cormorant Garamond`（`--font-display`，16px / 600），与年份大数字、卡片数量角标同一套数字风格；箭头 / 关闭符号保留 `--font-sans`。实测工具栏高度不变（电脑 48px / 手机 44px）、961–1280px 仍单行不溢出、手机 338px 宽无溢出。
 - **文件**：`src/index.html`（杂志工具栏新标记 + `#mzSheet` 面板）、`magazine.html`（重建）、`assets/js/magazine-archive.js`（v4.2 控件渲染 / 菜单 / 面板 / 事件）、`assets/css/style.css`（V2.5 布局交互块 + V2.6 字体块）、`CHANGELOG.md`；未改数据、图片、`app.js`、`tools/build-pages.js` 版本号与其他页面区块。
 - **测试**：
-  - 新增 `.tools/magazine-toolbar-qa.mjs`：电脑端 1440 **21/21**（单行 48px / 初始文案 / 年份下拉位置·奶油底·12px 圆角·阴影 / 13 项动态计数与 ✓ 高亮 / 菜单内部滚动 / 单开 / 选中即生效收起 / Esc 焦点归还 / 外部点击 / 再点收起 / ↑↓ 键盘 / 排序下拉 / 组合筛选重算 / 全部还原 / 吸顶 / 1024 与 1180px 仍单行不溢出）；手机 360 / 390 / 430 各 **19/19**（44px 三元素工具栏 / 不遮挡无溢出 / 底部面板贴底·22px 圆角·标题·关闭 / 全部选项与默认高亮 / 面板独立滚动 / 草稿不提前生效 / 按钮数量动态 / 应用关闭并展示结果 / 回显已应用条件 / 重置 / × 与遮罩与 Esc 关闭不应用 / 恢复全部 / 排序下拉视口内 / 吸顶）。
+  - 新增 本地验收脚本：电脑端 1440 **21/21**（单行 48px / 初始文案 / 年份下拉位置·奶油底·12px 圆角·阴影 / 13 项动态计数与 ✓ 高亮 / 菜单内部滚动 / 单开 / 选中即生效收起 / Esc 焦点归还 / 外部点击 / 再点收起 / ↑↓ 键盘 / 排序下拉 / 组合筛选重算 / 全部还原 / 吸顶 / 1024 与 1180px 仍单行不溢出）；手机 360 / 390 / 430 各 **19/19**（44px 三元素工具栏 / 不遮挡无溢出 / 底部面板贴底·22px 圆角·标题·关闭 / 全部选项与默认高亮 / 面板独立滚动 / 草稿不提前生效 / 按钮数量动态 / 应用关闭并展示结果 / 回显已应用条件 / 重置 / × 与遮罩与 Esc 关闭不应用 / 恢复全部 / 排序下拉视口内 / 吸顶）。
   - 回归：`magazine-ui-qa.mjs` 桌面 **40/40**、手机 360 / 390 / 430 各 **41/41**；`magazine-v2-qa.mjs` 桌面 **111/111**、手机各 **116/116**；`magazine-softnav-qa.mjs` 桌面 **18/18**、手机 390 **18/18**（含软导航往返、年份连续网格、详情、灯箱翻页等全部原有断言）。
-  - 字体优化后复测：`magazine-toolbar-qa.mjs` 电脑 21/21、手机 360/390/430 各 19/19；`magazine-ui-qa.mjs` 电脑 40/40、手机 390 41/41；`magazine-v2-qa.mjs` 电脑 111/111；截图 `output/magazine-v2/*-v43-font-*.png`。
-  - 截图：`output/magazine-v2/desktop-v42-bar.png`、`desktop-v42-year-open.png`、`desktop-v42-pub-open.png`、`desktop-v42-sort-open.png`、`m360/m390/m430-v42-bar.png`、`*-v42-sheet.png`。仅模拟视口，未做真机 Safari。
+  - 字体优化后复测：`magazine-toolbar-qa.mjs` 电脑 21/21、手机 360/390/430 各 19/19；`magazine-ui-qa.mjs` 电脑 40/40、手机 390 41/41；`magazine-v2-qa.mjs` 电脑 111/111；截图 测试截图。
+  - 截图：测试截图、`desktop-v42-year-open.png`、`desktop-v42-pub-open.png`、`desktop-v42-sort-open.png`、`m360/m390/m430-v42-bar.png`、`*-v42-sheet.png`。仅模拟视口，未做真机 Safari。
 
 ### 发布记录（2026-12-30 22:18–22:33 · 已部署且验证通过）
 - **发布内容**：z96 = 杂志档案 V2（110 期 / 846 张：主图 732 + 附录 114；原版卡片布局；跨年连续网格 + 年份分隔竖线/标记；画报同款 `#lightbox` 大图灯箱；筛选工具栏改版 + 字体优化）+ z91–z94 杂志页重构 + z95 时尚足迹 2015；`app.js` / `style.css` / `magazine-archive*.js` / `search-static.js` / `admin-news.html` 版本统一 `z96`。
@@ -282,9 +290,9 @@
 - **GitHub Pages**：push 后约 2 分钟构建完成；`magazine.html` / `fashion.html` / `index.html` / `magazine-archive*.js` / `app.js` / `style.css` / `v2` 原图 / `v2-thumbs` 均 200。
 - **线上验证**：
   - 主站 curl：`magazine.html` 引用 `magazine-archive-data.js?v=20261230z96`、`magazine-archive.js?v=20261230z96`、`style.css?v=20261230z96`，含新工具栏 `mzBarFields` / `mzSheet`；`fashion.html` 含「与 iKON」1 次、「与 Rosé」0 次、「2015–2026」3 次、「从 2015 年的第一支广告」；`index.html` 为 `app.js?v=z96` / `search-static.js?v=z96` / `style.css?v=z96`；V2 原图与缩略图 200。
-  - 主站 Playwright 冒烟（`/tmp/live-z96-smoke.mjs`，桌面 1440 + 手机 390）**12/12**：110 期连续网格 / 13 年份标记 / 工具栏 48px / 共 110 期；年份下拉选 2025 → 25 期；点封面灯箱 1 / 26 原图加载成功；→ 翻页 `is-out-next → is-in-next` 到 2 / 26；`202311_elle` 详情 23 缩略图；点附录缩略图灯箱 14 / 26 原图成功；手机 44px 工具栏 + 底部面板选「内页画报」→ 查看 37 本 → 37 期；其他 9 页无 404 无报错；时尚页 2015 足迹生效。
+  - 主站 Playwright 冒烟（本地脚本，桌面 1440 + 手机 390）**12/12**：110 期连续网格 / 13 年份标记 / 工具栏 48px / 共 110 期；年份下拉选 2025 → 25 期；点封面灯箱 1 / 26 原图加载成功；→ 翻页 `is-out-next → is-in-next` 到 2 / 26；`202311_elle` 详情 23 缩略图；点附录缩略图灯箱 14 / 26 原图成功；手机 44px 工具栏 + 底部面板选「内页画报」→ 查看 37 本 → 37 期；其他 9 页无 404 无报错；时尚页 2015 足迹生效。
   - GitHub Pages Playwright 冒烟 **4/4**：110 期 / 13 标记 / 工具栏 48px / 缩略图加载；灯箱 1 / 26 原图加载成功；→ 2 / 26 成功；无 404 无报错。
-  - 截图：`output/magazine-v2/live-z96-desktop.png`、`live-z96-desktop-year.png`、`live-z96-mobile-sheet.png`。
+  - 截图：测试截图、`live-z96-desktop-year.png`、`live-z96-mobile-sheet.png`。
 
 ### 已知问题 / 待确认
 - 已发布（见上方发布记录）；线上为 z96（`8ec20b1`）。
@@ -312,8 +320,8 @@
 - 未改：`magazine-archive-data.js`、旧 `magazine-data.js`、`app.js`、图片、其他页面区块。
 
 ### 测试
-- `.tools/magazine-ui-qa.mjs`：桌面 1440 **36/36**；手机 360 / 390 / 430 各 **38/38**（合计 150 项全过）。新增断言：筛选栏 `position: sticky`、半透明底 `rgba(250,246,240,.44)`、`blur(18px) saturate(1.35)`、圆角 22px / 手机 18px、胶囊 999px、投影存在；滚动 900px 后 `is-stuck`、吸顶位置 = header-h-2、底色加深为 `.6`、投影加强；原有列表 / 筛选 / 排序 / 加载更多 / 详情 / 版本切换 / 灯箱跨封面内页翻页 / 触屏滑动 / 保存图片 / 纯内页刊期 / 无 404 / 无 JS 报错 / 其他页面无报错全部通过。
-- 截图：`output/magazine-ui/*-sticky-v4.png`（桌面与手机吸顶态）、`*-list-v3.png`（顶部原版标题 + 新筛选栏）；仅模拟视口，未做真机 Safari。
+- 本地验收脚本：桌面 1440 **36/36**；手机 360 / 390 / 430 各 **38/38**（合计 150 项全过）。新增断言：筛选栏 `position: sticky`、半透明底 `rgba(250,246,240,.44)`、`blur(18px) saturate(1.35)`、圆角 22px / 手机 18px、胶囊 999px、投影存在；滚动 900px 后 `is-stuck`、吸顶位置 = header-h-2、底色加深为 `.6`、投影加强；原有列表 / 筛选 / 排序 / 加载更多 / 详情 / 版本切换 / 灯箱跨封面内页翻页 / 触屏滑动 / 保存图片 / 纯内页刊期 / 无 404 / 无 JS 报错 / 其他页面无报错全部通过。
+- 截图：测试截图（桌面与手机吸顶态）、`*-list-v3.png`（顶部原版标题 + 新筛选栏）；仅模拟视口，未做真机 Safari。
 
 ### 已知问题 / 待确认
 - 未发布；图片与缩略图仍未入库（上线前需按授权迁移）。
@@ -336,8 +344,8 @@
 - 未改：`magazine-archive-data.js`（数据/分类原样）、`style.css`（V2.1 样式保持 z92）、图片、`app.js`、其他页面与全局组件。
 
 ### 测试
-- `.tools/magazine-ui-qa.mjs`：桌面 1440 **34/34**，手机 360 / 390 / 430 各 **36/36**（合计 142 项全过）：标题与小字为原版、统计块与待核实说明已移除、底部翻页导航为站点现有样式（链接 音乐/时尚、圆角 20/16px、纸色底）、列表两列/四列、筛选/排序/加载更多、详情与版本切换、灯箱跨封面内页翻页/触屏滑动/保存图片、纯内页刊期、无 404、无 JS 报错、其他页面无报错。
-- 截图更新：`output/magazine-ui/desktop-list-v3.png`、`desktop-bottom-v3.png`、`m390-list-v3.png`、`m390-bottom-v3.png`、`m360-list-v3.png`、`m430-list-v3.png`（以及 z92 的详情/灯箱截图）。仅模拟视口，未做真机 Safari。
+- 本地验收脚本：桌面 1440 **34/34**，手机 360 / 390 / 430 各 **36/36**（合计 142 项全过）：标题与小字为原版、统计块与待核实说明已移除、底部翻页导航为站点现有样式（链接 音乐/时尚、圆角 20/16px、纸色底）、列表两列/四列、筛选/排序/加载更多、详情与版本切换、灯箱跨封面内页翻页/触屏滑动/保存图片、纯内页刊期、无 404、无 JS 报错、其他页面无报错。
+- 截图更新：测试截图、`desktop-bottom-v3.png`、`m390-list-v3.png`、`m390-bottom-v3.png`、`m360-list-v3.png`、`m430-list-v3.png`（以及 z92 的详情/灯箱截图）。仅模拟视口，未做真机 Safari。
 
 ### 已知问题 / 待确认
 - 未发布；图片与缩略图仍未入库（上线前需按授权迁移）；详情弹层内仍保留「待核实候选」标注与来源说明（属于详情内容，未在本次移除范围）。
@@ -373,10 +381,10 @@
 - 备份：见上「回滚点」
 
 ### 测试（本地）
-- 脚本 `.tools/magazine-ui-qa.mjs`（Playwright + 系统 Chrome；本地预览 `http://127.0.0.1:8792/magazine.html`，`.tools/magazine-preview-server.mjs` 映射缩略图与补充包原图）：
+- 脚本 本地验收脚本（Playwright + 系统 Chrome；本地预览 本地预览，本地验收脚本 映射缩略图与补充包原图）：
   - 桌面 1440：**33 通过 / 0 失败**；手机 360 / 390 / 430：各 **35 通过 / 0 失败**（合计 138 项）。
   - 覆盖：标题 / 副标题 / 导航保留；控件齐全；桌面 4 列、手机 2 列、两列间距 10–12px；无横向溢出；年份横向滚动；封面 `object-fit: contain` 不裁切；卡片层级；年份 2027 → ELLE Japan；内页画报筛选全部标注且封面候选 0 款；VOGUE 刊名筛选；排序切换；个人专题 32 期加载更多；详情弹层打开、大封面完整、版本切换 3 款（A/B/C）与选中态切换、编辑内页 13 张、访谈原文链接、桌面双栏 / 手机纵向顺序；灯箱合并图集 16 张（3 封面 + 13 内页）、打开位置=当前选中封面（2/16）、→ 3/16 封面 C、→ 4/16 跨入内页、← 跨回封面、触屏左滑翻页、点第 2 张内页定位 5/16、保存图片链接（download + 原图路径）、Esc 关闭灯箱后详情保留、Esc 关闭详情；纯内页刊期（VOGUE Korea 2025-04）无版本切换、大封面标「内页画报」、灯箱 17 张全为内页；本地资源无 404；无 JS 报错；其他页面 index / fashion / news / gallery 无 JS 报错。
-- 截图（`output/magazine-ui/`）：`desktop-list.png`、`desktop-list-cards.png`、`desktop-detail.png`、`m390-list.png`、`m390-list-cards.png`、`m390-detail.png`、`m390-detail-2.png`、`m390-lightbox.png`、`m360-list.png`、`m360-list-cards.png`、`m430-list.png`、`m430-detail.png`。
+- 截图（测试截图）：`desktop-list.png`、`desktop-list-cards.png`、`desktop-detail.png`、`m390-list.png`、`m390-list-cards.png`、`m390-detail.png`、`m390-detail-2.png`、`m390-lightbox.png`、`m360-list.png`、`m360-list-cards.png`、`m430-list.png`、`m430-detail.png`。
 - 仅模拟视口（系统 Chrome，含触屏事件模拟），未做真机 iPhone Safari 复测。
 
 ### 已知问题 / 待人工确认
@@ -423,15 +431,15 @@
 ### 文件
 - 新增：`assets/js/magazine-archive-data.js`（规范数据层，约 565KB）、`assets/js/magazine-archive.js`（页面渲染与交互）、`tools/build-magazine-archive.mjs`（CSV → 数据层构建脚本）
 - 修改：`src/index.html`（杂志区块标记 + style.css 版本）、`assets/css/style.css`（末尾 V2.0 `mz-` 样式块）、`tools/build-pages.js`（杂志页脚本引用）、`magazine.html` 及 9 个根目录页（仅 `style.css?v=20261230z91` 版本号）、`admin-news.html`（同上）、`CHANGELOG.md`
-- 未入库（待确认后迁移）：补充包 259 张原图（仍在 本地资料包）、740 张预览缩略图（仅本地 `.tools/magazine-preview/thumbs/`，21MB，WebP 560px）
+- 未入库（待确认后迁移）：补充包 259 张原图（仍在 本地资料包）、740 张预览缩略图（仅本地 本地验收脚本，21MB，WebP 560px）
 
 ### 测试
 - `node tools/build-magazine-archive.mjs`：生成 94 期 / 740 资产 / 21 访谈 / 123 legacy 映射；统计与 summary.json 一致。
-- Playwright（`.tools/magazine-qa.mjs`，桌面 1440 + 手机 390）→ **56 通过 / 0 失败**：统计区分已核实 0 与候选 94；年份 2016–2027；2027 筛选仅 ELLE Japan 2027-01；DAZED 第 155 期归 2020 年 10 月刊；内页画报筛选全部标「内页画报」且封面候选 0 款；个人专题 32 期（加载更多）；VOGUE 刊名筛选；排序切换；VOGUE HK 2024-06 详情（封面 3 / 内页 13 / 访谈原文链接 voguehk.com / 无溢出）；纯内页刊期显示「未发现独立封面候选」；灯箱打开加载原图、→ 切图、Esc 关闭；本地资源无 404、无 JS 报错、手机无横向滚动。
+- Playwright（本地验收脚本，桌面 1440 + 手机 390）→ **56 通过 / 0 失败**：统计区分已核实 0 与候选 94；年份 2016–2027；2027 筛选仅 ELLE Japan 2027-01；DAZED 第 155 期归 2020 年 10 月刊；内页画报筛选全部标「内页画报」且封面候选 0 款；个人专题 32 期（加载更多）；VOGUE 刊名筛选；排序切换；VOGUE HK 2024-06 详情（封面 3 / 内页 13 / 访谈原文链接 voguehk.com / 无溢出）；纯内页刊期显示「未发现独立封面候选」；灯箱打开加载原图、→ 切图、Esc 关闭；本地资源无 404、无 JS 报错、手机无横向滚动。
 - 跨页 sanity：index / fashion / magazine 无 JS 报错。仅模拟视口（系统 Chrome），未做真机 Safari。
 
 ### 已知问题 / 待人工确认
-- 未发布：仅本地分支提交与本地预览（`http://127.0.0.1:8792/magazine.html`，由 `.tools/magazine-preview-server.mjs` 映射本地缩略图与补充包原图）。
+- 未发布：仅本地分支提交与本地预览（本地预览，由 本地验收脚本 映射本地缩略图与补充包原图）。
 - 全部 94 期与 740 张资产均为 `needs_review`：刊期归属、封面版本、图源与转载授权需人工逐项核实；`verified` 计数保持 0。
 - 39 期专题范围待确认（仅在「全部」显示）；4 期 unknown 与 29 条独立归档不入主列表；34 条旧微博帖未映射到主列表（图片被移出/待核/unknown）。
 - 补充包 259 张原图与 740 张缩略图尚未入库；确认上线并核实授权后再复制/生成并提交，否则线上会出现 404。
@@ -470,8 +478,8 @@
 - 未改：`assets/css/style.css`、`assets/js/app.js`、`assets/js/data.js`、品牌卡片与其他区块、其他页面内容。
 
 ### 测试
-- `.tools/fashion-miles-qa.mjs`（Playwright，本地 `http://127.0.0.1:8792/fashion.html`）：桌面 1440 与手机 390 各 8 项，合计 **16 通过 / 0 失败**：12 条时尚足迹（2015–2026）逐字匹配；起始年份文案为 2015；2023–2026 原内容不变；不含 BLACKPINK 团体代言；仅保留 iKON 合作对象、已删去 Rosé 且未称个人独家代言；品牌卡 7 张未改动；SEO 描述为 2015–2026；页面无横向溢出、无 JS 报错。
-- 截图：`output/fashion-qa2/desktop-miles-2015.png`、`mobile-miles-2015.png`（桌面双列 / 手机单列，样式未变）。仅模拟视口，未做真机 Safari。
+- 本地验收脚本（Playwright，本地 本地预览）：桌面 1440 与手机 390 各 8 项，合计 **16 通过 / 0 失败**：12 条时尚足迹（2015–2026）逐字匹配；起始年份文案为 2015；2023–2026 原内容不变；不含 BLACKPINK 团体代言；仅保留 iKON 合作对象、已删去 Rosé 且未称个人独家代言；品牌卡 7 张未改动；SEO 描述为 2015–2026；页面无横向溢出、无 JS 报错。
+- 截图：测试截图、`mobile-miles-2015.png`（桌面双列 / 手机单列，样式未变）。仅模拟视口，未做真机 Safari。
 
 ### 已知问题 / 待确认
 - 未发布：仅本地分支提交；确认后再合并发布。
@@ -549,7 +557,7 @@
 - 更新变更记录。
 
 ### 测试
-- 本地 `node serve.js 8790` + Playwright（`.tools/fashion-qa2.mjs`）→ **26 通过 / 0 失败**：
+- 本地 本地预览 + Playwright（本地验收脚本）→ **26 通过 / 0 失败**：
   - 桌面 1440 与手机 390：7 张品牌卡（含 Alo / Self-Portrait 上一轮修订）时间、身份、类别、详情逐字匹配；时尚足迹 9 条（2018–2026）逐字匹配；资料来源含「品牌官方公告、BLISSOO 官方新闻与可靠时尚媒体报道」且页面无「维基百科」；SEO 描述仍为「品牌大使与合作档案」；品牌卡文字无溢出、页面无横向滚动、无 JS 报错。
 - 截图检查桌面与手机端品牌卡、时尚足迹：换行正常、版式与样式未变。
 - 仅模拟视口（系统 Chrome），未做真机 iPhone Safari 复测。
@@ -621,7 +629,7 @@
 - 未修改：`assets/css/style.css`、`assets/js/app.js`、`assets/data.js`、其他品牌卡片、任何逻辑与自动发布配置
 
 ### 测试
-- 本地 `node serve.js 8790` + Playwright（`.tools/fashion-qa.mjs`）→ **20 通过 / 0 失败**：
+- 本地 本地预览 + Playwright（本地验收脚本）→ **20 通过 / 0 失败**：
   - 桌面 1440 与手机 390：Alo / Self-Portrait 的时间、身份标签、类别、详情逐字匹配；页面无残留「品牌代言人」；Self-Portrait 未被称作代言人/大使；时尚足迹 2024 文案正确；meta description / og:description 含「品牌大使与合作档案」且无「品牌大使版图」；品牌卡文字无溢出、页面无横向滚动、无 JS 报错。
 - 截图检查桌面与手机端品牌卡与时尚足迹：文字换行正常、卡片无溢出、版式与样式未变。
 - 仅模拟视口（系统 Chrome），未做真机 iPhone Safari 复测。
@@ -663,7 +671,7 @@
 - 未改动：`assets/js/app.js`、`assets/js/data.js`（倒计时计算、日期、外链、事件配置）、卡片 HTML 结构、桌面与移动端布局规则。
 
 ### 测试（本地）
-- 本地 `node serve.js 8790` + Playwright（脚本 `.tools/countdown-qa.mjs`）→ **12 通过 / 0 失败**：桌面 1440 与手机 390 下三张卡均按 `data-event`（blur / birthday / party）绑定到正确图片、`background-size: cover`、三张图均返回 200、无 JS 报错。
+- 本地 本地预览 + Playwright（脚本 本地验收脚本）→ **12 通过 / 0 失败**：桌面 1440 与手机 390 下三张卡均按 `data-event`（blur / birthday / party）绑定到正确图片、`background-size: cover`、三张图均返回 200、无 JS 报错。
 - 截图检查 1440 / 1024 / 768 / 390 四个宽度：主体（blur 手写体与光晕、蛋糕、红幕与花束）在右侧可见，左侧文字、倒计时数字与按钮清晰；768px 下发现 CHU-GETHER 标题压到深色幕布，已加 `601–1100px` 遮罩修正后复测通过。
 - 说明：为模拟视口测试（系统 Chrome），未做真机 iPhone Safari 复测。
 
