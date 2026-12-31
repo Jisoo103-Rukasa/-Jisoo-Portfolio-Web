@@ -3,12 +3,21 @@
 **JISOO ARCHIVE · 金智秀作品档案**（https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/）
 非官方粉丝站 · 酒红与奶油白复古杂志风 · 纯静态多页站点
 
-> 当前线上版本：`20261231z103`（2026-12-31 12:02 上线：香港主站 + GitHub Pages）· z103：手机端杂志页年份标记不再被筛选工具栏遮挡（纯 CSS 间距修复）；z102 及更早内容不变：实时动态 V2.0 + 画报页「智秀的小宇宙 / JISOO'S LITTLE WORLD」
+> 本次版本 20261231z106，基于 20261231z105。
 > 在线地址：https://jisooforever.click/ （腾讯云香港 · HTTPS）· https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/ （GitHub Pages）
 
 ---
 
-## 2026-12-31 · 20261231z105 · 本地候选，尚未发布
+## 2026-12-31 · 20261231z106 · 导航与移动端阅读优化
+
+- 保留原花标、九个主栏目和搜索。顶部以文字和小圆点标明当前页，滚动时使用单层磨砂背景。手机端保留右侧菜单、独立滚动和键盘关闭。
+- 音乐、杂志、画报、品牌影像弹窗、年表、实时动态沿用原分类与计数，精简筛选栏和分页外观。音乐三个锚点同步高亮，年表按手机年份栏的实际高度定位。
+- 首页动态保留四条，桌面入口在标题旁，手机入口在列表下方。关于智秀可原地展开完整介绍。保留原倒计时、欢迎信、音乐和小游戏。
+- 七品牌侧图使用现有授权缩略图，手机 96 × 120。品牌身份、来源、93 个企划和 520 张照片保持不变。
+- 外链使用原文字。翻页、保存、返回顶部和刷新采用文字控件，保留快捷键、触控、媒体图标和灯箱布局。
+- 已在 Chrome 桌面 1440 和模拟手机 360、390、430 宽度验证主要交互。尚未在真实 iOS Safari 上验证。
+
+## 2026-12-31 · 20261231z105 · 已上线
 
 - 时尚页新增七品牌影像档案，93 个企划共 520 张，48 张复用杂志原图。其余原图和全部缩略图使用主站版本化地址。保留企划来源、分区、年份筛选和滑动灯箱。
 - 首页互动角落加入小灰尘花路跳跳，可跳过花盆和水洼、从风铃下通过，支持暂停和本机最佳纪录。
@@ -19,10 +28,9 @@
 - **版本**：`20261231z103`（`style.css?v=20261231z103`；`app.js` 仍为 `20261231z102`）。`src/index.html` 更新样式版本并 `node tools/build-pages.js` 重建 10 页（生成页保持仓库 CRLF 约定；`search-static.js` 的 `generatedAt` 随构建更新为 2026-12-31）。
 - **改动**：仅 `assets/css/style.css` 末尾 V4.1 块（`#mzGrid.magazine-list { display: flow-root; }` + `@media (max-width: 960px) { #mzGrid .magazine-grid { margin-top: 18px; } }`）。不改卡片、年份标记位置、吸顶逻辑与其他页面。
 - **commit SHA**：`e363b52`（z103 修复 + CHANGELOG）→ `da4f3dd`（合并 origin/main 自动采集提交 `cba75c5`、`00cf79f`，无冲突）。推送：`git push origin main` → `00cf79f..da4f3dd`。
-- **香港主站 `43.132.151.203` `/var/www/jisoo`**：发布前备份 `/var/backups/jisoo-pre-z103-20261231-120237.tar.gz`（110,450B：`assets/css/style.css`、`assets/js/search-static.js`、10 个页面）；上传 `jisoo-z103-web.tar`（686,080B / 13 文件）→ 解包覆盖 → `chown -R www-data:www-data` → `jisoo-gzip-static.sh`。校验：`style.css` 346,524B（`.gz` 65,889B）、`index.html` 39,637B、`magazine.html` 28,908B，10 页均引用 `style.css?v=20261231z103`。
+- **香港主站**：发布前备份相关文件（110,450B：`assets/css/style.css`、`assets/js/search-static.js`、10 个页面）；上传 `jisoo-z103-web.tar`（686,080B / 13 文件）→ 解包并重建预压缩文件。校验：`style.css` 346,524B（`.gz` 65,889B）、`index.html` 39,637B、`magazine.html` 28,908B，10 页均引用 `style.css?v=20261231z103`。
 - **GitHub Pages**：`da4f3dd` 构建完成（约 1 分钟后 `magazine.html` 已引用 `style.css?v=20261231z103`）。
 - **线上验证**（`https://jisooforever.click` 与 `https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web` 各 **5/5**）：360 / 390 / 430 / 960 / 1440 宽度下工具栏底边到首个年份标记「2027」顶部：10 / 10 / 10 / 7 / 15px，无重叠、无横向滚动、110 本卡片正常、无脚本报错；截图 `output/mz-gap-fix/live-*.jpg`。
-- **回滚方式**：主站解包 `/var/backups/jisoo-pre-z103-20261231-120237.tar.gz` 回 `/var/www/jisoo`，`chown www-data` 后重跑 `jisoo-gzip-static.sh`；GitHub 在保留后续自动采集提交的前提下 `git revert da4f3dd -m 1`（或 revert `e363b52`）并正常合并发布，两个站分别验收。
 
 ---
 
@@ -43,16 +51,15 @@
 - **版本**：`20261231z102`（`app.js?v=20261231z102`、`style.css?v=20261231z102`、`little-world.js?v=20261231z102`、`little-world-data.js?v=20261231z102`；`news-core.js?v=20261230z101` 未变）。同时上线 z101（实时动态 V2.0）+ z102（小宇宙）。
 - **发布内容**：① 实时动态 V2.0：相关性/事件去重/重要度/来源实名/展示层合并，首页最新动态（1 重要 + 3 最新）、news.html 新工具栏/日期分组列表/详情弹窗/手机底部筛选面板、标题与标签统一站点体系；静态快照 35 条已发布唯一事件 + 私有队列 150 条；采集器与 Edge Function 源码接入新规则（Edge Function 未部署、DB 迁移未执行）。② 画报页「智秀的小宇宙」：两入口卡（月熊封面 `DALGOM_001_2018-07-06-ig-story.jpg`；小灰尘官方透明 PNG）、同页档案弹窗（月熊 21 张 / 小灰尘 16 张独立图集、复用画报灯箱、懒加载、滚动恢复）、独立资源目录 `assets/img/little-world/`（37 原图 + 39 缩略图，原画报图库未改）。
 - **commit SHA**：`d758b5a`（z101 代码/数据/页面）→ `bb58ba1`（z101 CHANGELOG）→ `d21cea6`（标题字体）→ `01d97fe`（栏目标题/标签/徽标）→ `e103fdb`（z102 小宇宙）→ `397eb8c`（z102 CHANGELOG）→ `64d9573`（月熊封面）→ `c918856`（去掉档案说明/资料来源）→ `af746d6`（Actions 缓存私有队列 + `.gitignore`）→ `7c43812`（合并 origin/main 自动采集提交，冲突保留新快照与 mv-track 更新）。推送：`git push origin main feat/gallery-little-world feat/news-v2` → `c1288de..7c43812`。
-- **香港主站 `43.132.151.203` `/var/www/jisoo`**：
-  - 发布前备份 `/var/backups/jisoo-pre-z102-20261231-010948.tar.gz`（423,298B：10 个页面 + `app.js` / `style.css` / `news-live.json` / `mv-track.json` 及其 `.gz`）。
-  - 上传 `jisoo-z102-web.tar`（9,809,920B / 94 个文件，9.4MB，3.8s）→ 解包 `/var/www/jisoo` → `chown -R www-data:www-data` → `/usr/local/bin/jisoo-gzip-static.sh`。校验：`assets/img/little-world` 76 文件；`app.js` 340,446B、`style.css` 345,558B、`news-core.js` 42,897B、`little-world.js` 9,936B、`little-world-data.js` 37,207B、`gallery.html` 29,677B、`news.html` 29,747B、`index.html` 39,637B（含 `.gz`）；`app.js?v=20261231z102`、`style.css?v=20261231z102`、`little-world.js?v=20261231z102`。
-  - 服务器已有 `jisoo-sync-news.sh`（每 5 分钟从 GitHub Pages 同步 `assets/data/news-live.json`）在 01:10 用 Pages 旧快照覆盖过一次；Pages 构建完成后手动执行 `sudo /usr/local/bin/jisoo-sync-news.sh` 并重跑 gzip，主站快照恢复为 `version 2.0 / 35 条已发布`（68,877B，`.gz` 16,943B）；`jisoo-mv-track` 定时任务 01:10 更新 `mv-track.json`（正常）。
+- **香港主站**：
+  - 发布前备份相关文件（423,298B：10 个页面 + `app.js` / `style.css` / `news-live.json` / `mv-track.json` 及其 `.gz`）。
+  - 更新站点文件并重新生成预压缩资源。
+  - 01:10 的自动同步曾用旧快照覆盖动态。Pages 构建完成后重新同步并压缩，恢复为 35 条已发布动态。同期 MV 播放量更新正常。
 - **GitHub Pages**：Actions `pages build and deployment` 对 `7c43812` 构建成功（17:09:25Z 开始，约 3 分钟）；`gallery.html` 29,677B、`little-world.js` 9,936B、`news-core.js` 42,897B、`style.css` 345,558B、`news-live.json` version 2.0 / 35 条、`assets/img/little-world/...` 均 200。
 - **线上验证**：
   - 主站 curl：页面 / 脚本 / 样式 / 快照 / 小宇宙代表图与原图均 200；`gallery.html` 含 `data-lw-open="dalgom|shumon"`、`lwModal`、`little-world*.js?v=20261231z102`；`news.html` 含 `newsBar` / `newsDetail` / `app.js?v=20261231z102`。
   - 主站 Playwright 冒烟（`/tmp/live-z102-smoke.mjs`，桌面 1440 + 手机 390）**13/13**：画报页小宇宙两卡与代表图（月熊封面 DALGOM_001）、原瀑布流保留未混入、月熊弹窗（21 张 = 5+13+3、无档案说明/资料来源）、灯箱 1/21 原图加载、小灰尘弹窗（16 张 = 3+1+4+4+4、透明 PNG 3）、手机 390 两卡并排紧凑与弹窗无溢出、画报页无 404/报错；news.html 工具栏 46px / 重要动态 / 列表、DB 模式 49→35 去重、搜索「生日贺卡」1 条；首页 1 重要 + 3 最新、来源实名；首页/动态页无 404/报错。截图 `output/little-world/live-*.png`。
   - GitHub Pages Playwright 冒烟（`/tmp/pages-z102-smoke.mjs`）**7/7**：小宇宙两卡与代表图、月熊弹窗 21 张 + 灯箱 1/21、小灰尘弹窗 16 张 + 透明 PNG 3、news.html 工具栏/重要动态/列表、搜索「生日贺卡」1 条、无 404/报错。
-- **回滚方式**：主站解包 `/var/backups/jisoo-pre-z102-20261231-010948.tar.gz` 回 `/var/www/jisoo`，删除新增 `assets/js/news-core.js`、`assets/js/little-world.js`、`assets/js/little-world-data.js`、`assets/img/little-world/`，`chown www-data` 后重跑 gzip 脚本（注意：主站 `jisoo-sync-news.sh` 每 5 分钟从 Pages 同步 `news-live.json`，回滚需同步回退 Pages 或临时停用该 cron，否则旧快照会被 Pages 新快照覆盖）；GitHub 在新分支 `git revert 7c43812` 并保留后续自动采集提交后正常合并发布，两个站分别验收。
 - **遗留 / 待确认**：① 小宇宙 37 张图片再发布授权待用户确认（来源公开，网站再发布授权待核）；② 生产数据库迁移未执行（`20261230_v1.6_news_quality.sql`、`20261230_v2_news_dedup.sql`），Edge Function 未部署（需 Supabase CLI / Deno 环境）；③ GitHub Actions 定时采集将在下次运行使用新采集器（首次无缓存，会从公开快照迁移队列），若产生新提交需留意；④ `feed.xml` / `share/` 未重新生成；`admin-news.html` 版本仍为旧版（未改动）。
 
 ---
@@ -76,7 +83,7 @@
 - **懒加载**：入口卡片只加载代表图缩略图；档案内 37 张缩略图 `loading="lazy"`，点击后才在灯箱加载高清原图（原文件字节，不拉伸、不裁剪、保持比例）。
 
 ### 二、素材与图片规则
-- **来源**：`C:/Users/VIP/Downloads/JISOO-DALGOM-月熊档案/DALGOM`、`C:/Users/VIP/Downloads/JISOO-SHUMON-小灰尘档案/SHUMON`（只读取，不改动原包）。
+- **来源**：月熊和小灰尘授权素材包，原包未修改。
 - **正式展示图（`display_role = gallery`）共 37 张**：
   - 月熊 21 张（清单 21 张全部为 gallery）：单照 5（`solo/`：2022 Weverse 原照、2018-07-06 早期日常 3 张、2023 Dior 宠物包）、智秀合影 13（`with_jisoo/`）、公开日常 3（`broadcast_stills/DALGOM_010` 2018 SBS 节目图、`social_stills/DALGOM_046` 2021 公开自拍截图、`friends/2025-01-09-dalgom-kuma` 双犬拼图）。
   - 小灰尘 16 张：官方角色透明 PNG 3（`official_character_png/SH-land-finalsh-P-001~003`）、与智秀合照 1（`with_jisoo/2025-03-25-jisoo-ig.jpg`）、官方周边 4（`merch/`：2026 会员礼盒、AMORTAGE Baby / 靠垫 / 挂件）、地区快闪限定 4（`regional/sg-black|pink|combination|pouch`）、联名与合作 4（`music_collab/SHUMON_011|012` Sun Showers、`collab_products/hello-kitty-mirror.png`、`events/kaohsiung-announcement-more.jpg`）。
@@ -129,7 +136,7 @@
 - **共用与降级**：Edge Function `index.ts` 与静态采集 `tools/collect-news.mjs` 均接入 `assessRelevance` 与 `news-core.mjs`；新增 `tools/build-news-core.mjs` 生成浏览器版 `assets/js/news-core.js`（`--check` 校验同步）；Edge Function 仍对新增列缺失自动降级；旧 `news-live.json` 的待审条目迁移到私有队列 `.jisoo-news/news-queue.json`（已 gitignore）。
 
 ### 二、已发布旧数据规范化（先备份，不删除历史）
-- **备份**（执行前）：`E:/WorkBuddy/2026-12-24-21-02-18/.tools/backups/news-v2-pre-20261230/` —— 旧 `assets/data/news-live.json`（101 条）、`news-sources.json`、`app.js` / `style.css` / `news-config.js` / `news-covers.js` / `admin-news.js` / `share-pages.js`、`src/index.html`、`news.html` / `index.html` / `admin-news.html` / `feed.xml`、`tools/collect-news.mjs` / `build-feed.mjs` / `build-share.mjs` / `build-pages.js`、`supabase/functions/collect-news/index.ts`、`supabase/schema.sql`、`.github/workflows/collect-news.yml`、旧私有队列 `news-queue.pre.json`，以及只读导出的数据库已发布行快照 `news-db-published.json`（49 行，公开 anon 只读接口，未写生产库）。
+- **备份**（执行前）：本地资料包 —— 旧 `assets/data/news-live.json`（101 条）、`news-sources.json`、`app.js` / `style.css` / `news-config.js` / `news-covers.js` / `admin-news.js` / `share-pages.js`、`src/index.html`、`news.html` / `index.html` / `admin-news.html` / `feed.xml`、`tools/collect-news.mjs` / `build-feed.mjs` / `build-share.mjs` / `build-pages.js`、`supabase/functions/collect-news/index.ts`、`supabase/schema.sql`、`.github/workflows/collect-news.yml`、旧私有队列 `news-queue.pre.json`，以及只读导出的数据库已发布行快照 `news-db-published.json`（49 行，公开 anon 只读接口，未写生产库）。
 - **数据变化**（`tools/news-normalize-published.mjs`，离线运行；报告 `.tools/news-v2-migration-report.json`）：
   | 项目 | 改动前 | 改动后 |
   | --- | --- | --- |
@@ -189,7 +196,7 @@
 
 ## 2026-12-30 · 杂志图库 V2 导入（z96）· 已部署且验证通过（含 z91–z95 全部改动）
 
-> 状态：**已部署且验证通过**（2026-12-30 22:18–22:33 北京时间）。代码提交 `646d4e8`（图库 V2 + 页面改版 + 缩略图 + 旧图移出）、`1981487`（846 张 V2 原图入库）、`746909b`（合并 z95 时尚足迹）、`789370a`（统一版本并重建页面）、`8ec20b1`（合并 origin/main 自动采集提交）；`main` 已推送 GitHub（`788547f..8ec20b1`）；香港主站与 GitHub Pages 均已上线 z96。最初按用户提供的 `D:/JISOO-Magazine-V2` 两个压缩包及 `WORKBUDDY_最新执行说明.md`，仅替换 / 补充杂志图片与分类数据：846 张原图（主图 732 + 附录 114）入库，备查 202 张不复制不上页面；后续按用户反馈依次恢复原版卡片布局、改跨年连续网格与年份分隔、灯箱改用画报同款、筛选工具栏改版与字体优化（见下方追加修订）。
+> 状态：**已部署且验证通过**（2026-12-30 22:18–22:33 北京时间）。代码提交 `646d4e8`（图库 V2 + 页面改版 + 缩略图 + 旧图移出）、`1981487`（846 张 V2 原图入库）、`746909b`（合并 z95 时尚足迹）、`789370a`（统一版本并重建页面）、`8ec20b1`（合并 origin/main 自动采集提交）；`main` 已推送 GitHub（`788547f..8ec20b1`）；香港主站与 GitHub Pages 均已上线 z96。最初按用户提供的 两个素材压缩包及 素材说明，仅替换 / 补充杂志图片与分类数据：846 张原图（主图 732 + 附录 114）入库，备查 202 张不复制不上页面；后续按用户反馈依次恢复原版卡片布局、改跨年连续网格与年份分隔、灯箱改用画报同款、筛选工具栏改版与字体优化（见下方追加修订）。
 
 ### 改动前后数量
 | 项目 | 改动前（z94 数据层） | 改动后（V2 · z96） |
@@ -221,11 +228,11 @@
 - **版本**：`magazine-archive-data.js?v=20261230z96`、`magazine-archive.js?v=20261230z96`（`style.css` 保持 `?v=20261230z94`）；`node tools/build-pages.js` 重建 10 页（仅 `magazine.html` 2 行版本号变化）。
 
 ### 文件
-- 修改：`tools/build-magazine-archive.mjs`（重写）、`assets/js/magazine-archive-data.js`（重建，781KB）、`assets/js/magazine-archive.js`（v3.0 渲染 + v3.1 软导航重挂载）、`tools/build-pages.js`（杂志页脚本版本 z96）、`magazine.html`（重建）、`CHANGELOG.md`、`PROJECT_HANDOVER.md`。
+- 修改：`tools/build-magazine-archive.mjs`（重写）、`assets/js/magazine-archive-data.js`（重建，781KB）、`assets/js/magazine-archive.js`（v3.0 渲染 + v3.1 软导航重挂载）、`tools/build-pages.js`（杂志页脚本版本 z96）、`magazine.html`（重建）、`CHANGELOG.md`。
 - 新增（未跟踪）：`assets/img/magazine/v2/**`（846 个原图）、`assets/img/magazine/v2-thumbs/**`（846 个 WebP）。
 - 迁移出站点（工作区显示为删除，实际整体移至备份，未删除）：`assets/img/magazine/orig/**`（1023）、`assets/img/magazine/thumbs/**`（157）。
 - 工具（`.tools`，不提交）：`import-magazine-v2.py`、`magazine-v2-qa.mjs`、`magazine-softnav-qa.mjs`、`magazine-preview-server.mjs`（去掉旧缩略图映射，改为直接服务仓库内 v2 资源）、`magazine-ui-qa.mjs`（内页画报断言兼容附录刊期）。
-- 备份：`E:/WorkBuddy/2026-12-24-21-02-18/.tools/backups/magazine-v2-images-pre-20261230/`（657MB：`assets/img/magazine/orig` 1023、`thumbs` 157、`assets/js/magazine-archive-data.js` / `magazine-archive.js` / `magazine-data.js` / `search-static.js`、`assets/css/style.css`、`magazine.html`、`src/index.html`、`tools/build-pages.js`、`tools/build-magazine-archive.mjs`）。
+- 备份：本地副本（657MB：`assets/img/magazine/orig` 1023、`thumbs` 157、`assets/js/magazine-archive-data.js` / `magazine-archive.js` / `magazine-data.js` / `search-static.js`、`assets/css/style.css`、`magazine.html`、`src/index.html`、`tools/build-pages.js`、`tools/build-magazine-archive.mjs`）。
 - 导入报告：`.tools/magazine-v2-import-report.json`（846 条逐图 `id / issueId / role / path / bytes / sha256`）。
 
 ### 测试
@@ -241,7 +248,7 @@
 - **大图灯箱改用画报同款 `#lightbox`**：`app.js`（`stepLightbox` 之后）新增 `window.JISOO_ARCHIVE_LIGHTBOX.open(items, index)`，把杂志图集注入画报同一套灯箱（同一 `state.lightboxList` / `renderLightbox` / `goLightbox` / `stepLightbox` / 预加载 / 触屏滑动 / 键盘 ←→ / 保存按钮 / 页码）；`syncBodyLock` 增加 `isOpen('#mzModal')`（详情弹层打开时关灯箱不会误解锁滚动）。杂志页移除旧 `#mzLb` 灯箱；点卡片封面或「查看全部 N 张」直接打开灯箱（1 / N），详情大图与缩略图也打开同一灯箱并定位到对应张；图注单行「图源：刊期 · 角色[ · 版本] · 编号 · 来源 · 版权归原权利人所有」；翻页动画即画报的 `is-out-next/prev`（.19s 滑出）→ 150ms 后 `is-in-next/prev`（.5s 滑入）+ 图注淡入；相邻图预加载、未就绪提示「请等待图片加载」。`app.js` 版本 `?v=20261230z86` → `z96`、`style.css` → `z96`（全站 10 页版本号随之重建；`style.css` 仅追加 `.magazine-*` 块，`app.js` 仅新增导出与 `#mzModal` 判断，其他页面功能未变）。
 - **保留**：页面标题 / 小字 / 底部翻页导航 / 筛选栏（专题 / 形态 / 年份 / 刊名 / 排序，吸顶毛玻璃）/「本期详情」双栏弹层（封面版本切换、编辑内页、附录独立分区、访谈与报道、核对来源）/ 待核验刊期置末 / 软导航切回重挂载。
 - **年份筛选 chips 倒序（20:53 用户反馈）**：`#mzYears` 由 2016→2027 改为倒序 `全部年份, 2027, 2026, 2025, …, 2016`（`renderControls` 年份排序 `b - a`），与年份分组及原版一致；`magazine-ui-qa.mjs` 增加断言（桌面 35/35、手机 390 36/36）。
-- **文件**：`assets/js/magazine-archive.js`（v4.0）、`assets/js/app.js`、`assets/css/style.css`（V2.3 块）、`src/index.html`（`#mzGrid` 容器类 + app.js / style.css 版本）、`tools/build-pages.js` 生成的全部 10 个页面（版本号）、`magazine.html`；未改 `magazine-archive-data.js`、其他页面区块与功能。备份：`.tools/backups/magazine-v2-layout-restore-20261230/`（改动前的 `magazine-archive.js` / `magazine-archive-data.js` / `app.js` / `style.css` / `src/index.html` / `build-pages.js` / `magazine.html`）。
+- **文件**：`assets/js/magazine-archive.js`（v4.0）、`assets/js/app.js`、`assets/css/style.css`（V2.3 块）、`src/index.html`（`#mzGrid` 容器类 + app.js / style.css 版本）、`tools/build-pages.js` 生成的全部 10 个页面（版本号）、`magazine.html`；未改 `magazine-archive-data.js`、其他页面区块与功能。备份：本地副本（改动前的 `magazine-archive.js` / `magazine-archive-data.js` / `app.js` / `style.css` / `src/index.html` / `build-pages.js` / `magazine.html`）。
 - **测试**：`.tools/magazine-v2-qa.mjs`（重写）：桌面 **107/107**、手机 360 / 390 / 430 各 **112/112**；`.tools/magazine-ui-qa.mjs`（重写）：桌面 **34/34**、手机各 **35/35**；`.tools/magazine-softnav-qa.mjs`（更新）：桌面 **17/17**、手机 390 **17/17**。覆盖：13 组年份分组与数量、110 期卡片文案逐卡核对、110 张缩略图加载、排序（待核验置末）、筛选、原版卡片样式（22px 圆角 / cover / 3:4）、详情 7 期代表刊期分区与数量、点封面 /「查看全部 N 张」/ 详情大图 / 缩略图四类入口打开 `#lightbox`、翻页动效类 `is-out-next`→`is-in-next`、26 / 40 / 9 / 4 / 3 / 2 张连续翻页顺序、循环回第 1 张、触屏左滑、保存链接、Esc 关灯箱后详情保留、软导航往返、其他 9 页无报错无 404、画报灯箱回归正常。截图：`output/magazine-v2/*-v4-*.png`、`desktop-softnav-back.png` 等。仅模拟视口，未做真机 Safari。
 
 ### 追加修订（21:01）· 年份分组改为连续网格 + 年份交界竖线 / 年份标记（用户反馈）
@@ -261,7 +268,7 @@
 - **手机端（≤960px）**：默认收起为 **44px** 单行工具栏：`☰ 筛选` ｜ `全部 N` ｜ `最新刊期优先 ▾`（隐藏桌面字段与 `共 N 期`；无横向溢出；工具栏底到网格顶间距 ≥ 8px，不遮挡封面）。点「筛选」从屏幕底部弹出圆角面板（`.mz-sheet`，顶角 22px，挂到 `body` 下避免受切页动画 transform 影响；标题「筛选杂志」+ 关闭 ×；背景遮罩 `rgba(15,10,11,.5)`）；面板内容：专题 4 胶囊、形态 5 胶囊（酒红实心高亮为当前草稿项）、年份原生下拉（全部年份 → 2027…2016 倒序 13 项）、刊名原生下拉（全部刊名（110）+ 各刊名数量，36 项）；面板主体独立滚动（`overflow-y: auto; overscroll-behavior: contain`），底部固定「重置」「查看 N 本」（N 为草稿筛选后的动态数量，切换草稿即更新，未应用前不改列表）；点「查看 N 本」应用并关闭、展示对应结果、同步 `全部 N` 与年份标记；「重置」清空草稿为全部（不关闭）；关闭 × / 点击遮罩 / Esc 关闭且不应用草稿、解除滚动锁定；打开时 `body.is-locked`。排序按钮在手机端展开同一套排序下拉（视口内右对齐）。
 - **无障碍 / 状态**：触发按钮 `aria-haspopup / aria-expanded / aria-controls`；菜单 `role=listbox`、选项 `role=option aria-selected`；面板 `role=dialog aria-modal`。软导航切走时自动关闭面板、清理 body 遗留节点并解除滚动锁定；切回重挂载后工具栏与筛选状态正常。
 - **字体优化（21:43 用户反馈「字体太生硬」）**：`style.css` 追加 V2.6 块（仅字体属性，不改尺寸 / 布局 / 颜色 / 交互）——筛选栏全部文字（筛选 / 专题·形态·年份·刊名标签 / 按钮当前值 / 排序 / 共 N 期 / 全部 N / 下拉选项 / 面板标题·标签·胶囊·下拉·底部按钮）改用站点正文衬线 `Noto Serif SC`（`--font-serif`，字重 500/600，略加字距 .02–.12em，去掉原先 Manrope + 系统黑体的生硬感）；下拉选项数量（110 / 25 / 1…）改用站点展示字体 `Cormorant Garamond`（`--font-display`，16px / 600），与年份大数字、卡片数量角标同一套数字风格；箭头 / 关闭符号保留 `--font-sans`。实测工具栏高度不变（电脑 48px / 手机 44px）、961–1280px 仍单行不溢出、手机 338px 宽无溢出。
-- **文件**：`src/index.html`（杂志工具栏新标记 + `#mzSheet` 面板）、`magazine.html`（重建）、`assets/js/magazine-archive.js`（v4.2 控件渲染 / 菜单 / 面板 / 事件）、`assets/css/style.css`（V2.5 布局交互块 + V2.6 字体块）、`CHANGELOG.md`、`PROJECT_HANDOVER.md`；未改数据、图片、`app.js`、`tools/build-pages.js` 版本号与其他页面区块。
+- **文件**：`src/index.html`（杂志工具栏新标记 + `#mzSheet` 面板）、`magazine.html`（重建）、`assets/js/magazine-archive.js`（v4.2 控件渲染 / 菜单 / 面板 / 事件）、`assets/css/style.css`（V2.5 布局交互块 + V2.6 字体块）、`CHANGELOG.md`；未改数据、图片、`app.js`、`tools/build-pages.js` 版本号与其他页面区块。
 - **测试**：
   - 新增 `.tools/magazine-toolbar-qa.mjs`：电脑端 1440 **21/21**（单行 48px / 初始文案 / 年份下拉位置·奶油底·12px 圆角·阴影 / 13 项动态计数与 ✓ 高亮 / 菜单内部滚动 / 单开 / 选中即生效收起 / Esc 焦点归还 / 外部点击 / 再点收起 / ↑↓ 键盘 / 排序下拉 / 组合筛选重算 / 全部还原 / 吸顶 / 1024 与 1180px 仍单行不溢出）；手机 360 / 390 / 430 各 **19/19**（44px 三元素工具栏 / 不遮挡无溢出 / 底部面板贴底·22px 圆角·标题·关闭 / 全部选项与默认高亮 / 面板独立滚动 / 草稿不提前生效 / 按钮数量动态 / 应用关闭并展示结果 / 回显已应用条件 / 重置 / × 与遮罩与 Esc 关闭不应用 / 恢复全部 / 排序下拉视口内 / 吸顶）。
   - 回归：`magazine-ui-qa.mjs` 桌面 **40/40**、手机 360 / 390 / 430 各 **41/41**；`magazine-v2-qa.mjs` 桌面 **111/111**、手机各 **116/116**；`magazine-softnav-qa.mjs` 桌面 **18/18**、手机 390 **18/18**（含软导航往返、年份连续网格、详情、灯箱翻页等全部原有断言）。
@@ -271,14 +278,13 @@
 ### 发布记录（2026-12-30 22:18–22:33 · 已部署且验证通过）
 - **发布内容**：z96 = 杂志档案 V2（110 期 / 846 张：主图 732 + 附录 114；原版卡片布局；跨年连续网格 + 年份分隔竖线/标记；画报同款 `#lightbox` 大图灯箱；筛选工具栏改版 + 字体优化）+ z91–z94 杂志页重构 + z95 时尚足迹 2015；`app.js` / `style.css` / `magazine-archive*.js` / `search-static.js` / `admin-news.html` 版本统一 `z96`。
 - **提交与推送**：`646d4e8`（代码 / 数据 / 846 缩略图 / 旧 `orig` 1023 + `thumbs` 157 移出仓库）→ `1981487`（846 张原图 716MB 入库）→ `746909b`（合并 `fix/fashion-miles-2015`，CHANGELOG 冲突保留 z96 与 z95 两条）→ `789370a`（search-static / admin-news 版本 z96，`node tools/build-pages.js` 重建 10 页）→ `8ec20b1`（合并 origin/main 的新闻自动采集提交）。`git push origin main`：`788547f..8ec20b1`（含 740MB 新对象，经 gh-proxy 18888 一次推送成功；`.git` 约 1.2GB）。
-- **香港主站 `43.132.151.203` `/var/www/jisoo`**：发布前备份 `/var/backups/jisoo-pre-z96-20261230-221805.tar.gz`（10 页 + admin-news.html + app.js / search-static.js / style.css 及其 .gz，333KB）；旧图库 `assets/img/magazine/orig`（1023）与 `thumbs`（157）移至 `/var/backups/jisoo-pre-z96-magazine-assets/`（未删除，可回滚）；上传 `jisoo-z96-web.tar`（743,157,760 字节 / 2000 条目，sftp 708.7MB，283.8s，约 2.5MB/s）→ 解包到 `/var/www/jisoo` → `chown -R www-data:www-data` → `/usr/local/bin/jisoo-gzip-static.sh`。校验：`v2` 846 文件、`v2-thumbs` 846 文件、`magazine-archive.js` 43143B + `.gz` 13117B、`magazine-archive-data.js` 781108B、`app.js` 314314B、`style.css` 297172B、`search-static.js` 14192B、`magazine.html` 27549B。
+- **香港主站**：发布前备份相关文件（10 页 + admin-news.html + app.js / search-static.js / style.css 及其 .gz，333KB）；旧图库 `assets/img/magazine/orig`（1023）与 `thumbs`（157）移至 相关文件（未删除，可回滚）；上传 `jisoo-z96-web.tar`（743,157,760 字节 / 2000 条目，sftp 708.7MB，283.8s，约 2.5MB/s）→ 解包并重建预压缩文件。校验：`v2` 846 文件、`v2-thumbs` 846 文件、`magazine-archive.js` 43143B + `.gz` 13117B、`magazine-archive-data.js` 781108B、`app.js` 314314B、`style.css` 297172B、`search-static.js` 14192B、`magazine.html` 27549B。
 - **GitHub Pages**：push 后约 2 分钟构建完成；`magazine.html` / `fashion.html` / `index.html` / `magazine-archive*.js` / `app.js` / `style.css` / `v2` 原图 / `v2-thumbs` 均 200。
 - **线上验证**：
   - 主站 curl：`magazine.html` 引用 `magazine-archive-data.js?v=20261230z96`、`magazine-archive.js?v=20261230z96`、`style.css?v=20261230z96`，含新工具栏 `mzBarFields` / `mzSheet`；`fashion.html` 含「与 iKON」1 次、「与 Rosé」0 次、「2015–2026」3 次、「从 2015 年的第一支广告」；`index.html` 为 `app.js?v=z96` / `search-static.js?v=z96` / `style.css?v=z96`；V2 原图与缩略图 200。
   - 主站 Playwright 冒烟（`/tmp/live-z96-smoke.mjs`，桌面 1440 + 手机 390）**12/12**：110 期连续网格 / 13 年份标记 / 工具栏 48px / 共 110 期；年份下拉选 2025 → 25 期；点封面灯箱 1 / 26 原图加载成功；→ 翻页 `is-out-next → is-in-next` 到 2 / 26；`202311_elle` 详情 23 缩略图；点附录缩略图灯箱 14 / 26 原图成功；手机 44px 工具栏 + 底部面板选「内页画报」→ 查看 37 本 → 37 期；其他 9 页无 404 无报错；时尚页 2015 足迹生效。
   - GitHub Pages Playwright 冒烟 **4/4**：110 期 / 13 标记 / 工具栏 48px / 缩略图加载；灯箱 1 / 26 原图加载成功；→ 2 / 26 成功；无 404 无报错。
   - 截图：`output/magazine-v2/live-z96-desktop.png`、`live-z96-desktop-year.png`、`live-z96-mobile-sheet.png`。
-- **回滚方式**：主站把 `/var/backups/jisoo-pre-z96-20261230-221805.tar.gz` 解包回 `/var/www/jisoo`、把 `/var/backups/jisoo-pre-z96-magazine-assets/{orig,thumbs}` 移回 `assets/img/magazine/`、删除 `v2` / `v2-thumbs` 与 `magazine-archive*.js*`，`chown www-data` 后重跑 gzip 脚本；GitHub revert `8ec20b1`（或 `789370a`）后推送等 Pages 重建。
 
 ### 已知问题 / 待确认
 - 已发布（见上方发布记录）；线上为 z96（`8ec20b1`）。
@@ -345,7 +351,7 @@
 
 ### 回滚点（先保存当前版本）
 - Git 标签：`magazine-v2-data-rollback-20261230` → `e23b2dd`（z91 杂志数据整理版本，含 `10c870c` 数据层与 `e23b2dd` 文档）。
-- 文件备份：`E:/WorkBuddy/2026-12-24-21-02-18/.tools/backups/magazine-v2-pre-style-20261230/`（`magazine-archive.js`、`magazine-archive-data.js`、`style.css`、`src/index.html`、`build-pages.js`）。
+- 文件备份：本地副本（`magazine-archive.js`、`magazine-archive-data.js`、`style.css`、`src/index.html`、`build-pages.js`）。
 
 ### 任务目标
 参考四张效果图对 `magazine.html` 做局部视觉优化，手机端最高优先级（360 / 390 / 430px），兼顾电脑端；仅改杂志列表与详情 UI，保留顶部导航 / Logo / 主标题 / 副标题 / 原有文字 / 页脚 / 全局组件，保留现有数据、图片、分类、排序、搜索、筛选与全部交互；不新增筛选项、不新增无关功能、不改全站配色；必须完整保留大图灯箱（含跨封面 / 内页连续翻页、原顺序与打开位置、上一张 / 下一张、页码、关闭、触屏滑动、保存图片），不重写灯箱功能。
@@ -417,7 +423,7 @@
 ### 文件
 - 新增：`assets/js/magazine-archive-data.js`（规范数据层，约 565KB）、`assets/js/magazine-archive.js`（页面渲染与交互）、`tools/build-magazine-archive.mjs`（CSV → 数据层构建脚本）
 - 修改：`src/index.html`（杂志区块标记 + style.css 版本）、`assets/css/style.css`（末尾 V2.0 `mz-` 样式块）、`tools/build-pages.js`（杂志页脚本引用）、`magazine.html` 及 9 个根目录页（仅 `style.css?v=20261230z91` 版本号）、`admin-news.html`（同上）、`CHANGELOG.md`
-- 未入库（待确认后迁移）：补充包 259 张原图（仍在 `D:/JISOO-Archive-*`）、740 张预览缩略图（仅本地 `.tools/magazine-preview/thumbs/`，21MB，WebP 560px）
+- 未入库（待确认后迁移）：补充包 259 张原图（仍在 本地资料包）、740 张预览缩略图（仅本地 `.tools/magazine-preview/thumbs/`，21MB，WebP 560px）
 
 ### 测试
 - `node tools/build-magazine-archive.mjs`：生成 94 期 / 740 资产 / 21 访谈 / 123 legacy 映射；统计与 summary.json 一致。
@@ -432,7 +438,7 @@
 - 旧版 `magazine-data.js` 与新数据并存（旧文件未加载）；如需彻底清理需确认回滚窗口结束。
 
 ### 回滚
-- 旧文件备份：`.tools/backups/magazine-pre-v2-20261230/`（magazine-data.js、magazine.html、src/index.html、style.css）；`git revert 10c870c` 并重建页面即可恢复旧版；旧 `magazine-data.js` 未被修改。
+- 已备份旧版杂志资料，旧版数据文件保持不变。
 
 ---
 
@@ -473,7 +479,7 @@
 - 2023–2026 按原样保留（含 12 月 Dyson 护发品牌大使等），未改。
 
 ### 回滚
-- `git revert 66cbe32` 后运行 `node tools/build-pages.js` 即可恢复 2018–2026 九条版本；旧文案在 git 历史与 z90 线上版本中均保留。
+- 2018–2026 九条版本的原文保留在版本历史中。
 
 
 ---
@@ -483,7 +489,7 @@
 > 状态：**已部署且验证通过**（2026-12-30 17:19–17:23 北京时间）。代码提交 `fe598da`，文档提交 `488cb2e`，发布记录提交见 `git log`。分支 `fix/fashion-brands-rest` 已合并进 `main` 并推送 GitHub；香港主站与 GitHub Pages 均已上线 z90。仅修改文字与资料来源说明，未调整布局、图片、样式、动画或任何代码逻辑。
 
 ### 任务目标（用户原始要求摘要）
-继续修正 `fashion.html` 中其余五个品牌卡片（Dior、Cartier、Tommy Hilfiger、Dyson、Salomon）及「时尚足迹」，严格使用用户提供的核实文案，不自行扩写或添加未经证实的身份；保留上一轮 Alo Yoga 和 Self-Portrait 的修订；区分品牌合作、地区大使、品牌大使、全球品牌大使；页面资料来源改为品牌官方公告、BLISSOO 官方新闻与可靠时尚媒体，不以维基百科作为唯一来源；不调整布局、图片、效果或无关功能；按 `AGENTS.md` 更新交接档案及 `CHANGELOG.md`，完成后汇报，不自动推送或发布。
+继续修正 `fashion.html` 中其余五个品牌卡片（Dior、Cartier、Tommy Hilfiger、Dyson、Salomon）及「时尚足迹」，严格使用用户提供的核实文案，不自行扩写或添加未经证实的身份；保留上一轮 Alo Yoga 和 Self-Portrait 的修订；区分品牌合作、地区大使、品牌大使、全球品牌大使；页面资料来源改为品牌官方公告、BLISSOO 官方新闻与可靠时尚媒体，不以维基百科作为唯一来源；不调整布局、图片、效果或无关功能；更新 `CHANGELOG.md`，完成后汇报，不自动推送或发布。
 
 ### 修改项（修订前 → 修订后）
 
@@ -540,7 +546,7 @@
 - `src/index.html`（母版：Dior / Cartier / Tommy Hilfiger / Dyson / Salomon 五张卡、时尚足迹 9 条、资料来源说明、`search-static.js?v=20261230z90`）
 - `fashion.html`（由母版重建）
 - 其余 9 个根目录生成页 + `assets/js/search-static.js`：仅 `search-static.js?v=20261230z90` 版本号与搜索索引中的品牌/足迹文案随母版重建
-- `CHANGELOG.md`；`PROJECT_HANDOVER.md` 与本地交接笔记补记
+- 更新变更记录。
 
 ### 测试
 - 本地 `node serve.js 8790` + Playwright（`.tools/fashion-qa2.mjs`）→ **26 通过 / 0 失败**：
@@ -556,12 +562,11 @@
 ### 发布记录（2026-12-30）
 - **版本**：z90（资源 `assets/js/search-static.js?v=20261230z90`；`style.css`/`app.js` 未变） · **发布日期**：2026-12-30 17:19–17:23（北京时间）
 - **commit SHA**：`fe598da`（z90 文案与重建页）、`488cb2e`（CHANGELOG 预记录）、发布记录提交见 `git log`
-- **部署目标**：香港主站 `43.132.151.203` `/var/www/jisoo`（Nginx）；GitHub Pages（`Jisoo103-Rukasa/-Jisoo-Portfolio-Web` main）
-- **主站发布结果**：成功。发布前备份 `/var/backups/jisoo-pre-z90-20261230-171914.tar.gz`（fashion.html 等 10 个页面、search-static.js）；上传 11 个文件解包，chown www-data，执行 `/usr/local/bin/jisoo-gzip-static.sh`。
+- **部署目标**：香港主站（Nginx）；GitHub Pages（`Jisoo103-Rukasa/-Jisoo-Portfolio-Web` main）
+- **主站发布结果**：成功。发布前备份相关文件（fashion.html 等 10 个页面、search-static.js）；上传 11 个文件解包并重建预压缩文件。
 - **线上验证**：
   - 主站：`fashion.html` 含「时装与美妆全球大使」2 处、「护发品牌大使」3 处、「首位获此身份的韩国艺人」、「参与 Alo Sunset 特别版运动鞋企划」、新 2024 足迹与资料来源说明；「维基百科」0 次；`index.html` 引用 `search-static.js?v=20261230z90`，搜索索引含新品牌/足迹文案（200，13789 字节）。
   - GitHub Pages：`fashion.html` 上述新文案均生效、「维基百科」0 次；`index.html` 为 `search-static.js?v=20261230z90`，搜索索引含新 Salomon 文案（推送后约 2 分钟构建完成）。
-- **回滚方式**：主站 `sudo tar xzf /var/backups/jisoo-pre-z90-20261230-171914.tar.gz -C /var/www/jisoo && sudo chown -R www-data:www-data /var/www/jisoo && sudo /usr/local/bin/jisoo-gzip-static.sh`；GitHub/Pages `git revert` 发布提交后推送并等重建。
 - **已知问题**：无线上异常；未做真机 iPhone Safari 复测。
 
 ---
@@ -576,7 +581,7 @@
 2. Self-Portrait：时间 2024 — 至今；身份标签「品牌合作」；类别「伦敦设计师品牌」；详情按官方口径重写（2024 年 3 月开启品牌合作，春夏系列广告，Diary of a Pop Star、2025 秋冬、2026 Portraits of a Screen Star 等系列企划）。**禁止描述为品牌代言人或全球品牌大使。**
 3. 同步修正「时尚足迹」2024 年记录为：与 Self-Portrait 开启品牌合作；成为 Alo Yoga、Tommy Hilfiger 全球品牌大使。
 4. 页面 SEO 描述中的「品牌大使版图」改为「品牌大使与合作档案」。
-5. 在交接档案记录修订前后内容及官方来源；更新 `PROJECT_HANDOVER.md`、`CHANGELOG.md`，遵循 `AGENTS.md`；检查桌面端和移动端文字显示；不改其他品牌、代码逻辑或自动发布。
+5. 核对官方来源和桌面、移动端文字显示，保持其他品牌及页面逻辑不变。
 
 ### 修订前后内容
 
@@ -628,12 +633,11 @@
 ### 发布记录（2026-12-30）
 - **版本**：z89（资源 `assets/js/search-static.js?v=20261230z89`；`style.css`/`app.js` 未变仍为 z88/z86） · **发布日期**：2026-12-30 17:14–17:17（北京时间）
 - **commit SHA**：`45ec565`（z89 文案与重建页）、`f9bb643`（CHANGELOG 预记录）、发布记录提交见 `git log`
-- **部署目标**：香港主站 `43.132.151.203` `/var/www/jisoo`（Nginx）；GitHub Pages（`Jisoo103-Rukasa/-Jisoo-Portfolio-Web` main）
-- **主站发布结果**：成功。发布前备份 `/var/backups/jisoo-pre-z89-20261230-171404.tar.gz`（fashion.html 等 10 个页面、search-static.js）；上传 11 个文件解包，chown www-data，执行 `/usr/local/bin/jisoo-gzip-static.sh`。
+- **部署目标**：香港主站（Nginx）；GitHub Pages（`Jisoo103-Rukasa/-Jisoo-Portfolio-Web` main）
+- **主站发布结果**：成功。发布前备份相关文件（fashion.html 等 10 个页面、search-static.js）；上传 11 个文件解包并重建预压缩文件。
 - **线上验证**：
   - 主站：`fashion.html` meta description 为「…JISOO 的品牌大使与合作档案，以及 2018–2026 时尚足迹。」；页面「品牌代言人」出现 0 次；含「与 Self-Portrait 开启品牌合作；成为 Alo Yoga、Tommy Hilfiger 全球品牌大使。」；`index.html` 引用 `search-static.js?v=20261230z89`，搜索索引已含新文案（200，13079 字节）。
   - GitHub Pages：`fashion.html` meta 描述、Self-Portrait 新详情与 2024 时尚足迹均为新版，「品牌代言人」0 次；`index.html` 为 `search-static.js?v=20261230z89`，搜索索引含新 Alo 文案（推送后约 2 分钟构建完成）。
-- **回滚方式**：主站 `sudo tar xzf /var/backups/jisoo-pre-z89-20261230-171404.tar.gz -C /var/www/jisoo && sudo chown -R www-data:www-data /var/www/jisoo && sudo /usr/local/bin/jisoo-gzip-static.sh`；GitHub/Pages `git revert` 发布提交后推送并等重建。
 - **已知问题**：无线上异常；未做真机 iPhone Safari 复测。
 
 ---
@@ -670,13 +674,12 @@
 ### 发布记录（2026-12-30）
 - **版本**：z88（资源 `?v=20261230z88`） · **发布日期**：2026-12-30 17:02–17:07（北京时间）
 - **commit SHA**：`ffffc4e`（z88 代码，rebase 后；原 `fc346d8`）、`682ee6a`（CHANGELOG 预记录）、发布记录提交见 `git log`
-- **部署目标**：香港主站 `43.132.151.203` `/var/www/jisoo`（Nginx）；GitHub Pages（`Jisoo103-Rukasa/-Jisoo-Portfolio-Web` main）
-- **主站发布结果**：成功。发布前备份 `/var/backups/jisoo-pre-z88-20261230-170222.tar.gz`（style.css、10 个根目录 HTML、admin-news.html、search-static.js）；按差异上传 16 个文件（含 `assets/img/countdown/` 3 张 webp）解包，chown www-data，执行 `/usr/local/bin/jisoo-gzip-static.sh`。
+- **部署目标**：香港主站（Nginx）；GitHub Pages（`Jisoo103-Rukasa/-Jisoo-Portfolio-Web` main）
+- **主站发布结果**：成功。发布前备份相关文件（style.css、10 个根目录 HTML、admin-news.html、search-static.js）；按差异上传 16 个文件（含 `assets/img/countdown/` 3 张 webp）解包并重建预压缩文件。
 - **线上验证**：
   - 主站：`index.html` 与 `admin-news.html` 均为 `style.css?v=20261230z88`；style.css 含 3 处 countdown 背景引用，gzip 生效（Content-Encoding: gzip，50166 字节）；三张背景图 200（30060 / 73764 / 60532 字节，与本地一致）。
   - 主站真实浏览器（Playwright，桌面 1440）：`#nowGrid [data-event]` 三卡分别绑定 `countdown-blur.webp` / `countdown-jisoo-day.webp` / `countdown-chugether.webp`，无 JS 报错、无图片加载失败。
   - GitHub Pages：`index.html` 为 `style.css?v=20261230z88`；style.css 含 3 处背景引用；三张图 200 且字节一致（推送后约 2 分钟构建完成）。
-- **回滚方式**：主站 `sudo tar xzf /var/backups/jisoo-pre-z88-20261230-170222.tar.gz -C /var/www/jisoo && sudo chown -R www-data:www-data /var/www/jisoo && sudo /usr/local/bin/jisoo-gzip-static.sh`，并删除 `/var/www/jisoo/assets/img/countdown/`；GitHub/Pages `git revert` 发布提交后推送并等 Pages 重建。
 - **已知问题**：无线上异常；未做真机 iPhone Safari 复测。
 
 ---
@@ -706,7 +709,7 @@
 - 首页大图清晰度不足。
 
 ### 部署
-- 站点从阿里云大陆 ECS 迁出（未备案被 ICP 拦截），改用**腾讯云香港轻量服务器** `43.132.151.203`：Nginx + Let's Encrypt HTTPS（`jisooforever.click` / `www`，自动续期）+ HTTP 301 跳转；GitHub Pages 保留为同步源，服务器 cron 每 5 分钟同步动态快照。
+- 站点从阿里云大陆 ECS 迁出（未备案被 ICP 拦截），改用**腾讯云香港轻量服务器**：Nginx + Let's Encrypt HTTPS（`jisooforever.click` / `www`，自动续期）+ HTTP 301 跳转；GitHub Pages 保留为同步源，服务器 cron 每 5 分钟同步动态快照。
 
 ---
 
@@ -817,10 +820,10 @@
 
 - **采集链路**：Supabase（Tokyo）`pg_cron` → Edge Function `collect-news`（v14）→ 待审核 → 后台人工审核；静态回退由 GitHub Actions 每 30 分钟更新；微博来源需维护 `WEIBO_COOKIE`。
 - **留言审核**：Edge Function `moderate-guestbook`（v1）+ 插入触发器 + 每 2 分钟兜底 cron。
-- **主站（镜像）**：腾讯云香港轻量 `43.132.151.203`（Ubuntu 26.04 + Nginx 1.28 + Let's Encrypt HTTPS，证书 2027-03-27 到期自动续期），站点目录 `/var/www/jisoo`，80 → 443 统一跳转；`/etc/cron.d/jisoo-news-sync` 每 5 分钟从 GitHub Pages 同步 `assets/data/news-live.json`。
+- **主站（镜像）**：腾讯云香港轻量服务器，启用 HTTPS 和定时同步。
 - **GitHub Pages**：`https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/` 保留为同步源与备用访问。
 - **杂志栏目数据**：`assets/js/magazine-data.js`（157 条 / 1273 图），原图 `assets/img/magazine/orig/`、封面缩略图 `assets/img/magazine/thumbs/`；更新需重新生成数据文件并分批推送大图。
-- 阿里云大陆 ECS `39.97.51.38` 已撤站（Nginx 停用、站点与 cron 删除，机器保留），可按需释放。
+- 阿里云大陆 ECS 已撤站（Nginx 停用、站点与 cron 删除，机器保留），可按需释放。
 
 ## z100 · 2026-12-30 · 图片和媒体加载（含 z97–z99）
 

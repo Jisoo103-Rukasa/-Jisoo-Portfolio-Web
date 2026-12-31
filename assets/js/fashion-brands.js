@@ -110,7 +110,7 @@
 
   function linksHTML(urls, cls) {
     return '<span class="' + cls + '">' + (urls || []).map(function (u, i) {
-      return '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">来源' + (urls.length > 1 ? (i + 1) : '') + ' ↗</a>';
+      return '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">来源' + (urls.length > 1 ? (i + 1) : '') + '</a>';
     }).join('') + '</span>';
   }
 

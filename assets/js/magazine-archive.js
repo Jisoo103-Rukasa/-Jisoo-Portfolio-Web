@@ -173,8 +173,8 @@
   }
   function sourceLinkOf(it) {
     var links = it.sourceLinks || [];
-    for (var i = 0; i < links.length; i++) if (/weibo\.com/i.test(links[i])) return { url: links[i], label: '原微博 ↗' };
-    return links.length ? { url: links[0], label: '查看来源 ↗' } : null;
+    for (var i = 0; i < links.length; i++) if (/weibo\.com/i.test(links[i])) return { url: links[i], label: '原微博' };
+    return links.length ? { url: links[0], label: '查看来源' } : null;
   }
 
   // ---------- 筛选控件（v4.2：电脑端单行下拉工具栏 + 手机端底部筛选面板） ----------
@@ -269,7 +269,7 @@
         return '<div class="mz-field" data-mz-field="' + dim + '">' +
           '<span class="mz-field-label">' + label + '</span>' +
           '<button class="mz-field-btn" type="button" data-mz-menu="' + dim + '" aria-haspopup="listbox" aria-expanded="false" aria-controls="mzMenu-' + dim + '">' +
-            '<span class="mz-field-val">' + esc(currentLabel(dim)) + '</span><i class="mz-caret" aria-hidden="true">▾</i>' +
+            '<span class="mz-field-val">' + esc(currentLabel(dim)) + '</span>' +
           '</button>' +
           '<div class="mz-menu' + scrollCls + '" id="mzMenu-' + dim + '" role="listbox" aria-label="按' + label + '筛选" hidden>' +
             '<div class="mz-menu-list" id="' + listId + '">' + menuOptionsHTML(dim) + '</div>' +
@@ -280,7 +280,7 @@
     var sortMenu = $('#mzSortMenu');
     if (sortMenu) sortMenu.innerHTML = menuOptionsHTML('sort');
     var sortBtn = $('#mzSort');
-    if (sortBtn) sortBtn.innerHTML = esc(currentLabel('sort')) + ' <i class="mz-caret" aria-hidden="true">▾</i>';
+    if (sortBtn) sortBtn.innerHTML = esc(currentLabel('sort'));
     var n = filtered().length;
     var total = $('#mzCountTotal'); if (total) total.textContent = '共 ' + n + ' 期';
     var mob = $('#mzCountMobile'); if (mob) mob.textContent = '全部 ' + n;
@@ -601,7 +601,7 @@
         return '<div class="mz-iv"><div class="mz-iv-top">' + esc(iv.sourceType || '访谈') + '<span>' + esc(iv.language === 'zh-Hant' ? '繁体中文原文' : '中文原创概述') + '</span></div>' +
           '<p>' + esc(iv.summaryZh || '') + '</p>' +
           (iv.note ? '<p class="mz-iv-note">' + esc(iv.note) + '</p>' : '') +
-          (iv.url ? '<a href="' + esc(iv.url) + '" target="_blank" rel="noopener noreferrer">阅读原文 ↗</a>' : '') + '</div>';
+          (iv.url ? '<a href="' + esc(iv.url) + '" target="_blank" rel="noopener noreferrer">阅读原文</a>' : '') + '</div>';
       }).join('');
     } else {
       html += '<p class="mz-none">本期暂无已整理访谈；没有原文链接的条目不会显示「查看原文」入口。</p>';

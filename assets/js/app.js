@@ -488,7 +488,7 @@
           <span class="mv-sub">${escapeHTML(m.sub || '')}</span>
           <h3 class="mv-title">${escapeHTML(m.title)}</h3>
           <p class="mv-meta"><span>${escapeHTML(m.date || '')}</span><span data-mv-views="${escapeHTML(m.id)}"></span></p>
-          ${m.youtube ? `<a class="mv-yt" href="https://www.youtube.com/watch?v=${escapeHTML(m.youtube)}" target="_blank" rel="noopener noreferrer" aria-label="在 YouTube 官方观看 ${escapeHTML(m.title)} MV">YouTube 官方观看 ↗</a>` : ''}
+          ${m.youtube ? `<a class="mv-yt" href="https://www.youtube.com/watch?v=${escapeHTML(m.youtube)}" target="_blank" rel="noopener noreferrer" aria-label="在 YouTube 官方观看 ${escapeHTML(m.title)} MV">YouTube 官方观看</a>` : ''}
         </div>
       </article>
     `).join('');
@@ -764,9 +764,9 @@
     }
     box.innerHTML = `
       <div class="gallery-pager">
-        <button class="gallery-pager-btn" type="button" data-gallery-nav="prev" aria-label="上一页" ${page <= 1 ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+        <button class="gallery-pager-btn" type="button" data-gallery-nav="prev" aria-label="上一页" ${page <= 1 ? 'disabled' : ''}><span class="control-label" aria-hidden="true">上页</span></button>
         <span class="gallery-pager-info"><span class="gallery-pager-num"><b>${page}</b><i>/ ${totalPages}</i></span><small>共 ${total} 张 · 每页 ${galleryPageSize()} 张</small></span>
-        <button class="gallery-pager-btn" type="button" data-gallery-nav="next" aria-label="下一页" ${page >= totalPages ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+        <button class="gallery-pager-btn" type="button" data-gallery-nav="next" aria-label="下一页" ${page >= totalPages ? 'disabled' : ''}><span class="control-label" aria-hidden="true">下页</span></button>
       </div>`;
   }
 
@@ -967,7 +967,7 @@
       })
     ];
     if (names.length > limit) {
-      chips.push(`<button class="chip chip--sm chip--more${open ? ' is-open' : ''}" type="button" data-magazine-more aria-expanded="${open}">${open ? '收起 ▴' : `更多杂志 +${names.length - limit} ▾`}</button>`);
+      chips.push(`<button class="chip chip--sm chip--more${open ? ' is-open' : ''}" type="button" data-magazine-more aria-expanded="${open}">${open ? '收起' : `更多杂志 +${names.length - limit}`}</button>`);
     }
     return chips.join('');
   }
@@ -1043,7 +1043,7 @@
           <p class="magazine-meta">${escapeHTML([it.date, it.credit ? it.credit.replace(/^微博\s*/, '') : ''].filter(Boolean).join(' · '))}</p>
           <div class="magazine-actions">
             <button class="btn btn--ghost btn--sm" type="button" data-magazine-open="${escapeHTML(it.id)}">查看全部 ${count} 张</button>
-            ${it.sourceUrl ? `<a class="magazine-src" href="${escapeHTML(it.sourceUrl)}" target="_blank" rel="noopener noreferrer">原微博 ↗</a>` : ''}
+            ${it.sourceUrl ? `<a class="magazine-src" href="${escapeHTML(it.sourceUrl)}" target="_blank" rel="noopener noreferrer">原微博</a>` : ''}
           </div>
         </div>
       </article>`;
@@ -1119,6 +1119,8 @@
         save.title = '保存图片';
       }
       save.setAttribute('aria-label', save.title);
+      const label = save.querySelector('.control-label');
+      if (label) label.textContent = save.target === '_blank' ? '原图' : '保存';
       save.setAttribute('download', file);
     }
   }
@@ -1734,7 +1736,9 @@
   /* ---------- 时间线：年份快速定位（左侧吸顶 / 移动端横向条） ---------- */
   function tlYearOffset() {
     const h = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 76;
-    return h + 26;
+    const yearNav = $('#tlYears');
+    const horizontal = yearNav && getComputedStyle(yearNav).flexDirection === 'row';
+    return h + (horizontal ? yearNav.offsetHeight + 18 : 26);
   }
   function tlYearButtons() { return $$('#tlYears [data-tl-year]'); }
   function renderTimelineYears() {
@@ -2166,7 +2170,7 @@
       <div class="listen-row" aria-label="在线收听平台">
         <span class="listen-label">在线收听 · LISTEN ON</span>
         <div class="listen-links">
-          ${musicListenLinks(item).map((l) => `<a class="listen-link listen-link--${l.key}" href="${escapeHTML(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(l.label)} ↗</a>`).join('')}
+          ${musicListenLinks(item).map((l) => `<a class="listen-link listen-link--${l.key}" href="${escapeHTML(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(l.label)}</a>`).join('')}
         </div>
       </div>
       <section class="modal-section modal-section--tracks">
@@ -2817,6 +2821,8 @@
       btn.setAttribute('aria-expanded', mini ? 'false' : 'true');
       btn.setAttribute('aria-label', mini ? '展开播放器' : '收起播放器');
       btn.classList.toggle('is-collapsed', mini);
+      const label = btn.querySelector('.control-label');
+      if (label) label.textContent = mini ? '展开' : '收起';
     }
   }
   window.addEventListener('resize', () => {
@@ -4219,9 +4225,11 @@
     $('#mobileNav').classList.add('is-open');
     $('#mobileNav').setAttribute('aria-hidden', 'false');
     $('#menuBtn').setAttribute('aria-expanded', 'true');
+    $('#mobileClose').focus({ preventScroll: true });
     syncBodyLock();
   }
   function closeMobileNav() {
+    if ($('#mobileNav').contains(document.activeElement)) $('#menuBtn').focus({ preventScroll: true });
     $('#mobileNav').classList.remove('is-open');
     $('#mobileNav').setAttribute('aria-hidden', 'true');
     $('#menuBtn').setAttribute('aria-expanded', 'false');
@@ -4788,6 +4796,20 @@
           if (bar.hidden) { bar.classList.remove('is-stuck'); return; }
           const r = bar.getBoundingClientRect();
           bar.classList.toggle('is-stuck', r.height > 0 && r.top <= hh - 1);
+          if (bar.classList.contains('music-jump')) {
+            const links = $$('[data-jump]', bar);
+            let current = links[0];
+            for (const link of links) {
+              const target = document.getElementById(link.dataset.jump);
+              if (target && !target.hidden && target.getBoundingClientRect().top <= hh + 70) current = link;
+            }
+            for (const link of links) {
+              if (link.classList.contains('is-active') === (link === current)) continue;
+              link.classList.toggle('is-active', link === current);
+              if (link === current) link.setAttribute('aria-current', 'location');
+              else link.removeAttribute('aria-current');
+            }
+          }
         });
         if (toTop) toTop.classList.toggle('is-show', y > 720);
         if (progress) {
@@ -5651,6 +5673,15 @@
     // Keyboard shortcuts
     document.addEventListener('keydown', (event) => {
       const target = event.target;
+      if (event.key === 'Tab' && isOpen('#mobileNav')) {
+        const first = $('#mobileClose');
+        const last = $('#mobileNav nav a:last-child');
+        if ((event.shiftKey && target === first) || (!event.shiftKey && target === last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+        return;
+      }
       const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
       if (!typing && !event.ctrlKey && !event.metaKey && !event.altKey) handleEggKey(event.key);
 
@@ -6336,7 +6367,7 @@
           <span class="nw-status-item"><b>收录动态</b><em><strong>${NW.items.length}</strong> 条</em></span>
         </div>
         <button class="nw-refresh" type="button" data-nw-refresh aria-label="刷新动态" title="刷新动态">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"></path><path d="M20 4.5V10h-5.5"></path></svg><span>刷新</span>
+          <span>刷新</span>
         </button>
       </div>`;
   }
@@ -6399,7 +6430,7 @@
         return `<div class="nw-field" data-nw-field="${dim}">` +
           `<span class="nw-field-label">${label}</span>` +
           `<button class="nw-field-btn" type="button" data-nw-menu="${dim}" aria-haspopup="listbox" aria-expanded="false" aria-controls="nwMenu-${dim}">` +
-            `<span class="nw-field-val">${escapeHTML(nwCurrentLabel(dim))}</span><i class="nw-caret" aria-hidden="true">▾</i>` +
+            `<span class="nw-field-val">${escapeHTML(nwCurrentLabel(dim))}</span>` +
           '</button>' +
           `<div class="nw-menu${scroll}" id="nwMenu-${dim}" role="listbox" aria-label="按${label}筛选" hidden><div class="nw-menu-list">${nwMenuOptionsHTML(dim)}</div></div>` +
         '</div>';
@@ -6410,7 +6441,7 @@
     }
     const mob = $('#newsCountM'); if (mob) mob.textContent = '共 ' + nwFiltered().length + ' 条';
     const sortBtn = $('#newsSortBtn');
-    if (sortBtn) sortBtn.innerHTML = escapeHTML(nwCurrentLabel('sort')) + ' <i class="nw-caret" aria-hidden="true">▾</i>';
+    if (sortBtn) sortBtn.innerHTML = escapeHTML(nwCurrentLabel('sort'));
     const sortMenu = $('#nwSortMenu'); if (sortMenu) sortMenu.innerHTML = nwMenuOptionsHTML('sort');
     const srow = $('#newsSearchRow');
     if (srow) srow.classList.toggle('is-open', !!NW.searchOpen);
@@ -6604,8 +6635,8 @@
       ${times}
       <div class="nw-detail-sec"><h4>摘要</h4>${summary ? `<p>${escapeHTML(summary)}</p>` : '<p class="nw-detail-empty">该条动态暂无更多摘要，请查看原文。</p>'}</div>
       ${it.originalTitle && it.originalTitle !== it.title ? `<div class="nw-detail-sec"><h4>原文标题</h4><p class="nw-detail-orig">${escapeHTML(it.originalTitle)}</p></div>` : ''}
-      <div class="nw-detail-sec"><h4>全部来源（${sources.length}）</h4><ul class="nw-detail-sources">${sources.map((s) => `<li><div class="nw-detail-src-main"><span class="nw-detail-srcname">${escapeHTML(s.name)}${s.primary ? '<em>主来源</em>' : ''}</span>${s.title ? `<small>${escapeHTML(s.title)}</small>` : ''}</div>${s.url ? `<a href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer">查看原文 ↗</a>` : ''}</li>`).join('')}</ul></div>
-      <div class="nw-detail-actions">${it.url ? `<a class="nw-btn nw-btn--primary" href="${escapeHTML(it.url)}" target="_blank" rel="noopener noreferrer">查看原文 ↗</a>` : ''}<button class="nw-btn" type="button" data-nw-share="${escapeHTML(it.id)}">分享</button></div>
+      <div class="nw-detail-sec"><h4>全部来源（${sources.length}）</h4><ul class="nw-detail-sources">${sources.map((s) => `<li><div class="nw-detail-src-main"><span class="nw-detail-srcname">${escapeHTML(s.name)}${s.primary ? '<em>主来源</em>' : ''}</span>${s.title ? `<small>${escapeHTML(s.title)}</small>` : ''}</div>${s.url ? `<a href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer">查看原文</a>` : ''}</li>`).join('')}</ul></div>
+      <div class="nw-detail-actions">${it.url ? `<a class="nw-btn nw-btn--primary" href="${escapeHTML(it.url)}" target="_blank" rel="noopener noreferrer">查看原文</a>` : ''}<button class="nw-btn" type="button" data-nw-share="${escapeHTML(it.id)}">分享</button></div>
       <p class="nw-detail-foot">动态由编辑整理与审核后发布；如发现内容有误，欢迎到 <a href="letters.html">留言墙</a> 告诉我们。</p>`;
   }
   function nwOpenDetail(id) {
@@ -6941,7 +6972,7 @@
       corner.id = 'flowerCorner';
       corner.innerHTML = `<img loading="lazy" alt="" width="52" height="52" src="assets/img/little-world/shumon/official_character_png/SH-land-finalsh-P-001.png">
         <div><small>互动角落</small><strong>小灰尘 · 花路跳跳</strong></div>
-        <button type="button" aria-haspopup="dialog">玩一局 ↗</button>`;
+        <button type="button" aria-haspopup="dialog">玩一局</button>`;
       box.parentElement.append(corner);
       const play = corner.querySelector('button');
       play.onclick = async () => {

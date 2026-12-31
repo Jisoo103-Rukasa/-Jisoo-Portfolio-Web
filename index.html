@@ -41,9 +41,9 @@
   }
   </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236b1f2b'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-style='italic' font-size='38' font-weight='600' fill='%23f7f2ea' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261231z105">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261231z106">
   <link rel="preload" as="script" href="assets/js/data.js?v=20261226z84">
-  <link rel="preload" as="script" href="assets/js/app.js?v=20261231z105">
+  <link rel="preload" as="script" href="assets/js/app.js?v=20261231z106">
   <link rel="preload" href="assets/fonts/cormorant-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/cormorant-500-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -278,12 +278,12 @@
           <div class="section-label"><span>NEWS</span> 最新动态 <i>/ LATEST</i></div>
           <div class="home-news-titlebar">
             <h2 class="section-title">她最近的消息，<br><em>都在这里。</em></h2>
-            <a class="home-news-all" href="news.html">查看全部动态 <span aria-hidden="true">→</span></a>
+            <a class="home-news-all" href="news.html">查看全部动态 <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 10h8M8 14h5"/></svg></a>
           </div>
         </header>
         <div class="home-news-grid" id="homeNewsGrid"></div>
         <div class="home-news-more reveal">
-          <a class="home-news-more-link" href="news.html">查看全部动态 <span aria-hidden="true">→</span></a>
+          <a class="home-news-more-link" href="news.html">查看全部动态 <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 10h8M8 14h5"/></svg></a>
         </div>
       </div>
     </section>
@@ -309,6 +309,8 @@
           </div>
         </header>
 
+        <details class="about-details">
+          <summary><span>展开完整介绍</span><span>收起介绍</span></summary>
         <div class="about-grid">
           <div class="about-copy reveal">
             <p class="lead">金智秀（JISOO），1995 年 1 月 3 日<br>出生于韩国京畿道果川市。</p>
@@ -350,13 +352,14 @@
             <div class="about-seal" role="button" tabindex="0" aria-label="JISOO 1995 徽章"><span>JISOO</span><b>1995</b><i>FOREVER IN BLOOM</i></div>
           </div>
         </div>
+        </details>
         <p class="section-note section-note--light">生平与履历整理自维基百科「Jisoo」条目及公开报道，时间与作品信息以官方公布为准。</p>
       </div>
     </section>
 
     <nav class="page-pager" aria-label="栏目翻页">
-      <a class="page-pager-link page-pager-link--prev" href="news.html"><span>← 上一栏</span><b>动态</b></a>
-      <a class="page-pager-link page-pager-link--next" href="music.html"><span>下一栏 →</span><b>音乐</b></a>
+      <a class="page-pager-link page-pager-link--prev" href="news.html"><span>上一栏</span><b>动态</b></a>
+      <a class="page-pager-link page-pager-link--next" href="music.html"><span>下一栏</span><b>音乐</b></a>
     </nav>
   
   </main>
@@ -402,18 +405,18 @@
 
   <!-- ============ 浮动控件 ============ -->
   <button class="to-top" id="toTop" type="button" aria-label="回到顶部">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
+    <span class="control-label" aria-hidden="true">顶部</span>
   </button>
 
   <!-- 画报翻页悬浮条（位于底部、与分页条对齐；滑到分页条附近自动收起） -->
   <div class="gallery-float" id="galleryFloat" hidden>
     <div class="gallery-float-inner">
       <button class="gallery-float-btn" type="button" data-gallery-nav="prev" aria-label="上一页">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+        <span class="control-label" aria-hidden="true">上页</span>
       </button>
       <span class="gallery-float-info"><span class="gallery-float-num"><b id="galleryFloatPage">1</b><i>/ <span id="galleryFloatTotal">1</span></i></span><small id="galleryFloatSub">共 0 张</small></span>
       <button class="gallery-float-btn" type="button" data-gallery-nav="next" aria-label="下一页">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+        <span class="control-label" aria-hidden="true">下页</span>
       </button>
     </div>
   </div>
@@ -458,13 +461,13 @@
   <!-- ============ 图片灯箱 ============ -->
   <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="图片预览">
     <a class="lb-save" id="lbSave" href="#" download aria-label="保存这张图片" title="保存图片">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M7.5 10.5L12 15l4.5-4.5M5 19h14"></path></svg>
+      <span class="control-label" aria-hidden="true">保存</span>
     </a>
     <button class="lb-close" id="lbClose" type="button" aria-label="关闭预览">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
     </button>
     <button class="lb-nav lb-nav--prev" id="lbPrev" type="button" aria-label="上一张">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+      <span class="control-label" aria-hidden="true">上张</span>
     </button>
     <figure class="lb-figure">
       <img id="lbImg" alt="">
@@ -473,10 +476,10 @@
       </figcaption>
     </figure>
     <button class="lb-nav lb-nav--next" id="lbNext" type="button" aria-label="下一张">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+      <span class="control-label" aria-hidden="true">下张</span>
     </button>
     <span class="lb-count" id="lbCount"></span>
-    <span class="lb-hint" aria-hidden="true">← → 切换 · Esc 关闭</span>
+    <span class="lb-hint" aria-hidden="true">左右键切换 · Esc 关闭</span>
   </div>
 
   <!-- ============ 搜索面板 ============ -->
@@ -490,7 +493,7 @@
       </div>
       <div class="search-meta" id="searchMeta" aria-live="polite"></div>
       <div class="search-results" id="searchResults"></div>
-      <div class="search-foot"><span>↑↓ 选择</span><span>Enter 打开</span><span>ESC 关闭</span></div>
+      <div class="search-foot"><span>上下键选择</span><span>Enter 打开</span><span>ESC 关闭</span></div>
     </div>
   </div>
 
@@ -562,7 +565,7 @@
       </div>
       <p class="mv-player-desc" id="mvDesc"></p>
       <p class="mv-player-credit" id="mvCredit"></p>
-      <a class="mv-player-yt" id="mvYtLink" href="#" target="_blank" rel="noopener noreferrer" hidden>在 YouTube 官方观看 ↗</a>
+      <a class="mv-player-yt" id="mvYtLink" href="#" target="_blank" rel="noopener noreferrer" hidden><svg class="ui-ico ui-ico--sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="3.5"/><path d="M10.4 9.4l4.8 2.6-4.8 2.6z"/></svg>在 YouTube 官方观看</a>
     </div>
   </div>
 
@@ -604,7 +607,7 @@
         </button>
       </div>
       <button class="player-btn player-btn--ghost player-toggle" id="playerMini" type="button" aria-label="收起播放器" aria-expanded="true">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg>
+        <span class="control-label" aria-hidden="true">收起</span>
       </button>
     </div>
     <div class="player-progress">
@@ -631,6 +634,6 @@
   <script defer src="assets/js/news-config.js?v=20261226z84"></script>
   <script defer src="assets/js/news-covers.js?v=20261226z84"></script>
   <script defer src="assets/js/news-core.js?v=20261230z101"></script>
-  <script defer src="assets/js/app.js?v=20261231z105"></script>
+  <script defer src="assets/js/app.js?v=20261231z106"></script>
 </body>
 </html>

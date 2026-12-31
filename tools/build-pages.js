@@ -18,11 +18,11 @@ const PAGES = [
   { key: 'magazine', file: 'magazine.html', label: '杂志',
     title: '杂志封面 · JISOO 作品档案',
     desc: 'JISOO 杂志封面与内页大片合集：VOGUE、ELLE、BAZAAR、W Korea、GQ、Dazed 等，记录每一次登封与定格。',
-    blocks: ['杂志'], pageScripts: ['assets/js/magazine-archive-data.js?v=20261230z96', 'assets/js/magazine-archive.js?v=20261230z96'] },
+    blocks: ['杂志'], pageScripts: ['assets/js/magazine-archive-data.js?v=20261230z96', 'assets/js/magazine-archive.js?v=20261231z106'] },
   { key: 'fashion', file: 'fashion.html', label: '时尚',
     title: '时尚与代言 · JISOO 作品档案',
     desc: 'Dior、Cartier、Tommy Hilfiger、Alo Yoga、Self-Portrait、Dyson、Salomon——JISOO 的品牌大使与合作档案，以及 2015–2026 时尚足迹。',
-    blocks: ['时尚与代言'], pageScripts: ['assets/js/fashion-brands-data.js?v=20261231z105', 'assets/js/fashion-brands.js?v=20261231z105'] },
+    blocks: ['时尚与代言'], pageScripts: ['assets/js/fashion-brands-data.js?v=20261231z105', 'assets/js/fashion-brands.js?v=20261231z106'] },
   { key: 'acting', file: 'acting.html', label: '影视',
     title: '影视作品 · JISOO 作品档案',
     desc: 'JISOO 主演剧集与电影：《雪滴花》《新乌托邦》《订阅男友》，以及特别出演《全知读者视角》。',
@@ -109,8 +109,8 @@ const pagerHTML = (page) => {
   const next = PAGES[(i + 1) % PAGES.length];
   return `
     <nav class="page-pager" aria-label="栏目翻页">
-      <a class="page-pager-link page-pager-link--prev" href="${prev.file}"><span>← 上一栏</span><b>${prev.label}</b></a>
-      <a class="page-pager-link page-pager-link--next" href="${next.file}"><span>下一栏 →</span><b>${next.label}</b></a>
+      <a class="page-pager-link page-pager-link--prev" href="${prev.file}"><span>上一栏</span><b>${prev.label}</b></a>
+      <a class="page-pager-link page-pager-link--next" href="${next.file}"><span>下一栏</span><b>${next.label}</b></a>
     </nav>
   `;
 };

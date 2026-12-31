@@ -76,6 +76,7 @@
     .adm-ai-line { margin: 0 0 10px; font-size: 11px; line-height: 1.7; color: var(--ink-soft); }
     .adm-ai-line b { color: var(--wine); }
     .adm-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; font-size: 10px; font-weight: 700; letter-spacing: .1em; color: var(--ink-soft); }
+    .adm-field select { -webkit-appearance: none; appearance: none; cursor: pointer; }
     .adm-field input, .adm-field textarea, .adm-field select { padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line-strong); background: #fff; font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--ink); outline: none; font-family: inherit; transition: border-color .25s, box-shadow .25s; }
     .adm-field textarea { min-height: 76px; resize: vertical; line-height: 1.7; }
     .adm-field input:focus, .adm-field textarea:focus, .adm-field select:focus { border-color: var(--wine); box-shadow: 0 0 0 3px rgba(107, 31, 43, .1); }
@@ -128,7 +129,7 @@
       </div>
       <div class="adm-head-right" id="admUser" hidden>
         <span id="admEmail"></span>
-        <a class="adm-btn adm-btn--ghost" href="news.html" target="_blank" rel="noopener">查看动态页 ↗</a>
+        <a class="adm-btn adm-btn--ghost" href="news.html" target="_blank" rel="noopener">查看动态页</a>
         <button class="adm-btn adm-btn--ghost" id="admLogout" type="button">退出登录</button>
       </div>
     </header>
@@ -145,7 +146,7 @@
         <button class="adm-btn adm-btn--primary" type="submit" id="admLoginBtn">登录</button>
         <p class="adm-msg" id="admLoginMsg" role="alert"></p>
       </form>
-      <a class="adm-back" href="news.html">← 返回网站</a>
+      <a class="adm-back" href="news.html">返回网站</a>
     </section>
 
     <main class="adm-main" id="admMain" hidden>
@@ -179,6 +180,6 @@
   <div class="adm-toast" id="admToast" role="status" aria-live="polite"></div>
 
   <script src="assets/js/news-config.js?v=20261226z84"></script>
-  <script src="assets/js/admin-news.js?v=20261226z84"></script>
+  <script src="assets/js/admin-news.js?v=20261231z106"></script>
 </body>
 </html>

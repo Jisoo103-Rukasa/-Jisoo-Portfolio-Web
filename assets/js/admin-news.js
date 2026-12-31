@@ -55,7 +55,7 @@
     if (/Function not found|Requested function was not found|404/i.test(m)) return 'Edge Function 尚未部署：请先执行 supabase functions deploy collect-news。';
     if (/does not exist|PGRST202|Could not find the function|schema/i.test(m)) return '数据库还不完整：请先在 Supabase SQL Editor 执行 supabase/schema.sql。';
     if (/Invalid login credentials/i.test(m)) return '邮箱或密码不正确。';
-    if (/Email not confirmed/i.test(m)) return '该邮箱尚未完成验证：请在 Supabase Authentication → Users 中确认该用户。';
+    if (/Email not confirmed/i.test(m)) return '该邮箱尚未完成验证：请在 Supabase Authentication / Users 中确认该用户。';
     return m || '操作失败';
   }
 
@@ -375,7 +375,7 @@
     const ai = m.ai || {};
     const aiOn = Number(ai.translated || 0) > 0;
     const cards = [
-      { label: '采集通道', value: 'Supabase Cron → Edge Function', sub: cron.length ? cron.map((c) => `${c.jobname} · ${c.schedule}${c.active ? '' : '（已停用）'}`).join('；') : '未读取到定时任务（需执行 V1.2.1 迁移）', cls: cron.length ? 'ok' : 'warn' },
+      { label: '采集通道', value: 'Supabase Cron / Edge Function', sub: cron.length ? cron.map((c) => `${c.jobname} · ${c.schedule}${c.active ? '' : '（已停用）'}`).join('；') : '未读取到定时任务（需执行 V1.2.1 迁移）', cls: cron.length ? 'ok' : 'warn' },
       { label: '最近检查（任意来源）', value: fmt(m.last_checked_at), sub: '最近一次定时采集：' + fmt(m.last_scheduled_check_at) },
       { label: '最近内容发布', value: fmt(m.last_published_at), sub: '已发布内容的原文发布时间 published_at' },
       { label: '最近人工审核', value: fmt(m.last_reviewed_at), sub: 'reviewed_at · 最近采集 fetched_at：' + fmt(m.last_fetched_at) },
@@ -602,7 +602,7 @@
       const res = await fetch(CFG.functionUrl, { method: 'POST', headers: Object.assign(authHeaders(), { 'Content-Type': 'application/json' }), body: JSON.stringify({ mode: 'translate', limit: 10 }) });
       const data = await parse(res);
       if (data && data.error === 'llm_not_configured') {
-        if (box) box.innerHTML = '<b>调用失败：</b>尚未配置 LLM_API_KEY（Supabase → Edge Functions → Secrets）。';
+        if (box) box.innerHTML = '<b>调用失败：</b>尚未配置 LLM_API_KEY（Supabase / Edge Functions / Secrets）。';
         toast('尚未配置 LLM_API_KEY', true);
       } else {
         if (box) box.innerHTML = `<b>AI 补译完成</b>：处理 ${data.checked || 0} 条，成功 ${data.translated || 0} 条，失败 / 回退 ${data.failed || 0} 条（模型 ${esc(data.model || '')}）。已翻译条目仍为「待审核」，请逐条确认后发布。`;
@@ -629,7 +629,7 @@
       const res = await fetch(CFG.functionUrl, { method: 'POST', headers: Object.assign(authHeaders(), { 'Content-Type': 'application/json' }), body: JSON.stringify({ mode: 'moderate', limit: 10 }) });
       const data = await parse(res);
       if (data && data.error === 'llm_not_configured') {
-        if (box) box.innerHTML = '<b>调用失败：</b>尚未配置 LLM_API_KEY（Supabase → Edge Functions → Secrets）。';
+        if (box) box.innerHTML = '<b>调用失败：</b>尚未配置 LLM_API_KEY（Supabase / Edge Functions / Secrets）。';
         toast('尚未配置 LLM_API_KEY', true);
       } else {
         if (box) box.innerHTML = `<b>AI 审核完成</b>：检查 ${data.checked || 0} 条，通过并发布 ${data.approved || 0} 条，拒绝 ${data.rejected || 0} 条，留待人工 ${data.flagged || 0} 条，失败 ${data.failed || 0} 条（模型 ${esc(data.model || '')}）。`;
