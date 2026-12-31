@@ -8,13 +8,13 @@
 
 ---
 
-## 发布记录：2026-12-31 18:47–18:52（北京时间）· z107 全站装饰编号清理与首页「关于智秀」精简（已部署且验证通过）
+## 发布记录：2026-12-31 18:47–19:02（北京时间）· z107 全站装饰编号清理与首页「关于智秀」精简（已部署且验证通过）
 
 - **版本**：`20261231z107`（`style.css?v=20261231z107`；`app.js` 等脚本保持 z106）。发布内容为 10 处栏目小标题纯装饰编号、移动导航九项编号清理，以及首页「关于智秀」删除六条资料与四个统计块、正文首句合并；其余五段正文、引语、三张拼贴照片、xiuqi 署名互动、默认折叠与「展开完整介绍 / 收起介绍」按钮保留，hero 资料与倒计时原文未改。
 - **commit SHA**：`7d76628b1e0f6224ea7f4e214db9584868f33fe4`（13 个文件：`CHANGELOG.md`、`src/index.html`、`assets/css/style.css` 与 10 个生成页面）。
-- **GitHub Pages**：`pages build and deployment` 运行成功（https://github.com/Jisoo103-Rukasa/-Jisoo-Portfolio-Web/actions/runs/52950714008 ，2026-12-31T10:49:06Z 完成），未强推。
+- **GitHub Pages**：代码提交 `7d76628` 的 `pages build and deployment` 运行成功（https://github.com/Jisoo103-Rukasa/-Jisoo-Portfolio-Web/actions/runs/52950714008 ，2026-12-31T10:49:06Z 完成）；随后自动采集提交 `0ed65f0`、`d0cbc50` 触发最终 Pages 构建并成功（https://github.com/Jisoo103-Rukasa/-Jisoo-Portfolio-Web/actions/runs/52952186052 ，2026-12-31T11:00:10Z 完成，已包含 z107 与发布记录）；中间一次文档构建被新采集提交按并发策略取代，非失败。未强推。
 - **香港主站**：沿用既有安全发布流程更新 10 个页面与 `style.css` 并刷新预压缩文件；更新前已备份被替换的 z106 页面 / 样式及对应 gzip 文件。
-- **新闻数据保留**：发布前后 `assets/data/news-live.json` 的 SHA-256 一致（`2d3ce5a4…`），自动采集快照未被覆盖；未重传图片。
+- **新闻数据保留**：部署前后 `assets/data/news-live.json` 的 SHA-256 一致（`2d3ce5a4…`），未被部署覆盖、未重传图片；随后定时自动采集把快照更新为 `ad4cc861…`（35 条，version 2.0），主站定时同步与 Pages 保持一致，采集数据未丢失。
 - **双站验证**：`https://jisooforever.click/` 与 GitHub Pages 均返回 `z107`；HTML 与 `style.css` 的 gzip 解压内容 SHA-256 与发布文件一致。首页「关于智秀」默认折叠，展开后六段正文与三张图正常、首句准确、无资料 / 统计残块；栏目与导航编号已清除，九项菜单左对齐与酒红小点正常；三张倒计时、杂志 110 期、品牌 7 个 520 张、动态页、灯箱与其余页面正常；双站 390 / 1440 共 102 项检查全部通过，无横向溢出、无脚本报错。
 - **回滚方式**：GitHub 侧在保留后续自动采集提交的前提下 `git revert 7d76628`（不强推）并等待 Pages 重新构建；主站用发布前备份包恢复被替换的页面 / 样式及对应 gzip 文件后刷新压缩缓存。
 
