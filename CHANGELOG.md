@@ -3,14 +3,26 @@
 **JISOO ARCHIVE · 金智秀作品档案**（https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/）
 非官方粉丝站 · 酒红与奶油白复古杂志风 · 纯静态多页站点
 
-> 当前线上版本：`20261231z102`（2026-12-31 01:09–01:13 上线：香港主站 + GitHub Pages）· 含 z101–z102：实时动态 V2.0（采集/审核/去重规则 + 首页最新动态与 news.html 改版）+ 画报页「智秀的小宇宙 / JISOO'S LITTLE WORLD」板块与档案弹窗
+> 当前线上版本：`20261231z103`（2026-12-31 12:02 上线：香港主站 + GitHub Pages）· z103：手机端杂志页年份标记不再被筛选工具栏遮挡（纯 CSS 间距修复）；z102 及更早内容不变：实时动态 V2.0 + 画报页「智秀的小宇宙 / JISOO'S LITTLE WORLD」
 > 在线地址：https://jisooforever.click/ （腾讯云香港 · HTTPS）· https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/ （GitHub Pages）
 
 ---
 
-## 2026-12-31 · 线上体检 + 手机端杂志页年份标记被工具栏遮挡修复（z103）· 已本地修复并验证，待发布
+## 发布记录：2026-12-31 12:02 · z103 手机端杂志页年份标记与筛选工具栏间距修复（已部署且验证通过）
 
-> 状态：**本地已修复并验证，尚未提交/推送/部署**。线上仍为 `20261231z102`。
+- **版本**：`20261231z103`（`style.css?v=20261231z103`；`app.js` 仍为 `20261231z102`）。`src/index.html` 更新样式版本并 `node tools/build-pages.js` 重建 10 页（生成页保持仓库 CRLF 约定；`search-static.js` 的 `generatedAt` 随构建更新为 2026-12-31）。
+- **改动**：仅 `assets/css/style.css` 末尾 V4.1 块（`#mzGrid.magazine-list { display: flow-root; }` + `@media (max-width: 960px) { #mzGrid .magazine-grid { margin-top: 18px; } }`）。不改卡片、年份标记位置、吸顶逻辑与其他页面。
+- **commit SHA**：`e363b52`（z103 修复 + CHANGELOG）→ `da4f3dd`（合并 origin/main 自动采集提交 `cba75c5`、`00cf79f`，无冲突）。推送：`git push origin main` → `00cf79f..da4f3dd`。
+- **香港主站 `43.132.151.203` `/var/www/jisoo`**：发布前备份 `/var/backups/jisoo-pre-z103-20261231-120237.tar.gz`（110,450B：`assets/css/style.css`、`assets/js/search-static.js`、10 个页面）；上传 `jisoo-z103-web.tar`（686,080B / 13 文件）→ 解包覆盖 → `chown -R www-data:www-data` → `jisoo-gzip-static.sh`。校验：`style.css` 346,524B（`.gz` 65,889B）、`index.html` 39,637B、`magazine.html` 28,908B，10 页均引用 `style.css?v=20261231z103`。
+- **GitHub Pages**：`da4f3dd` 构建完成（约 1 分钟后 `magazine.html` 已引用 `style.css?v=20261231z103`）。
+- **线上验证**（`https://jisooforever.click` 与 `https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web` 各 **5/5**）：360 / 390 / 430 / 960 / 1440 宽度下工具栏底边到首个年份标记「2027」顶部：10 / 10 / 10 / 7 / 15px，无重叠、无横向滚动、110 本卡片正常、无脚本报错；截图 `output/mz-gap-fix/live-*.jpg`。
+- **回滚方式**：主站解包 `/var/backups/jisoo-pre-z103-20261231-120237.tar.gz` 回 `/var/www/jisoo`，`chown www-data` 后重跑 `jisoo-gzip-static.sh`；GitHub 在保留后续自动采集提交的前提下 `git revert da4f3dd -m 1`（或 revert `e363b52`）并正常合并发布，两个站分别验收。
+
+---
+
+## 2026-12-31 · 线上体检 + 手机端杂志页年份标记被工具栏遮挡修复（z103）· 已发布并验证通过
+
+> 状态：**已部署且验证通过**（2026-12-31 12:02 北京时间，主站与 GitHub Pages 均已上线 `20261231z103`，详见上方「发布记录」）。
 
 - **线上体检（只读，未改文件）**：主站 `https://jisooforever.click/` 桌面 1440 + 手机 390/360（补测 430/768/960/1024–1920）共 11 页，滚到底触发懒加载并操作首页入场信/搜索、手机菜单、杂志排序下拉/底部筛选/灯箱、动态详情/筛选/加载更多、小宇宙弹窗、画报灯箱、时间线详细等。脚本报错 0、请求 4xx/5xx 0、破图 0、横向滚动 0、文字裁切溢出 0、链接/锚点/重复 ID 正常。
 - **修复问题**：`magazine.html` 手机端（≤960px）筛选工具栏底边压住第一个年份标记「2027」顶部约 8px（360/390/430/768/960 复现；桌面 1440 贴边 1px 不可见）。根因：`#mzControls` 的 `margin-bottom`（14px）与 `#mzGrid .magazine-grid` 的 `margin-top`（12px）发生外边距合并，实际间距只有 14px，而年份标记 `top: -22px` 浮在网格上方。修复（`assets/css/style.css` 末尾 V4.1 块，z103）：`#mzGrid.magazine-list { display: flow-root; }` 阻止外边距合并 + `@media (max-width: 960px) { #mzGrid .magazine-grid { margin-top: 18px; } }`。修复后工具栏底边到年份标记顶部：手机 10px（≤600）/ 7px（768–960），桌面 15px；不改卡片、年份标记位置、吸顶逻辑与其他页面。
