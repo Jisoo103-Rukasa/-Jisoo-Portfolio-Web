@@ -22,7 +22,7 @@ const PAGES = [
   { key: 'fashion', file: 'fashion.html', label: '时尚',
     title: '时尚与代言 · JISOO 作品档案',
     desc: 'Dior、Cartier、Tommy Hilfiger、Alo Yoga、Self-Portrait、Dyson、Salomon——JISOO 的品牌大使与合作档案，以及 2015–2026 时尚足迹。',
-    blocks: ['时尚与代言'] },
+    blocks: ['时尚与代言'], pageScripts: ['assets/js/fashion-brands-data.js?v=20261231z105', 'assets/js/fashion-brands.js?v=20261231z105'] },
   { key: 'acting', file: 'acting.html', label: '影视',
     title: '影视作品 · JISOO 作品档案',
     desc: 'JISOO 主演剧集与电影：《雪滴花》《新乌托邦》《订阅男友》，以及特别出演《全知读者视角》。',

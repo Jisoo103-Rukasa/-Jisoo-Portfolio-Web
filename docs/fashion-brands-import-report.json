@@ -1,0 +1,41 @@
+{
+ "totalCandidates": 520,
+ "licensed": 520,
+ "rightsPending": 0,
+ "reusedMagazine": 48,
+ "hostedOriginals": 472,
+ "thumbs": 520,
+ "campaigns": 93,
+ "sourceLinks": 157,
+ "shaMismatch": 0,
+ "brands": [
+  {
+   "brand": "Dior",
+   "candidateAssets": 159
+  },
+  {
+   "brand": "Cartier",
+   "candidateAssets": 131
+  },
+  {
+   "brand": "Tommy-Hilfiger",
+   "candidateAssets": 108
+  },
+  {
+   "brand": "Alo-Yoga",
+   "candidateAssets": 60
+  },
+  {
+   "brand": "Self-Portrait",
+   "candidateAssets": 42
+  },
+  {
+   "brand": "Dyson",
+   "candidateAssets": 8
+  },
+  {
+   "brand": "Salomon",
+   "candidateAssets": 12
+  }
+ ]
+}

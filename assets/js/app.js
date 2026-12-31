@@ -1108,6 +1108,17 @@
     if (save) {
       const file = String(item.img).split('/').pop() || 'jisoo.webp';
       save.setAttribute('href', item.img);
+      // 跨域图片由浏览器单独打开，避免离开当前图集。
+      if (item.brandPhoto && new URL(item.img, location.href).origin !== location.origin) {
+        save.target = '_blank';
+        save.rel = 'noopener noreferrer';
+        save.title = '打开原图';
+      } else {
+        save.removeAttribute('target');
+        save.removeAttribute('rel');
+        save.title = '保存图片';
+      }
+      save.setAttribute('aria-label', save.title);
       save.setAttribute('download', file);
     }
   }
@@ -6925,6 +6936,26 @@
   function renderHomeNews() {
     const box = $('#homeNewsGrid');
     if (!box) return;
+    if (!document.getElementById('flowerCorner')) {
+      const corner = document.createElement('aside');
+      corner.id = 'flowerCorner';
+      corner.innerHTML = `<img loading="lazy" alt="" width="52" height="52" src="assets/img/little-world/shumon/official_character_png/SH-land-finalsh-P-001.png">
+        <div><small>互动角落</small><strong>小灰尘 · 花路跳跳</strong></div>
+        <button type="button" aria-haspopup="dialog">玩一局 ↗</button>`;
+      box.parentElement.append(corner);
+      const play = corner.querySelector('button');
+      play.onclick = async () => {
+        if (play.dataset.loading) return;
+        play.dataset.loading = '1';
+        try {
+          const game = await import('./flower-run.js?v=20261231z105');
+          if (play.isConnected) game.openRun(play);
+        } catch (error) {
+          console.error(error);
+          play.textContent = '重新加载';
+        } finally { delete play.dataset.loading; }
+      };
+    }
     const list = nwHomeList();
     if (!list.length) { box.innerHTML = ''; return; }
     const lead = list[0];
