@@ -19,6 +19,9 @@
 
   var state = { entryId: '', scrollY: 0, lastFocus: null };
   var flatCache = {};
+  function syncLock() {
+    if (typeof window.JISOO_SYNC_BODY_LOCK === 'function') window.JISOO_SYNC_BODY_LOCK();
+  }
 
   function esc(s) {
     return String(s == null ? '' : s)
@@ -105,25 +108,28 @@
     modal.classList.add('is-open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.classList.add('lw-locked');
+    syncLock(); // shared lock recompute: is-locked stays while the archive (or any other overlay) is open
     var closeBtn = modal.querySelector('.lw-modal-close');
     if (closeBtn) { try { closeBtn.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
     var scroller = body;
     if (scroller) scroller.scrollTop = 0;
     return true;
   }
-  function closeModal() {
+  function closeModal(opts) {
     if (!modal.classList.contains('is-open')) return;
+    var silent = !!(opts && opts.silent);
     modal.classList.remove('is-open');
     modal.setAttribute('aria-hidden', 'true');
     modal.dataset.lwEntry = '';
     state.entryId = '';
     document.body.classList.remove('lw-locked');
-    // 若灯箱仍开着（例如点遮罩时），保持滚动锁定由灯箱负责
-    if (document.getElementById('lightbox') && document.getElementById('lightbox').classList.contains('is-open')) {
-      document.body.classList.add('is-locked');
+    // Recompute through the shared API: if the shared lightbox or another overlay is still open,
+    // app.js keeps is-locked; only when every overlay is closed is the page released.
+    syncLock();
+    if (!silent) {
+      window.scrollTo(0, state.scrollY || 0);
+      if (state.lastFocus && state.lastFocus.focus) { try { state.lastFocus.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
     }
-    window.scrollTo(0, state.scrollY || 0);
-    if (state.lastFocus && state.lastFocus.focus) { try { state.lastFocus.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
     state.lastFocus = null;
   }
   function openLightboxFor(btn) {
@@ -152,11 +158,17 @@
       if (t.closest('[data-lw-close]')) { closeModal(); return; }
     });
     document.addEventListener('keydown', function (e) {
+      if (e.defaultPrevented) return; // app.js already handled this Escape (top layer only)
       if (e.key === 'Escape') {
-        // 灯箱优先由 app.js 关闭；灯箱开着时不关闭档案弹窗
+        // Lightbox is the top layer: app.js closes it (and consumes that keydown); never close both in one event.
         var lb = document.getElementById('lightbox');
         if (lb && lb.classList.contains('is-open')) return;
-        if (modal.classList.contains('is-open')) { closeModal(); return; }
+        if (modal.classList.contains('is-open')) {
+          e.preventDefault();
+          if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+          closeModal();
+          return;
+        }
       }
       if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.closest) {
         var card = e.target.closest('[data-lw-open]');
@@ -174,11 +186,7 @@
     if (mainEl && typeof MutationObserver !== 'undefined') {
       new MutationObserver(function () {
         if (modal.classList.contains('is-open') && !document.getElementById('littleWorld')) {
-          modal.classList.remove('is-open');
-          modal.setAttribute('aria-hidden', 'true');
-          modal.dataset.lwEntry = '';
-          state.entryId = '';
-          document.body.classList.remove('lw-locked');
+          closeModal({ silent: true }); // soft-nav cleanup: no scrollTo / focus jump, shared lock recomputed
         }
       }).observe(mainEl, { childList: true });
     }

@@ -93,7 +93,10 @@
     const letterOpen = !!(letterEl && !letterEl.classList.contains('is-hidden'));
     const anyOpen = letterOpen || isOpen('#modal') || isOpen('#mzModal') || isOpen('#lwModal') || isOpen('#lightbox') || isOpen('#search') || isOpen('#mobileNav');
     document.body.classList.toggle('is-locked', anyOpen);
+    if (typeof window.JISOO_REFRESH_GALLERY_FLOAT === 'function') window.JISOO_REFRESH_GALLERY_FLOAT();
   }
+  // Shared lock recomputation API for page modules (little-world archive, magazine detail, etc.).
+  window.JISOO_SYNC_BODY_LOCK = syncBodyLock;
 
   /* ---------------------------------------------------------
      Opening letter
@@ -778,39 +781,92 @@
   }
 
   let galleryPagerObserver = null;
+  let galleryFloatRaf = 0;
+  let galleryFloatState = { page: 1, totalPages: 1, total: 0 };
+
+  // Overlays that cover the gallery grid: the floating pager must step aside while any of them is open.
+  function galleryFloatBlocked() {
+    const letter = $('#letterOverlay');
+    if (letter && !letter.classList.contains('is-hidden')) return true;
+    return ['#lightbox', '#lwModal', '#search', '#mobileNav', '#modal', '#mzModal', '#mvPlayer', '#fbModal', '#newsDetail', '#mzSheet', '#newsSheet'].some((sel) => isOpen(sel))
+      || !!document.querySelector('#flowerRun[open]');
+  }
+
+  // Show only while the real #galleryGrid is being browsed and the official bottom pager is not near/past.
+  function galleryFloatAllowed() {
+    if (currentPageKey() !== 'gallery') return false;
+    if (galleryFloatState.totalPages <= 1) return false;
+    if (galleryFloatBlocked()) return false;
+    const grid = $('#galleryGrid');
+    if (!grid) return false;
+    const gr = grid.getBoundingClientRect();
+    if (gr.height <= 0) return false;
+    const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 76;
+    if (gr.top > headerH - 140) return false; // still at the top / little-world area, or first row has not been reached
+    const more = $('#galleryMore');
+    if (more) {
+      const mr = more.getBoundingClientRect();
+      if (mr.height > 0 && mr.top <= window.innerHeight - 96) return false; // close to / past the real bottom pager
+    }
+    return true;
+  }
+
+  function updateGalleryFloatVisibility() {
+    const floatEl = $('#galleryFloat');
+    if (!floatEl) return;
+    const show = !floatEl.hidden && galleryFloatAllowed();
+    floatEl.classList.toggle('is-tucked', !show);
+    floatEl.toggleAttribute('inert', !show);
+    floatEl.setAttribute('aria-hidden', show ? 'false' : 'true');
+    floatEl.querySelectorAll('button, a, [tabindex]').forEach((el) => {
+      if (show) el.removeAttribute('tabindex');
+      else el.setAttribute('tabindex', '-1');
+    });
+    document.body.classList.toggle('gallery-float-visible', show);
+  }
+  function scheduleGalleryFloatRefresh() {
+    if (galleryFloatRaf) return;
+    galleryFloatRaf = window.requestAnimationFrame(() => {
+      galleryFloatRaf = 0;
+      updateGalleryFloatVisibility();
+    });
+  }
+  window.JISOO_REFRESH_GALLERY_FLOAT = scheduleGalleryFloatRefresh;
+  window.addEventListener('resize', scheduleGalleryFloatRefresh, { passive: true });
+
   function observeGalleryPager() {
     const more = $('#galleryMore');
-    const floatEl = $('#galleryFloat');
-    if (!more || !floatEl) return;
+    const grid = $('#galleryGrid');
+    if (!more || !grid) return;
     if (!galleryPagerObserver) {
-      galleryPagerObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          const passed = entry.boundingClientRect.top < 0;
-          floatEl.classList.toggle('is-tucked', entry.isIntersecting || passed);
-        });
-      }, { threshold: 0.3 });
+      galleryPagerObserver = new IntersectionObserver(() => scheduleGalleryFloatRefresh(), { threshold: [0, .01, .1, .25, .5, .75, 1] });
     }
     galleryPagerObserver.disconnect();
     galleryPagerObserver.observe(more);
+    galleryPagerObserver.observe(grid);
+    scheduleGalleryFloatRefresh();
   }
 
   function updateGalleryFloat(page, totalPages, total) {
     const floatEl = $('#galleryFloat');
     if (!floatEl) return;
+    galleryFloatState = { page: Number(page) || 1, totalPages: Math.max(1, Number(totalPages) || 1), total: Number(total) || 0 };
     const isGallery = currentPageKey() === 'gallery';
     const show = isGallery && totalPages > 1;
     floatEl.hidden = !show;
-    if (!show) { floatEl.classList.remove('is-tucked'); return; }
-    const prev = $('[data-gallery-nav="prev"]', floatEl);
-    const next = $('[data-gallery-nav="next"]', floatEl);
-    if (prev) prev.disabled = page <= 1;
-    if (next) next.disabled = page >= totalPages;
-    const pEl = $('#galleryFloatPage');
-    const tEl = $('#galleryFloatTotal');
-    const sEl = $('#galleryFloatSub');
-    if (pEl) pEl.textContent = String(page);
-    if (tEl) tEl.textContent = String(totalPages);
-    if (sEl) sEl.textContent = `共 ${total} 张 · 每页 ${galleryPageSize()} 张`;
+    if (show) {
+      const prev = $('[data-gallery-nav="prev"]', floatEl);
+      const next = $('[data-gallery-nav="next"]', floatEl);
+      if (prev) prev.disabled = page <= 1;
+      if (next) next.disabled = page >= totalPages;
+      const pEl = $('#galleryFloatPage');
+      const tEl = $('#galleryFloatTotal');
+      const sEl = $('#galleryFloatSub');
+      if (pEl) pEl.textContent = String(page);
+      if (tEl) tEl.textContent = String(totalPages);
+      if (sEl) sEl.textContent = `共 ${total} 张 · 每页 ${galleryPageSize()} 张`;
+    }
+    updateGalleryFloatVisibility();
   }
 
   function renderGallery(page) {
@@ -1223,6 +1279,15 @@
     lb.classList.remove('is-open', 'is-single');
     lb.setAttribute('aria-hidden', 'true');
     syncBodyLock();
+  }
+  // Soft-navigation cleanup: close the shared lightbox without moving scroll or focus.
+  function closeLightboxSilent() {
+    window.clearTimeout(lbSwapTimer);
+    lbStepToken += 1;
+    const lb = $('#lightbox');
+    if (!lb) return;
+    lb.classList.remove('is-open', 'is-single');
+    lb.setAttribute('aria-hidden', 'true');
   }
   function goLightbox(nextIndex, delta) {
     const fig = $('.lb-figure');
@@ -4818,6 +4883,7 @@
         }
         updateHeroParallax(y);
         tlSyncYearActive();
+        scheduleGalleryFloatRefresh();
         tlHitCache = new WeakMap();
         ticking = false;
       });
@@ -4852,22 +4918,46 @@
 
   /* ---------------------------------------------------------
      Elastic bounce at the bottom of every page (desktop wheel + touch)
-     · Home: the boundary is the top of the footer — the page "lands" there and
-       one more deliberate scroll / swipe is needed to enter the footer.
-     · Sub-pages (no footer): the boundary is the very end of the page — the
+     · Home (z108): the boundary is the top of the footer entering the viewport.
+       Only the first deliberate slow downward crossing near the boundary peeks
+       the dark footer ~40px and plays a 14px decorative lip bounce on a fixed
+       layer (never transforms main/footer, never changes page height); it then
+       settles back at most once. A second independent gesture, upward moves,
+       hard flings, keyboard / anchor / programmatic scrolls, multi-touch,
+       overlays and reduced-motion all pass straight through.
+     · Sub-pages (hidden footer): the boundary is the very end of the page — the
        content stretches up like a rubber band and springs back on release.
      --------------------------------------------------------- */
   function initBottomBounce() {
     const MAX = 64;
     const footerEl = () => { const f = document.querySelector('.site-footer'); return f && !f.hidden ? f : null; };
     const targets = () => [$('#main'), footerEl()].filter(Boolean);
+    const reduceMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const legacyOverlayOpen = () => isOpen('#lightbox') || isOpen('#modal') || isOpen('#search') || isOpen('#mobileNav');
+    const homeOverlayOpen = () => {
+      const letter = $('#letterOverlay');
+      return !!(letter && !letter.classList.contains('is-hidden'))
+        || ['#lightbox', '#modal', '#mzModal', '#lwModal', '#fbModal', '#newsDetail', '#search', '#mobileNav', '#mzSheet', '#newsSheet', '#mvPlayer'].some((sel) => isOpen(sel))
+        || !!document.querySelector('#flowerRun[open]');
+    };
+    // inner scrollable areas (player queue, menus, sheet bodies) always keep their own scroll
+    const scrollableAncestor = (target) => {
+      let el = target && target.nodeType === 1 ? target : (target && target.parentElement);
+      while (el && el !== document.body && el !== document.documentElement) {
+        const cs = window.getComputedStyle(el);
+        if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 2) return el;
+        el = el.parentElement;
+      }
+      return null;
+    };
+
+    /* ---------- legacy end-of-page stretch (sub-pages without footer) ---------- */
     let offset = 0;
     let idleTimer = null;
     let springing = false;
-    let armed = false;        // home only: already bounced at the footer boundary → next fresh gesture may pass
+    let armed = false;
     let barrierCache = null;
     let lastWheelAt = 0;
-    const overlayOpen = () => isOpen('#lightbox') || isOpen('#modal') || isOpen('#search') || isOpen('#mobileNav');
     const paint = (v) => {
       const value = v > 0.05 ? `translate3d(0, ${(-v).toFixed(1)}px, 0)` : '';
       targets().forEach((el) => { el.style.transform = value; });
@@ -4883,20 +4973,6 @@
         springing = false;
         els.forEach((el) => { el.style.transition = ''; });
       }, 680);
-    };
-    // scrollY of the bounce point: footer top on home, page end on sub-pages
-    const barrier = () => {
-      if (offset > 0.5 && barrierCache != null) return barrierCache;
-      const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      const footer = footerEl();
-      if (footer) {
-        const top = footer.getBoundingClientRect().top + (window.scrollY || 0);
-        const b = top - window.innerHeight;
-        barrierCache = (b > 12 && b < max - 12) ? b : null;
-      } else {
-        barrierCache = max > 240 ? max : null;
-      }
-      return barrierCache;
     };
     const push = (delta) => {
       if (springing) return false;
@@ -4916,9 +4992,184 @@
       window.scrollTo(0, b);
       root.style.scrollBehavior = prev;
     };
+    // scrollY of the bounce point: footer top on home, page end on sub-pages
+    const barrier = () => {
+      const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const footer = footerEl();
+      if (footer) {
+        // Home never uses the legacy transform: clear any leftover sub-page stretch.
+        if (offset > 0.5 || springing) {
+          offset = 0; springing = false; armed = false;
+          window.clearTimeout(idleTimer);
+          targets().forEach((el) => { el.style.transform = ''; el.style.transition = ''; });
+        }
+        const top = footer.getBoundingClientRect().top + (window.scrollY || 0);
+        const b = top - window.innerHeight;
+        barrierCache = (b > 12 && b < max - 12) ? b : null;
+        return barrierCache;
+      }
+      if (offset > 0.5 && barrierCache != null) return barrierCache;
+      barrierCache = max > 240 ? max : null;
+      return barrierCache;
+    };
+
+    /* ---------- home boundary: footer peek + decorative lip bounce ---------- */
+    const PEEK = 40;          // dark footer reveal (32–48px)
+    const BOUNCE_MS = 320;    // decorative lip bounce (260–350ms)
+    const WHEEL_GAP = 150;    // wheel / trackpad burst gap (120–180ms)
+    const WHEEL_HOLD = 200;   // first-crossing light hold (180–240ms)
+    const TOUCH_HOLD = 200;   // finite hold from the first touch interception (180–240ms)
+    const OVER_MAX = 100;     // inertia overshoot still gently corrected (80–120px)
+    const SETTLE_MS = 160;    // quiet time after release / inertia before one correction
+    const FLING_V = 1.25;     // px/ms — a faster swipe passes through untouched
+    const FLING_DY = 140;     // single-event jump that passes through untouched
+    let homeArmed = false;    // a bounce was just handled → next independent gesture passes
+    let wheelLastAt = 0;
+    let wheelBurstAt = 0;
+    let wheelHandled = false;
+    let wheelPassed = false;
+    let touchActive = false;
+    let touchLastY = 0;
+    let touchLastT = 0;
+    let touchVel = 0;
+    let touchAllowPass = false; // snapshot at touchstart from the previous gesture
+    let touchHandled = false;
+    let touchNative = false;    // crossed natively (fast / non-cancelable) → settle only if overshoot is small
+    let touchHoldUntil = 0;     // hard cap for the single touch hold; after it the gesture scrolls natively
+    let settleTimer = 0;
+    let pendingSettle = false;
+    let correcting = false;
+    let correctRaf = 0;
+    let correctTimer = 0;
+    let bounceLayer = null;
+    let bounceTimer = 0;
+
+    const cancelCorrection = () => {
+      if (correctRaf) { window.cancelAnimationFrame(correctRaf); correctRaf = 0; }
+      window.clearTimeout(correctTimer);
+      correcting = false;
+    };
+    const cancelSettle = () => { pendingSettle = false; window.clearTimeout(settleTimer); };
+    const ensureLayer = () => {
+      if (!bounceLayer || !bounceLayer.isConnected) {
+        bounceLayer = document.createElement('div');
+        bounceLayer.className = 'bb-bounce';
+        bounceLayer.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(bounceLayer);
+      }
+      return bounceLayer;
+    };
+    const updateLayerEdge = (footer) => {
+      if (!bounceLayer) return;
+      const top = footer.getBoundingClientRect().top;
+      bounceLayer.style.setProperty('--bb-edge', `${Math.max(0, Math.min(window.innerHeight, top))}px`);
+    };
+    const playBounce = () => {
+      const footer = footerEl();
+      if (!footer) return;
+      const el = ensureLayer();
+      updateLayerEdge(footer);
+      el.classList.remove('is-bounce');
+      void el.offsetWidth;
+      el.classList.add('is-bounce');
+      window.clearTimeout(bounceTimer);
+      bounceTimer = window.setTimeout(() => { el.classList.remove('is-bounce'); }, BOUNCE_MS + 40);
+    };
+    const stopBounce = () => {
+      window.clearTimeout(bounceTimer);
+      if (bounceLayer) bounceLayer.classList.remove('is-bounce');
+    };
+    const peekScroll = (b) => {
+      const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const target = Math.min(max, b + PEEK);
+      const root = document.documentElement;
+      const prev = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo(0, target);
+      root.style.scrollBehavior = prev;
+    };
+    const gentleCorrect = (b) => {
+      if (correcting) return;
+      const from = window.scrollY || 0;
+      const dist = b - from;
+      if (Math.abs(dist) < 0.5) return;
+      const DURATION = 280;
+      const startAt = performance.now();
+      const root = document.documentElement;
+      correcting = true;
+      const step = (now) => {
+        if (!correcting) { correctRaf = 0; return; }
+        const t = Math.min(1, (now - startAt) / DURATION);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const prev = root.style.scrollBehavior;
+        root.style.scrollBehavior = 'auto';
+        window.scrollTo(0, from + dist * eased);
+        root.style.scrollBehavior = prev;
+        if (t < 1) {
+          correctRaf = window.requestAnimationFrame(step);
+        } else {
+          correctRaf = 0;
+          correcting = false;
+        }
+      };
+      correctRaf = window.requestAnimationFrame(step);
+      window.clearTimeout(correctTimer);
+      correctTimer = window.setTimeout(() => {
+        if (correctRaf) { window.cancelAnimationFrame(correctRaf); correctRaf = 0; }
+        correcting = false;
+      }, DURATION + 400);
+    };
+    const scheduleSettle = (delay) => {
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => {
+        settleTimer = 0;
+        if (!pendingSettle) return;
+        if (touchActive) return; // finger still down: touchend reschedules
+        pendingSettle = false;
+        if (correcting || homeOverlayOpen() || reduceMotion()) return;
+        const footer = footerEl();
+        const b = barrier();
+        if (!footer || b == null) return;
+        const over = (window.scrollY || 0) - b;
+        if (over > 1 && over <= OVER_MAX) {
+          homeArmed = true;
+          gentleCorrect(b);
+        } else if (over > OVER_MAX) {
+          homeArmed = false;
+        }
+      }, delay || SETTLE_MS);
+    };
+    const homeDirty = () => homeArmed || touchActive || touchHandled || touchAllowPass || touchNative
+      || pendingSettle || correcting || wheelHandled || wheelPassed
+      || !!(bounceLayer && bounceLayer.classList.contains('is-bounce'));
+    const homeReset = () => {
+      homeArmed = false;
+      cancelSettle();
+      cancelCorrection();
+      stopBounce();
+      touchActive = false; touchAllowPass = false; touchHandled = false; touchNative = false; touchHoldUntil = 0;
+      wheelHandled = false; wheelPassed = false; wheelBurstAt = 0; wheelLastAt = 0;
+    };
+    const homeTouchCleanup = (reset) => {
+      touchActive = false; touchAllowPass = false; touchHandled = false; touchNative = false; touchHoldUntil = 0;
+      if (reset) { homeArmed = false; cancelSettle(); cancelCorrection(); stopBounce(); }
+    };
 
     // re-arm whenever the user clearly leaves the boundary zone
     window.addEventListener('scroll', () => {
+      const footer = footerEl();
+      if (footer) {
+        if (bounceLayer && bounceLayer.classList.contains('is-bounce')) updateLayerEdge(footer);
+        if (correcting) return;
+        const b = barrier();
+        if (b == null) { homeArmed = false; pendingSettle = false; window.clearTimeout(settleTimer); return; }
+        const y = window.scrollY || 0;
+        if (y < b - 14 || y > b + OVER_MAX) homeArmed = false;
+        if (y > b + OVER_MAX) pendingSettle = false;
+        if (pendingSettle && !touchActive && !wheelHandled) scheduleSettle();
+        return;
+      }
+      if (homeDirty()) homeReset();
       if (offset > 0.5) return;
       const b = barrier();
       if (b == null) { armed = false; return; }
@@ -4928,22 +5179,63 @@
 
     // desktop wheel / trackpad
     window.addEventListener('wheel', (event) => {
-      if (event.ctrlKey || overlayOpen() || event.deltaY <= 0) return;
+      const footer = footerEl();
+      if (!footer) {
+        if (homeDirty()) homeReset();
+        if (event.ctrlKey || legacyOverlayOpen() || event.deltaY <= 0) return;
+        const b = barrier();
+        if (b == null) return;
+        const y = window.scrollY || 0;
+        if (y > b + 1) return; // already inside the footer
+        const wouldCross = y + event.deltaY >= b - 0.5;
+        if (!wouldCross) return;
+        const now = performance.now();
+        const freshGesture = now - lastWheelAt > 300;
+        lastWheelAt = now;
+        const hasFooter = !!footerEl();
+        if (hasFooter && armed && freshGesture) return; // second, deliberate scroll enters the footer
+        if (event.cancelable) event.preventDefault();
+        clampToBarrier(b);
+        if (hasFooter) armed = true;
+        push(Math.max(34, event.deltaY * 0.42));
+        return;
+      }
+      if (event.ctrlKey || homeOverlayOpen() || reduceMotion() || scrollableAncestor(event.target)) { homeReset(); return; }
+      if (event.deltaY <= 0) { homeReset(); return; }
       const b = barrier();
-      if (b == null) return;
+      if (b == null) { homeReset(); return; }
       const y = window.scrollY || 0;
-      if (y > b + 1) return; // already inside the footer
-      const wouldCross = y + event.deltaY >= b - 0.5;
-      if (!wouldCross) return;
       const now = performance.now();
-      const freshGesture = now - lastWheelAt > 300;
-      lastWheelAt = now;
-      const hasFooter = !!footerEl();
-      if (hasFooter && armed && freshGesture) return; // second, deliberate scroll enters the footer
+      const fresh = now - wheelLastAt > WHEEL_GAP;
+      wheelLastAt = now;
+      if (fresh) {
+        wheelBurstAt = now; wheelHandled = false; wheelPassed = false;
+        cancelCorrection();
+        if (y > b + 1 || (homeArmed && y >= b - 2)) {
+          // already inside the footer, or a second independent gesture: pass straight in
+          homeArmed = false; cancelSettle(); stopBounce(); wheelPassed = true;
+          return;
+        }
+      }
+      if (wheelPassed) return;
+      if (wheelHandled) {
+        if (now - wheelBurstAt < WHEEL_HOLD) {
+          if (event.cancelable) event.preventDefault();
+        } else {
+          wheelPassed = true; homeArmed = false; cancelSettle(); cancelCorrection(); stopBounce();
+        }
+        return;
+      }
+      if (y > b + 1) return;
+      if (y + event.deltaY < b - 0.5) return;
+      if (event.deltaY > 160) return; // hard wheel / big jump passes naturally
+      if (y + event.deltaY > b + OVER_MAX) return; // would land far inside the footer: pass naturally
       if (event.cancelable) event.preventDefault();
-      clampToBarrier(b);
-      if (hasFooter) armed = true;
-      push(Math.max(34, event.deltaY * 0.42));
+      peekScroll(b);
+      wheelHandled = true; wheelBurstAt = now; homeArmed = true; // hold counts from the crossing
+      playBounce();
+      pendingSettle = true;
+      scheduleSettle(WHEEL_HOLD + 40);
     }, { passive: false });
 
     // touch drag (mobile)
@@ -4951,28 +5243,101 @@
     let touching = false;
     let allowPass = false;
     window.addEventListener('touchstart', (event) => {
-      if (event.touches.length !== 1 || overlayOpen()) { touching = false; return; }
-      touching = true;
-      touchY = event.touches[0].clientY;
+      const footer = footerEl();
+      if (!footer) {
+        if (homeDirty()) homeReset();
+        if (event.touches.length !== 1 || legacyOverlayOpen()) { touching = false; return; }
+        touching = true;
+        touchY = event.touches[0].clientY;
+        const b = barrier();
+        allowPass = armed && b != null && Math.abs((window.scrollY || 0) - b) < 2;
+        return;
+      }
+      if (event.touches.length !== 1 || homeOverlayOpen() || reduceMotion() || scrollableAncestor(event.target)) { homeTouchCleanup(true); return; }
       const b = barrier();
-      allowPass = armed && b != null && Math.abs((window.scrollY || 0) - b) < 2;
+      if (b == null) { homeTouchCleanup(true); return; }
+      const y = window.scrollY || 0;
+      cancelSettle(); cancelCorrection();
+      touchActive = true; touchHandled = false; touchNative = false; touchHoldUntil = 0;
+      touchLastY = event.touches[0].clientY;
+      touchLastT = event.timeStamp || performance.now();
+      touchVel = 0;
+      touchAllowPass = homeArmed && y >= b - 2; // snapshot only; never re-read mid-gesture
     }, { passive: true });
     window.addEventListener('touchmove', (event) => {
-      if (!touching || event.touches.length !== 1) return;
-      const dy = touchY - event.touches[0].clientY;
-      touchY = event.touches[0].clientY;
-      if (dy <= 0) return;
+      const footer = footerEl();
+      if (!footer) {
+        if (homeDirty()) homeReset();
+        if (!touching || event.touches.length !== 1) return;
+        const dy = touchY - event.touches[0].clientY;
+        touchY = event.touches[0].clientY;
+        if (dy <= 0) return;
+        const b = barrier();
+        if (b == null) return;
+        const y = window.scrollY || 0;
+        if (y > b + 1) return;
+        if (y + dy < b - 1) return; // still above the boundary
+        const hasFooter = !!footerEl();
+        if (hasFooter && (allowPass || armed)) return; // fresh swipe passes into the footer
+        if (event.cancelable) event.preventDefault();
+        clampToBarrier(b);
+        if (hasFooter) armed = true;
+        push(Math.max(30, dy * 0.5));
+        return;
+      }
+      if (!touchActive || event.touches.length !== 1 || homeOverlayOpen()) { homeTouchCleanup(true); return; }
+      if (reduceMotion()) { homeTouchCleanup(true); return; }
+      const nowT = event.timeStamp || performance.now();
+      const yNow = event.touches[0].clientY;
+      const dy = touchLastY - yNow;
+      const dt = nowT - touchLastT;
+      touchLastY = yNow;
+      touchLastT = nowT;
+      if (dy <= 0) { homeTouchCleanup(true); return; } // upward: pass and clean up
+      if (dt > 0) touchVel = dy / Math.max(dt, 4);
+      else if (dy > 24) touchVel = Math.max(touchVel, dy / 4);
+      if (touchAllowPass) {
+        // second independent gesture: consume the pass and scroll natively into the footer
+        homeArmed = false; stopBounce();
+        return;
+      }
+      if (touchHandled) {
+        // finite hold only (max 180–240ms from the first interception); after that the rest
+        // of this same gesture scrolls natively, with no further correction or repeated pull-back
+        if (performance.now() < touchHoldUntil) {
+          if (event.cancelable) event.preventDefault();
+          return;
+        }
+        touchHandled = false;
+        touchNative = true;
+        homeArmed = false;
+        cancelSettle();
+        cancelCorrection();
+        stopBounce();
+        return;
+      }
+      if (touchNative) return;
       const b = barrier();
       if (b == null) return;
       const y = window.scrollY || 0;
       if (y > b + 1) return;
       if (y + dy < b - 1) return; // still above the boundary
-      const hasFooter = !!footerEl();
-      if (hasFooter && (allowPass || armed)) return; // fresh swipe passes into the footer
-      if (event.cancelable) event.preventDefault();
-      clampToBarrier(b);
-      if (hasFooter) armed = true;
-      push(Math.max(30, dy * 0.5));
+      const fast = dy > FLING_DY || touchVel > FLING_V;
+      if (!fast && y >= b - 32 && event.cancelable) {
+        event.preventDefault();
+        peekScroll(b);
+        touchHandled = true; touchHoldUntil = performance.now() + TOUCH_HOLD; homeArmed = true;
+        playBounce();
+        return;
+      }
+      // hard fling / far jump / non-cancelable scroll: pass natively; only a near
+      // crossing may get one gentle correction after inertia ends
+      if (y >= b - 32) {
+        touchNative = true;
+        pendingSettle = true;
+        homeArmed = true;
+        playBounce();
+      }
     }, { passive: false });
     const endDrag = () => {
       if (!touching) return;
@@ -4980,9 +5345,59 @@
       window.clearTimeout(idleTimer);
       springBack();
     };
-    window.addEventListener('touchend', endDrag, { passive: true });
-    window.addEventListener('touchcancel', endDrag, { passive: true });
-    window.addEventListener('resize', () => { barrierCache = null; }, { passive: true });
+    const finishHomeTouch = (cancelled) => {
+      if (!touchActive) return;
+      const handled = touchHandled;
+      const native = touchNative;
+      touchActive = false; touchAllowPass = false; touchHandled = false; touchNative = false;
+      if (handled || (native && homeArmed && !cancelled)) {
+        pendingSettle = true;
+        scheduleSettle();
+        return;
+      }
+      // a tap / aborted pass while the page is still peeking: settle back once
+      const b = barrier();
+      const over = b == null ? 0 : (window.scrollY || 0) - b;
+      if (homeArmed && over > 1 && over <= OVER_MAX) {
+        pendingSettle = true;
+        scheduleSettle();
+      } else {
+        pendingSettle = false;
+        window.clearTimeout(settleTimer);
+        if (cancelled) homeArmed = false;
+      }
+    };
+    window.addEventListener('touchend', (event) => {
+      if (!footerEl()) { endDrag(); return; }
+      if (!touchActive) return;
+      if (event.touches && event.touches.length > 0) { homeTouchCleanup(true); return; }
+      finishHomeTouch(false);
+    }, { passive: true });
+    window.addEventListener('touchcancel', () => {
+      if (!footerEl()) { endDrag(); return; }
+      finishHomeTouch(true);
+    }, { passive: true });
+
+    // keyboard / anchor / programmatic scroll: pass directly and clean up home state
+    window.addEventListener('keydown', (event) => {
+      if (!footerEl()) return;
+      const k = event.key;
+      if (k === 'ArrowUp' || k === 'ArrowDown' || k === 'PageUp' || k === 'PageDown' || k === 'Home' || k === 'End' || k === ' ' || k === 'Spacebar') homeReset();
+    }, { passive: true });
+    document.addEventListener('click', (event) => {
+      if (!footerEl()) return;
+      const a = event.target && event.target.closest && event.target.closest('a[href^="#"]');
+      if (a) homeReset();
+    }, { passive: true });
+    window.addEventListener('hashchange', () => { if (footerEl()) homeReset(); }, { passive: true });
+    window.addEventListener('resize', () => {
+      barrierCache = null;
+      const footer = footerEl();
+      if (!footer) return;
+      updateLayerEdge(footer);
+      homeArmed = false;
+      if (!touchActive && !wheelHandled && pendingSettle && !correcting) scheduleSettle();
+    }, { passive: true });
   }
 
   /* ---------------------------------------------------------
@@ -5055,6 +5470,21 @@
     }
   }
 
+  // Close page-specific overlays only after a soft navigation is confirmed and right before <main> is replaced.
+  // Failed / cancelled navigations never reach this point. Other still-open overlays (letter, search, mobile nav,
+  // brand modal, etc.) keep their own state; syncBodyLock recomputes is-locked from what is truly still open.
+  function closePageOverlaysForNav() {
+    if (typeof nwCloseForNav === 'function') nwCloseForNav();
+    if (typeof window.JISOO_MAGAZINE_CLOSE_OVERLAYS === 'function') {
+      try { window.JISOO_MAGAZINE_CLOSE_OVERLAYS(); } catch (_e) { /* ignore */ }
+    }
+    if (typeof window.JISOO_LITTLE_WORLD_CLOSE === 'function') {
+      try { window.JISOO_LITTLE_WORLD_CLOSE({ silent: true }); } catch (_e) { /* ignore */ }
+    }
+    closeLightboxSilent();
+    syncBodyLock();
+  }
+
   function navigateTo(url, after, opts = {}) {
     const mainEl = $('#main');
     if (!mainEl) { window.location.href = url; return; }
@@ -5082,6 +5512,7 @@
       mainEl.classList.add('is-leaving');
       await waitMs(reduceMotion ? 0 : 150);
       if (token !== navToken) return;
+      closePageOverlaysForNav(); // navigation confirmed: silently clear old-page overlays before replacing <main>
       mainEl.innerHTML = data.html;
       hideTimelineTip(true);
       mainEl.dataset.page = data.page;
@@ -5686,15 +6117,19 @@
       if (!typing && !event.ctrlKey && !event.metaKey && !event.altKey) handleEggKey(event.key);
 
       if (event.key === 'Escape') {
-        if (finalePlaying) { stopFinaleAudio(); return; }
-        if (MV_STATE.openId) { mvClosePlayer(); return; }
-        if (eggRibbon && eggRibbon.classList.contains('is-show')) { hideEggRibbon(); return; }
-        if (tlTip && tlTip.classList.contains('is-open')) { hideTimelineTip(true); return; }
-        if (search.classList.contains('is-open')) { closeSearch(); return; }
-        if ($('#lightbox').classList.contains('is-open')) { closeLightbox(); return; }
-        if (modal.classList.contains('is-open')) { closeModal(); return; }
-        if ($('#mobileNav').classList.contains('is-open')) { closeMobileNav(); return; }
-        if (letterOverlay && !letterOverlay.classList.contains('is-hidden')) { closeLetter('skip'); return; }
+        const consumeEscape = () => {
+          event.preventDefault();
+          if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+        };
+        if (finalePlaying) { consumeEscape(); stopFinaleAudio(); return; }
+        if (MV_STATE.openId) { consumeEscape(); mvClosePlayer(); return; }
+        if (eggRibbon && eggRibbon.classList.contains('is-show')) { consumeEscape(); hideEggRibbon(); return; }
+        if (tlTip && tlTip.classList.contains('is-open')) { consumeEscape(); hideTimelineTip(true); return; }
+        if (search.classList.contains('is-open')) { consumeEscape(); closeSearch(); return; }
+        if ($('#lightbox').classList.contains('is-open')) { consumeEscape(); closeLightbox(); return; }
+        if (modal.classList.contains('is-open')) { consumeEscape(); closeModal(); return; }
+        if ($('#mobileNav').classList.contains('is-open')) { consumeEscape(); closeMobileNav(); return; }
+        if (letterOverlay && !letterOverlay.classList.contains('is-hidden')) { consumeEscape(); closeLetter('skip'); return; }
       }
 
       if ($('#lightbox').classList.contains('is-open')) {
@@ -6662,6 +7097,20 @@
     NW.detailId = '';
     if (!NW.sheetOpen) document.body.classList.remove('nw-locked');
     window.scrollTo(0, NW.detailScroll || 0); // 关闭后保持原浏览位置
+  }
+  // Soft-navigation cleanup: clear the old page's news overlays/state without scrollTo/focus.
+  function nwCloseForNav() {
+    const box = document.getElementById('newsDetail');
+    if (box) { box.classList.remove('is-open'); box.setAttribute('aria-hidden', 'true'); }
+    NW.detailId = '';
+    NW.detailScroll = 0;
+    NW.sheetOpen = false;
+    const sheet = document.getElementById('newsSheet');
+    if (sheet) { sheet.classList.remove('is-open'); sheet.setAttribute('aria-hidden', 'true'); }
+    $$('body > #newsSheet').forEach((el) => el.remove());
+    const btn = document.getElementById('newsFilterBtn');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('nw-locked');
   }
 
   function nwFocus(id) {

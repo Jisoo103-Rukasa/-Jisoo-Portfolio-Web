@@ -635,6 +635,23 @@
     if (!isLightboxOpen()) document.body.classList.remove('is-locked');
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
   }
+  // Soft-navigation cleanup: clear detail / sheet / menus and module state without focus or scroll jumps.
+  // is-locked is recomputed through the shared app.js API after the shared lightbox is closed too.
+  function closeOverlaysSilent() {
+    closeMenus();
+    sheetOpen = false;
+    $$('body > #mzSheet').forEach(function (el) {
+      el.classList.remove('is-open'); el.setAttribute('aria-hidden', 'true'); el.remove();
+    });
+    var sh = document.getElementById('mzSheet');
+    if (sh) { sh.classList.remove('is-open'); sh.setAttribute('aria-hidden', 'true'); }
+    if (modal) { modal.classList.remove('is-open'); modal.setAttribute('aria-hidden', 'true'); }
+    detailState = { issueId: '', heroAssetId: '', heroIndex: 0 };
+    lastFocus = null;
+    if (typeof window.JISOO_SYNC_BODY_LOCK === 'function') window.JISOO_SYNC_BODY_LOCK();
+    else if (!isLightboxOpen() && !(modal && modal.classList.contains('is-open'))) document.body.classList.remove('is-locked');
+  }
+  window.JISOO_MAGAZINE_CLOSE_OVERLAYS = closeOverlaysSilent;
 
   // ---------- 事件 ----------
   document.addEventListener('click', function (e) {
@@ -763,16 +780,8 @@
     var mo = new MutationObserver(function () {
       var g = document.getElementById('mzGrid');
       if (g && g !== grid) { mount(); return; }
-      // 软导航切走时：若筛选面板仍开着则关闭并解除滚动锁定；清理遗留在 body 的面板节点
-      if (!g) {
-        if (sheetOpen) {
-          sheetOpen = false;
-          var sh = document.getElementById('mzSheet');
-          if (sh) sh.classList.remove('is-open');
-          document.body.classList.remove('is-locked');
-        }
-        $$('body > #mzSheet').forEach(function (el) { el.remove(); });
-      }
+      // 软导航切走时：关闭详情 / 筛选面板并重算滚动锁定；清理遗留在 body 的面板节点
+      if (!g) closeOverlaysSilent();
     });
     mo.observe(mainEl, { childList: true });
   })();
