@@ -8,6 +8,16 @@
 
 ---
 
+## 发布记录：2026-12-31 22:22–22:26（北京时间）· z109 画报新增 28 张微博图集（已部署且验证通过）
+
+- **版本**：`20261231z109`（`app.js`、`gallery-bulk.js` 为 `?v=20261231z109`；`style.css` 保持 `?v=20261231z108`，`little-world.js` / `magazine-archive.js` 保持 `?v=20261231z108`）。
+- **commit SHA**：`751cfc82f92f4b47b7a32e38f4571192790e3fea`（44 文件：28 张新 WebP 图 + `assets/js/gallery-bulk.js`、`assets/js/app.js`、`src/index.html`、`tools/build-pages.js`、10 个生成页、`README.md`、`CHANGELOG.md`），父提交 `6537080`（已含最新自动采集）；推送 `6537080..751cfc8`，未强推。
+- **新增图片**：微博 @sooyaaa_智秀 2026-12-31 19:30 帖 18 张（标题「2026年谢谢有你们 2027年也要继续一起走下…」）；微博 @ilovemyself_forJISOO 2026-12-31 22:09 帖 10 张（标题「分享图片」）。共 28 张，转为 WebP（最长边 1400、质量 0.78），新条目置顶，画报总数 2787 → 2815（全部 2815 / 微博 1660 / Instagram 1155）。
+- **GitHub Pages**：`pages build and deployment` 运行 `52980993516`（head `751cfc8`）**success**（2026-12-31T14:25:05Z，https://github.com/Jisoo103-Rukasa/-Jisoo-Portfolio-Web/actions/runs/52980993516 ）；线上 `gallery.html` 引用 `app.js?v=20261231z109`、`gallery-bulk.js?v=20261231z109`、`style.css?v=20261231z108`。
+- **香港主站**：沿用既有安全发布流程（严格主机校验，不读取 / 输出凭据）；发布前已备份被替换的 12 个 z108 文件及对应 `.gz`（共 24 项）并校验；上传 40 个公开文件（12 个替换文件 + 28 张新图）的发布包 3,420,160B（SHA-256 `c69e6d34…`），40 个文件 SHA-256 与本地一致，12 个 `.gz` 解压 SHA-256 均匹配；未覆盖 `assets/data/news-live.json`（部署前后 `e0af9445…` 一致）。
+- **双站验收**：香港主站与 GitHub Pages 线上画报 10 / 10 项通过：z109 版本引用正确；bulk 2795 条（总计 2815），顶部 10 条 @ilovemyself_forJISOO 22:09 + 18 条 @sooyaaa_智秀 19:30 标题 / 来源 / 时间正确；首屏 DOM 含全部 28 张新图，计数「全部 2815 / 微博 1660 / Instagram 1155」，无横向溢出；28 张新图在线上全部解码加载；无脚本报错；`gallery.html`、`app.js`、`gallery-bulk.js` 的 gzip 解压 SHA-256 与本地一致。
+- **回滚方式**：GitHub 保留后续自动采集提交后 `git revert 751cfc8`（不强推）并等待 Pages 重新构建；主站用发布前备份恢复被替换的 12 个文件及对应 `.gz` 后刷新压缩缓存，并移除本次新增的 28 张图（`assets/img/wb/` 下对应 WebP），核对版本回到 z108 与 `news-live.json` 哈希。回滚仅影响本次画报新增与页面版本引用，不触碰新闻数据、图片库其他文件或生日限定逻辑。
+
 ## 2026-12-31 · 20261231z109 · 画报新增 28 张微博图集（@sooyaaa_智秀 19:30 / @ilovemyself_forJISOO 22:09）
 
 - **版本**：`20261231z109`（`app.js`、`gallery-bulk.js` 使用 `?v=20261231z109`；`style.css`、`little-world.js`、`magazine-archive.js` 保持 `?v=20261231z108`）。画报总数 2787 → 2815（微博 1617 → 1645，Instagram 1150 不变；另含 20 张精选）。
