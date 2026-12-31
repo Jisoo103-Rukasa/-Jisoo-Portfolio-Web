@@ -3935,7 +3935,7 @@
     };
     const pageSubs = {
       home: '首屏 · 近期焦点 · 关于智秀', news: '自动采集 · 人工审核 · 官方与媒体来源', awards: '勋章、获奖、提名、一位与榜单', fashion: '品牌大使与时尚足迹',
-      music: '专辑、单曲、MV 与播放量统计', acting: '剧集与电影作品', gallery: '2787 张高清图集 · 舞台 / 画报 / 日常',
+      music: '专辑、单曲、MV 与播放量统计', acting: '剧集与电影作品', gallery: '2815 张高清图集 · 舞台 / 画报 / 日常',
       magazine: '杂志封面与内页大片 · VOGUE / ELLE / BAZAAR / W Korea…',
       timeline: '2016 — 2027 · 精简年表与详细动态', letters: '云端共享留言墙'
     };

@@ -3,8 +3,16 @@
 **JISOO ARCHIVE · 金智秀作品档案**（https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/）
 非官方粉丝站 · 酒红与奶油白复古杂志风 · 纯静态多页站点
 
-> 本次版本 20261231z108（已正式发布），基于已发布的 20261231z107。
+> 本次版本 20261231z109（已发布），基于已发布的 20261231z108。
 > 在线地址：https://jisooforever.click/ （腾讯云香港 · HTTPS）· https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/ （GitHub Pages）
+
+---
+
+## 2026-12-31 · 20261231z109 · 画报新增 28 张微博图集（@sooyaaa_智秀 19:30 / @ilovemyself_forJISOO 22:09）
+
+- **版本**：`20261231z109`（`app.js`、`gallery-bulk.js` 使用 `?v=20261231z109`；`style.css`、`little-world.js`、`magazine-archive.js` 保持 `?v=20261231z108`）。画报总数 2787 → 2815（微博 1617 → 1645，Instagram 1150 不变；另含 20 张精选）。
+- **新增内容**：① 微博 @sooyaaa_智秀 2026-12-31 19:30 帖 18 张（标题「2026年谢谢有你们 2027年也要继续一起走下…」）；② 微博 @ilovemyself_forJISOO 2026-12-31 22:09 帖 10 张（标题「分享图片」）。图片按站内既有规格转为 WebP（最长边 1400、质量 0.78）存入 `assets/img/wb/`，新条目按时间倒序置顶，来源分别标注「微博 @sooyaaa_智秀 · 原图」「微博 @ilovemyself_forJISOO · 原图」。
+- **同步更新**：`assets/js/gallery-bulk.js` 追加 28 条（id `wb1618`–`wb1645`，原有 2767 条顺序与内容未改）；画报 / 搜索 / 页面描述中的总数文案更新为 2815；`src/index.html` 与十页同步 `app.js?v=20261231z109`，`gallery.html` 引用 `gallery-bulk.js?v=20261231z109`；`node tools/build-pages.js` 重建 10 页；未改动 CSS、导航、倒计时、新闻、杂志、品牌、小游戏、欢迎信或生日限定逻辑。
 
 ---
 
