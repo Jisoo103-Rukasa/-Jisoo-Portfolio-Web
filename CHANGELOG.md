@@ -3,14 +3,25 @@
 **JISOO ARCHIVE · 金智秀作品档案**（https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/）
 非官方粉丝站 · 酒红与奶油白复古杂志风 · 纯静态多页站点
 
-> 本次版本 20261231z108（本地候选，未发布），基于已发布的 20261231z107。
+> 本次版本 20261231z108（已正式发布），基于已发布的 20261231z107。
 > 在线地址：https://jisooforever.click/ （腾讯云香港 · HTTPS）· https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/ （GitHub Pages）
 
 ---
 
-## 2026-12-31 · 20261231z108 · 首页页脚回弹 + 滚动锁 / 浮分页 + 指定 CTA / 移动抽屉（本地候选，未发布）
+## 发布记录：2026-12-31 21:06–21:12（北京时间）· z108 首页页脚回弹、滚动锁 / 浮分页、指定 CTA 与移动抽屉（已部署且验证通过）
 
-- **版本**：`20261231z108`（`style.css`、`app.js`、`little-world.js`、`magazine-archive.js` 均使用 `?v=20261231z108`，十页同步引用并重新构建）。仅本地候选，未提交、未推送、未部署，线上仍为 `20261231z107`。
+- **版本**：`20261231z108`（`style.css`、`app.js`、`little-world.js`、`magazine-archive.js` 均为 `?v=20261231z108`；十页同步引用并重建）。
+- **commit SHA**：`07509010eb9b3aa92b6f9f3962758e2dbb9f2c89`（17 文件白名单：`src/index.html`、`assets/css/style.css`、`assets/js/app.js`、`assets/js/little-world.js`、`assets/js/magazine-archive.js`、`tools/build-pages.js`、`index.html`、`acting.html`、`awards.html`、`fashion.html`、`gallery.html`、`letters.html`、`magazine.html`、`music.html`、`news.html`、`timeline.html`、`CHANGELOG.md`），父提交 `29418b6`（已含最新自动采集）；推送 `29418b6..0750901`，未强推。发布后自动采集提交 `4affc7c`、`67e69b7` 仅更新 `assets/data/news-live.json`、`feed.xml`、分享页与 `assets/js/share-pages.js`，z108 仍为其祖先且未被覆盖。
+- **GitHub Pages**：最终 `pages build and deployment` 运行 `52970199862`（head `67e69b7`，包含 z108）**success**（2026-12-31T13:10:31Z，https://github.com/Jisoo103-Rukasa/-Jisoo-Portfolio-Web/actions/runs/52970199862 ）；此前 `0750901` / `4affc7c` 触发的运行被更新的自动采集提交按并发策略取代（cancelled，非失败）。
+- **香港主站**：沿用既有安全发布流程（严格主机校验，不读取 / 输出凭据），仅上传 14 个公开文件（10 页 + `style.css`、`app.js`、`little-world.js`、`magazine-archive.js`）。发布前已备份被替换的 z107 页面、脚本、样式及对应 `.gz` 文件（共 28 项）并校验；上传包 1,146,880B（SHA-256 `e54a817d…`），解包后 14 个文件 SHA-256 与本地一致；刷新预压缩文件后 14 个 `.gz` 解压 SHA-256 均与对应文件一致；未重传图片、未覆盖 `assets/data/news-live.json`。
+- **新闻数据保留**：部署时双站 `news-live.json` 为 `f5ade59b…` 未被覆盖；随后自动采集更新为 `3b3f4372a62df8895d82be3a21ce25d3c2f9868a8233bda4245f280d7407aba9`，主站定时同步与 GitHub Pages、`origin/main` 一致（35 条 / version 2.0 不变）。
+- **双站验收**：`https://jisooforever.click/` 与 GitHub Pages 的首页 / 画报 / 杂志实际引用 z108；`index.html`、`style.css`、`app.js`、`little-world.js`、`magazine-archive.js` 的 gzip 解压 SHA-256 与本地发布文件一致；线上 UI 冒烟 60 / 60（双站 1440 桌面与 390 手机：欢迎信、三倒计时 12 组数字、首页动态、About 折叠、桌面滚轮与手机触摸页脚回弹、手机抽屉 249.6px / 右对齐 24px / 小点右置 / X 44×44 右距 15px、画报档案 + 灯箱嵌套与关闭释放双锁、浮分页首屏隐藏与网格区显示、杂志 110 期及本期详情 62×44 / 原微博 50.5×24.55 透明热区、品牌 7 个 520 影像与弹窗、新闻来源 49.67×24.8 与留言墙 PJAX、筛选面板后退、杂志详情 + 灯箱后退、小游戏花路跳跳启动 / 退出）；无脚本报错。
+- **回滚方式**：GitHub 保留后续自动采集提交后 `git revert 0750901`（不强推）并等待 Pages 重新构建；主站用发布前备份恢复被替换的 14 个文件及对应 `.gz` 文件后刷新压缩缓存，随后核对 `style.css?v=20261231z107`、`app.js?v=20261231z106`、`little-world.js?v=20261231z102`、`magazine-archive.js?v=20261231z106` 与 `news-live.json` 哈希。回滚范围仅这 14 个文件及对应 `.gz`，不影响新闻数据、图片库或其他工作树。
+- **未测限制**：真机 iOS Safari / Android Chrome 未实测（动态地址栏、触摸滚动锁、抽屉 safe-area 需实机复核）；Chromium 非可取消 `touchmove` 下首页回弹的安全降级限制不变；公开数据中 `.fb-gate-links a`、`.nw-refs a`、`.nw-link` 无页面实例（CSS 规则已探测验证）。
+
+## 2026-12-31 · 20261231z108 · 功能说明（已发布）
+
+- **版本**：`20261231z108`（`style.css`、`app.js`、`little-world.js`、`magazine-archive.js` 均使用 `?v=20261231z108`，十页同步引用并重新构建）。已于 2026-12-31 21:06–21:12（北京时间）发布并验证通过，详见上方发布记录。
 - **首页页脚边界回弹**：以 `.site-footer` 顶部进入视口底部为界。首次缓慢向下越界时，黑色页脚露出约 40px，同时由独立固定装饰层播放 16px / 320ms 的奶油色唇边回弹；不移动 `main` 或页脚、不改变内容点击区域、不增加页面高度，也不改动全局 `overscroll-behavior`。桌面滚轮 / 触控板连续事件按一次手势处理（间隔约 150ms），首次越界轻停约 200ms 后放行；手机在 `touchstart` 快照放行状态，边界起手慢滑只拦截一次并保持在约 40px，停顿硬上限约 200ms（180–240ms 内），到期后同一手势立即原生放行并取消未完成回位或重复校正；第二独立手势立即进入页脚；平滑回位途中新手势立即取消校正、不会第二次被拉回；快速滑动的原生惯性仅在越界不超过约 100px 时做一次温和校正，越界更远自然放行。反向、取消、多指、弹窗内滚动、键盘 / 锚点 / 程序滚动与「减少动态效果」均直接放行并清理。非首页末端严格保持 z107 原有拉伸回弹（连续两次独立手势各自拉伸并归位）。
 - **画报 / 小宇宙滚动锁**：小宇宙档案开 / 关与软导航清理统一通过共享 `syncBodyLock` 重算 `is-locked`；灯箱关闭后母档案仍开则保持锁定，关闭母档案才释放；Esc 每次只关闭顶层一次（灯箱 → 母档案），X / 遮罩 / 直接关闭 / 软导航返回均恢复原页面滚动位置与焦点（软导航返回不跳页）；灯箱连续翻页保持。
 - **画报浮动分页**：仅当真实 `#galleryGrid` 进入浏览阈值（`grid.top <= headerHeight - 140px`）且未接近 / 越过底部分页时显示；首屏、向上离开网格 / 小宇宙区、单页、灯箱 / 档案 / 搜索 / 菜单等覆盖时隐藏，隐藏或收起时使用 `inert`、`tabindex="-1"` 且不可见，不能 Tab 到；底部分页、计数、筛选、页码与更页后重算保留；仅可见时避让 BGM 与播放器，不遮住音乐控制。
