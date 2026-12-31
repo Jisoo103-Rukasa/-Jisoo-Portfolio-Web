@@ -5,10 +5,18 @@
   <link href="https://jisooforever.click/feed.xml" rel="self" type="application/atom+xml"/>
   <link href="https://jisooforever.click/news.html" rel="alternate" type="text/html"/>
   <id>https://jisooforever.click/</id>
-  <updated>2026-12-31T12:49:54.000Z</updated>
+  <updated>2026-12-31T13:20:23.000Z</updated>
   <author><name>JISOO ARCHIVE</name><uri>https://jisooforever.click/</uri></author>
   <rights>非官方粉丝站，内容版权归原权利人所有</rights>
   <generator uri="https://jisooforever.click/">jisoo-archive build-feed</generator>
+  <entry>
+    <title>明天见吧</title>
+    <link href="https://jisooforever.click/news.html#nw-965490f0-160c-4cea-a7b3-e604b08aa182" rel="alternate" type="text/html"/>
+    <id>965490f0-160c-4cea-a7b3-e604b08aa182</id>
+    <updated>2026-12-31T13:20:23.000Z</updated>
+    <category term="社交媒体"/>
+    <summary type="text">JISOO通过个人社交媒体发布动态，配文“明天见吧”并附带许愿星表情，引发粉丝关注与期待。</summary>
+  </entry>
   <entry>
     <title>261231 self-portrait Ins更新：下一站2027，JISOO身着粉色缎面蕾丝迷你裙</title>
     <link href="https://jisooforever.click/news.html#nw-98f0753e-a55c-4eb2-a278-ded4f014e7f5" rel="alternate" type="text/html"/>
@@ -320,13 +328,5 @@
     <updated>2026-12-27T23:30:45.000Z</updated>
     <category term="时尚"/>
     <summary type="text">据《朝鲜日报》报道，BLACKPINK成员Jisoo凭借其无可比拟的视觉美貌以及优雅的着装风格，成功吸引了大众的关注，展现了其独特的个人魅力。</summary>
-  </entry>
-  <entry>
-    <title>[S Note] BLACKPINK JISOO、IVE 安兪真、TWICE 娜琏：闪耀的K-pop女王们……点亮年末舞台的3位MC礼服造型</title>
-    <link href="https://jisooforever.click/news.html#nw-7d2a3dd6-d859-4715-b551-755033df355c" rel="alternate" type="text/html"/>
-    <id>7d2a3dd6-d859-4715-b551-755033df355c</id>
-    <updated>2026-12-27T23:11:30.000Z</updated>
-    <category term="舞台"/>
-    <summary type="text">韩媒报道回顾了年末舞台上的精彩瞬间，重点盘点了担任MC的BLACKPINK成员JISOO、IVE成员安兪真以及TWICE成员娜琏的礼服造型。三位艺人以优雅的装扮展现了K-pop女王的魅力，成为年末舞台上一道亮丽的风景线。</summary>
   </entry>
 </feed>
