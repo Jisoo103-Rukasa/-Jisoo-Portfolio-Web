@@ -5,10 +5,18 @@
   <link href="https://jisooforever.click/feed.xml" rel="self" type="application/atom+xml"/>
   <link href="https://jisooforever.click/news.html" rel="alternate" type="text/html"/>
   <id>https://jisooforever.click/</id>
-  <updated>2026-12-31T13:20:23.000Z</updated>
+  <updated>2026-12-31T16:20:02.000Z</updated>
   <author><name>JISOO ARCHIVE</name><uri>https://jisooforever.click/</uri></author>
   <rights>非官方粉丝站，内容版权归原权利人所有</rights>
   <generator uri="https://jisooforever.click/">jisoo-archive build-feed</generator>
+  <entry>
+    <title>Jisoo发布年末寄语感谢BLINK</title>
+    <link href="https://jisooforever.click/news.html#nw-2550fc5b-835b-4fb0-a8e2-fc1df9dcee76" rel="alternate" type="text/html"/>
+    <id>2550fc5b-835b-4fb0-a8e2-fc1df9dcee76</id>
+    <updated>2026-12-31T16:20:02.000Z</updated>
+    <category term="社交媒体"/>
+    <summary type="text">Jisoo在年末寄语中向粉丝BLINK表达了感谢，回顾了共同度过的2026年，并期待在2027年继续携手同行。她向粉丝表达了爱意，并附上了“5201314”的甜蜜告白。</summary>
+  </entry>
   <entry>
     <title>明天见吧</title>
     <link href="https://jisooforever.click/news.html#nw-965490f0-160c-4cea-a7b3-e604b08aa182" rel="alternate" type="text/html"/>
@@ -320,13 +328,5 @@
     <updated>2026-12-28T01:02:04.000Z</updated>
     <category term="音乐"/>
     <summary type="text">据 Full Access Magazine 报道，BLACKPINK 成员 JISOO 确定将于四月正式发行其首张个人全长录音室专辑。目前关于专辑的具体曲目列表、概念风格及发行日期等详细信息尚未公布，粉丝对此表示高度期待。</summary>
-  </entry>
-  <entry>
-    <title>BLACKPINK成员Jisoo以无与伦比的美貌和优雅着装吸引目光</title>
-    <link href="https://jisooforever.click/news.html#nw-60bada92-464c-4bc0-8bed-ce8439c7322e" rel="alternate" type="text/html"/>
-    <id>60bada92-464c-4bc0-8bed-ce8439c7322e</id>
-    <updated>2026-12-27T23:30:45.000Z</updated>
-    <category term="时尚"/>
-    <summary type="text">据《朝鲜日报》报道，BLACKPINK成员Jisoo凭借其无可比拟的视觉美貌以及优雅的着装风格，成功吸引了大众的关注，展现了其独特的个人魅力。</summary>
   </entry>
 </feed>
