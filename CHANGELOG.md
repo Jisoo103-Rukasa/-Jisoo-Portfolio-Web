@@ -3,14 +3,26 @@
 **JISOO ARCHIVE · 金智秀作品档案**（https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/）
 非官方粉丝站 · 酒红与奶油白复古杂志风 · 纯静态多页站点
 
-> 本次版本 20270102z111（已正式发布），基于已发布的 20270101z110。
+> 本次版本 20270102z112（已正式发布），基于已发布的 20270102z111。
 > 在线地址：https://jisooforever.click/ （腾讯云香港 · HTTPS）· https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/ （GitHub Pages）
 
 ---
 
-## 2027-01-02 · 20270102z112 · 画报子栏单行与年份选单、深色页导航悬停纯文字、年表年份索引 Dock 放大（本地候选，未发布）
+## 发布记录：2027-01-02 01:34–01:38（北京时间）· z112 画报子栏单行与年份选单、深色页导航悬停纯文字、年表年份索引 Dock 放大（已部署且验证通过）
 
-- **版本**：`20270102z112`（`style.css`、`app.js` 等公共资源 `?v=20270102z112`，十页同步引用）。仅本地候选，未提交、未推送、未部署，等待独立复核后再按授权发布。
+- **版本**：`20270102z112`（`style.css`、`app.js`、`data.js`、`fashion-brands-data.js`、`search-static.js`、`magazine-archive.js`、`magazine-archive-data.js` 均使用 `?v=20270102z112`；十页同步引用并重建）。
+- **commit SHA**：`41b49a8b2a0263f52c95ba032fdfbb925a288bf9`（15 文件：`CHANGELOG.md`、10 个页面、`src/index.html`、`tools/build-pages.js`、`assets/css/style.css`、`assets/js/app.js`），父提交 `eac015a`（先快进并入远端自动采集提交）；推送 `eac015a..41b49a8`，普通快进，未强推；未覆盖 `assets/data/news-live.json`、`share/` 与 `feed.xml`。
+- **GitHub Pages**：`pages build and deployment` 运行 `53174074230`（head `41b49a8`）**success**，完成 2027-01-01T17:36:37Z（北京时间 2027-01-02 01:36:37），https://github.com/Jisoo103-Rukasa/-Jisoo-Portfolio-Web/actions/runs/53174074230 ；Pages 首页 / 画报 / 荣誉 / 年表 / 杂志 / 时尚均返回 `?v=20270102z112`。
+- **香港主站**：沿用既有安全发布流程（严格主机校验，不读取 / 输出私钥）；发布前确认线上为 z111，备份被替换的 12 个公开文件及对应 `.gz`（共 24 项，`/var/backups/jisoo-pre-z112-20270102-013503.tar.gz`，565,724 B）；上传 12 个公开文件（10 页 + `style.css` + `app.js`，tar SHA-256 `170e2a66…`），解包覆盖 `/var/www/jisoo`、`chown -R www-data:www-data`、执行 `/usr/local/bin/jisoo-gzip-static.sh`；12 个文件 SHA-256 校验一致、12 个 `.gz` 解压校验一致；`assets/data/news-live.json` 发布前后 SHA-256 均为 `7ca21bb2…`（未改动）。
+- **双站验收**：`https://jisooforever.click/` 与 `https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/` 关键文件 SHA-256 与本地一致；双站 1440 桌面 + 390 手机冒烟 38 / 38 通过：画报子栏 48px 单行与五项顺序、图集 2815 张；桌面年份下拉 132px、手机面板 248px / right 12 / 贴底 12 且打开即锁；遮罩上真实滚轮 -200 与 CDP 触摸 (190,170)→(190,360) 均不滚动底层（scrollY 保持 1100）；选 2025 显示 43 张、关闭释放锁并还原滚动位置；荣誉页悬停选中项无金色块、非选中项仅文字提亮；年表桌面年份悬停 1.2 倍（相邻 1.05）且按钮仍 78px；时尚 9 品牌 546 图；杂志 96 刊 749 图；首页无生日限定脚本 / 标记（未提前激活）；各页无脚本报错。
+- **回滚方式**：GitHub 保留后续自动采集提交后 `git revert 41b49a8`（不强行推送）并等待 Pages 重新构建；主站 `sudo tar -xzf /var/backups/jisoo-pre-z112-20270102-013503.tar.gz -C /var/www/jisoo` 恢复 12 个文件及对应 `.gz`，`sudo chown -R www-data:www-data /var/www/jisoo` 后执行 `sudo /usr/local/bin/jisoo-gzip-static.sh`，核对 `style.css?v=20270102z111` 与 `news-live.json` 哈希。
+- **未纳入范围**：影视、独立抽卡、生日限定（另行上线）与其他工作树未动；自动采集数据与既有图片未改。
+
+---
+
+## 2027-01-02 · 20270102z112 · 画报子栏单行与年份选单、深色页导航悬停纯文字、年表年份索引 Dock 放大（已发布）
+
+- **版本**：`20270102z112`（`style.css`、`app.js` 等公共资源 `?v=20270102z112`，十页同步引用并重建）。
 - **画报子导航 48px 单行**：由 88px 双行改为 48px 一行，顺序「全部 / 微博 / Instagram / 年份 / 随机」；去掉各来源与年份项上的重复数量，图集总数（共 2815 张）仍显示在下方计数与浮分页；年份按钮显示当前年份或「年份」，点击弹出轻量年份选单（桌面靠右下拉、手机底部浮层，选择后自动收起，Esc / 点击遮罩也可关闭）；随机改为纯文字「随机」，去掉相机图标；桌面内容居中、max-width 640px，全宽连续奶油底保留，无框套框；手机 360 / 390 / 430 五项撑满、左右约 12–16px 边距、每项 ≥44px 点击区、选中态仍为酒红 + 原点，无整页横溢。原有来源筛选、年份筛选、随机开图、灯箱、图集总数、「智秀的小宇宙」、主子导航同步隐藏 / 恢复与焦点 / 菜单冻结逻辑保留，年份选单打开期间同样冻结主导航自动收起。
 - **荣誉 / 画报深色页主导航**：鼠标左右扫过（含当前选中项）不再出现金色块或任何悬停滑块，悬停仅轻微文字提亮；当前页选中标记（浅色文字 + 金色小圆点）与文字样式不变；滚动后的浅色页头与浅色页面保持原样，音乐、年表等其他页面未改。
 - **年表左侧垂直年份索引（桌面）**：鼠标滑过的年份仅在文字内部以 `transform` 放大约 1.2 倍（相邻年份约 1.05），过渡 240ms 柔和缓动，移开即恢复；不挤动行距、按钮尺寸、点击区域与选中态，点击定位不变，键盘聚焦同样放大并保留焦点轮廓，`prefers-reduced-motion` 下不放大无过渡；手机横向年份条不添加悬停效果。
