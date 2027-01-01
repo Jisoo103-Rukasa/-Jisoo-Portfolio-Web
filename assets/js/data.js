@@ -372,6 +372,119 @@ window.JISOO_DATA = {
 
   news: [
     {
+      id: "n-tvn-bogum-magical2-ep6-2027", date: "2026.12.27", cat: "综艺",
+      title: "智秀客串《보검 매직컬2》（宝剑魔法师2）第6集，1月3日播出",
+      body: "tvN官方预告显示，智秀将以临时店员身份登场。第6集预计于2027年1月3日北京时间18:45（韩国时间19:45）在韩国tvN播出。",
+      img: null, pos: "center", thumbTitle: "보검 매직컬2", thumbSub: "tvN · 2027.01.03",
+      verify: "official", tier: "A", sourceName: "tvN 官方节目页", eventAt: "2027-01-03T10:45:00Z",
+      links: [{ label: "tvN 官方节目页", url: "https://tvn.cjenm.com/ko/The-Village-Barber2/" }, { label: "tvN Joy 官方预告（2026-12-27）", url: "https://www.youtube.com/watch?v=LeCUX0IfLB8" }]
+    },
+    {
+      id: "n-birth-1995", date: "1995.01.03", cat: "公开行程",
+      title: "金智秀出生",
+      body: "出生于韩国京畿道军浦市。成长时期受父亲影响，喜欢电影和表演，学生时期参加戏剧社，并曾考虑学习戏剧电影专业；初中时期绘制了后来成为 SHUMON（小灰尘）的形象。",
+      img: null, pos: "center", thumbTitle: "1995.01.03", thumbSub: "金智秀出生",
+      links: [{ label: "YG 生日", url: "https://www.ygfamily.com/en/artists/jisoo/profile" }, { label: "出生地", url: "https://www.scmp.com/lifestyle/entertainment/article/3087692/jisoo-blackpink-mystery-girl-global-sensation-her-story-so" }, { label: "Vogue 访谈", url: "https://www.vogue.co.kr/2018/08/01/핑크-펑크/" }, { label: "SHUMON 访谈", url: "https://www.vogue.com/article/in-the-bag-jisoo" }]
+    },
+    {
+      id: "n-yg-trainee-2011", date: "2011.07", cat: "公开行程",
+      title: "加入YG，开启练习生生涯",
+      body: "参加 YG 试镜，演唱李恩美《我有爱人了》，通过选拔后开始约五年的训练，后来选择专注训练。入社时间确认为 2011 年 7 月。",
+      img: null, pos: "center", thumbTitle: "2011.07", thumbSub: "加入 YG · 练习生",
+      links: [{ label: "YG 资料", url: "https://yg-life.com/archives/169186?lang=en" }, { label: "本人回顾", url: "https://news.sbs.co.kr/news/endPagePrintPopup.do?news_id=N1007966149" }]
+    },
+    {
+      id: "n-mystery-girl-2012", date: "2012.05.04", cat: "公开行程",
+      title: "神秘少女首次亮相",
+      body: "YG 公开其匿名黑白预告照，以 Mystery Girl 身份进入公众视野，当时尚未公布姓名；2013 年同期媒体确认身份。",
+      img: null, pos: "center", thumbTitle: "MYSTERY GIRL", thumbSub: "2012.05.04",
+      links: [{ label: "YG 原帖", url: "https://yg-life.com/archives/12644?lang=ko" }, { label: "身份确认", url: "https://www.starnewskorea.com/music/2013/01/15/2013011508045117104" }]
+    },
+    {
+      id: "n-kimjisoo-2013", date: "2013.01.15", cat: "公开行程",
+      title: "首次实名公开",
+      body: "YG 首次以 KIM JISOO 本名公开个人预告照，1 月 19 日再次公开。此时为出道筹备期。",
+      img: null, pos: "center", thumbTitle: "KIM JISOO", thumbSub: "2013.01.15",
+      links: [{ label: "原帖", url: "https://yg-life.com/archives/14467?lang=ko" }, { label: "第二组照片", url: "https://yg-life.com/archives/14476?lang=ko" }]
+    },
+    {
+      id: "n-preview2-2013", date: "2013.01.19", cat: "公开行程",
+      title: "第二组个人预告照公开",
+      body: "YG LIFE 发布第二组金智秀个人照片。",
+      img: null, pos: "center", thumbTitle: "PREVIEW 02", thumbSub: "2013.01.19",
+      links: [{ label: "YG", url: "https://yg-life.com/archives/14476?lang=ko" }]
+    },
+    {
+      id: "n-epik-mv-2014", date: "2014.10.21", cat: "影视",
+      title: "首次出演音乐录影带",
+      body: "出演 EPIK HIGH《SPOILER + HAPPEN ENDING》双曲合拍剧情 MV，以剧情表演获得关注，非演唱者。韩国当地 10 月 21 日零点（北京 10 月 20 日 23 点）。",
+      img: null, pos: "center", thumbTitle: "EPIK HIGH MV", thumbSub: "2014.10.21",
+      links: [{ label: "YG 原帖", url: "https://yg-life.com/archives/40106?lang=ko" }, { label: "同期报道", url: "https://sports.khan.co.kr/article/201410211444013" }]
+    },
+    {
+      id: "n-hisuhyun-mv-2014", date: "2014.11.18", cat: "影视",
+      title: "出演 HI SUHYUN《I’M DIFFERENT》MV",
+      body: "剧情中饰演 BOBBY 的女友，非参与献唱。11 月 18 日为 MV 发布日，11 月 11 日为单曲发行日。",
+      img: null, pos: "center", thumbTitle: "HI SUHYUN MV", thumbSub: "2014.11.18",
+      links: [{ label: "YG 原帖", url: "https://yg-life.com/archives/42904?lang=en" }]
+    },
+    {
+      id: "n-samsonite-2015", date: "2015.01.16", cat: "时尚",
+      title: "开启广告模特活动",
+      body: "与李敏镐共同出演 Samsonite RED 2015 春夏广告；后来还参与 2015 秋冬画报。以广告模特身份展开活动。",
+      img: null, pos: "center", thumbTitle: "SAMSONITE RED", thumbSub: "2015.01.16",
+      links: [{ label: "韩联社", url: "https://www.yna.co.kr/amp/view/AKR20150116133600005" }]
+    },
+    {
+      id: "n-nikon-2015", date: "2015.04.02", cat: "时尚",
+      title: "Nikon 1 J5 广告模特",
+      body: "尼康韩国发布 Nikon 1 J5 相机，并宣布其广告模特身份。",
+      img: null, pos: "center", thumbTitle: "NIKON 1 J5", thumbSub: "2015.04.02",
+      links: [{ label: "同期报道", url: "https://www.ajunews.com/view/20150402140614899" }]
+    },
+    {
+      id: "n-producer-2015", date: "2015.05.23", cat: "影视",
+      title: "首次客串电视剧",
+      body: "KBS2 电视剧《制作人》第 4 集特别出演，饰演剧中虚构综艺《两天一夜》的新人艺人。",
+      img: null, pos: "center", thumbTitle: "PRODUCER", thumbSub: "KBS2 · 2015.05.23",
+      links: [{ label: "YG 报道", url: "https://yg-life.com/archives/51520?lang=en" }]
+    },
+    {
+      id: "n-angelstone-2015", date: "2015.08.07", cat: "影视",
+      title: "出演《Angel Stone》电视广告",
+      body: "NAVER 与 Fincon 游戏首篇电视广告开播；同期专业媒体确认金智秀为广告模特。",
+      img: null, pos: "center", thumbTitle: "ANGEL STONE", thumbSub: "2015.08.07",
+      links: [{ label: "NAVER 原公告", url: "https://www.navercorp.com/media/pressReleasesDetail?seq=29156" }, { label: "同期身份确认", url: "https://game.donga.com/80971/" }]
+    },
+    {
+      id: "n-smart-2015", date: "2015.08.26", cat: "时尚",
+      title: "SMART 学生服广告模特",
+      body: "与 iKON 共同入选 SMART 学生服广告模特，9 月开始宣传活动。",
+      img: null, pos: "center", thumbTitle: "SMART", thumbSub: "2015.08.26",
+      links: [{ label: "同期报道", url: "https://www.ajunews.com/view/20150826133728638" }]
+    },
+    {
+      id: "n-lg-2016", date: "2016.03.18", cat: "影视",
+      title: "出演 LG 手机广告《I Love It》",
+      body: "出演 LG 手机广告微电影女主，第一篇对应 Stylus 2，其后为 X Screen / X Cam；正式签约广告模特为 iKON。",
+      img: null, pos: "center", thumbTitle: "LG I LOVE IT", thumbSub: "2016.03.18",
+      links: [{ label: "YG 报道", url: "https://yg-life.com/archives/73028?lang=en" }]
+    },
+    {
+      id: "n-debut-poster-2016", date: "2016.08.06", cat: "公开行程",
+      title: "个人出道倒数两日海报",
+      body: "YG 发布 JISOO 个人海报。",
+      img: null, pos: "center", thumbTitle: "D-2 POSTER", thumbSub: "2016.08.06",
+      links: [{ label: "YG 原帖", url: "https://yg-life.com/archives/78627?lang=en" }]
+    },
+    {
+      id: "n-pokemon-2026", date: "2026.02.09", cat: "时尚",
+      title: "宝可梦30周年全球宣传大使",
+      body: "参加宝可梦 30 周年全球宣传活动《What's Your Favorite?》，以自己喜欢的伊布（Eevee）为主题出演广告。活动于美国当地 2026 年 2 月 8 日超级碗期间推出（亚洲 2 月 9 日）；官方公告确认全球活动合作，负责首尔拍摄的 Ace Production 称其为 global ambassador。",
+      img: null, pos: "center", thumbTitle: "POKÉMON 30", thumbSub: "2026.02.09",
+      links: [{ label: "宝可梦官方公告", url: "https://press.pokemon.com/en/releases/Pokemon-30th-Celebration-Unveil" }, { label: "官方图集", url: "https://30.pokemon.com/en-us/whats-your-favorite/" }, { label: "制作方资料", url: "https://www.acepro.kr/work/pokemon-whats-your-favorite-jisoo/" }]
+    },
+    {
       id: "n-sbs-daejeon-day2-2026", date: "2026.12.26", cat: "舞台",
       title: "SBS 歌谣大战 30 周年 DAY 2：JISOO 与申惟、云鹤搭档主持，连唱《CLICK》《FLOWER》《ADDICTED》",
       body: "12 月 25 日，2026 SBS 歌谣大战 30 周年第二天在日山 KINTEX 举行。JISOO 与 TWS 申惟、BOYNEXTDOOR 云鹤共同担任 MC，三人还合作翻唱了 Justin Bieber 的《Mistletoe》。JISOO 当晚带来《CLICK》《FLOWER》《ADDICTED》三曲舞台；韩媒报道歌谣大战连续两天拿下 2049 收视率第一，JISOO 相关片段播放量破百万。",
@@ -658,8 +771,23 @@ window.JISOO_DATA = {
 
   /* ---------------- 时间线 ---------------- */
   timeline: [
+    /* ---------- 1995–2015 出道前 ---------- */
+    { cat: "life", ms: true, year: "1995", date: "01.03", title: "金智秀出生", text: "出生于韩国京畿道军浦市。成长时期受父亲影响，喜欢电影和表演，学生时期参加戏剧社，并曾考虑学习戏剧电影专业；初中时期绘制了后来成为 SHUMON（小灰尘）的形象。", sources: [{ label: "YG 生日", url: "https://www.ygfamily.com/en/artists/jisoo/profile" }, { label: "出生地", url: "https://www.scmp.com/lifestyle/entertainment/article/3087692/jisoo-blackpink-mystery-girl-global-sensation-her-story-so" }, { label: "Vogue 访谈", url: "https://www.vogue.co.kr/2018/08/01/핑크-펑크/" }, { label: "SHUMON 访谈", url: "https://www.vogue.com/article/in-the-bag-jisoo" }] },
+    { cat: "life", ms: true, year: "2011", date: "07", title: "加入YG，开启练习生生涯", text: "参加 YG 试镜，演唱李恩美《我有爱人了》，通过选拔后开始约五年的训练，后来选择专注训练。入社时间确认为 2011 年 7 月。", sources: [{ label: "YG 资料", url: "https://yg-life.com/archives/169186?lang=en" }, { label: "本人回顾", url: "https://news.sbs.co.kr/news/endPagePrintPopup.do?news_id=N1007966149" }] },
+    { cat: "life", ms: true, year: "2012", date: "05.04", title: "神秘少女首次亮相", text: "YG 公开其匿名黑白预告照，以 Mystery Girl 身份进入公众视野，当时尚未公布姓名；2013 年同期媒体确认身份。", sources: [{ label: "YG 原帖", url: "https://yg-life.com/archives/12644?lang=ko" }, { label: "身份确认", url: "https://www.starnewskorea.com/music/2013/01/15/2013011508045117104" }] },
+    { cat: "life", ms: true, year: "2013", date: "01.15", title: "首次实名公开", text: "YG 首次以 KIM JISOO 本名公开个人预告照，1 月 19 日再次公开。此时为出道筹备期。", sources: [{ label: "原帖", url: "https://yg-life.com/archives/14467?lang=ko" }, { label: "第二组照片", url: "https://yg-life.com/archives/14476?lang=ko" }] },
+    { cat: "life", year: "2013", date: "01.19", title: "第二组个人预告照公开", text: "YG LIFE 发布第二组金智秀个人照片。", sources: [{ label: "YG", url: "https://yg-life.com/archives/14476?lang=ko" }] },
+    { cat: "acting", ms: true, year: "2014", date: "10.21", title: "首次出演音乐录影带", text: "出演 EPIK HIGH《SPOILER + HAPPEN ENDING》双曲合拍剧情 MV，以剧情表演获得关注，非演唱者。韩国当地 10 月 21 日零点（北京 10 月 20 日 23 点）。", sources: [{ label: "YG 原帖", url: "https://yg-life.com/archives/40106?lang=ko" }, { label: "同期报道", url: "https://sports.khan.co.kr/article/201410211444013" }] },
+    { cat: "acting", year: "2014", date: "11.18", title: "出演 HI SUHYUN《I’M DIFFERENT》MV", text: "剧情中饰演 BOBBY 的女友，非参与献唱。11 月 18 日为 MV 发布日，11 月 11 日为单曲发行日。", sources: [{ label: "YG 原帖", url: "https://yg-life.com/archives/42904?lang=en" }] },
+    { cat: "fashion", ms: true, year: "2015", date: "01.16", title: "开启广告模特活动", text: "与李敏镐共同出演 Samsonite RED 2015 春夏广告；后来还参与 2015 秋冬画报。以广告模特身份展开活动。", sources: [{ label: "韩联社", url: "https://www.yna.co.kr/amp/view/AKR20150116133600005" }] },
+    { cat: "fashion", year: "2015", date: "04.02", title: "Nikon 1 J5 广告模特", text: "尼康韩国发布 Nikon 1 J5 相机，并宣布其广告模特身份。", sources: [{ label: "同期报道", url: "https://www.ajunews.com/view/20150402140614899" }] },
+    { cat: "acting", ms: true, year: "2015", date: "05.23", title: "首次客串电视剧", text: "KBS2 电视剧《制作人》第 4 集特别出演，饰演剧中虚构综艺《两天一夜》的新人艺人。", sources: [{ label: "YG 报道", url: "https://yg-life.com/archives/51520?lang=en" }] },
+    { cat: "acting", year: "2015", date: "08.07", title: "出演《Angel Stone》电视广告", text: "NAVER 与 Fincon 游戏首篇电视广告开播；同期专业媒体确认金智秀为广告模特。", sources: [{ label: "NAVER 原公告", url: "https://www.navercorp.com/media/pressReleasesDetail?seq=29156" }, { label: "同期身份确认", url: "https://game.donga.com/80971/" }] },
+    { cat: "fashion", year: "2015", date: "08.26", title: "SMART 学生服广告模特", text: "与 iKON 共同入选 SMART 学生服广告模特，9 月开始宣传活动。", sources: [{ label: "同期报道", url: "https://www.ajunews.com/view/20150826133728638" }] },
     /* ---------- 2016 ---------- */
+    { cat: "acting", year: "2016", date: "03.18", title: "出演 LG 手机广告《I Love It》", text: "出演 LG 手机广告微电影女主，第一篇对应 Stylus 2，其后为 X Screen / X Cam；正式签约广告模特为 iKON。", sources: [{ label: "YG 报道", url: "https://yg-life.com/archives/73028?lang=en" }] },
     { cat: "life", ms: true, year: "2016", date: "06.15", title: "成为 BLACKPINK 第三位公开成员", text: "YG 娱乐公开 JISOO 为 BLACKPINK 第三位成员（继 Jennie、Lisa 之后），距离正式出道还有不到两个月。" },
+    { cat: "life", year: "2016", date: "08.06", title: "个人出道倒数两日海报", text: "YG 发布 JISOO 个人海报。", sources: [{ label: "YG 原帖", url: "https://yg-life.com/archives/78627?lang=en" }] },
     { cat: "life", ms: true, year: "2016", date: "08.08", title: "以 BLACKPINK 成员身份出道", text: "首张单曲专辑《SQUARE ONE》发行，双主打《WHISTLE》与《BOOMBAYAH》；她以队内门面与领唱的身份正式站上舞台。" },
     { cat: "awards", ms: true, year: "2016", date: "08.21", title: "出道后第一个音乐节目一位", text: "凭《WHISTLE》在 SBS《人气歌谣》拿下一位——距离出道仅 13 天，创下当时女团最快一位纪录。" },
     { cat: "host", year: "2016", date: "09.04", title: "首次主持《人气歌谣》", text: "为 TWICE 定延代班，与孔昇延、金玟锡搭档主持 SBS《人气歌谣》，第一次拿起音乐节目的主持棒。" },
@@ -721,6 +849,7 @@ window.JISOO_DATA = {
     { cat: "awards", year: "2025", date: "10.02", title: "获 2025 首尔电视剧大赏亚洲明星奖", text: "凭《新乌托邦》的姜英珠，在第 20 届首尔电视剧大赏拿下亚洲明星奖。" },
     { cat: "music", year: "2025", date: "10.10", title: "与 ZAYN 合作《EYES CLOSED》", text: "首次与国际歌手合作，一首关于闭上眼去爱的 R&B 对唱；单曲进入 Billboard Hot 100，让 BLACKPINK 每位成员都以个人身份登上该榜。" },
     /* ---------- 2026 ---------- */
+    { cat: "fashion", ms: true, year: "2026", date: "02.09", title: "宝可梦30周年全球宣传大使", text: "参加宝可梦 30 周年全球宣传活动《What's Your Favorite?》，以自己喜欢的伊布（Eevee）为主题出演广告。活动于美国当地 2026 年 2 月 8 日超级碗期间推出（亚洲 2 月 9 日）；官方公告确认全球活动合作，负责首尔拍摄的 Ace Production 称其为 global ambassador。", sources: [{ label: "宝可梦官方公告", url: "https://press.pokemon.com/en/releases/Pokemon-30th-Celebration-Unveil" }, { label: "官方图集", url: "https://30.pokemon.com/en-us/whats-your-favorite/" }, { label: "制作方资料", url: "https://www.acepro.kr/work/pokemon-whats-your-favorite-jisoo/" }] },
     { cat: "acting", year: "2026", date: "03.06", title: "Netflix《订阅男友》上线", text: "饰演徐未来，首次挑战浪漫喜剧，上线后登顶 Netflix 全球非英语剧集榜。" },
     { cat: "awards", ms: true, year: "2026", date: "04.23", title: "获戛纳国际电视剧节新星奖", text: "Madame Figaro 新星奖首位亚洲及韩国得主。" },
     { cat: "fashion", ms: true, year: "2026", date: "05.04", title: "首次出席 Met Gala", text: "以 Dior 造型登上纽约大都会艺术博物馆的阶梯，完成 Met Gala 首秀。" },

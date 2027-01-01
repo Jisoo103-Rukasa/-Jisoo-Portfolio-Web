@@ -6722,9 +6722,9 @@ window.JISOO_FASHION_BRANDS = {
    "id": "Dyson",
    "name": "Dyson",
    "cardName": "Dyson",
-   "roleLabel": "护发品牌大使",
+   "roleLabel": "全球品牌大使",
    "relationshipStart": "2023",
-   "scope": "护发电器；活动截至已核实年份，合约结束时间不推断",
+   "scope": "护发电器；官方范围仅限护发；活动截至已核实年份，合约结束时间不推断",
    "totals": {
     "total": 8,
     "sections": {
@@ -6753,7 +6753,7 @@ window.JISOO_FASHION_BRANDS = {
        "dateRaw": "2024-03",
        "title": "Dyson Airstrait Shine Bright",
        "desc": "香港戴森宣传页以JISOO展示直发造型与Airstrait产品。",
-       "category": "护发电器；活动截至已核实年份，合约结束时间不推断",
+       "category": "护发电器；官方范围仅限护发；活动截至已核实年份，合约结束时间不推断",
        "section": "正式品牌广告",
        "count": 2,
        "sources": [
@@ -6789,11 +6789,14 @@ window.JISOO_FASHION_BRANDS = {
        "dateLabel": "2023.12",
        "dateRaw": "2023-12-04",
        "title": "Dyson Airwrap Ceramic Pop",
-       "desc": "JISOO获任戴森护发品牌大使，展示限定配色Airwrap。",
-       "category": "护发电器；活动截至已核实年份，合约结束时间不推断",
+       "desc": "JISOO 于 2023 年 12 月 4 日官宣成为戴森全球护发品牌大使（官方范围仅限护发），展示限定配色 Airwrap。",
+       "category": "护发电器；官方范围仅限护发；活动截至已核实年份，合约结束时间不推断",
        "section": "正式品牌广告",
        "count": 2,
        "sources": [
+        "https://www.dyson.co.kr/newsroom/dyson-jisoo-ambassador",
+        "https://www.blissoo.co.kr/en/news/view/?lang=en&name=jisoo-joint-dyson",
+        "https://press.warnerrecords.com/sites/g/files/g2000014901/files/2025-10/WARNER_%20JISOO-ZAYN-EYES%20CLOSED-PR-FINAL.pdf",
         "https://prtimes.jp/main/html/rd/p/000000118.000042335.html",
         "https://www.dyson.com.au/discover/ambassador"
        ],
@@ -6837,8 +6840,8 @@ window.JISOO_FASHION_BRANDS = {
        "dateLabel": "2024.03",
        "dateRaw": "2024-03",
        "title": "Dyson Supersonic Nural 新品发布活动",
-       "desc": "JISOO庆祝Supersonic Nural吹风机正式发布，并与创办人James Dyson合影。",
-       "category": "护发电器；活动截至已核实年份，合约结束时间不推断",
+       "desc": "JISOO 以戴森全球护发品牌大使身份庆祝 Supersonic Nural 吹风机正式发布，并与创办人 James Dyson 合影。",
+       "category": "护发电器；官方范围仅限护发；活动截至已核实年份，合约结束时间不推断",
        "section": "活动影像",
        "count": 2,
        "sources": [
@@ -6885,7 +6888,7 @@ window.JISOO_FASHION_BRANDS = {
        "dateRaw": "2024（转载文件标示07-16，原始发布日期待核）",
        "title": "Dyson Supersonic Nural｜宣传静态图",
        "desc": "JISOO手持Dyson Supersonic Nural吹风机的蓝色背景宣传静态图，品牌社媒公开转载存档。",
-       "category": "护发电器；活动截至已核实年份，合约结束时间不推断",
+       "category": "护发电器；官方范围仅限护发；活动截至已核实年份，合约结束时间不推断",
        "section": "品牌社媒宣传/来源待核",
        "count": 2,
        "sources": [

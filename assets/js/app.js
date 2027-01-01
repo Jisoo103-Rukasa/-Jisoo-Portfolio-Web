@@ -1474,6 +1474,21 @@
   /* ----- Timeline hover popover: rich detail card for each event ----- */
   // Which "详细" news entries belong to a timeline node (key = "YYYY.MM.DD" or "YYYY.MM").
   const TIMELINE_RELATED = {
+    '1995.01.03': ['n-birth-1995'],
+    '2011.07': ['n-yg-trainee-2011'],
+    '2012.05.04': ['n-mystery-girl-2012'],
+    '2013.01.15': ['n-kimjisoo-2013'],
+    '2013.01.19': ['n-preview2-2013'],
+    '2014.10.21': ['n-epik-mv-2014'],
+    '2014.11.18': ['n-hisuhyun-mv-2014'],
+    '2015.01.16': ['n-samsonite-2015'],
+    '2015.04.02': ['n-nikon-2015'],
+    '2015.05.23': ['n-producer-2015'],
+    '2015.08.07': ['n-angelstone-2015'],
+    '2015.08.26': ['n-smart-2015'],
+    '2016.03.18': ['n-lg-2016'],
+    '2016.08.06': ['n-debut-poster-2016'],
+    '2026.02.09': ['n-pokemon-2026'],
     '2016.09.04': ['n-mc-first'],
     '2017.02.05': ['n-mc-fixed'],
     '2017.10.01': ['n-superconcert'],
@@ -1519,6 +1534,11 @@
   };
 
   function timelineCategory(item) {
+    // z110 新增的带 sources + 明确 cat 的年表节点：优先按真实 cat 映射，避免旧关键词误标；旧条目（无 sources）保持原逻辑。
+    if (Array.isArray(item.sources) && item.sources.length && item.cat) {
+      const explicit = { life: '历程', fashion: '时尚', acting: '影视', awards: '荣誉', host: '舞台', music: '音乐' }[item.cat];
+      if (explicit) return explicit;
+    }
     const t = `${item.title} ${item.text || ''}`;
     if (/奖|勋章|一位|获奖|荣誉/.test(t)) return '荣誉';
     if (/剧|电影|出演|客串|开播|上映|演员|演技|Netflix|雪滴花|乌托邦|订阅男友|全知读者|阿斯达|非正规职|意外的Q|女主角/.test(t)) return '影视';
@@ -1587,10 +1607,14 @@
       </div>
       <h4 class="tl-tip-title">${escapeHTML(item.title)}</h4>
       <p class="tl-tip-text">${escapeHTML(item.text)}</p>
+      ${Array.isArray(item.sources) && item.sources.length ? `<div class="tl-tip-sources">
+        <div class="tl-tip-label">来源 · ${item.sources.length}</div>
+        <div class="tl-tip-src-list">${item.sources.map((src) => `<a href="${escapeHTML(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(src.label)}</a>`).join('')}</div>
+      </div>` : ''}
       ${related.length ? `<div class="tl-tip-news">
         <div class="tl-tip-label">同期图文档案 · ${related.length} 条</div>
         ${related.map((n) => `<button class="tl-tip-news-item" type="button" data-tip-news="${escapeHTML(n.id)}"><b>${escapeHTML(n.title)}</b><p>${escapeHTML(n.body)}</p><span>${escapeHTML(n.date)} · ${escapeHTML(n.cat)} · 查看完整档案</span></button>`).join('')}
-      </div>` : `<div class="tl-tip-empty">这条记录暂无扩展图文档案；切到「详细」模式，可以浏览 ${DATA.news.length} 条带图动态与来源链接。</div>`}
+      </div>` : (Array.isArray(item.sources) && item.sources.length ? '' : `<div class="tl-tip-empty">这条记录暂无扩展图文档案；切到「详细」模式，可以浏览 ${DATA.news.length} 条带图动态与来源链接。</div>`)}
       <div class="tl-tip-foot">${footText}</div>
     `;
   }
@@ -1732,11 +1756,34 @@
     tipState.maxH = 0;
   }
 
+  // Locate a detailed archive card even when a category filter or pagination hides it:
+  // reset the timeline detail filter, or expand the paginated news feed to include the target index.
+  function revealNewsCard(id) {
+    let card = document.querySelector(`[data-news-id="${id}"]`);
+    if (card) return card;
+    if ($('#newsGrid')) {
+      state.newsFilter = '全部';
+      renderNews();
+      card = document.querySelector(`[data-news-id="${id}"]`);
+      if (card) return card;
+    }
+    if ($('#newsPageGrid')) {
+      const list = NW.items || [];
+      const idx = list.findIndex((x) => x.id === id || (x.mergedIds || []).indexOf(id) !== -1);
+      if (idx >= 0) {
+        NW.state.tab = '全部'; NW.state.source = 'all'; NW.state.date = 'all'; NW.state.kw = ''; NW.state.sort = 'desc';
+        NW.state.shown = Math.max(NW.state.shown || 0, idx + 1, NW.PAGE());
+        nwRenderAll();
+        card = document.querySelector(`[data-news-id="${id}"]`);
+      }
+    }
+    return card;
+  }
   function openNewsInTimeline(id) {
     hideTimelineTip(true);
     const focusCard = () => window.setTimeout(() => {
       setTimelineView('detail', false);
-      const card = document.querySelector(`[data-news-id="${id}"]`);
+      const card = revealNewsCard(id);
       if (!card) return;
       card.classList.add('is-flash');
       card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
@@ -1812,7 +1859,17 @@
     const counts = {};
     tlFiltered().forEach(({ item }) => { const y = String(item.year); counts[y] = (counts[y] || 0) + 1; });
     const years = Object.keys(counts);
-    box.innerHTML = years.map((y) => `<button type="button" class="tl-year-btn" data-tl-year="${escapeHTML(y)}" aria-label="跳到 ${escapeHTML(y)} 年">${escapeHTML(y)}<small>${counts[y]}</small></button>`).join('');
+    const hasPreDebut = years.some((y) => Number(y) <= 2015);
+    const hasDebutOrLater = years.some((y) => Number(y) > 2015);
+    let sepDone = false;
+    box.innerHTML = years.map((y) => {
+      let sep = '';
+      if (hasPreDebut && hasDebutOrLater && !sepDone && Number(y) > 2015) {
+        sep = '<div class="tl-year-sep" role="presentation" aria-hidden="true"><span>出道前</span></div>';
+        sepDone = true;
+      }
+      return sep + `<button type="button" class="tl-year-btn" data-tl-year="${escapeHTML(y)}" aria-label="跳到 ${escapeHTML(y)} 年">${escapeHTML(y)}<small>${counts[y]}</small></button>`;
+    }).join('');
     const list = $('#timelineList');
     box.hidden = !!(list && list.hidden) || !years.length;
     tlSyncYearActive(true);
@@ -1855,11 +1912,22 @@
         changed = true;
       }
     });
-    if ((changed || force) && box.scrollWidth > box.clientWidth + 4) {
+    if (changed || force) {
       const active = box.querySelector('.tl-year-btn.is-active');
-      if (active) {
+      if (!active) return;
+      if (box.scrollWidth > box.clientWidth + 4) {
+        // 手机端：横向年份条，高亮项居中（既有行为不变）
         const left = active.offsetLeft - (box.clientWidth - active.offsetWidth) / 2;
         box.scrollTo({ left: Math.max(0, left), behavior: reduceMotion ? 'auto' : 'smooth' });
+      } else if (box.scrollHeight > box.clientHeight + 4) {
+        // 桌面端：年份栏内部纵向滚动；仅当高亮项不在可视范围时轻量滚动索引栏，不牵动主页面
+        const ar = active.getBoundingClientRect();
+        const br = box.getBoundingClientRect();
+        if (ar.top < br.top + 2 || ar.bottom > br.bottom - 2) {
+          const relTop = ar.top - br.top + box.scrollTop;
+          const target = Math.max(0, Math.min(box.scrollHeight - box.clientHeight, relTop - (box.clientHeight - ar.height) / 2));
+          box.scrollTo({ top: target, behavior: reduceMotion ? 'auto' : 'smooth' });
+        }
       }
     }
   }
@@ -3937,7 +4005,7 @@
       home: '首屏 · 近期焦点 · 关于智秀', news: '自动采集 · 人工审核 · 官方与媒体来源', awards: '勋章、获奖、提名、一位与榜单', fashion: '品牌大使与时尚足迹',
       music: '专辑、单曲、MV 与播放量统计', acting: '剧集与电影作品', gallery: '2815 张高清图集 · 舞台 / 画报 / 日常',
       magazine: '杂志封面与内页大片 · VOGUE / ELLE / BAZAAR / W Korea…',
-      timeline: '2016 — 2027 · 精简年表与详细动态', letters: '云端共享留言墙'
+      timeline: '1995 — 2027 · 精简年表与详细动态', letters: '云端共享留言墙'
     };
     PAGES.forEach((p) => {
       add({ id: 'page:' + p.key, group: '页面', kind: '页面', title: p.label, sub: pageSubs[p.key] || '', aka: pageAliases[p.key] || [], keywords: '页面 栏目 导航 ' + p.file, action: 'page', target: p.file, weight: p.key === 'news' ? 26 : 30 });
@@ -6262,9 +6330,14 @@
     return NW.CATS.includes(v) ? v : '公开行程';
   }
   function nwLegacyMs(date) {
-    const m = /^(\d{4})\.(\d{1,2})\.(\d{1,2})$/.exec(String(date || '').trim());
-    if (!m) return 0;
-    return Date.UTC(+m[1], +m[2] - 1, +m[3], 0, 0, 0) - NW_TZ.kr;
+    const str = String(date || '').trim();
+    const m = /^(\d{4})\.(\d{1,2})\.(\d{1,2})$/.exec(str);
+    if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3], 0, 0, 0) - NW_TZ.kr;
+    // Month-only legacy dates (e.g. 2011.07) use the month's first instant ONLY as a sorting key;
+    // display keeps the real YYYY.MM string and never fabricates a day.
+    const ym = /^(\d{4})\.(\d{1,2})$/.exec(str);
+    if (ym) return Date.UTC(+ym[1], +ym[2] - 1, 1, 0, 0, 0) - NW_TZ.kr;
+    return 0;
   }
   function nwUrlKey(u) {
     try {
@@ -6385,7 +6458,7 @@
       url, uKey: nwUrlKey(url), tKey: nwTitleKey(title),
       refs: nwRefs(raw), cover: (window.JISOO_NEWS_COVERS || {})[String(raw.id)] || raw.cover_url || '',
       published_at: raw.published_at || new Date(publishedMs || 0).toISOString(),
-      publishedMs, fetchedMs: Date.parse(raw.fetched_at || '') || 0,
+      publishedMs, eventAt: raw.event_at || '', fetchedMs: Date.parse(raw.fetched_at || '') || 0,
       updatedMs: Date.parse(raw.updated_at || '') || 0,
       reviewedMs: Date.parse(raw.reviewed_at || '') || 0,
       featured: !!raw.is_featured, lang: raw.language || '', trans: raw.translation_status || 'fallback',
@@ -6401,9 +6474,9 @@
       id: String(n.id), origin: 'legacy',
       title: n.title || '', originalTitle: '', summary: n.body || '', originalText: '',
       category: nwCat(n.cat),
-      sourceId: 'archive', sourceName: '本站历史归档',
+      sourceId: 'archive', sourceName: n.sourceName || '本站历史归档',
       platform: 'archive', platformLabel: '历史归档', account: '',
-      verify: 'archived', tier: 'A',
+      verify: n.verify || 'archived', tier: n.tier || 'A', eventAt: n.eventAt || '',
       url, uKey: nwUrlKey(url), tKey: nwTitleKey(n.title || ''),
       refs: links.map((l) => ({ name: l.label || '原文', url: l.url, title: '', platform: '' })),
       cover: n.img || '',
@@ -7062,9 +7135,13 @@
     else push(it.sourceName, '', it.originalTitle, true);
     refs.forEach((r) => push(r.name, r.url, r.title, false));
     const summary = nwDetailSummary(it);
+    const eventMs = it.eventAt ? Date.parse(it.eventAt) : 0;
+    const eventTime = eventMs
+      ? `<span><b>事件时间</b>${nwDateTimeStr(eventMs, NW_TZ.cn)} 北京时间（${nwDateTimeStr(eventMs, NW_TZ.kr)} 韩国时间）</span>`
+      : '';
     const times = it.origin === 'live'
-      ? `<div class="nw-detail-times"><span><b>北京时间</b>${nwDateTimeStr(it.publishedMs, NW_TZ.cn)}</span><span><b>韩国时间</b>${nwDateTimeStr(it.publishedMs, NW_TZ.kr)}</span></div>`
-      : `<div class="nw-detail-times"><span><b>发布日期</b>${escapeHTML(it.legacyDate || '')}</span><span class="nw-detail-note">历史资料仅记录日期</span></div>`;
+      ? `<div class="nw-detail-times"><span><b>发布时间</b>${nwDateTimeStr(it.publishedMs, NW_TZ.cn)}</span><span><b>韩国时间</b>${nwDateTimeStr(it.publishedMs, NW_TZ.kr)}</span>${eventTime}</div>`
+      : `<div class="nw-detail-times"><span><b>发布日期</b>${escapeHTML(it.legacyDate || '')}</span>${eventTime || '<span class="nw-detail-note">历史资料仅记录日期</span>'}</div>`;
     return `<div class="nw-detail-kicker"><span class="nw-tag">${escapeHTML(it.category)}</span><span class="nw-verify nw-verify--${escapeHTML(it.verify)}">${escapeHTML(NW.VERIFY[it.verify] || it.verify)}</span>${it.featured ? '<span class="nw-pin">置顶</span>' : ''}</div>
       <h3 class="nw-detail-title">${escapeHTML(it.title)}</h3>
       ${times}

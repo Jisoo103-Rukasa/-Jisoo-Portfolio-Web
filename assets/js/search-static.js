@@ -1,6 +1,6 @@
 /* 由 tools/build-pages.js 自动生成（源：src/index.html 的「获奖与荣誉」「时尚与代言」区块），请勿手动修改 */
 window.JISOO_SEARCH_STATIC = {
- "generatedAt": "2026-12-31",
+ "generatedAt": "2027-01-01",
  "awards": [
   {
    "k": "medal",
@@ -358,9 +358,9 @@ window.JISOO_SEARCH_STATIC = {
   {
    "name": "Dyson",
    "role": "护发科技",
-   "note": "2023 年 12 月成为 Dyson 护发品牌大使，首个合作项目为 Ceramic Pop 限定配色 Airwrap 多功能造型器。2024 年 3 月与品牌创始人 James Dyson 共同出席新品发布活动。（2023—2024 为已核实公开活动年份，不代表合约终止日期）",
+   "note": "2023 年 12 月 4 日官宣成为 Dyson 全球护发品牌大使。首个合作项目为 Ceramic Pop 限定配色 Airwrap 多功能造型器。2024 年 3 月与品牌创始人 James Dyson 共同出席新品发布活动。（2023—2024 为已核实公开活动年份，不代表合约终止日期）",
    "since": "2023 — 2024",
-   "badge": "护发品牌大使",
+   "badge": "全球品牌大使",
    "year": "2023",
    "idx": 5
   },
@@ -417,7 +417,7 @@ window.JISOO_SEARCH_STATIC = {
   },
   {
    "year": "2023",
-   "text": "成为 Dunst 官方品牌大使；12 月成为 Dyson 护发品牌大使。",
+   "text": "成为 Dunst 官方品牌大使；12 月 4 日官宣成为 Dyson 全球护发品牌大使（官方范围仅限护发）。",
    "idx": 8
   },
   {

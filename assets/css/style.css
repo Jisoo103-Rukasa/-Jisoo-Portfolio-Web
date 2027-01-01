@@ -4884,10 +4884,48 @@ body.on-gallery.has-player:not(.gallery-float-visible) .bgm { bottom: 164px; }
   position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); right: 15px;
   width: 44px; height: 44px; padding: 0;
 }
+/* z110：九项文字相对抽屉水平居中（面板左 20 / 右 24 → 链接左内边距 4px 抵消，内容中心对齐抽屉中线）；
+   选中项用等宽左右占位（::before 4px 隐藏 + gap 8px + ::after 4px 酒红小点），小点不挤偏文字；
+   链接盒宽度、46px 行高与点击区域保持不变。 */
 .mobile-nav nav a, .mobile-nav nav a:hover, .mobile-nav nav a.is-active {
-  justify-content: flex-end; text-align: right; padding: 0; min-height: 46px;
+  justify-content: center; text-align: center; padding: 0 0 0 4px; min-height: 46px;
+}
+.mobile-nav nav a.is-active { gap: 8px; }
+.mobile-nav nav a.is-active::before {
+  content: ""; flex: 0 0 4px; width: 4px; height: 4px; border-radius: 50%;
+  visibility: hidden; pointer-events: none;
 }
 .mobile-nav nav a.is-active::after {
-  left: auto; right: -12px; top: 50%; bottom: auto; transform: translateY(-50%);
-  width: 4px; height: 4px; border-radius: 50%;
+  position: static; left: auto; right: auto; top: auto; bottom: auto; transform: none;
+  flex: 0 0 4px; width: 4px; height: 4px; border-radius: 50%;
+  background: var(--nav-dot, var(--wine)); pointer-events: none;
 }
+
+
+/* =========================================================
+   V7.3 z110 · 年表：出道前年份分隔 + 悬浮窗来源；手机横向年份栏不变
+   ========================================================= */
+/* 桌面年份索引：1995–2015 与 2016 之后用一条克制细线分隔（仅桌面显示；移动横向条不显示） */
+.tl-year-sep {
+  display: flex; align-items: center; gap: 6px;
+  margin: 4px 0 3px; padding-left: 12px;
+  font-family: var(--font-sans); font-size: 9px; font-weight: 700;
+  letter-spacing: .14em; color: rgba(233, 196, 189, .5);
+  pointer-events: none;
+}
+.tl-year-sep::after { content: ""; flex: 1 1 auto; height: 1px; background: rgba(233, 196, 189, .22); }
+@media (max-width: 1024px) {
+  .tl-year-sep { display: none; }
+}
+/* 年表悬浮窗：条目来源链接（仅新增带 sources 的条目显示；深色底、可点击、可见焦点） */
+.tl-tip-sources { margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(233, 196, 189, .18); }
+.tl-tip-src-list { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.tl-tip-src-list a {
+  display: inline-flex; align-items: center; min-height: 24px; padding: 2px 0;
+  border: 0; border-radius: 0; background: transparent;
+  font-family: var(--font-sans); font-size: 10.5px; font-weight: 600; letter-spacing: .02em;
+  color: var(--rose-soft); text-decoration: none;
+  transition: color .2s;
+}
+.tl-tip-src-list a:hover { color: #fff3ec; }
+.tl-tip-src-list a:focus-visible { outline: 2px solid var(--rose-soft); outline-offset: 3px; }
