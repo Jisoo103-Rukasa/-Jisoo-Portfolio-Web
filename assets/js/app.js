@@ -91,7 +91,7 @@
   function syncBodyLock() {
     const letterEl = $('#letterOverlay');
     const letterOpen = !!(letterEl && !letterEl.classList.contains('is-hidden'));
-    const anyOpen = letterOpen || isOpen('#modal') || isOpen('#mzModal') || isOpen('#lwModal') || isOpen('#lightbox') || isOpen('#search') || isOpen('#mobileNav');
+    const anyOpen = letterOpen || isOpen('#modal') || isOpen('#mzModal') || isOpen('#lwModal') || isOpen('#lightbox') || isOpen('#search') || isOpen('#mobileNav') || isGalleryYearMenuOpen();
     document.body.classList.toggle('is-locked', anyOpen);
     if (typeof window.JISOO_REFRESH_GALLERY_FLOAT === 'function') window.JISOO_REFRESH_GALLERY_FLOAT();
   }
@@ -735,26 +735,101 @@
     });
   }
 
-  function renderGalleryFilters() {
-    $('#galleryFilters').innerHTML = GALLERY_CATS.map((cat) => {
-      const count = cat.key === 'all' ? DATA.gallery.length : DATA.gallery.filter((i) => gallerySource(i) === cat.key).length;
-      if (cat.key !== 'all' && !count) return '';
-      return `<button class="chip${state.galleryFilter === cat.key ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.galleryFilter === cat.key}" data-gallery-filter="${cat.key}">${cat.label} <span style="opacity:.55;font-size:10px">${count}</span></button>`;
-    }).join('') + '<button class="chip gallery-random" type="button" data-gallery-random aria-label="随机打开一张图片"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z"></path><circle cx="12" cy="13" r="3.4"></circle></svg>随机一张</button>';
+  // ---------- z112：画报单行子栏 · 年份选单（靠右 / 底部轻量浮层，选择后自动收起） ----------
+  let galleryYearBackdrop = null;
+  let galleryYearScroll = 0; // 年份选单打开前的滚动位置（关闭时还原，避免底层位移）
+  const galleryYearHost = () => $('#galleryToolbar .gallery-toolbar-inner');
+  function isGalleryYearMenuOpen() {
+    const box = $('#galleryYears');
+    return !!(box && box.classList.contains('is-open'));
+  }
+  function ensureGalleryYearBackdrop() {
+    if (galleryYearBackdrop && galleryYearBackdrop.isConnected) return galleryYearBackdrop;
+    galleryYearBackdrop = document.createElement('div');
+    galleryYearBackdrop.id = 'galleryYearBackdrop';
+    galleryYearBackdrop.className = 'gallery-year-backdrop';
+    galleryYearBackdrop.hidden = true;
+    galleryYearBackdrop.setAttribute('data-gallery-year-close', '');
+    document.body.appendChild(galleryYearBackdrop);
+    return galleryYearBackdrop;
+  }
+  function closeGalleryYearMenu(restoreFocus) {
+    const box = $('#galleryYears');
+    if (!box) return;
+    const wasOpen = box.classList.contains('is-open');
+    box.classList.remove('is-open');
+    box.hidden = true;
+    const btn = $('[data-gallery-year-toggle]');
+    if (btn) {
+      btn.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) { try { btn.focus({ preventScroll: true }); } catch (err) { /* ignore */ } }
+    }
+    if (galleryYearBackdrop) galleryYearBackdrop.hidden = true;
+    document.body.classList.remove('gallery-year-open');
+    const host = galleryYearHost();
+    if (host && box.parentNode !== host) host.appendChild(box);
+    if (wasOpen) {
+      // 释放共享滚动锁（与灯箱 / 弹窗 / 手机抽屉同一套 is-locked 管理），并还原打开前的滚动位置
+      if (typeof syncBodyLock === 'function') syncBodyLock();
+      if (Math.abs((window.scrollY || 0) - galleryYearScroll) > 1) window.scrollTo({ top: galleryYearScroll, behavior: 'auto' });
+    }
+    return wasOpen;
+  }
+  function openGalleryYearMenu(keyboard) {
+    const box = $('#galleryYears');
+    const btn = $('[data-gallery-year-toggle]');
+    if (!box || !btn || box.dataset.available !== '1') return;
+    galleryYearScroll = window.scrollY || 0;
+    box.hidden = false;
+    box.classList.add('is-open');
+    btn.setAttribute('aria-expanded', 'true');
+    const bd = ensureGalleryYearBackdrop();
+    bd.hidden = false;
+    document.body.classList.add('gallery-year-open');
+    // 手机端：浮层与遮罩挂到 body，按底部轻量选单定位（高于主导航）
+    if (window.matchMedia && window.matchMedia('(max-width: 960px)').matches) {
+      document.body.appendChild(box);
+      document.body.appendChild(bd);
+    }
+    // 复用共享 overlay / body 滚动锁：遮罩与底层不滚动，主子栏不位移，列表自身仍可滚动
+    if (typeof syncBodyLock === 'function') syncBodyLock();
+    // 仅键盘打开时把焦点移入选单当前项（可直接选择）；触摸 / 鼠标打开不抢焦点、不出现焦点环
+    if (keyboard) {
+      const first = box.querySelector('.chip.is-active') || box.querySelector('[data-gallery-year]');
+      if (first) { try { first.focus({ preventScroll: true }); } catch (err) { /* ignore */ } }
+    }
+  }
+  function toggleGalleryYearMenu(keyboard) {
+    if (isGalleryYearMenuOpen()) closeGalleryYearMenu(); else openGalleryYearMenu(keyboard);
+  }
 
-    // year quick-filter (only shown when the current source spans more than one year)
+  function renderGalleryFilters() {
+    if (isGalleryYearMenuOpen()) closeGalleryYearMenu();
     const yearsBox = $('#galleryYears');
-    if (!yearsBox) return;
     const pool = galleryBySource();
     const yearCounts = new Map();
     pool.forEach((item) => { const y = galleryYearOf(item); if (y) yearCounts.set(y, (yearCounts.get(y) || 0) + 1); });
     const years = [...yearCounts.keys()].sort((a, b) => b.localeCompare(a));
     if (state.galleryYear !== 'all' && !yearCounts.has(state.galleryYear)) state.galleryYear = 'all';
-    if (years.length <= 1) { yearsBox.innerHTML = ''; yearsBox.hidden = true; return; }
-    yearsBox.hidden = false;
+    const hasYears = years.length > 1;
+    const yearLabel = state.galleryYear !== 'all' ? state.galleryYear : '年份';
+    // 单行：全部 / 微博 / Instagram / 年份 / 随机（不显示各来源重复数量，图集总数保留在下方计数）
+    $('#galleryFilters').innerHTML = GALLERY_CATS.map((cat) => {
+      const count = cat.key === 'all' ? DATA.gallery.length : DATA.gallery.filter((i) => gallerySource(i) === cat.key).length;
+      if (cat.key !== 'all' && !count) return '';
+      return `<button class="chip${state.galleryFilter === cat.key ? ' is-active' : ''}" type="button" role="tab" aria-selected="${state.galleryFilter === cat.key}" data-gallery-filter="${cat.key}">${cat.label}</button>`;
+    }).join('') + (hasYears
+      ? `<button class="chip gallery-year-btn${state.galleryYear !== 'all' ? ' is-active' : ''}" type="button" data-gallery-year-toggle aria-haspopup="listbox" aria-expanded="false" aria-controls="galleryYears" aria-label="按年份筛选">${yearLabel}</button>`
+      : '') + '<button class="chip gallery-random" type="button" data-gallery-random aria-label="随机打开一张图片">随机</button>';
+
+    if (!yearsBox) return;
+    yearsBox.dataset.available = hasYears ? '1' : '0';
+    yearsBox.hidden = true;
+    yearsBox.classList.remove('is-open');
+    if (!hasYears) { yearsBox.innerHTML = ''; return; }
     yearsBox.innerHTML = [
-      `<button class="chip chip--sm${state.galleryYear === 'all' ? ' is-active' : ''}" type="button" data-gallery-year="all">全部年份</button>`,
-      ...years.map((y) => `<button class="chip chip--sm${state.galleryYear === y ? ' is-active' : ''}" type="button" data-gallery-year="${y}">${y} <span style="opacity:.55;font-size:10px">${yearCounts.get(y)}</span></button>`)
+      `<button class="chip chip--sm${state.galleryYear === 'all' ? ' is-active' : ''}" type="button" role="option" aria-selected="${state.galleryYear === 'all'}" data-gallery-year="all">全部年份</button>`,
+      ...years.map((y) => `<button class="chip chip--sm${state.galleryYear === y ? ' is-active' : ''}" type="button" role="option" aria-selected="${state.galleryYear === y}" data-gallery-year="${y}">${y}</button>`)
     ].join('');
   }
 
@@ -1868,7 +1943,7 @@
         sep = '<div class="tl-year-sep" role="presentation" aria-hidden="true"><span>出道前</span></div>';
         sepDone = true;
       }
-      return sep + `<button type="button" class="tl-year-btn" data-tl-year="${escapeHTML(y)}" aria-label="跳到 ${escapeHTML(y)} 年">${escapeHTML(y)}<small>${counts[y]}</small></button>`;
+      return sep + `<button type="button" class="tl-year-btn" data-tl-year="${escapeHTML(y)}" aria-label="跳到 ${escapeHTML(y)} 年"><span class="tl-year-txt">${escapeHTML(y)}<small>${counts[y]}</small></span></button>`;
     }).join('');
     const list = $('#timelineList');
     box.hidden = !!(list && list.hidden) || !years.length;
@@ -4990,7 +5065,7 @@
       const isMobile = () => window.matchMedia('(max-width: 960px)').matches;
       const HIDE_DOWN = 64, SHOW_UP = 24, TOP_GUARD = 72, HSCROLL_FREEZE = 600;
       const BAR_SEL = '.music-jump, .gallery-toolbar, #mzControls, .nw-tools, .timeline-detail .news-toolbar, .tl-years';
-      const OPEN_SEL = '.mz-sheet.is-open, .nw-sheet.is-open, .fb-modal.is-open, .lw-modal.is-open, .mz-menu:not([hidden]), .nw-menu:not([hidden]), .mz-field.is-open, .nw-field.is-open, .tl-tip.is-open';
+      const OPEN_SEL = '.mz-sheet.is-open, .nw-sheet.is-open, .fb-modal.is-open, .lw-modal.is-open, .mz-menu:not([hidden]), .nw-menu:not([hidden]), .mz-field.is-open, .nw-field.is-open, .tl-tip.is-open, #galleryYears.is-open';
       let lastY = window.scrollY || 0;
       let accDown = 0, accUp = 0, hScrollAt = 0;
       let touchOnBar = false, touchX = 0, touchY = 0;
@@ -5625,6 +5700,7 @@
       try { window.JISOO_LITTLE_WORLD_CLOSE({ silent: true }); } catch (_e) { /* ignore */ }
     }
     closeLightboxSilent();
+    closeGalleryYearMenu();
     syncBodyLock();
   }
 
@@ -5903,8 +5979,17 @@
       }
 
       // gallery filters
+      if (event.target.closest('[data-gallery-year-toggle]')) {
+        toggleGalleryYearMenu(event.detail === 0);
+        return;
+      }
+      if (event.target.closest('[data-gallery-year-close]')) {
+        closeGalleryYearMenu();
+        return;
+      }
       const gFilter = event.target.closest('[data-gallery-filter]');
       if (gFilter) {
+        closeGalleryYearMenu();
         state.galleryFilter = gFilter.dataset.galleryFilter;
         state.galleryYear = 'all';
         state.galleryPage = 1;
@@ -5915,7 +6000,11 @@
       if (gYear) {
         state.galleryYear = gYear.dataset.galleryYear;
         state.galleryPage = 1;
+        closeGalleryYearMenu();
         renderGallery(1);
+        // 选单选项随重渲染移除后，把焦点还给年份按钮（不滚动页面）
+        const yBtn = $('[data-gallery-year-toggle]');
+        if (yBtn) { try { yBtn.focus({ preventScroll: true }); } catch (err) { /* ignore */ } }
         return;
       }
       const gNav = event.target.closest('[data-gallery-nav]');
@@ -5937,6 +6026,7 @@
       }
       const gRandom = event.target.closest('[data-gallery-random]');
       if (gRandom) {
+        closeGalleryYearMenu();
         const list = visibleGallery();
         if (!list.length) return;
         const pick = Math.floor(Math.random() * list.length);
@@ -6237,6 +6327,7 @@
     // Gallery relayout when the column count changes
     let galleryResizeTimer = null;
     window.addEventListener('resize', () => {
+      if (isGalleryYearMenuOpen()) closeGalleryYearMenu();
       window.clearTimeout(galleryResizeTimer);
       galleryResizeTimer = window.setTimeout(() => {
         if (!$('#galleryGrid') || !DATA.gallery.length) return;
@@ -6265,6 +6356,7 @@
           if (event.stopImmediatePropagation) event.stopImmediatePropagation();
         };
         if (finalePlaying) { consumeEscape(); stopFinaleAudio(); return; }
+        if (isGalleryYearMenuOpen()) { consumeEscape(); closeGalleryYearMenu(true); return; }
         if (MV_STATE.openId) { consumeEscape(); mvClosePlayer(); return; }
         if (eggRibbon && eggRibbon.classList.contains('is-show')) { consumeEscape(); hideEggRibbon(); return; }
         if (tlTip && tlTip.classList.contains('is-open')) { consumeEscape(); hideTimelineTip(true); return; }
@@ -7437,6 +7529,8 @@
   function mountPage() {
     const key = currentPageKey();
     document.body.classList.toggle('theme-dark-top', DARK_TOP_PAGES.includes(key));
+    // z112：荣誉 / 画报深色页主导航禁用悬停滑块，仅保留轻微文字提亮
+    document.body.classList.toggle('nav-plain-hover', key === 'awards' || key === 'gallery');
     // The full site footer (brand + link directory + disclaimer) lives on the home page only.
     const footerEl = $('.site-footer');
     if (footerEl) footerEl.hidden = key !== 'home';

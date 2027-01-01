@@ -18,7 +18,7 @@ const PAGES = [
   { key: 'magazine', file: 'magazine.html', label: '杂志',
     title: '杂志封面 · JISOO 作品档案',
     desc: 'JISOO 杂志封面与内页大片合集：VOGUE、ELLE、BAZAAR、W Korea、GQ、Dazed 等，记录每一次登封与定格。',
-    blocks: ['杂志'], pageScripts: ['assets/js/magazine-archive-data.js?v=20270102z111', 'assets/js/magazine-archive.js?v=20270102z111'] },
+    blocks: ['杂志'], pageScripts: ['assets/js/magazine-archive-data.js?v=20270102z112', 'assets/js/magazine-archive.js?v=20270102z112'] },
   { key: 'fashion', file: 'fashion.html', label: '时尚',
     title: '时尚与代言 · JISOO 作品档案',
     desc: 'Dior、Cartier、Tommy Hilfiger、Alo Yoga、Self-Portrait、Dyson、Salomon、VITADAY、Pokémon 宝可梦——JISOO 的品牌大使与合作档案，以及 2015–2026 时尚足迹。',
@@ -118,7 +118,7 @@ const pagerHTML = (page) => {
 for (const page of PAGES) {
   let base = beforeMain;
   if (page.key !== 'home') {
-    base = stripLetter(base).replace('<body class="is-locked">', page.darkTop ? '<body class="theme-dark-top">' : '<body>');
+    base = stripLetter(base).replace('<body class="is-locked">', page.darkTop ? '<body class="theme-dark-top' + (page.key === 'awards' || page.key === 'gallery' ? ' nav-plain-hover' : '') + '">' : '<body>');
   }
   const headEnd = base.indexOf('</head>');
   const head = makeHead(base.slice(0, headEnd), page);

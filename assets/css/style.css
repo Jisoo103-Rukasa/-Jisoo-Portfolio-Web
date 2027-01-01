@@ -5012,3 +5012,116 @@ body.on-gallery.has-player:not(.gallery-float-visible) .bgm { bottom: 164px; }
   .tl-years .tl-year-btn.is-active small { color: var(--wine); opacity: .8; }
   .tl-years .tl-year-btn.is-active::after { left: calc(50% - 2px); bottom: 3px; }
 }
+
+/* =========================================================
+   V7.6 z112 · 三项普通小调整
+   ① 画报子导航 48px 单行（全部 / 微博 / Instagram / 年份 / 随机）+ 年份轻量选单
+   ② 荣誉 / 画报深色页主导航：禁用悬停滑块，仅轻微文字提亮
+   ③ 年表桌面左侧年份索引：悬停仅文字内部 transform 放大（Dock 式）
+   ========================================================= */
+
+/* ---------- ① 画报子导航：48px 单行 ---------- */
+#galleryToolbar { padding-inline: 12px; }
+#galleryToolbar .gallery-toolbar-inner {
+  position: relative; display: flex; flex-direction: row; align-items: center; justify-content: center;
+  width: 100%; max-width: 640px; height: 48px; margin: 0 auto; padding: 0; gap: 0;
+  pointer-events: auto;
+}
+#galleryFilters {
+  display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 0;
+  width: 100%; height: 48px; margin: 0; padding: 0; overflow: visible;
+}
+#galleryFilters .chip {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; height: 44px; min-width: 44px; margin: 0; padding: 6px 12px;
+  white-space: nowrap; font-size: 13px; letter-spacing: .02em;
+}
+#galleryFilters .chip.gallery-year-btn { color: var(--subbar-ink); }
+#galleryFilters .chip.gallery-year-btn.is-active { color: var(--wine); font-weight: 600; }
+#galleryFilters .chip.gallery-random { color: #8c6a36; }
+#galleryFilters .chip.gallery-random:hover { color: var(--wine); }
+
+/* 年份轻量选单：桌面靠右下拉；手机底部浮层（JS 打开时挂到 body） */
+#galleryYears.gallery-year-menu {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 60;
+  display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 2px;
+  width: auto; min-width: 132px; max-height: min(340px, 62vh); margin: 0; padding: 6px;
+  overflow-y: auto; overflow-x: hidden; border-radius: 12px;
+  background: #fbf8f3; border: 1px solid rgba(107, 31, 43, .12);
+  box-shadow: 0 14px 34px rgba(60, 30, 25, .18);
+  pointer-events: auto; scrollbar-width: thin; overscroll-behavior: contain;
+}
+#galleryYears.gallery-year-menu[hidden] { display: none; }
+#galleryYears .chip {
+  flex: 0 0 auto; width: 100%; min-height: 44px; height: auto; justify-content: flex-start; text-align: left;
+  padding: 6px 12px; border: 0; border-radius: 8px; background: none; box-shadow: none;
+  color: var(--ink-soft); font-size: 13px;
+}
+#galleryYears .chip:hover { background: rgba(107, 31, 43, .06); color: var(--wine); }
+#galleryYears .chip.is-active { background: rgba(107, 31, 43, .08); color: var(--wine); font-weight: 600; }
+#galleryYears .chip.is-active::after { content: none; }
+.gallery-year-backdrop { position: fixed; inset: 0; z-index: 35; background: transparent; }
+.gallery-year-backdrop[hidden] { display: none; }
+@media (max-width: 960px) {
+  #galleryToolbar { padding-inline: clamp(12px, 4vw, 16px); }
+  /* 手机：五项撑满子栏（左右约 12–16px 边距），点击区与选中态不变 */
+  #galleryFilters { justify-content: space-between; }
+  #galleryYears.gallery-year-menu {
+    position: fixed; right: 12px; left: auto; bottom: max(12px, env(safe-area-inset-bottom, 0px)); top: auto;
+    z-index: 1460; width: min(248px, calc(100vw - 24px)); min-width: 0; max-width: calc(100vw - 24px);
+    max-height: 56vh; padding: 8px; border-radius: 18px;
+    overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+  }
+  /* 遮罩吃掉全部触摸 / 滚轮手势：底层页面不滚动、主子栏不位移 */
+  .gallery-year-backdrop { z-index: 1450; background: rgba(15, 10, 11, .42); touch-action: none; overscroll-behavior: contain; }
+}
+@media (max-width: 380px) {
+  #galleryFilters .chip { padding-inline: 9px; }
+}
+
+/* ---------- ② 荣誉 / 画报（深色顶部）：主导航禁用悬停滑块，仅轻微文字提亮 ---------- */
+body.nav-plain-hover .site-header:not(.is-scrolled) .desktop-nav a:not(.is-active) {
+  background: none; box-shadow: none; transition: color .25s ease;
+}
+body.nav-plain-hover .site-header:not(.is-scrolled) .desktop-nav a:not(.is-active):is(:hover, :focus-visible) {
+  background: none; box-shadow: none; color: rgba(255, 247, 237, .92);
+  transform: none;
+}
+body.nav-plain-hover .site-header:not(.is-scrolled) .desktop-nav a:not(.is-active)::before,
+body.nav-plain-hover .site-header:not(.is-scrolled) .desktop-nav a:not(.is-active)::after { content: none; }
+/* 选中项保持原样（文字 + 金色小圆点）：悬停时不变金色块，仅保持原样 */
+body.nav-plain-hover .site-header:not(.is-scrolled) .desktop-nav a.is-active,
+body.nav-plain-hover .site-header:not(.is-scrolled) .desktop-nav a.is-active:hover {
+  background: none; box-shadow: none; color: #fff7ed;
+}
+
+/* ---------- ③ 年表桌面左侧年份索引：悬停仅文字内部放大（约 1.2 倍，Dock 式） ---------- */
+@media (min-width: 1025px) {
+  /* 索引容器向右多留 18px 滚动可视区（伸入与时间线的间隙），避免放大文字被裁切；外观与点击区不变 */
+  .tl-years { margin-right: -18px; }
+  .tl-years .tl-year-btn { flex: 0 0 auto; width: 78px; }
+  .tl-years .tl-year-txt {
+    display: inline-flex; align-items: baseline; gap: 5px;
+    transform-origin: left center;
+    transition: transform .24s cubic-bezier(.22, .61, .36, 1);
+    will-change: transform;
+  }
+  .tl-years .tl-year-btn:hover .tl-year-txt,
+  .tl-years .tl-year-btn:focus-visible .tl-year-txt { transform: scale(1.2); }
+  /* 相邻年份轻微 1.05，仅视觉，不挤动行距与点击区 */
+  .tl-years .tl-year-btn:hover + .tl-year-btn .tl-year-txt,
+  .tl-years .tl-year-btn:has(+ .tl-year-btn:hover) .tl-year-txt { transform: scale(1.05); }
+  .tl-years .tl-year-btn:focus-visible .tl-year-txt { transform: scale(1.2); }
+  .tl-years .tl-year-btn:focus-visible + .tl-year-btn .tl-year-txt,
+  .tl-years .tl-year-btn:has(+ .tl-year-btn:focus-visible) .tl-year-txt { transform: scale(1.05); }
+  .tl-years .tl-year-btn:focus-visible { outline: 2px solid var(--rose-soft); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    .tl-years .tl-year-txt { transition: none; }
+    .tl-years .tl-year-btn:hover .tl-year-txt,
+    .tl-years .tl-year-btn:focus-visible .tl-year-txt,
+    .tl-years .tl-year-btn:hover + .tl-year-btn .tl-year-txt,
+    .tl-years .tl-year-btn:has(+ .tl-year-btn:hover) .tl-year-txt,
+    .tl-years .tl-year-btn:focus-visible + .tl-year-btn .tl-year-txt,
+    .tl-years .tl-year-btn:has(+ .tl-year-btn:focus-visible) .tl-year-txt { transform: none; }
+  }
+}
