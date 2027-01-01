@@ -3,12 +3,24 @@
 **JISOO ARCHIVE · 金智秀作品档案**（https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/）
 非官方粉丝站 · 酒红与奶油白复古杂志风 · 纯静态多页站点
 
-> 本次版本 20270101z110（已正式发布），基于已发布的 20261231z109。
+> 本次版本 20270102z111（已正式发布），基于已发布的 20270101z110。
 > 在线地址：https://jisooforever.click/ （腾讯云香港 · HTTPS）· https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/ （GitHub Pages）
 
 ---
 
-## 2027-01-02 · 20270102z111 · 时尚页新增 VITADAY 与 Pokémon 两栏、主/子导航接缝与滚动方向收起、杂志档案交接补录（本地候选，未发布）
+## 发布记录：2027-01-02 00:50–00:53（北京时间）· z111 时尚两新品牌、主子导航接缝与滚动方向收起、杂志档案交接补录（已部署且验证通过）
+
+- **版本**：`20270102z111`（`style.css`、`app.js`、`data.js`、`fashion-brands-data.js`、`search-static.js`、`magazine-archive.js`、`magazine-archive-data.js` 均使用 `?v=20270102z111`；十页同步引用并重建）。
+- **commit SHA**：`474542b8b5dc66003028d7521779da7441713f7b`（110 文件：22 个文本 / 配置 / 脚本 / 字体文件 + 86 张新增图片；`CHANGELOG.md`、`.gitignore`、`src/index.html`、`tools/` 同步提交），父提交 `f87f23f`；推送 `f87f23f..474542b`，普通快进，未强推；推送前已并入远端自动采集 / 同步提交，未覆盖 `assets/data/news-live.json`、`assets/data/mv-track.json` 与 `share/`。
+- **GitHub Pages**：`pages build and deployment` 运行 `53168611403`（head `474542b`）**success**，完成 2027-01-01T16:51:45Z（北京时间 2027-01-02 00:51:45），https://github.com/Jisoo103-Rukasa/-Jisoo-Portfolio-Web/actions/runs/53168611403 ；Pages 首页 / 时尚 / 杂志均返回 `?v=20270102z111`，关键文件 gzip 解压 SHA-256 与本地一致，新增字体与图片可访问。
+- **香港主站**：沿用既有安全发布流程（严格主机校验，不读取 / 输出私钥）；发布前确认线上为 z110，备份将被替换的 16 个公开文件及对应 `.gz`（共 32 项，`/var/backups/jisoo-pre-z111-20270102-005111.tar.gz`，829,575 B）；上传 103 个公开文件（10 页 + `style.css` + 5 个 JS + 新字体 + 86 张新增图片，tar SHA-256 `15fc9338…`），解包覆盖 `/var/www/jisoo`、`chown -R www-data:www-data`、执行 `/usr/local/bin/jisoo-gzip-static.sh`；103 个文件 SHA-256 校验一致、16 个 HTML / CSS / JS 的 `.gz` 解压校验一致；`assets/data/news-live.json` 发布前后 SHA-256 均为 `0149b766…`（未改动）。
+- **双站验收**：`https://jisooforever.click/` 与 `https://jisoo103-rukasa.github.io/-Jisoo-Portfolio-Web/` 首页 / 时尚 / 杂志均引用 `?v=20270102z111`；线上 `index.html`、`fashion.html`、`magazine.html`、`style.css`、`app.js`、`magazine-archive.js`、`magazine-archive-data.js`、`fashion-brands-data.js`、`search-static.js`、新字体与代表图片的 SHA-256 与本地一致；双站 1440 桌面冒烟 12 / 12 通过（时尚页 9 品牌含 VITADAY / Pokémon 且年份「2026 — 至今」、无横溢；杂志页 96 期 / 749 张、筛选含专题、无待审核字样；首页与各页无脚本报错）。
+- **回滚方式**：GitHub 保留后续自动采集提交后 `git revert 474542b`（不强行推送）并等待 Pages 重新构建；主站 `sudo tar -xzf /var/backups/jisoo-pre-z111-20270102-005111.tar.gz -C /var/www/jisoo` 恢复 16 个文件及对应 `.gz`（新增的 86 张图片与字体保留不影响旧版），`sudo chown -R www-data:www-data /var/www/jisoo` 后执行 `sudo /usr/local/bin/jisoo-gzip-static.sh`，核对 `style.css?v=20270101z110` 与 `news-live.json` 哈希。
+- **未纳入范围**：杂志内部备查图仅在本地保留，未提交、未上传；生日限定、独立抽卡与其他工作树未动；`/404.html` 与既有自动采集数据未在本次清单内。
+
+---
+
+## 2027-01-02 · 20270102z111 · 时尚页新增 VITADAY 与 Pokémon 两栏、主/子导航接缝与滚动方向收起、杂志档案交接补录（已发布）
 
 - **范围**：时尚页新增第 8 栏 VITADAY、第 9 栏 Pokémon 宝可梦（沿用现有品牌卡、弹窗分区与图集灯箱）；音乐 / 杂志 / 画报 / 动态 / 年表五页主子导航接缝统一与手机端滚动方向收起；Noto Serif SC 600 子集补齐四字形；杂志档案按 2027-01-01 交接补录封面、分刊、隐藏团体 / 双人照片并去「待审核」字样。其他页面内容、年表、时尚足迹、生日功能与独立抽卡未改。公共静态资源版本统一为 `?v=20270102z111`，十页同步重建。
 - **时尚页 VITADAY**：首任全球品牌大使｜维生素饮料／健康生活方式｜2026 — 至今。2026 年 6 月 9 日母公司 General Beverage 正式确认智秀成为泰国 VITADAY 首任全球品牌大使；参与 Beauty Series 产品共创，推出虾青素石榴风味饮品；11 月 15 日出席曼谷 A DAY WITH JISOO。图集 16 张（品牌合作画报 4 / 正式品牌广告 5 / 活动影像 3 / 拍摄花絮 4），封面为白裙手持蓝瓶近照；来源为 General Beverage 官方新闻稿与 BLISSOO 官方新闻（collab / adaywithjisoo / voguethai）。
@@ -21,7 +33,7 @@
   - **刊期**：ELLE 2026 年 1 月四地区（马来西亚 / 泰国 / 印尼 / 新加坡）分刊并各配官方专题来源；新建 ELLE Indonesia 2027 年 1 月刊（同组内页见日本版，不重复储存）；ELLE Japan 2027 年 1 月刊区分正式印刷封面与数字封面；VOGUE Korea 2025 年 4 月刊、GQ Korea 2023 年 2 月刊升为纸本封面并保留原编辑照；DAZED × Salomon 2026 年 10 月实体 zine 缺正式封面，不新建、不伪造。
   - **整理**：明确团体 / 双人照片 68 张移入内部记录（不删除原文件）；纯团体 / 双人刊 9 期、非个人杂志刊期 / 无刊期记录 9 期（刊内广告、品牌刊物、品牌册、无刊期花絮）前台隐藏；混合刊保留个人独照；经复核恢复 ELLE USA 2020 年 10 月刊个人封面与 VOGUE Korea 2020 年 3 月刊个人内页；56 期归为个人专题。
   - **前台**：恢复「专题」筛选（仅列 全部 / 个人专题 等有数据的分类，不显示双人或团体）；移除「待审核 / 待确认 / 待核验 / 待核实 / 候选」字样与 M 编号、像素尺寸等术语，保留真实刊期、版本、访谈与来源；「VOGUE 刊内赞助专题」按页眉实际字样「VOGUE HONG KONG PROMOTION」呈现，不推定发行地区与正式刊期，刊期显示「刊期未定」。未新增或改写访谈；备查候选 202 张经复核均属排除类别，不推前台。
-- **验证**：本地 1440 桌面与 390 手机代表样例通过：时尚页 9 栏、两新品牌图集 / 年份 / 弹窗 / 灯箱；主子导航接缝与滚动方向收起（含真实触摸）；杂志 96 期 / 749 张、专题筛选、灯箱与详情；无脚本报错、无横向溢出。未提交、未推送、未部署。
+- **验证**：本地 1440 桌面与 390 手机代表样例通过：时尚页 9 栏、两新品牌图集 / 年份 / 弹窗 / 灯箱；主子导航接缝与滚动方向收起（含真实触摸）；杂志 96 期 / 749 张、专题筛选、灯箱与详情；无脚本报错、无横向溢出。
 
 ---
 
