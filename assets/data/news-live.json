@@ -1,7 +1,7 @@
 {
  "version": "2.0",
- "generatedAt": "2027-01-01T15:32:05.572Z",
- "lastCheckedAt": "2027-01-01T15:32:05.537Z",
+ "generatedAt": "2027-01-01T16:29:23.684Z",
+ "lastCheckedAt": "2027-01-01T16:29:23.683Z",
  "lastPublishedAt": "2026-12-30T08:25:43+00:00",
  "lastContentAt": "2026-12-30T08:25:43+00:00",
  "lastReviewedAt": null,
@@ -203,6 +203,15 @@
      "source_url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPaDR4SXRMVzdDVHhzeENTblYyRXVuWmtfRjFJYlhvZGFDcF9CUDIwY2xsZVJraUhWQU00NE9wQzNQNXNUWUxvcXJIWF9QNWRtblBCOWRJd0VjWS0tZXYwS1RDYm9WSVJXbnp2M2pZOWphWHBUY0lvcUtpUXJpaTV6RQ?oc=5",
      "original_title": "Mark Zuckerberg Shares Photo With Blackpink's Jisoo, Lisa and Rosé as He Looks Back on a 'Big Year' in 2026",
      "published_at": "2026-12-30T12:36:06.000Z",
+     "source_id": "",
+     "publisher": null
+    },
+    {
+     "source_platform": "news_rss",
+     "source_account": "news.google.com",
+     "source_url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPUEY0RFd3RzM3NWlxd2g3VDFjcmN5VlhDOUZ1RnJzbUdqNFJ2LURyOWlGUG1MZXN4akxfQkhucS1ZMVF3WXlldjhyTlpBY2UtckxKRl9PN3Z5aTFLM29Kc1pvakh6d19tU2tpSmI4MXo5U0U5LWRyUjZvV1lBVGloTW1ZSWJrTi1wMGhRTExJcHljUXhPZ2t5RklZSHRud2lublRlRnVrc0haYk5iXy1RN0x3RURYbGk3ZnNJeFZleHZkQjdKVkYzUnk2cUE4akRua1BHblZFOGpBRmc?oc=5",
+     "original_title": "BLACKPINK's Jisoo, Lisa and Rosé Appear in Mark Zuckerberg's Photo Recap of His 'Big Year'",
+     "published_at": "2026-12-31T18:51:25.000Z",
      "source_id": "",
      "publisher": null
     }
