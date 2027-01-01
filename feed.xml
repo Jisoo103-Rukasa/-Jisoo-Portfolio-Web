@@ -5,10 +5,18 @@
   <link href="https://jisooforever.click/feed.xml" rel="self" type="application/atom+xml"/>
   <link href="https://jisooforever.click/news.html" rel="alternate" type="text/html"/>
   <id>https://jisooforever.click/</id>
-  <updated>2026-12-31T16:20:02.000Z</updated>
+  <updated>2027-01-01T15:10:04.000Z</updated>
   <author><name>JISOO ARCHIVE</name><uri>https://jisooforever.click/</uri></author>
   <rights>非官方粉丝站，内容版权归原权利人所有</rights>
   <generator uri="https://jisooforever.click/">jisoo-archive build-feed</generator>
+  <entry>
+    <title>Jisoo分享与Dalgom的新年动态：“新年快乐，Dalgom，我们要保持健康”</title>
+    <link href="https://jisooforever.click/news.html#nw-ae48d6e5-e0ed-4961-b30b-05cc33538421" rel="alternate" type="text/html"/>
+    <id>ae48d6e5-e0ed-4961-b30b-05cc33538421</id>
+    <updated>2027-01-01T15:10:04.000Z</updated>
+    <category term="社交媒体"/>
+    <summary type="text">Jisoo通过社交媒体分享了与爱犬Dalgom的新年合影，并配文向粉丝送上新年祝福，同时表达了希望与爱犬共同保持健康的愿望。</summary>
+  </entry>
   <entry>
     <title>Jisoo发布年末寄语感谢BLINK</title>
     <link href="https://jisooforever.click/news.html#nw-2550fc5b-835b-4fb0-a8e2-fc1df9dcee76" rel="alternate" type="text/html"/>
@@ -320,13 +328,5 @@
     <updated>2026-12-28T02:14:07.000Z</updated>
     <category term="时尚"/>
     <summary type="text">据《体育首尔》报道，BLACKPINK成员智秀身穿的一件礼服制作过程耗时达160小时。据悉，该礼服的制作细节连设计师本人也是通过新闻报道才获悉的，引发了大众对智秀礼服制作工艺的关注。</summary>
-  </entry>
-  <entry>
-    <title>JISOO 将于四月发行首张个人全长专辑</title>
-    <link href="https://jisooforever.click/news.html#nw-a3a0ac4c-8cfb-438a-87cb-4700626aeb68" rel="alternate" type="text/html"/>
-    <id>a3a0ac4c-8cfb-438a-87cb-4700626aeb68</id>
-    <updated>2026-12-28T01:02:04.000Z</updated>
-    <category term="音乐"/>
-    <summary type="text">据 Full Access Magazine 报道，BLACKPINK 成员 JISOO 确定将于四月正式发行其首张个人全长录音室专辑。目前关于专辑的具体曲目列表、概念风格及发行日期等详细信息尚未公布，粉丝对此表示高度期待。</summary>
   </entry>
 </feed>
