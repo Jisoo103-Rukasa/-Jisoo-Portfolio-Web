@@ -4912,23 +4912,43 @@
     if (homeFx.wm) homeFx.wm.style.setProperty('--py', `${(p * 64).toFixed(1)}px`);
   }
 
+  // z111 · 子导航吸顶位置 = 主导航实际底边（首屏高度 / 压缩后 64 / 手机 56 / 安全区均以实测为准）。
+  // 写入 :root 的 --subnav-top，供 style.css 里各子栏的 top 使用；移动端主导航滚动方向收起（.is-tucked）时，
+  // 子栏改由 CSS 状态滑到安全区顶部（top: env(safe-area-inset-top)），恢复时回到 --subnav-top。
+  // 用 offsetHeight（布局高度，不受收起 translateY 影响）+ 计算后的 top 偏移，避免收起/恢复瞬间读到负值。
+  function syncSubnavTop() {
+    const header = $('#siteHeader');
+    if (!header) return 0;
+    const bottom = Math.max(0, Math.round(header.offsetHeight + (parseFloat(getComputedStyle(header).top) || 0)));
+    document.documentElement.style.setProperty('--subnav-top', bottom + 'px');
+    return bottom;
+  }
+
   function initScrollUI() {
     const header = $('#siteHeader');
     const progress = $('#progress');
     const toTop = $('#toTop');
     let ticking = false;
+    let tuckSync = null;
+    syncSubnavTop();
+    if (header) {
+      header.addEventListener('transitionend', (e) => { if (e.propertyName === 'height') syncSubnavTop(); });
+    }
+    window.addEventListener('resize', syncSubnavTop, { passive: true });
     const onScroll = () => {
       if (ticking) return;
       ticking = true;
       window.requestAnimationFrame(() => {
         const y = window.scrollY || window.pageYOffset;
         if (header) header.classList.toggle('is-scrolled', y > 24);
+        if (tuckSync) tuckSync(y);
         // 吸顶筛选条状态（滚动到列表中部时加强投影/描边，让悬浮条更明显）
         const hh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 76;
-        document.querySelectorAll('#magazineToolbar, #galleryToolbar, .music-jump, .nw-tools').forEach((bar) => {
+        const navBottom = syncSubnavTop();
+        document.querySelectorAll('#magazineToolbar, #galleryToolbar, .music-jump, .nw-tools, .timeline-detail .news-toolbar, .tl-years').forEach((bar) => {
           if (bar.hidden) { bar.classList.remove('is-stuck'); return; }
           const r = bar.getBoundingClientRect();
-          bar.classList.toggle('is-stuck', r.height > 0 && r.top <= hh - 1);
+          bar.classList.toggle('is-stuck', r.height > 0 && r.top <= navBottom + 0.5);
           if (bar.classList.contains('music-jump')) {
             const links = $$('[data-jump]', bar);
             let current = links[0];
@@ -4961,26 +4981,81 @@
     onScroll();
     if (toTop) toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
 
-    // Mobile: keep the fixed header, hide it after a few idle seconds, reveal it on any interaction.
+    // z111 · 手机端主导航滚动方向收起（用户批准方案；静止不自动收起）
+    // · 累计向下 ≥64px：只收起主导航（.is-tucked），子导航始终可用，并由 CSS 同步滑到安全区顶部；
+    // · 累计向上 ≥24px（或回到顶部附近）：恢复主导航，子导航同步回到其底边；微小滚动不触发；
+    // · 弹层 / 菜单 / 筛选面板打开、键盘焦点在导航内、横滑子导航时冻结自动收起；
+    // · 桌面端始终显示，仅保留既有 is-scrolled 紧凑效果。
     if (header) {
       const isMobile = () => window.matchMedia('(max-width: 960px)').matches;
-      const overlayOpen = () => isOpen('#modal') || isOpen('#lightbox') || isOpen('#search') || isOpen('#mobileNav');
-      let idleTimer = null;
-      const hideLater = () => {
-        window.clearTimeout(idleTimer);
-        if (!isMobile()) { header.classList.remove('is-idle'); return; }
-        idleTimer = window.setTimeout(() => {
-          if (!isMobile() || overlayOpen()) return;
-          if ((window.scrollY || 0) < 160) return;
-          header.classList.add('is-idle');
-        }, 2600);
+      const HIDE_DOWN = 64, SHOW_UP = 24, TOP_GUARD = 72, HSCROLL_FREEZE = 600;
+      const BAR_SEL = '.music-jump, .gallery-toolbar, #mzControls, .nw-tools, .timeline-detail .news-toolbar, .tl-years';
+      const OPEN_SEL = '.mz-sheet.is-open, .nw-sheet.is-open, .fb-modal.is-open, .lw-modal.is-open, .mz-menu:not([hidden]), .nw-menu:not([hidden]), .mz-field.is-open, .nw-field.is-open, .tl-tip.is-open';
+      let lastY = window.scrollY || 0;
+      let accDown = 0, accUp = 0, hScrollAt = 0;
+      let touchOnBar = false, touchX = 0, touchY = 0;
+      const inNav = (el) => !!(el && el.closest && el.closest('#siteHeader, ' + BAR_SEL));
+      const setTucked = (tuck) => {
+        const on = !!tuck;
+        if (header.classList.contains('is-tucked') === on) return;
+        header.classList.toggle('is-tucked', on);
       };
-      const wake = () => { header.classList.remove('is-idle'); hideLater(); };
-      ['scroll', 'touchstart', 'pointerdown', 'keydown', 'wheel'].forEach((evt) => {
-        window.addEventListener(evt, wake, { passive: true });
+      const isFrozen = () => {
+        if (document.body.classList.contains('is-locked')) return true;
+        if (document.querySelector(OPEN_SEL)) return true;
+        if (hScrollAt && (performance.now() - hScrollAt) < HSCROLL_FREEZE) return true;
+        const ae = document.activeElement;
+        return !!(ae && ae.matches && ae.matches(':focus-visible') && inNav(ae));
+      };
+      // 横滑子导航（触摸）：横向位移占优即视为横滑，冻结自动收起
+      document.addEventListener('touchstart', (e) => {
+        const t = e.target;
+        touchOnBar = !!(t && t.closest && t.closest(BAR_SEL));
+        if (touchOnBar && e.touches && e.touches[0]) { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }
+      }, { passive: true });
+      document.addEventListener('touchmove', (e) => {
+        if (!touchOnBar || !e.touches || !e.touches[0]) return;
+        const dx = Math.abs(e.touches[0].clientX - touchX), dy = Math.abs(e.touches[0].clientY - touchY);
+        if (dx > 6 && dx > dy) hScrollAt = performance.now();
+      }, { passive: true });
+      document.addEventListener('touchend', () => { touchOnBar = false; }, { passive: true });
+      document.addEventListener('touchcancel', () => { touchOnBar = false; }, { passive: true });
+      // 横滑子导航（滚轮 / 触控板 / 惯性）：子栏或其内部滚动容器发生滚动即冻结
+      document.addEventListener('scroll', (e) => {
+        const t = e.target;
+        if (t && t.closest && t.closest(BAR_SEL)) hScrollAt = performance.now();
+      }, true);
+      // 键盘焦点进入主导航时先恢复主导航，避免焦点落在不可见处
+      document.addEventListener('focusin', (e) => {
+        const t = e.target;
+        if (t && t.closest && t.closest('#siteHeader')) setTucked(false);
       });
-      window.addEventListener('resize', () => { if (!isMobile()) header.classList.remove('is-idle'); }, { passive: true });
-      hideLater();
+      window.addEventListener('resize', () => {
+        if (isMobile()) return;
+        setTucked(false); accDown = 0; accUp = 0; lastY = window.scrollY || 0;
+      }, { passive: true });
+
+      tuckSync = (y) => {
+        if (!isMobile()) {
+          setTucked(false); accDown = 0; accUp = 0; lastY = y;
+          return;
+        }
+        const dy = y - lastY;
+        lastY = y;
+        const tucked = header.classList.contains('is-tucked');
+        // 回到顶部附近：始终恢复主导航（含 Home 键 / 脚本直达）
+        if (y <= 8) { if (tucked) setTucked(false); accDown = 0; accUp = 0; return; }
+        // 整屏跳转（锚点直达 / 脚本滚动 / 刷新后位置恢复）不计入累计，避免误收起
+        if (Math.abs(dy) > 400) { accDown = 0; accUp = 0; return; }
+        if (dy > 0) { accDown += dy; accUp = 0; }
+        else if (dy < 0) { accUp += -dy; accDown = 0; }
+        if (tucked) {
+          if (accUp >= SHOW_UP) { setTucked(false); accDown = 0; accUp = 0; }
+        } else if (accDown >= HIDE_DOWN && y > TOP_GUARD) {
+          if (isFrozen()) accDown = 0;
+          else { setTucked(true); accDown = 0; accUp = 0; }
+        }
+      };
     }
   }
 

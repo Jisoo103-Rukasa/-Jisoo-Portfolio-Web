@@ -16,6 +16,10 @@
 @font-face { font-family: 'Noto Serif SC'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/noto-serif-sc-400.woff2') format('woff2'); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF, U+3000-303F; }
 @font-face { font-family: 'Noto Serif SC'; font-style: normal; font-weight: 500; font-display: swap; src: url('../fonts/noto-serif-sc-500.woff2') format('woff2'); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF, U+3000-303F; }
 @font-face { font-family: 'Noto Serif SC'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/noto-serif-sc-600.woff2') format('woff2'); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF, U+3000-303F; }
+/* z111 · 600 子集补齐：原 noto-serif-sc-600.woff2 缺 饮(U+996E) ／(U+FF0F) 健(U+5065) 康(U+5EB7) 四字形。
+   由同版本官方 Noto Serif SC 600（Version 2.003-H1，与主子集同源）单独切出四字形子集，
+   同 family / 同字重，仅以精确 unicode-range 命中这 4 个码位；主子集与其余字重、字形均不变。 */
+@font-face { font-family: 'Noto Serif SC'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/noto-serif-sc-600-extra.woff2') format('woff2'); unicode-range: U+5065, U+5EB7, U+996E, U+FF0F; }
 @font-face { font-family: 'Noto Serif SC'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/noto-serif-sc-700.woff2') format('woff2'); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF, U+3000-303F; }
 @font-face { font-family: 'Noto Serif SC'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/noto-serif-sc-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2200-22FF; }
 @font-face { font-family: 'Noto Serif SC'; font-style: normal; font-weight: 500; font-display: swap; src: url('../fonts/noto-serif-sc-latin-500.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2200-22FF; }
@@ -1461,10 +1465,10 @@ body.has-player .modal-panel { max-height: calc(88vh - 92px); }
   .page-pager-link b { font-size: 18px; }
 }
 
-/* Mobile header: auto-hide when idle, reappear on interaction */
+/* Mobile header: scroll-direction hide（z111：下滑收起主导航、上滑恢复；静止不自动收起） */
 @media (max-width: 960px) {
   .site-header { transition: transform .45s var(--ease), background .4s, box-shadow .4s, height .4s, border-color .4s; will-change: transform; }
-  .site-header.is-idle { transform: translateY(-105%); }
+  .site-header.is-tucked { transform: translateY(-105%); }
 }
 
 /* Active state in mobile menu */
@@ -2843,8 +2847,8 @@ html:not(.page-ready) #galleryMore { display: none; }
 /* =========================================================
    v63 子页面筛选导航统一吸顶
    · 杂志 / 画报 / 音乐页跳转 / 动态页工具栏 / 年表（年份条 + 详细模式分类）
-   · 与主导航同一套「收起」节奏：移动端主导航 is-idle 时同步滑出，
-     主导航被唤醒时同步滑回（时长同为 .45s var(--ease)）
+   · 与主导航同一套「收起」节奏：移动端主导航滚动收起（.site-header.is-tucked）时同步滑到安全区顶部，
+     主导航恢复时同步滑回其底边（时长同为 .45s var(--ease)）
    ========================================================= */
 .gallery-toolbar,
 .magazine-toolbar,
@@ -2883,11 +2887,12 @@ html:not(.page-ready) #galleryMore { display: none; }
   #newsCatFilters::-webkit-scrollbar { display: none; }
   #newsCatFilters .chip { flex: 0 0 auto; }
 }
-/* 移动端子导航收起方式（B 方案）：不随主导航一起隐藏。
-   主导航收起（is-idle）后，子导航滑到顶部 10px 继续悬浮；主导航回来时子导航滑回主导航下方。 */
+/* 移动端子导航随主导航收起（z111 滚动方向方案）：子导航始终可用、不隐藏。
+   主导航收起（.site-header.is-tucked）后，子导航同步上滑并无缝贴到安全区顶部（env(safe-area-inset-top)）；
+   主导航恢复时子导航滑回主导航底边（--subnav-top）。两者同为 .45s var(--ease)，始终相邻不露缝。 */
 @media (max-width: 960px) {
-  body:has(.site-header.is-idle) :is(.gallery-toolbar, .magazine-toolbar, .music-jump, .nw-tools, .timeline-detail .news-toolbar, .tl-years) {
-    top: 10px;
+  body:has(.site-header.is-tucked) :is(.gallery-toolbar, .magazine-toolbar, .music-jump, .nw-tools, .timeline-detail .news-toolbar, .tl-years) {
+    top: env(safe-area-inset-top, 0px);
   }
 }
 
@@ -4650,7 +4655,7 @@ body.theme-dark-top .site-header:not(.is-scrolled) :is(.desktop-nav a.is-active,
   :root { --header-h: 56px; }
   .site-header.is-scrolled { height: var(--header-h); }
   .site-header :is(.search-trigger,.menu-btn) { width: 44px; height: 44px; }
-  body:has(.site-header.is-idle) #mzControls.mz-controls { top: 10px; }
+  body:has(.site-header.is-tucked) #mzControls.mz-controls { top: env(safe-area-inset-top, 0px); }
 }
 .mobile-nav-backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .mobile-nav-panel {
@@ -4929,3 +4934,81 @@ body.on-gallery.has-player:not(.gallery-float-visible) .bgm { bottom: 164px; }
 }
 .tl-tip-src-list a:hover { color: #fff3ec; }
 .tl-tip-src-list a:focus-visible { outline: 2px solid var(--rose-soft); outline-offset: 3px; }
+
+/* =========================================================
+   V7.4 z111 · 主子导航接缝统一（仅吸顶位置与子栏表面；不改类目、排序、筛选与横滑逻辑）
+   · 吸顶位置：--subnav-top = 主导航 .site-header 的实际底边（app.js 实测写入；首屏 76 / 压缩 64 / 手机 56）
+   · 主子紧贴：子栏顶部仅 1px 暖灰分隔线；子栏略浅奶油底，无圆角、无投影、无框套框
+   · 选中态仍为酒红（+ 原点），未选中为较轻墨灰；全宽铺底由 ::before 绘制，不参与布局、不改点击区
+   · 移动端主导航滚动方向收起（.site-header.is-tucked）时，子栏按上方既有规则同步滑到安全区顶部
+     top: env(safe-area-inset-top, 0px)（该规则优先级更高），主导航恢复时滑回 --subnav-top
+   ========================================================= */
+:root {
+  --subnav-top: 64px;
+  --subbar-bg: rgba(253, 250, 245, .95);
+  --subbar-line: #e8dfd3;
+  --subbar-ink: rgba(27, 20, 20, .64);
+}
+@media (max-width: 960px) { :root { --subnav-top: 56px; } }
+
+/* 1) 吸顶位置：一律贴住主导航实际底边 */
+.music-jump,
+.gallery-toolbar,
+.nw-tools { top: var(--subnav-top); }
+#mzControls.mz-controls { top: var(--subnav-top); transition: top .45s var(--ease), box-shadow .3s, border-color .3s, background .3s; }
+.timeline-detail .news-toolbar { top: var(--subnav-top); }
+
+/* 2) 子栏表面：全宽奶油底 + 顶部 1px 暖灰分隔线（伪元素只铺底，不改栏内布局与高度） */
+.music-jump::before,
+#mzControls.mz-controls::before,
+.gallery-toolbar::before,
+.nw-tools::before,
+.timeline-detail .news-toolbar.is-stuck::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%);
+  background: var(--subbar-bg);
+  -webkit-backdrop-filter: var(--nav-blur); backdrop-filter: var(--nav-blur);
+  border-top: 1px solid var(--subbar-line);
+  z-index: -1; pointer-events: auto;
+}
+
+/* 3) 清掉旧的「深色胶囊 / 吸顶加重」表面，避免子栏叠成两层 */
+.music-jump.is-stuck,
+.gallery-toolbar.is-stuck .gallery-toolbar-inner,
+.nw-tools.is-stuck,
+#mzControls.mz-controls.is-stuck,
+.timeline-detail .news-toolbar {
+  background: transparent; border-color: transparent; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+
+/* 4) 深色栏目（音乐 / 画报）的子栏改为浅底深字；酒红选中态沿用全站规则 */
+.music-jump, .gallery-toolbar-inner {
+  --nav-dot: var(--wine);
+  --nav-text: var(--subbar-ink);
+  --nav-current: var(--wine);
+}
+.gallery-toolbar .chip.gallery-random { color: #8c6a36; }
+
+/* 5) 子栏内边距微调：单行栏 48–56px，保持 44px 点击高度 */
+#music .music-jump { padding-block: 2px; }
+.timeline-detail .news-toolbar { padding-block: 2px; }
+.nw-tools { margin-top: 0; padding-block: 2px; }
+
+/* 6) 精简年表 ≤1024 横向年份条：与其余子栏同一表面，横滑改为全宽（桌面左侧年份索引不动） */
+@media (max-width: 1024px) {
+  .tl-years {
+    top: var(--subnav-top);
+    margin: 0 calc(50% - 50vw) 12px;
+    padding: 6px max(var(--gutter), calc((100vw - var(--container)) / 2));
+    align-items: center; gap: 2px;
+    background: var(--subbar-bg);
+    -webkit-backdrop-filter: var(--nav-blur); backdrop-filter: var(--nav-blur);
+    border: 0; border-top: 1px solid var(--subbar-line); border-radius: 0;
+    --nav-dot: var(--wine); --nav-text: var(--subbar-ink); --nav-current: var(--wine);
+  }
+  .tl-years .tl-year-btn { padding: 6px 12px; border: 0; border-radius: 0; background: none; color: var(--subbar-ink); }
+  .tl-years .tl-year-btn:hover { color: var(--wine); }
+  .tl-years .tl-year-btn.is-active { padding-left: 12px; border: 0; background: none; color: var(--wine); font-weight: 600; }
+  .tl-years .tl-year-btn.is-active small { color: var(--wine); opacity: .8; }
+  .tl-years .tl-year-btn.is-active::after { left: calc(50% - 2px); bottom: 3px; }
+}

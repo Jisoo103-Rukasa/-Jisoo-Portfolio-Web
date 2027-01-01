@@ -2,11 +2,12 @@
    JISOO ARCHIVE · 杂志档案页（v4.0 · V2 图库 + 原版卡片布局 + 画报同款大图灯箱）
    数据源：assets/js/magazine-archive-data.js → window.JISOO_MAGAZINE_ARCHIVE
    仅服务 magazine.html；不改动其他页面逻辑、样式与动画。
-   规则：所有刊期 / 图片为候选（needs_review），未核实不计入「已核实」统计。
+   规则（z111）：前台只展示真实个人刊期与图片；团体 / 双人照片与纯团体刊已在数据层隐藏（保留内部记录），
+   来源与核实信息保留在数据字段中（sourceUrl / sourceLabel / verificationStatus），前台不再显示「待审核 / 待确认」字样。
    v2.1：详情「左封面 + 版本切换 / 右详情·内页·访谈」双栏（手机纵向堆叠）。
    v3.0：按 V2 图库（846 张 = 主图 732 + 附录 114）展示：每期分「封面 / 封面候选版本 /
          编辑内页 / 附录分区（实体刊页扫描、采访页扫描、拍摄花絮、刊内广告、品牌刊物、
-         历史回顾）」，显示实际数量；刊期未定者标「待核验」，不虚构标题或日期。
+         历史回顾）」，显示实际数量；刊期未定者标「刊期未定」，不虚构标题或日期。
    v3.1：适配全站软导航（app.js 只替换 <main>，页面脚本不重复执行）——软导航切回杂志页时自动重挂载。
    v4.0：列表恢复本站原版杂志布局（大封面圆角卡片：数量角标、刊名/刊期、标题、
          简介、图片构成、查看全部 N 张 / 本期详情 / 原微博）；点封面或「查看全部 N 张」
@@ -32,7 +33,7 @@
   };
   var grid = null; // 当前挂载的 #mzGrid（软导航切回后由 mount() 重新绑定新节点）
 
-  var SCOPE_LABEL = { solo: '个人专题', duo: '双人专题', group: '团体专题', unknown: '待确认专题' };
+  var SCOPE_LABEL = { solo: '个人专题', duo: '双人专题', group: '团体专题', unknown: '' };
   var FORMAT_LABEL = { print_cover: '纸本封面', digital_cover: '数字封面', supplement: '别册 / 副刊', special: '专刊 / 特刊', editorial_only: '内页画报' };
   var FORMAT_OPTIONS = [
     { key: 'all', label: '全部' },
@@ -55,19 +56,21 @@
   var ROLE_LABEL = {
     cover: '封面', cover_variant: '封面版本', editorial: '内页',
     print_scan: '实体刊页扫描', interview_scan: '采访页扫描', bts: '拍摄花絮',
-    in_mag_ad: '刊内广告', brand_publication: '品牌刊物', retrospective: '历史回顾'
+    in_mag_ad: '刊内广告', sponsored_feature: '刊内赞助专题', brand_publication: '品牌刊物', retrospective: '历史回顾'
   };
   var APPENDIX_SECTIONS = [
     { role: 'print_scan', label: '实体刊页扫描', en: 'PRINT SCANS' },
     { role: 'interview_scan', label: '采访页扫描', en: 'INTERVIEW PAGES' },
     { role: 'bts', label: '拍摄花絮', en: 'BEHIND THE SCENES' },
     { role: 'in_mag_ad', label: '刊内广告', en: 'IN-MAGAZINE ADS' },
+    { role: 'sponsored_feature', label: '刊内赞助专题', en: 'SPONSORED FEATURES' },
     { role: 'brand_publication', label: '品牌刊物', en: 'BRAND PUBLICATIONS' },
     { role: 'retrospective', label: '历史回顾', en: 'RETROSPECTIVES' }
   ];
 
   var state = { scope: 'all', format: 'all', year: 'all', pub: 'all', sort: 'desc' };
-  var issues = D.issues.slice();
+  // z111：只展示前台刊期（hidden 的纯团体 / 双人刊保留在数据里，不进列表、筛选与统计）
+  var issues = D.issues.filter(function (it) { return !it.hidden; });
   var assetIndex = {};
   issues.forEach(function (it) { (it.assets || []).forEach(function (a) { assetIndex[a.id] = a; }); });
 
@@ -76,8 +79,10 @@
     for (var i = 0; i < issues.length; i++) if (issues[i].issueId === id) return issues[i];
     return null;
   }
+  // 刊期是否已确认：periodUnknown 的条目保留旧归档时间（issueYear/issueMonth）仅作归档记录，前台按「刊期未定」呈现
+  function periodKnown(it) { return !!(it.issueYear && !it.periodUnknown); }
   function periodText(it) {
-    if (!it.issueYear) return '刊期待核验';
+    if (!periodKnown(it)) return '刊期未定';
     var parts = [it.issueYear + ' 年'];
     if (it.issueMonth) parts.push(it.issueMonth + ' 月刊');
     else if (it.issueSeason) parts.push(it.issueSeason + '刊');
@@ -94,15 +99,15 @@
       if (st.format === 'special') { if (it.format !== 'special' && it.format !== 'supplement') return false; }
       else if (it.format !== st.format) return false;
     }
-    if (st.year !== 'all' && String(it.issueYear) !== st.year) return false;
+    if (st.year !== 'all' && (!periodKnown(it) || String(it.issueYear) !== st.year)) return false;
     if (st.pub !== 'all' && it.publication !== st.pub) return false;
     return true;
   }
   function filtered() {
     var list = issues.filter(function (it) { return matchIssue(it, state); });
     list.sort(function (a, b) {
-      // 刊期待核验（无年份）的条目始终排在最后，不冒充最早/最新刊期
-      var ua = !a.issueYear, ub = !b.issueYear;
+      // 刊期未定（无年份）的条目始终排在最后，不冒充最早/最新刊期
+      var ua = !periodKnown(a), ub = !periodKnown(b);
       if (ua !== ub) return ua ? 1 : -1;
       var d = sortKey(b) - sortKey(a) || String(b.issueId).localeCompare(String(a.issueId));
       return state.sort === 'desc' ? d : -d;
@@ -148,9 +153,13 @@
     var covers = coverAssetList(it);
     var i = covers.findIndex(function (a) { return a.id === assetId; });
     if (i < 0) return '';
+    var v = (it.variants || [])[i] || {};
+    if (v.format === 'digital_cover') return '数字封面';
+    var explicit = v.label ? String(v.label).replace(/（M\d+）$/, '') : '';
+    if (explicit && !/^封面 [A-Z]$/.test(explicit)) return explicit; // 显式标签（正式印刷封面 / 封面 / 封面版本）
     var isVariant = covers[i].role === 'cover_variant';
     if (covers.length > 1) return (isVariant ? '版本 ' : '封面 ') + String.fromCharCode(65 + (i % 26));
-    return isVariant ? '封面版本候选' : '封面候选';
+    return isVariant ? '封面版本' : '封面';
   }
   // 卡片标题后缀（沿用原版「刊期 · 封面 / 封面与内页」写法）
   function titleSuffix(it) {
@@ -164,7 +173,7 @@
   function metaText(it) {
     var c = it.counts || {};
     var parts = [];
-    if (!it.issueYear) parts.push('刊期待核验');
+    if (!periodKnown(it)) parts.push('刊期未定');
     if (c.coverOnly) parts.push('封面 ' + c.coverOnly + ' 款');
     if (c.coverVariants) parts.push('封面版本 ' + c.coverVariants + ' 款');
     if (c.editorialCandidates) parts.push('内页 ' + c.editorialCandidates + ' 张');
@@ -185,7 +194,9 @@
   function scopeOptions() {
     var c = { all: issues.length, solo: 0, duo: 0, group: 0 };
     issues.forEach(function (it) { if (c[it.peopleScope] != null) c[it.peopleScope]++; });
-    return SCOPE_OPTIONS.map(function (o) { return { key: o.key, label: o.label, count: c[o.key] || 0 }; });
+    // z111：仅保留仍有实际数据的专题类型（全部 / 个人专题 …），不再列出无数据的 双人 / 团体 / 待审核
+    return SCOPE_OPTIONS.filter(function (o) { return o.key === 'all' || (c[o.key] || 0) > 0; })
+      .map(function (o) { return { key: o.key, label: o.label, count: c[o.key] || 0 }; });
   }
   function formatOptions() {
     var c = { all: issues.length, print_cover: 0, digital_cover: 0, special: 0, editorial_only: 0 };
@@ -197,7 +208,7 @@
   }
   function yearOptions() {
     var c = {};
-    issues.forEach(function (it) { if (it.issueYear) c[it.issueYear] = (c[it.issueYear] || 0) + 1; });
+    issues.forEach(function (it) { if (periodKnown(it)) c[it.issueYear] = (c[it.issueYear] || 0) + 1; });
     var years = Object.keys(c).map(Number).sort(function (a, b) { return b - a; }); // 年份倒序：2027 → 2016
     return [{ key: 'all', label: '全部年份', count: issues.length }].concat(years.map(function (y) { return { key: String(y), label: String(y), count: c[y] }; }));
   }
@@ -356,11 +367,11 @@
       : '';
     // 年份交界：与上一张卡片年份不同（或列表第一张）即本年第一张，动态判断，不写死位置
     var prev = idx > 0 ? list[idx - 1] : null;
-    var yearKey = it.issueYear ? String(it.issueYear) : 'pending';
-    var prevKey = prev ? (prev.issueYear ? String(prev.issueYear) : 'pending') : null;
+    var yearKey = periodKnown(it) ? String(it.issueYear) : 'pending';
+    var prevKey = prev ? (periodKnown(prev) ? String(prev.issueYear) : 'pending') : null;
     var boundary = !prev || prevKey !== yearKey;
     var mark = boundary
-      ? '<span class="magazine-year-mark' + (it.issueYear ? '' : ' is-pending') + '" aria-hidden="true">' + esc(it.issueYear ? String(it.issueYear) : '待核验') + '</span>'
+      ? '<span class="magazine-year-mark' + (periodKnown(it) ? '' : ' is-pending') + '" aria-hidden="true">' + esc(periodKnown(it) ? String(it.issueYear) : '刊期未定') + '</span>'
       : '';
     return '<div class="magazine-cell' + (boundary ? ' is-boundary' : '') + '" data-mz-cell="' + esc(it.issueId) + '">' + mark +
       '<article class="magazine-card" data-mz-card="' + esc(it.issueId) + '">' +
@@ -402,7 +413,7 @@
   function renderGrid() {
     var list = filtered();
     if (!list.length) {
-      grid.innerHTML = '<div class="mz-empty">这个筛选条件下没有候选刊期，试试切换年份、专题或刊名。</div>';
+      grid.innerHTML = '<div class="mz-empty">这个筛选条件下没有刊期，试试切换年份、形态或刊名。</div>';
     } else {
       grid.innerHTML = '<div class="magazine-grid">' + list.map(function (it, i) { return cardHTML(it, i, list); }).join('') + '</div>';
     }
@@ -426,11 +437,11 @@
     return galleryList(it).map(function (a) {
       var label = variantLabel(it, a.id);
       var role = ROLE_LABEL[a.role] || '';
-      var tail = role + (label ? ' · ' + label : '') + ' · ' + a.id;
+      var tail = role + (label ? ' · ' + label : '');
       return {
         img: a.path,
         title: it.displayTitle + ' · ' + tail,
-        credit: it.displayTitle + ' · ' + tail + ' · ' + (a.sourceLabel || a.sourceType || '来源待核实')
+        credit: it.displayTitle + ' · ' + tail + ' · ' + (a.sourceLabel || a.sourceType || '来源见详情')
       };
     });
   }
@@ -483,7 +494,7 @@
     detailState.heroAssetId = assetId;
     detailState.heroIndex = idx;
     var img = $('#mzHeroImg', modal);
-    if (img) { img.src = g[idx].thumb; img.alt = it.displayTitle + ' 候选图'; }
+    if (img) { img.src = g[idx].thumb; img.alt = it.displayTitle + ' 图片'; }
     $$('[data-mz-ver]', modal).forEach(function (b) {
       var on = b.getAttribute('data-mz-ver') === assetId;
       b.classList.toggle('is-active', on);
@@ -492,7 +503,7 @@
   }
 
   function thumbHTML(a, idx, tag) {
-    return '<button class="mz-thumb" type="button" data-mz-lb-index="' + idx + '" aria-label="查看 ' + esc(a.id) + ' 原图"><img src="' + esc(a.thumb) + '" alt="' + esc(a.id) + ' 候选图" loading="lazy" decoding="async">' + (tag ? '<span class="mz-thumb-tag">' + esc(tag) + '</span>' : '') + '</button>';
+    return '<button class="mz-thumb" type="button" data-mz-lb-index="' + idx + '" aria-label="查看 ' + esc(a.id) + ' 原图"><img src="' + esc(a.thumb) + '" alt="' + esc(a.id) + ' 图片" loading="lazy" decoding="async">' + (tag ? '<span class="mz-thumb-tag">' + esc(tag) + '</span>' : '') + '</button>';
   }
 
   function openDetail(issueId) {
@@ -509,8 +520,8 @@
 
     // 顶部信息（桌面在右栏顶部；手机在大封面之前）
     var c = it.counts || {};
-    var metaLine = [it.publication || '刊名待核实', it.editionRegion, it.appendixOnly ? '附录资料' : (FORMAT_LABEL[it.format] || it.format), SCOPE_LABEL[it.peopleScope] || '待确认专题'].concat(it.issueYear ? [] : ['刊期待核验']).filter(Boolean).join(' · ');
-    var lead = it.reviewNote || (periodText(it) + '；' + (c.coverCandidates ? '封面候选 ' + c.coverCandidates + ' 款' : '未发现独立封面候选') + '，内页候选 ' + c.editorialCandidates + ' 张' + (c.appendixCandidates ? '，附录 ' + c.appendixCandidates + ' 张' : '') + (c.interviews ? '，访谈 ' + c.interviews + ' 篇' : '') + '。');
+    var metaLine = [it.publication || '杂志', it.editionRegion, it.appendixOnly ? '附录资料' : (FORMAT_LABEL[it.format] || it.format), SCOPE_LABEL[it.peopleScope] || ''].concat(periodKnown(it) ? [] : ['刊期未定']).filter(Boolean).join(' · ');
+    var lead = it.reviewNote || (periodText(it) + '；' + (c.coverCandidates ? '封面 ' + c.coverCandidates + ' 款' : '未发现独立封面') + '，内页 ' + c.editorialCandidates + ' 张' + (c.appendixCandidates ? '，附录 ' + c.appendixCandidates + ' 张' : '') + (c.interviews ? '，访谈 ' + c.interviews + ' 篇' : '') + '。');
 
     var html = '';
     html += '<div class="mz-detail-head">' +
@@ -524,58 +535,53 @@
     if (g.length) {
       var hero = g[0];
       html += '<button class="mz-hero" type="button" data-mz-hero aria-label="查看 ' + esc(it.displayTitle) + ' 大图（可在封面与内页间连续翻看）">' +
-        '<img id="mzHeroImg" src="' + esc(hero.thumb) + '" alt="' + esc(it.displayTitle) + ' 候选图" decoding="async">' +
+        '<img id="mzHeroImg" src="' + esc(hero.thumb) + '" alt="' + esc(it.displayTitle) + ' 图片" decoding="async">' +
         (covers.length ? '' : '<span class="mz-cover-tag">' + (it.appendixOnly ? '附录资料' : '内页画报') + '</span>') +
         '<span class="mz-hero-hint">点击查看大图 · 可连续翻看' + (c.appendixCandidates ? '全部封面、内页与附录' : '全部封面与内页') + '</span>' +
       '</button>';
       if (covers.length) {
-        html += '<div class="mz-versions" role="group" aria-label="封面候选版本切换">' + covers.map(function (a, i) {
+        html += '<div class="mz-versions" role="group" aria-label="封面版本切换">' + covers.map(function (a, i) {
           var label = variantLabel(it, a.id);
           return '<button class="mz-ver' + (i === 0 ? ' is-active' : '') + '" type="button" data-mz-ver="' + esc(a.id) + '" aria-pressed="' + (i === 0) + '">' +
             '<span class="mz-ver-img"><img src="' + esc(a.thumb) + '" alt="' + esc(label) + '" loading="lazy" decoding="async"></span>' +
             '<span class="mz-ver-label">' + esc(label) + '</span></button>';
         }).join('') + '</div>';
-        var onlyVariants = covers.every(function (a) { return a.role === 'cover_variant'; });
-        html += '<p class="mz-versions-note">' + (onlyVariants
-          ? '封面版本候选 ' + covers.length + ' 款（已核实 0 款）· 点击版本切换预览，点击大图查看完整封面；版式待对照原刊核实。'
-          : '候选封面 ' + covers.length + ' 款（已核实 0 款）· 点击版本切换预览，点击大图查看完整封面；不同裁切不另算新封面，版式待对照原刊核实。') + '</p>';
+        html += '<p class="mz-versions-note">封面 ' + covers.length + ' 款 · 点击版本切换预览，点击大图查看完整封面；不同裁切不另算新封面。</p>';
       } else if (it.appendixOnly) {
-        html += '<p class="mz-versions-note">未发现独立封面候选图；本期为附录资料（' + esc(appendixBreakdown(it).join('、') || '独立分区') + '），不计正式封面或内页。</p>';
+        html += '<p class="mz-versions-note">本期为附录资料（' + esc(appendixBreakdown(it).join('、') || '独立分区') + '），不计正式封面或内页。</p>';
       } else {
-        html += '<p class="mz-versions-note">未发现独立封面候选图；本期仅以编辑内页呈现（已标注「内页画报」，不冒称封面）。</p>';
+        html += '<p class="mz-versions-note">本期以编辑内页呈现（已标注「内页画报」，不冒称封面）。</p>';
       }
     } else {
-      html += '<p class="mz-none">本期暂无可展示的候选图片。</p>';
+      html += '<p class="mz-none">本期暂无可展示的图片。</p>';
     }
     html += '</div>';
 
     // 右栏 / 手机下半：原有详情、内页、访谈、来源
     html += '<div class="mz-detail-body">';
     var meta = [
-      ['刊期', it.issueYear ? periodText(it) + (it.issueSeason && it.issueMonth ? ' · ' + it.issueSeason : '') : '刊期待核验（不虚构日期）'],
-      ['专题范围', SCOPE_LABEL[it.peopleScope] || '待确认'],
-      ['出版形态', it.appendixOnly ? '附录资料（独立分区）' : (FORMAT_LABEL[it.format] || it.format) + '（候选）'],
+      ['刊期', periodKnown(it) ? periodText(it) + (it.issueSeason && it.issueMonth ? ' · ' + it.issueSeason : '') : '刊期未定'],
+      ['专题范围', SCOPE_LABEL[it.peopleScope] || '—'],
+      ['出版形态', it.appendixOnly ? '附录资料（独立分区）' : (FORMAT_LABEL[it.format] || it.format)],
       ['图片构成', countsBreakdown(it)],
-      ['别名 / 合并标签', (it.aliases || []).filter(function (a) { return a !== it.displayTitle; }).join('；') || '—'],
-      ['同组拍摄关联', (it.relatedIssues && it.relatedIssues.length) ? it.relatedIssues.join('、') : '无（独立刊期）'],
-      ['核实状态', '待核实候选（来源 / 版次 / 授权待核）']
+      ['同组拍摄关联', (it.relatedIssues && it.relatedIssues.length) ? it.relatedIssues.map(function (id) { var r = issueById(id); return r ? r.displayTitle : id; }).join('；') : '无（独立刊期）']
     ];
     html += '<dl class="mz-meta">' + meta.map(function (kv) { return '<div><dt>' + esc(kv[0]) + '</dt><dd>' + esc(kv[1]) + '</dd></div>'; }).join('') + '</dl>';
 
     // 编辑内页（大图索引接着封面之后，跨区连续翻页）
-    html += '<section class="mz-sec"><h4 class="mz-sec-title">编辑内页 <i>EDITORIAL</i><small>' + (eds.length ? '内页候选 ' + eds.length + ' 张' : '暂无') + '</small></h4>';
-    if (eds.length) {
-      html += '<div class="mz-thumbs">' + eds.map(function (a) {
-        var gi = g.findIndex(function (x) { return x.id === a.id; });
-        return thumbHTML(a, gi, a.roleReview === 'group_editorial_review' ? '团体待核' : '');
-      }).join('') + '</div>';
-      if (eds.some(function (a) { return a.roleReview === 'group_editorial_review'; })) {
-        html += '<p class="mz-none">标「团体待核」的早期画报人物与版本尚待核验，不单独计为个人封面或已核实内页。</p>';
+    // 附录资料型刊期（无编辑内页）不再渲染空的「编辑内页」区块
+    if (eds.length || !it.appendixOnly) {
+      html += '<section class="mz-sec"><h4 class="mz-sec-title">编辑内页 <i>EDITORIAL</i><small>' + (eds.length ? '内页 ' + eds.length + ' 张' : '暂无') + '</small></h4>';
+      if (eds.length) {
+        html += '<div class="mz-thumbs">' + eds.map(function (a) {
+          var gi = g.findIndex(function (x) { return x.id === a.id; });
+          return thumbHTML(a, gi, '');
+        }).join('') + '</div>';
+      } else {
+        html += '<p class="mz-none">本期暂无可展示的内页图。</p>';
       }
-    } else {
-      html += '<p class="mz-none">本期暂无可展示的内页候选图。</p>';
+      html += '</section>';
     }
-    html += '</section>';
 
     // 附录分区（独立标签；缩略图索引接在封面与内页之后，仍属同一期连续大图序列）
     var appendixNoteShown = false;
@@ -588,14 +594,14 @@
         return thumbHTML(a, gi, '');
       }).join('') + '</div>';
       if (!appendixNoteShown) {
-        html += '<p class="mz-none">附录资料独立分区，不计正式封面或内页候选；点击可在大图序列中连续翻看。</p>';
+        html += '<p class="mz-none">附录资料独立分区，不计正式封面或内页；点击可在大图序列中连续翻看。</p>';
         appendixNoteShown = true;
       }
       html += '</section>';
     });
 
     // 访谈
-    html += '<section class="mz-sec"><h4 class="mz-sec-title">访谈与报道 <i>INTERVIEWS</i><small>' + ((it.interviews || []).length ? '已整理 ' + it.interviews.length + ' 条' : '暂无已核实访谈') + '</small></h4>';
+    html += '<section class="mz-sec"><h4 class="mz-sec-title">访谈与报道 <i>INTERVIEWS</i><small>' + ((it.interviews || []).length ? '已整理 ' + it.interviews.length + ' 条' : '暂无已整理访谈') + '</small></h4>';
     if ((it.interviews || []).length) {
       html += it.interviews.map(function (iv) {
         return '<div class="mz-iv"><div class="mz-iv-top">' + esc(iv.sourceType || '访谈') + '<span>' + esc(iv.language === 'zh-Hant' ? '繁体中文原文' : '中文原创概述') + '</span></div>' +
@@ -615,7 +621,7 @@
       if ((it.legacyIds || []).length) html += '<span>旧微博帖 ID（legacy）：' + esc(it.legacyIds.join('、')) + '</span>';
       html += '</div></section>';
     }
-    html += '<p class="mz-panel-foot">以上封面、内页均为候选素材：图源与转载授权尚未逐项核实，版权归原杂志与原权利人所有；核实原刊与授权后再上线，不自动发布。</p>';
+    html += '<p class="mz-panel-foot">以上封面、内页与附录素材版权归原杂志与原权利人所有，出处见各期「核对来源」；仅供整理与研究。</p>';
     html += '</div>';
 
     $('#mzPanelBody', m).innerHTML = html;
@@ -723,7 +729,7 @@
       var ph = document.createElement('span');
       ph.className = 'mz-none';
       ph.style.cssText = 'display:flex;align-items:center;justify-content:center;height:100%;padding:10px;text-align:center;color:#f7f2ea';
-      ph.textContent = '候选图待核实';
+      ph.textContent = '图片加载失败';
       box.appendChild(ph);
     }
   }, true);
@@ -733,9 +739,10 @@
   var barEl = null;
   var syncBar = function () {
     if (!barEl) return;
-    var hh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 76;
+    var rootStyle = getComputedStyle(document.documentElement);
+    var hh = parseFloat(rootStyle.getPropertyValue('--subnav-top')) || parseFloat(rootStyle.getPropertyValue('--header-h')) || 76;
     var r = barEl.getBoundingClientRect();
-    barEl.classList.toggle('is-stuck', r.height > 0 && r.top <= hh - 1);
+    barEl.classList.toggle('is-stuck', r.height > 0 && r.top <= hh + 0.5);
   };
   (function () {
     var ticking = false;

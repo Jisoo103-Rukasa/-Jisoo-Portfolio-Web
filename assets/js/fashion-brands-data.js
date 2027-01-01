@@ -1,6 +1,6 @@
 window.JISOO_FASHION_BRANDS = {
- "version": "2026-12-30-brand-final-v1",
- "generatedAt": "2026-12-31",
+ "version": "2027-01-01-vitaday-pokemon-user-v2",
+ "generatedAt": "2027-01-01",
  "source": "JISOO 七品牌影像分类与来源总表（brand-gallery-data.json）+ 7 个品牌 Final 素材包",
  "sections": [
   {
@@ -7141,6 +7141,467 @@ window.JISOO_FASHION_BRANDS = {
          "reuse": "",
          "thumb": "https://jisooforever.click/assets/img/fashion-brands/20261231z105/thumbs/Salomon/2026-09_in-the-open-bts/006.webp",
          "img": "https://jisooforever.click/assets/img/fashion-brands/20261231z105/orig/Salomon/2026-09_in-the-open-bts/006.jpg"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "VITADAY",
+   "name": "VITADAY",
+   "cardName": "VITADAY",
+   "roleLabel": "首任全球品牌大使",
+   "relationshipStart": "2026 — 至今",
+   "scope": "维生素饮料／健康生活方式",
+   "totals": {
+    "total": 16,
+    "sections": {
+     "品牌合作画报": 4,
+     "正式品牌广告": 5,
+     "活动影像": 3,
+     "拍摄花絮": 4
+    }
+   },
+   "rightsPending": 0,
+   "licensed": 16,
+   "sections": [
+    {
+     "key": "品牌合作画报",
+     "label": "品牌合作画报",
+     "note": "与杂志 / 出版方合作的编辑画报（非品牌硬广，不混称广告）",
+     "count": 4,
+     "years": [
+      "2026"
+     ],
+     "campaigns": [
+      {
+       "id": "2026_vogue-thailand",
+       "year": "2026",
+       "dateLabel": "2026",
+       "dateRaw": "2026",
+       "title": "VOGUE Thailand 合作内容",
+       "desc": "JISOO 与 VITADAY 携手 VOGUE Thailand 呈现合作内容；封面与图集首图为用户提供的白裙手持蓝瓶近照（1280×1706），同画面旧官图不再重复展示。",
+       "category": "维生素饮料／健康生活方式",
+       "section": "品牌合作画报",
+       "count": 4,
+       "sources": [
+        "https://blissoo.com/en/news/view/?lang=en&name=jisoo-vitaday-voguethai"
+       ],
+       "photos": [
+        {
+         "id": "VITADAY-05eb3c668dc4",
+         "w": 1280,
+         "h": 1706,
+         "credit": "用户提供（VOGUE Thailand 合作画报；白裙手持蓝瓶近照，封面/图集首图）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/VITADAY/2026_vogue-thailand-user/001.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/VITADAY/2026_vogue-thailand-user/001.jpg"
+        },
+        {
+         "id": "VITADAY-b14fe4cf234a",
+         "w": 2000,
+         "h": 2500,
+         "credit": "BLISSOO 官方新闻图 / VOGUE Thailand（VITADAY 官方素材）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/VITADAY/2026_vogue-thailand/002.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/VITADAY/2026_vogue-thailand/002.jpg"
+        },
+        {
+         "id": "VITADAY-d9b35fb03b64",
+         "w": 2000,
+         "h": 2500,
+         "credit": "BLISSOO 官方新闻图 / VOGUE Thailand（VITADAY 官方素材）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/VITADAY/2026_vogue-thailand/003.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/VITADAY/2026_vogue-thailand/003.jpg"
+        },
+        {
+         "id": "VITADAY-23356ae6272c",
+         "w": 2000,
+         "h": 2500,
+         "credit": "BLISSOO 官方新闻图 / VOGUE Thailand（VITADAY 官方素材）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/VITADAY/2026_vogue-thailand/004.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/VITADAY/2026_vogue-thailand/004.jpg"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "key": "正式品牌广告",
+     "label": "正式品牌广告",
+     "note": "品牌正式投放的广告大片与企划主视觉",
+     "count": 5,
+     "years": [
+      "2026"
+     ],
+     "campaigns": [
+      {
+       "id": "2026-06_first-global-ambassador",
+       "year": "2026",
+       "dateLabel": "2026.06",
+       "dateRaw": "2026-06-09",
+       "title": "VITADAY 首任全球品牌大使官宣",
+       "desc": "2026 年 6 月 9 日，母公司 General Beverage 正式确认 JISOO 成为 VITADAY 首任全球品牌大使；JISOO 参与 Beauty Series 产品共创，推出虾青素石榴风味饮品。另含用户提供的 Beauty Series 广告视觉 4 张（来源为用户提供，原帖出处待确证）。",
+       "category": "维生素饮料／健康生活方式",
+       "section": "正式品牌广告",
+       "count": 5,
+       "sources": [
+        "https://www.generalbeverage.co.th/news/vitaday-unveils-jisoo-as-its-first-ever-global-brand-ambassador-and-introduces-vitaday-astaxanthin-in-a-major-step-toward-becoming-a-global-lifestyle-health-brand/",
+        "https://blissoo.com/en/news/view/?lang=en&name=jisoo-vitaday-collab"
+       ],
+       "photos": [
+        {
+         "id": "VITADAY-292beec4536b",
+         "w": 1000,
+         "h": 665,
+         "credit": "General Beverage 官方新闻稿（VITADAY 官方图）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/VITADAY/2026-06_first-global-ambassador/001.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/VITADAY/2026-06_first-global-ambassador/001.jpg"
+        },
+        {
+         "id": "VITADAY-aec9a94abe79",
+         "w": 2048,
+         "h": 1365,
+         "credit": "用户提供（Beauty Series 广告视觉，原帖出处待确证）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/VITADAY/2026_beauty-series-user/001.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/VITADAY/2026_beauty-series-user/001.jpg"
+        },
+        {
+         "id": "VITADAY-877a0a3e71cb",
+         "w": 1536,
+         "h": 2048,
+         "credit": "用户提供（Beauty Series 广告视觉，原帖出处待确证）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/VITADAY/2026_beauty-series-user/002.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/VITADAY/2026_beauty-series-user/002.jpg"
+        },
+        {
+         "id": "VITADAY-430eb90439b6",
+         "w": 1538,
+         "h": 2047,
+         "credit": "用户提供（Beauty Series 广告视觉，原帖出处待确证）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/VITADAY/2026_beauty-series-user/003.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/VITADAY/2026_beauty-series-user/003.jpg"
+        },
+        {
+         "id": "VITADAY-15ac203408e3",
+         "w": 1536,
+         "h": 1024,
+         "credit": "用户提供（Beauty Series 广告视觉，原帖出处待确证）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/VITADAY/2026_beauty-series-user/004.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/VITADAY/2026_beauty-series-user/004.jpg"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "key": "活动影像",
+     "label": "活动影像",
+     "note": "品牌活动、发布会与现场记录",
+     "count": 3,
+     "years": [
+      "2026"
+     ],
+     "campaigns": [
+      {
+       "id": "2026-11_aday-with-jisoo-bangkok",
+       "year": "2026",
+       "dateLabel": "2026.11",
+       "dateRaw": "2026-11-15",
+       "title": "A DAY WITH JISOO · 曼谷品牌活动",
+       "desc": "2026 年 11 月 15 日，JISOO 出席 VITADAY 在曼谷举办的「A DAY WITH JISOO」品牌活动。",
+       "category": "维生素饮料／健康生活方式",
+       "section": "活动影像",
+       "count": 3,
+       "sources": [
+        "https://blissoo.com/en/news/view/?lang=en&name=jisoo-vitaday-adaywithjisoo"
+       ],
+       "photos": [
+        {
+         "id": "VITADAY-d2e799bf8384",
+         "w": 3555,
+         "h": 5370,
+         "credit": "BLISSOO 官方新闻图（A DAY WITH JISOO 官方活动图）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/VITADAY/2026-11_aday-with-jisoo-bangkok/001.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/VITADAY/2026-11_aday-with-jisoo-bangkok/001.jpg"
+        },
+        {
+         "id": "VITADAY-013535fec047",
+         "w": 5022,
+         "h": 7530,
+         "credit": "BLISSOO 官方新闻图（A DAY WITH JISOO 官方活动图）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/VITADAY/2026-11_aday-with-jisoo-bangkok/002.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/VITADAY/2026-11_aday-with-jisoo-bangkok/002.jpg"
+        },
+        {
+         "id": "VITADAY-5650a51f11c1",
+         "w": 2507,
+         "h": 1672,
+         "credit": "BLISSOO 官方新闻图（A DAY WITH JISOO 官方活动图）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/VITADAY/2026-11_aday-with-jisoo-bangkok/003.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/VITADAY/2026-11_aday-with-jisoo-bangkok/003.jpg"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "key": "拍摄花絮",
+     "label": "拍摄花絮",
+     "note": "拍摄幕后、花絮与合作方单独刊发内容（不计作广告）",
+     "count": 4,
+     "years": [
+      "2026"
+     ],
+     "campaigns": [
+      {
+       "id": "2026_user-bts",
+       "year": "2026",
+       "dateLabel": "2026",
+       "dateRaw": "2026",
+       "title": "拍摄花絮 · 用户提供",
+       "desc": "用户提供的 VITADAY 拍摄花絮 4 张：含现场幕后与摄影机预览屏画面（17171861… 为 704×1065 预览屏花絮，明确标注、不伪称高清广告）。来源为用户提供，原帖出处待确证，不虚构具体日期。",
+       "category": "维生素饮料／健康生活方式",
+       "section": "拍摄花絮",
+       "count": 4,
+       "sources": [],
+       "photos": [
+        {
+         "id": "VITADAY-9b784bf4fce1",
+         "w": 1024,
+         "h": 1536,
+         "credit": "用户提供（拍摄花絮）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/VITADAY/2026_user-bts/001.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/VITADAY/2026_user-bts/001.jpg"
+        },
+        {
+         "id": "VITADAY-df275cc751ca",
+         "w": 2048,
+         "h": 1365,
+         "credit": "用户提供（拍摄花絮）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/VITADAY/2026_user-bts/002.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/VITADAY/2026_user-bts/002.jpg"
+        },
+        {
+         "id": "VITADAY-1128849aeaa9",
+         "w": 1538,
+         "h": 2048,
+         "credit": "用户提供（摄影机预览屏花絮）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/VITADAY/2026_user-bts/003.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/VITADAY/2026_user-bts/003.jpg"
+        },
+        {
+         "id": "VITADAY-3c419a76ad5d",
+         "w": 704,
+         "h": 1065,
+         "credit": "用户提供（摄影机预览屏花絮，704×1065，非高清广告）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/VITADAY/2026_user-bts/004.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/VITADAY/2026_user-bts/004.jpg"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Pokemon",
+   "name": "Pokémon 宝可梦",
+   "cardName": "Pokémon 宝可梦",
+   "roleLabel": "30周年全球宣传大使",
+   "relationshipStart": "2026 — 至今",
+   "scope": "文化娱乐／IP",
+   "totals": {
+    "total": 10,
+    "sections": {
+     "拍摄花絮": 9,
+     "正式品牌广告": 1
+    }
+   },
+   "rightsPending": 0,
+   "licensed": 10,
+   "sections": [
+    {
+     "key": "拍摄花絮",
+     "label": "拍摄花絮",
+     "note": "拍摄幕后、花絮与合作方单独刊发内容（不计作广告）",
+     "count": 9,
+     "years": [
+      "2026"
+     ],
+     "campaigns": [
+      {
+       "id": "2026_user-bts",
+       "year": "2026",
+       "dateLabel": "2026",
+       "dateRaw": "2026",
+       "title": "个人拍摄花絮 · 用户提供",
+       "desc": "用户提供的个人拍摄花絮 / 合作画报素材 9 张（非官方广告）；封面与图集首图为手持红白精灵球、怀抱伊布的照片（1440×1920）。来源为用户提供，原帖出处待确证，不虚构具体日期。",
+       "category": "文化娱乐／IP",
+       "section": "拍摄花絮",
+       "count": 9,
+       "sources": [],
+       "photos": [
+        {
+         "id": "Pokemon-9827d42cd593",
+         "w": 1440,
+         "h": 1920,
+         "credit": "用户提供（个人拍摄花絮，封面/图集首图；原帖出处待确证）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/Pokemon/2026-02_user-bts/001.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/Pokemon/2026-02_user-bts/001.jpg"
+        },
+        {
+         "id": "Pokemon-b6f446d3272c",
+         "w": 1440,
+         "h": 1920,
+         "credit": "用户提供（个人拍摄花絮，原帖出处待确证）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/Pokemon/2026-02_user-bts/002.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/Pokemon/2026-02_user-bts/002.jpg"
+        },
+        {
+         "id": "Pokemon-e88d2deecd1d",
+         "w": 1440,
+         "h": 1920,
+         "credit": "用户提供（个人拍摄花絮，原帖出处待确证）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/Pokemon/2026-02_user-bts/003.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/Pokemon/2026-02_user-bts/003.jpg"
+        },
+        {
+         "id": "Pokemon-a246573e10e7",
+         "w": 1440,
+         "h": 1920,
+         "credit": "用户提供（个人拍摄花絮，原帖出处待确证）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/Pokemon/2026-02_user-bts/004.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/Pokemon/2026-02_user-bts/004.jpg"
+        },
+        {
+         "id": "Pokemon-fe21eacb472b",
+         "w": 683,
+         "h": 1024,
+         "credit": "用户提供（个人拍摄花絮，原帖出处待确证）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/Pokemon/2026-02_user-bts/005.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/Pokemon/2026-02_user-bts/005.jpg"
+        },
+        {
+         "id": "Pokemon-8e85b3292a3d",
+         "w": 1080,
+         "h": 1350,
+         "credit": "用户提供（个人拍摄花絮，原帖出处待确证）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/Pokemon/2026-02_user-bts/006.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/Pokemon/2026-02_user-bts/006.jpg"
+        },
+        {
+         "id": "Pokemon-f0bee969ffdf",
+         "w": 683,
+         "h": 1024,
+         "credit": "用户提供（个人拍摄花絮，原帖出处待确证）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/Pokemon/2026-02_user-bts/007.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/Pokemon/2026-02_user-bts/007.jpg"
+        },
+        {
+         "id": "Pokemon-04400c5d391c",
+         "w": 1440,
+         "h": 1922,
+         "credit": "用户提供（个人拍摄花絮，原帖出处待确证）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/Pokemon/2026-02_user-bts/008.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/Pokemon/2026-02_user-bts/008.jpg"
+        },
+        {
+         "id": "Pokemon-284f8ebf7feb",
+         "w": 1440,
+         "h": 1920,
+         "credit": "用户提供（个人拍摄花絮，原帖出处待确证）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/Pokemon/2026-02_user-bts/009.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/Pokemon/2026-02_user-bts/009.jpg"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "key": "正式品牌广告",
+     "label": "正式品牌广告",
+     "note": "品牌正式投放的广告大片与企划主视觉",
+     "count": 1,
+     "years": [
+      "2026"
+     ],
+     "campaigns": [
+      {
+       "id": "2026-02_whats-your-favorite",
+       "year": "2026",
+       "dateLabel": "2026.02",
+       "dateRaw": "2026-02-09",
+       "title": "What's Your Favorite? · 宝可梦30周年",
+       "desc": "2026 年 2 月 9 日（美国 2 月 8 日超级碗首播），JISOO 参与宝可梦 30 周年全球宣传企划《What's Your Favorite?》，与喜爱的伊布（Eevee）亮相；仅限 30 周年全球宣传企划，不代表永久或独家代言。",
+       "category": "文化娱乐／IP",
+       "section": "正式品牌广告",
+       "count": 1,
+       "sources": [
+        "https://press.pokemon.com/en/Pokemon-30th-Celebration-Unveil",
+        "https://30.pokemon.com/en-us/whats-your-favorite/",
+        "https://www.acepro.kr/work/pokemon-whats-your-favorite-jisoo/"
+       ],
+       "photos": [
+        {
+         "id": "Pokemon-2f271d7e1580",
+         "w": 792,
+         "h": 1142,
+         "credit": "The Pokémon Company 官方图（宝可梦30周年官图）",
+         "licensed": true,
+         "reuse": "",
+         "thumb": "assets/img/fashion-brands/20270101z111/thumbs/Pokemon/2026-02_whats-your-favorite/001.webp",
+         "img": "assets/img/fashion-brands/20270101z111/orig/Pokemon/2026-02_whats-your-favorite/001.jpg"
         }
        ]
       }

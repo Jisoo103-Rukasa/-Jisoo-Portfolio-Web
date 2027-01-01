@@ -372,6 +372,24 @@ window.JISOO_SEARCH_STATIC = {
    "badge": "全球品牌大使",
    "year": "2026",
    "idx": 6
+  },
+  {
+   "name": "VITADAY",
+   "role": "维生素饮料／健康生活方式",
+   "note": "2026 年 6 月 9 日母公司 General Beverage 正式确认智秀成为泰国 VITADAY 首任全球品牌大使；同年参与 Beauty Series 产品共创，推出虾青素石榴风味饮品；11 月 15 日出席曼谷 A DAY WITH JISOO。",
+   "since": "2026 — 至今",
+   "badge": "首任全球品牌大使",
+   "year": "2026",
+   "idx": 7
+  },
+  {
+   "name": "Pokémon 宝可梦",
+   "role": "文化娱乐／IP",
+   "note": "2026 年 2 月 9 日（美国 2 月 8 日超级碗首播），智秀参与《What's Your Favorite?》宝可梦 30 周年全球宣传企划，与喜爱的伊布（Eevee）亮相。（仅限 30 周年全球宣传企划，不代表永久或独家代言）",
+   "since": "2026 — 至今",
+   "badge": "30周年全球宣传大使",
+   "year": "2026",
+   "idx": 8
   }
  ],
  "fashionMiles": [

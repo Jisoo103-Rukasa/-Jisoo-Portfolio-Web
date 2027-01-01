@@ -24,3 +24,9 @@ assets/video/
 
 # 私有动态审核队列（待审核 / 日志，仅本地或 Actions 缓存，不公开）
 .jisoo-news/
+
+# 杂志内部备查图（不上前台、不发布）
+assets/img/magazine/v2-reference/
+
+# 杂志补丁脚本生成的本地报告
+tools/magazine-patch-report.json
