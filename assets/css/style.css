@@ -5291,3 +5291,29 @@ body.nav-plain-hover .site-header:not(.is-scrolled) .desktop-nav a.is-active:hov
   .film-desc { grid-column: 1 / -1; }
   .film-actions { grid-column: 1 / -1; justify-content: flex-start; }
 }
+
+/* =========================================================
+   z114 · 仅画报子导航颜色：参考音乐低饱和深灰棕磨砂
+   · 未吸顶自然融入 #120c0d 深色背景；吸顶轻磨砂、仅轻微明度差
+   · 48px 高度、文字/选中态、年份菜单、筛选与手机布局不变
+   ========================================================= */
+#galleryToolbar::before {
+  background: transparent;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  border-top: 0;
+  border-bottom: 1px solid rgba(233, 196, 189, .12);
+  transition: background .3s, border-color .3s, backdrop-filter .3s;
+}
+#galleryToolbar.is-stuck::before {
+  background: rgba(34, 26, 27, .96);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-bottom-color: rgba(233, 196, 189, .32);
+}
+#galleryToolbar .gallery-toolbar-inner {
+  --nav-text: rgba(247, 242, 234, .78);
+  --nav-current: #fff8ed;
+  /* --nav-dot 与 .chip.is-active 原选中态保持不变 */
+}
+#galleryToolbar .chip.gallery-random { color: #f3d9a4; }
+#galleryFilters .chip.gallery-year-btn { color: rgba(247, 242, 234, .78); }
+#galleryFilters .chip.gallery-year-btn.is-active { color: #fff8ed; font-weight: 700; }
