@@ -42,8 +42,8 @@ window.JISOO_SEARCH_STATIC = {
    "k": "win",
    "year": "2026",
    "title": "亚洲明星奖",
-   "sub": "Asian Star Award · 国际邀约部门 · 首尔电视剧大赏 · 《订阅男友》",
-   "text": "亚洲明星奖 Asian Star Award · 国际邀约部门 第 21 届首尔电视剧大赏。徐未来这个角色，让更多人看见了她作为演员的轻盈与准确。 首尔电视剧大赏 《订阅男友》 获奖",
+   "sub": "Asian Star Award · 国际邀约部门 · 首尔国际电视剧大赏 · 《订阅男友》",
+   "text": "亚洲明星奖 Asian Star Award · 国际邀约部门 第 21 届首尔国际电视剧大赏。徐未来这个角色，让更多人看见了她作为演员的轻盈与准确。 首尔国际电视剧大赏 《订阅男友》 获奖",
    "sel": ".award-card",
    "idx": 2
   },
@@ -51,8 +51,8 @@ window.JISOO_SEARCH_STATIC = {
    "k": "win",
    "year": "2025",
    "title": "亚洲明星奖",
-   "sub": "Asian Star Award · 国际邀约部门 · 第 20 届首尔电视剧大赏 · 《新乌托邦》",
-   "text": "亚洲明星奖 Asian Star Award · 国际邀约部门  第 20 届首尔电视剧大赏 《新乌托邦》 获奖",
+   "sub": "Asian Star Award · 国际邀约部门 · 第 20 届首尔国际电视剧大赏 · 《新乌托邦》",
+   "text": "亚洲明星奖 Asian Star Award · 国际邀约部门  第 20 届首尔国际电视剧大赏 《新乌托邦》 获奖",
    "sel": ".award-card",
    "idx": 3
   },

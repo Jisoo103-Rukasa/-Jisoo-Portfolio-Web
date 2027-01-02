@@ -257,16 +257,24 @@ window.JISOO_DATA = {
       aka: ["月刊男友", "월간남친", "Monthly Boyfriend", "Netflix"],
       platform: "Netflix",
       date: "2026.03.06",
+      dateRange: "2026.03.06 首播",
       episodes: "10 集",
       genre: "浪漫喜剧",
       role: "徐未来",
-      poster: "assets/img/g-drama-monthly.webp",
-      posterPos: "center 30%",
+      director: "金正植",
+      writer: "南宫导煐",
+      coStar: "徐仁国",
+      poster: "assets/img/acting/monthly-card.webp",
+      posterPos: "center",
+      fullPoster: "assets/img/acting/monthly-poster.webp",
+      posterCredit: "主卡：BLISSOO 官方剧照；详情海报：Netflix 官方主海报",
+      posterSources: [{ label: "BLISSOO 官方剧照", url: "https://www.blissoo.co.kr/en/news/view/?lang=en&name=jisoo-drama-boyfriendondemand" }, { label: "Netflix 官方海报", url: "https://about.netflix.com/en/news/boyfriend-on-demand-main-trailer" }],
       tagline: "如果恋爱可以订阅，你会选择哪一种心动？",
       desc: "被截稿追着跑的网漫 PD 徐未来，在疲惫的单身生活里意外得到一台“订阅男友”设备。她进入虚拟世界，体验各种无风险的完美恋爱，也在这个过程中重新唤醒沉睡已久的恋爱细胞。JISOO 与徐仁国共同主演，把当代人的疲惫、幻想与心动演得轻巧又真实。",
-      highlights: ["Netflix 全球非英语剧集榜第一", "2026 首尔电视剧大赏 亚洲明星奖"],
-      video: "BV1tvFwzTExQ",
-      videoLabel: "《订阅男友》官方预告",
+      highlights: ["导演 金正植 · 编剧 南宫导煐 · 共同主演 徐仁国", "2026.03.09–15 Netflix 全球非英语剧集周榜第一（480 万观看次数）", "2026 首尔国际电视剧大赏 亚洲明星奖"],
+      watchUrl: "https://www.netflix.com/sg-zh/title/82007623",
+      watchLabel: "Netflix 正版观看 / 官方预告",
+      watchNote: "链接按地区可用性提供，不自动播放；版权归 Netflix 及原权利方所有。",
       where: "Netflix 全集上线"
     },
     {
@@ -277,16 +285,24 @@ window.JISOO_DATA = {
       aka: ["Newtopia", "流感"],
       platform: "Coupang Play",
       date: "2025.02.07",
+      dateRange: "2025.02.07–03.21",
       episodes: "8 集",
       genre: "丧尸 · 黑色喜剧",
       role: "姜英珠",
-      poster: "assets/img/g-drama-newtopia.webp",
-      posterPos: "center 28%",
+      director: "尹成贤",
+      coStar: "朴正民",
+      adaption: "改编自韩相云小说《流感》，并非同名作品",
+      poster: "assets/img/acting/newtopia-card.webp",
+      posterPos: "center 38%",
+      fullPoster: "assets/img/acting/newtopia-poster.webp",
+      posterCredit: "主卡：Amazon 官方剧照；详情海报：BLISSOO / Coupang 官方个人角色海报",
+      posterSources: [{ label: "Amazon 官方剧照", url: "https://www.aboutamazon.com/news/entertainment/korean-dramas-amazon-prime-video" }, { label: "BLISSOO 官方角色海报", url: "https://blissoo.co.kr/en/news/view/?lang=en&name=jisoo-Newtopia25" }],
       tagline: "世界末日了，可我还没搞清楚我们为什么分手。",
-      desc: "改编自韩相云小说《流感》。刚步入职场的工程系女神姜英珠，还没来得及和军人男友厘清感情裂痕，丧尸疫情便席卷首尔。一个被困在防空部队所在的高楼，一个穿行在丧尸横行的街头——他们在废墟里各自求生，也拼命向彼此奔去。",
-      highlights: ["2025 首尔电视剧大赏 亚洲明星奖", "改编自同名热门小说"],
-      video: "BV1hvN4eaEnH",
-      videoLabel: "《新乌托邦》角色预告",
+      desc: "改编自韩相云小说《流感》（并非同名作品）。刚步入职场的工程系女神姜英珠，还没来得及和军人男友厘清感情裂痕，丧尸疫情便席卷首尔。一个被困在防空部队所在的高楼，一个穿行在丧尸横行的街头——他们在废墟里各自求生，也拼命向彼此奔去。",
+      highlights: ["导演 尹成贤 · 共同主演 朴正民 · 2025.02.07–03.21", "2025 首尔国际电视剧大赏 亚洲明星奖", "改编自韩相云小说《流感》（非同名）"],
+      watchUrl: "https://www.primevideo.com/detail/0K0HG6D7M5NDA4A232WIOJGTTJ",
+      watchLabel: "Prime Video 正版观看 / 官方预告",
+      watchNote: "链接按地区可用性提供，不自动播放；版权归 Prime Video 及原权利方所有。",
       where: "Coupang Play / Prime Video"
     },
     {
@@ -297,26 +313,38 @@ window.JISOO_DATA = {
       aka: ["雪降花", "Snowdrop", "Snow Drop", "殷英路", "Young-ro"],
       platform: "JTBC",
       date: "2021.12.18",
+      dateRange: "2021.12.18–2022.01.30",
       episodes: "16 集",
       genre: "时代 · 爱情 · 悬疑",
       role: "殷英路",
-      poster: "assets/img/g-drama-snowdrop-2.webp",
-      posterPos: "center 30%",
+      director: "赵贤卓",
+      writer: "俞贤美",
+      coStar: "郑海寅",
+      poster: "assets/img/acting/snowdrop-card.webp",
+      posterPos: "center 32%",
+      fullPoster: "assets/img/acting/snowdrop-poster.webp",
+      posterCredit: "主卡：Disney 官方单人横图（中心 4:3 裁剪）；详情海报：Disney+ 日本官方主海报",
+      posterSources: [{ label: "Disney 官方剧照", url: "https://press.disneyplus.com/disney-plus/snowdrop/images" }, { label: "Disney+ 日本主海报", url: "https://www.disneyplus.com/ja-jp/explore/snowdrop" }],
       tagline: "1987 年的首尔，一场始于误会的相遇，改写了一群人的命运。",
-      desc: "JISOO 首次担任电视剧女主角。1987 年首尔，大学生殷英路在宿舍里藏起了满身是血的秀浩——她以为他是一名参与运动的学生，却不知道他真正的身份。在时代的风暴与宿舍里短暂的日常之间，英路从一个被保护着的女孩，慢慢长成敢于做出选择的人。",
-      highlights: ["JISOO 首部主演电视剧", "2022 首尔电视剧大奖 韩流电视剧女子演技奖"],
-      video: "BV1qh411x7aY",
-      videoLabel: "《雪滴花》最终预告",
+      desc: "JISOO 首次主演电视剧（非首次演戏，此前已有 MV 与电视剧客串）。1987 年首尔，大学生殷英路在宿舍里藏起了满身是血的秀浩——她以为他是一名参与运动的学生，却不知道他真正的身份。在时代的风暴与宿舍里短暂的日常之间，英路从一个被保护着的女孩，慢慢长成敢于做出选择的人。",
+      highlights: ["导演 赵贤卓 · 编剧 俞贤美 · 共同主演 郑海寅 · 2021.12.18–2022.01.30", "JISOO 首次主演电视剧", "2022 首尔国际电视剧大赏 韩流电视剧女子演技奖"],
+      watchUrl: "https://www.disneyplus.com/zh-hk/browse/entity-50b3f486-2300-42bc-a66f-5f41ecf697bb",
+      watchLabel: "Disney+ 正版观看 / 官方预告",
+      watchNote: "链接按地区可用性提供，不自动播放；版权归 Disney+ 及原权利方所有。",
       where: "JTBC 原播 · Disney+ 上线"
     }
   ],
 
   film: {
     title: "全知读者视角",
-    en: "Omniscient Reader's Viewpoint",
+    en: "Omniscient Reader: The Prophecy",
     aka: ["全知读者", "Omniscient Reader", "전지적 독자 시점", "李智慧"],
     date: "2025.07.23",
-    role: "李智慧",
+    role: "电影出演·饰李智慧",
+    poster: "assets/img/acting/omniscient-still.webp",
+    posterCredit: "片方官方剧照",
+    source: "https://omniscientreader.capelightpictures.com/",
+    posterSource: "https://omniscientreader.capelightpictures.com/omniscient-reader_72dpi_05.jpg",
     desc: "在末日小说成为现实的世界里，她是紧随刘众赫的高中生战斗者——脑子转得快、行动力超强，也有着不愿被提起的心魔。"
   },
 
@@ -330,8 +358,34 @@ window.JISOO_DATA = {
       aka: ["千博士驱魔研究所", "千博士和失落的护身符", "Dr. Cheon", "仙女", "Fairy"],
       date: "2023.09.27",
       role: "仙女（特别客串）",
-      desc: "在姜栋元主演的奇幻驱魔电影中特别客串「仙女」一角，戏份不多，却是她第一次出现在大银幕上。",
-      source: "IMDb / AsianWiki / 上映资料"
+      poster: "assets/img/acting/dr-cheon-poster.webp",
+      posterCredit: "片方 Well Go USA 官方海报",
+      source: "https://wellgousa.com/films/dr-cheon-lost-talisman",
+      desc: "在姜栋元主演的奇幻驱魔电影中特别客串「仙女」一角，戏份不多，却是她第一次出现在大银幕上。"
+    }
+  ],
+
+  /* 早期电视剧客串（按播出时间排序） */
+  tvCameos: [
+    {
+      id: "producer",
+      title: "制作人",
+      en: "The Producer",
+      date: "2015.05.23",
+      episode: "第 4 集",
+      role: "特别出演 · 饰演《两天一夜》新人艺人",
+      desc: "KBS2 电视剧《制作人》第 4 集特别出演，饰演剧中虚构综艺《两天一夜》的新人艺人。",
+      source: "https://yg-life.com/archives/51520?lang=en"
+    },
+    {
+      id: "arthdal",
+      title: "阿斯达年代记",
+      en: "Arthdal Chronicles",
+      date: "2019.06.22",
+      episode: "第 7 集",
+      role: "特别出演 · 饰赛娜莱",
+      desc: "tvN 剧集《阿斯达年代记》第 7 集客串饰演赛娜莱。",
+      source: "https://blissoo.com/en/filmography/"
     }
   ],
 
@@ -549,8 +603,8 @@ window.JISOO_DATA = {
     },
     {
       id: "n5", date: "2026.10.08", cat: "荣誉",
-      title: "凭《订阅男友》获首尔电视剧大赏亚洲明星奖",
-      body: "第 21 届首尔电视剧大赏国际邀约部门亚洲明星奖。徐未来这个角色，让更多人看见了 JISOO 作为演员的轻盈与准确。",
+      title: "凭《订阅男友》获首尔国际电视剧大赏亚洲明星奖",
+      body: "第 21 届首尔国际电视剧大赏国际邀约部门亚洲明星奖。徐未来这个角色，让更多人看见了 JISOO 作为演员的轻盈与准确。",
       img: null, pos: "center"
     },
     {
@@ -593,14 +647,14 @@ window.JISOO_DATA = {
     },
     {
       id: "n-sda2025", date: "2025.10.02", cat: "荣誉",
-      title: "凭《新乌托邦》获 2025 首尔电视剧大赏亚洲明星奖",
-      body: "第 20 届首尔电视剧大赏国际邀约部门亚洲明星奖。姜英珠这个角色，让她在丧尸围城的废墟里展现出不一样的韧劲。",
+      title: "凭《新乌托邦》获 2025 首尔国际电视剧大赏亚洲明星奖",
+      body: "第 20 届首尔国际电视剧大赏国际邀约部门亚洲明星奖。姜英珠这个角色，让她在丧尸围城的废墟里展现出不一样的韧劲。",
       img: "assets/img/g-drama-newtopia-2.webp", pos: "center 30%"
     },
     {
       id: "n-omniscient", date: "2025.07.23", cat: "影视",
-      title: "电影《全知读者视角》上映：特别出演李智慧",
-      body: "改编自热门网络小说，JISOO 特别出演李智慧一角；继 2023 年《千博士驱魔研究所：雪景的秘密》特别客串后，再度登上大银幕。",
+      title: "电影《全知读者视角》上映：电影出演·饰李智慧",
+      body: "改编自热门网络小说，JISOO 电影出演、饰李智慧；继 2023 年《千博士驱魔研究所：雪景的秘密》特别客串后，再度登上大银幕。",
       img: null, pos: "center", thumbTitle: "李智慧", thumbSub: "OMNISCIENT READER · 2025"
     },
     {
@@ -673,8 +727,8 @@ window.JISOO_DATA = {
     },
     {
       id: "n-snowdrop", date: "2021.12.18", cat: "影视",
-      title: "《雪滴花》开播：以殷英路一角正式以演员身份出道",
-      body: "JTBC 剧集《雪滴花》首播，与丁海寅合作，共 16 集。她首次担任电视剧女主角，正式以演员身份出道。",
+      title: "《雪滴花》开播：首次主演电视剧，饰殷英路",
+      body: "JTBC 剧集《雪滴花》首播（2021.12.18–2022.01.30），与郑海寅合作，共 16 集；这是她首次主演电视剧，并非首次演戏（此前已有 MV 与电视剧客串）。",
       img: "assets/img/g-drama-snowdrop-2.webp", pos: "center 30%"
     },
     {
@@ -685,8 +739,8 @@ window.JISOO_DATA = {
     },
     {
       id: "n-snowdrop-cast", date: "2020.08", cat: "影视",
-      title: "确定出演《雪滴花》女主角：与丁海寅合作",
-      body: "JISOO 确定出演赵贤卓执导的 JTBC 剧集《雪滴花》，饰演大学生殷英路——演员生涯的第一步就此迈出。",
+      title: "确定出演《雪滴花》女主角：与郑海寅合作",
+      body: "JISOO 确定出演赵贤卓执导的 JTBC 剧集《雪滴花》，饰演大学生殷英路；这是她首次主演电视剧。",
       img: null, pos: "center", thumbTitle: "殷英路", thumbSub: "JTBC · 2020"
     },
     {
@@ -714,9 +768,9 @@ window.JISOO_DATA = {
       img: null, pos: "center", thumbTitle: "Dior", thumbSub: "SEOUL POP-UP · 2019"
     },
     {
-      id: "n-arthdal", date: "2019.06.01", cat: "影视",
-      title: "客串《阿斯达年代记》：饰演赛娜莱",
-      body: "在 tvN 剧集《阿斯达年代记》中客串饰演赛娜莱。",
+      id: "n-arthdal", date: "2019.06.22", cat: "影视",
+      title: "客串《阿斯达年代记》第 7 集：饰演赛娜莱",
+      body: "在 tvN 剧集《阿斯达年代记》第 7 集中特别客串饰演赛娜莱。",
       img: null, pos: "center", thumbTitle: "赛娜莱", thumbSub: "tvN · 2019"
     },
     {
@@ -810,21 +864,21 @@ window.JISOO_DATA = {
     { cat: "music", year: "2019", date: "04.05", title: "迷你专辑《KILL THIS LOVE》", text: "BLACKPINK 发行《KILL THIS LOVE》，主打同名曲，进一步打开欧美市场。" },
     { cat: "music", ms: true, year: "2019", date: "04.12", title: "首个登上 Coachella 的 K-pop 女团", text: "随 BLACKPINK 登上美国 Coachella 音乐节，成为首个出演该音乐节的 K-pop 女团。" },
     { cat: "fashion", year: "2019", date: "06", title: "首次为 Cartier 拍摄杂志封面", text: "第一次与 Cartier 合作拍摄杂志封面，珠宝品牌的长期合作由此开始。" },
-    { cat: "acting", year: "2019", date: "06.01", title: "客串《阿斯达年代记》", text: "在 tvN 剧集《阿斯达年代记》中客串饰演赛娜莱。" },
+    { cat: "acting", year: "2019", date: "06.22", title: "客串《阿斯达年代记》第 7 集", text: "在 tvN 剧集《阿斯达年代记》第 7 集中特别客串饰演赛娜莱。" },
     { cat: "fashion", year: "2019", date: "08.19", title: "第一次接触 Dior", text: "受邀出席 Dior 首尔 Pop-up Store 开幕活动，这是她与 Dior 的第一次正式碰面。" },
     { cat: "fashion", year: "2019", date: "09.17", title: "Burberry 伦敦时装周前排", text: "出席 Burberry 伦敦时装周大秀，被安排在前排看秀。" },
     { cat: "fashion", year: "2019", date: "12", title: "成为 Dior Beauty 韩国大使", text: "出任 Dior 美妆（Dior Beauty）韩国大使，美妆线的合作正式落定。" },
     /* ---------- 2020 ---------- */
     { cat: "music", year: "2020", date: "06.26", title: "先行曲《How You Like That》", text: "BLACKPINK 首张正规专辑的先行曲发行，回归序幕由此拉开。" },
     { cat: "fashion", year: "2020", date: "07", title: "被 Dior 称为品牌缪斯", text: "Dior 公开称 JISOO 为品牌缪斯；同年 9 月，她与 Cartier 拍下第一个合作广告「Panthère de Cartier」。" },
-    { cat: "acting", year: "2020", date: "08", title: "确定出演《雪滴花》女主角", text: "确定出演 JTBC 剧集《雪滴花》，饰演大学生殷英路，与丁海寅合作——演员生涯的第一步。" },
+    { cat: "acting", year: "2020", date: "08", title: "确定出演《雪滴花》女主角", text: "确定出演 JTBC 剧集《雪滴花》，饰演大学生殷英路，与郑海寅合作。" },
     { cat: "music", year: "2020", date: "08.28", title: "与 Selena Gomez 合作《Ice Cream》", text: "BLACKPINK 与 Selena Gomez 的合作单曲《Ice Cream》发行。" },
     { cat: "music", year: "2020", date: "10.02", title: "首张正规专辑《THE ALBUM》", text: "BLACKPINK 发行首张正规专辑《THE ALBUM》，JISOO 参与主打歌《Lovesick Girls》作词。" },
     { cat: "acting", year: "2020", date: "10.14", title: "Netflix 纪录片《Light Up the Sky》", text: "记录出道四年幕后故事的纪录片《BLACKPINK: Light Up the Sky》上线。" },
     /* ---------- 2021 ---------- */
     { cat: "music", year: "2021", date: "01.31", title: "首场线上演唱会《THE SHOW》", text: "BLACKPINK 举行首场线上演唱会「YG PALM STAGE - 2021 BLACKPINK: THE SHOW」。" },
     { cat: "fashion", ms: true, year: "2021", date: "03.06", title: "成为 Dior 时装与美妆全球大使", text: "Dior 官方宣布 JISOO 成为品牌时装与美妆双线全球大使，开始出现在全球的杂志与广告牌上。" },
-    { cat: "acting", ms: true, year: "2021", date: "12.18", title: "《雪滴花》开播，以演员身份出道", text: "JTBC《雪滴花》首播，与丁海寅合作，共 16 集；她首次担任电视剧女主角，正式以演员身份出道。" },
+    { cat: "acting", ms: true, year: "2021", date: "12.18", title: "《雪滴花》开播，首次主演电视剧", text: "JTBC《雪滴花》首播（2021.12.18–2022.01.30），与郑海寅合作，共 16 集；这是她首次主演电视剧，并非首次演戏。" },
     /* ---------- 2022 ---------- */
     { cat: "fashion", year: "2022", date: "05.25", title: "成为 Cartier 全球品牌大使", text: "Cartier 公开 JISOO 为最新一位全球品牌大使——从 2019 年第一次拍封面，到站上品牌全球代言的位置。" },
     { cat: "awards", year: "2022", date: "09", title: "凭《雪滴花》获首尔国际电视节演技奖", text: "在首尔国际电视节拿下韩流电视剧部门女子演员赏，这是她演员生涯的第一座演技奖杯。" },
@@ -843,10 +897,10 @@ window.JISOO_DATA = {
     /* ---------- 2025 ---------- */
     { cat: "life", year: "2025", date: "01.29", title: "与美国华纳唱片签约", text: "与 Warner Records 签约，由对方负责美国地区的个人活动。" },
     { cat: "life", year: "2025", date: "02.04", title: "宣布个人世界粉丝见面会", text: "「LIGHTS, LOVE, ACTION!」粉丝见面会巡回马尼拉、曼谷、东京、澳门、台北、香港与河内。" },
-    { cat: "acting", year: "2025", date: "02.07", title: "《新乌托邦》上线", text: "与朴正民合作，饰演工程系女神姜英珠。" },
+    { cat: "acting", year: "2025", date: "02.07", title: "《新乌托邦》上线（02.07–03.21）", text: "改编自韩相云小说《流感》（非同名），导演尹成贤；与朴正民合作，饰演工程系女神姜英珠。" },
     { cat: "music", ms: true, year: "2025", date: "02.14", title: "首张迷你专辑《AMORTAGE》", text: "成立 BLISSOO 后的首张个人专辑，四首歌拼出爱情的完整蒙太奇；主打《earthquake》拿下美国 Billboard 世界数字歌曲销量榜第一。" },
-    { cat: "acting", year: "2025", date: "07.23", title: "电影《全知读者视角》上映", text: "特别出演李智慧一角；继 2023 年《千博士驱魔研究所》客串后，再度登上大银幕。" },
-    { cat: "awards", year: "2025", date: "10.02", title: "获 2025 首尔电视剧大赏亚洲明星奖", text: "凭《新乌托邦》的姜英珠，在第 20 届首尔电视剧大赏拿下亚洲明星奖。" },
+    { cat: "acting", year: "2025", date: "07.23", title: "电影《全知读者视角》上映", text: "电影出演·饰李智慧；继 2023 年《千博士驱魔研究所》客串后，再度登上大银幕。" },
+    { cat: "awards", year: "2025", date: "10.02", title: "获 2025 首尔国际电视剧大赏亚洲明星奖", text: "凭《新乌托邦》的姜英珠，在第 20 届首尔国际电视剧大赏拿下亚洲明星奖。" },
     { cat: "music", year: "2025", date: "10.10", title: "与 ZAYN 合作《EYES CLOSED》", text: "首次与国际歌手合作，一首关于闭上眼去爱的 R&B 对唱；单曲进入 Billboard Hot 100，让 BLACKPINK 每位成员都以个人身份登上该榜。" },
     /* ---------- 2026 ---------- */
     { cat: "fashion", ms: true, year: "2026", date: "02.09", title: "宝可梦30周年全球宣传大使", text: "参加宝可梦 30 周年全球宣传活动《What's Your Favorite?》，以自己喜欢的伊布（Eevee）为主题出演广告。活动于美国当地 2026 年 2 月 8 日超级碗期间推出（亚洲 2 月 9 日）；官方公告确认全球活动合作，负责首尔拍摄的 Ace Production 称其为 global ambassador。", sources: [{ label: "宝可梦官方公告", url: "https://press.pokemon.com/en/releases/Pokemon-30th-Celebration-Unveil" }, { label: "官方图集", url: "https://30.pokemon.com/en-us/whats-your-favorite/" }, { label: "制作方资料", url: "https://www.acepro.kr/work/pokemon-whats-your-favorite-jisoo/" }] },
@@ -855,7 +909,7 @@ window.JISOO_DATA = {
     { cat: "fashion", ms: true, year: "2026", date: "05.04", title: "首次出席 Met Gala", text: "以 Dior 造型登上纽约大都会艺术博物馆的阶梯，完成 Met Gala 首秀。" },
     { cat: "fashion", year: "2026", date: "05.28", title: "成为 Salomon 全球品牌大使", text: "运动机能品牌 Salomon 官宣 JISOO 加入，以 XT-Whisper GTX 等鞋款出镜。" },
     { cat: "music", year: "2026", date: "09.04", title: "先行曲《CLICK》发行", text: "首张正规专辑的第一支先行单曲，MV 由 Joseph Kahn 执导。" },
-    { cat: "awards", year: "2026", date: "10.08", title: "获 2026 首尔电视剧大赏亚洲明星奖", text: "凭《订阅男友》的徐未来，再次拿下首尔电视剧大赏亚洲明星奖。" },
+    { cat: "awards", year: "2026", date: "10.08", title: "获 2026 首尔国际电视剧大赏亚洲明星奖", text: "凭《订阅男友》的徐未来，再次拿下首尔国际电视剧大赏亚洲明星奖。" },
     { cat: "music", year: "2026", date: "10.30", title: "先行曲《ADDICTED》发行", text: "第二支先行曲，以低音 Rap 与水下舞蹈展现更浓烈的面向。" },
     { cat: "life", year: "2026", date: "11.06", title: "签约 WME", text: "与全球经纪公司 WME 签约，由其负责个人全球经纪事务。" },
     { cat: "music", year: "2026", date: "11.20", title: "献唱《愤怒的小鸟 3》主题曲《Sun Showers》", text: "为动画电影《愤怒的小鸟 3》演唱主题曲，并参与作词。" },

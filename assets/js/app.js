@@ -589,7 +589,7 @@
     grid.innerHTML = DATA.dramas.map((drama, index) => `
       <article class="drama-card reveal" style="--delay:${index * 0.09}s">
         <button class="drama-poster" type="button" data-open-drama="${escapeHTML(drama.id)}" aria-label="查看《${escapeHTML(drama.title)}》详情">
-          <img src="${escapeHTML(drama.poster)}" alt="《${escapeHTML(drama.title)}》剧照，JISOO 饰 ${escapeHTML(drama.role)}" width="1200" height="900" style="object-position:${escapeHTML(drama.posterPos)}" loading="lazy" decoding="async">
+          <img src="${escapeHTML(drama.poster)}" alt="《${escapeHTML(drama.title)}》剧照，JISOO 饰 ${escapeHTML(drama.role)}" width="1600" height="1200" style="object-position:${escapeHTML(drama.posterPos)}" loading="lazy" decoding="async">
           <span class="drama-platform">${escapeHTML(drama.platform)} · ${escapeHTML(drama.date.slice(0, 4))}</span>
           <span class="drama-play" aria-hidden="true">▶</span>
         </button>
@@ -1572,7 +1572,7 @@
     '2018.07.14': ['n-quiz'],
     '2018.09.18': ['n-coach'],
     '2019.06': ['n-cartier-cover'],
-    '2019.06.01': ['n-arthdal'],
+    '2019.06.22': ['n-arthdal'],
     '2019.08.19': ['n-dior-popup'],
     '2019.09.17': ['n-burberry'],
     '2019.12': ['n-diorbeauty'],
@@ -2322,20 +2322,36 @@
     }, 380);
   }
 
-  // 专辑 / 单曲：各平台在线收听入口（优先用已有的官方专辑链接，缺失则回退到平台搜索页）
-  function musicListenLinks(item) {
+  // 专辑 / 单曲：合并原有链接与平台入口，按平台去重（重复 Apple Music 只留一个，保留全部不同平台与原链接）
+  function musicAlbumLinks(item) {
     const q = encodeURIComponent(`JISOO ${item.title}`);
-    const links = Array.isArray(item.links) ? item.links : [];
-    const apple = links.find((l) => /music\.apple\.com/.test(l.url || ''));
-    const spotify = links.find((l) => /open\.spotify\.com/.test(l.url || ''));
-    const ytm = links.find((l) => /music\.youtube\.com/.test(l.url || ''));
-    const melon = links.find((l) => /melon\.com/.test(l.url || ''));
-    return [
+    const orig = Array.isArray(item.links) ? item.links : [];
+    const apple = orig.find((l) => /music\.apple\.com/.test(l.url || ''));
+    const spotify = orig.find((l) => /open\.spotify\.com/.test(l.url || ''));
+    const ytm = orig.find((l) => /music\.youtube\.com/.test(l.url || ''));
+    const melon = orig.find((l) => /melon\.com/.test(l.url || ''));
+    const platforms = [
       { key: 'spotify', label: 'Spotify', url: spotify ? spotify.url : `https://open.spotify.com/search/${q}` },
       { key: 'apple', label: 'Apple Music', url: apple ? apple.url : `https://music.apple.com/us/search?term=${q}` },
       { key: 'ytm', label: 'YouTube Music', url: ytm ? ytm.url : `https://music.youtube.com/search?q=${q}` },
       { key: 'melon', label: 'Melon', url: melon ? melon.url : `https://www.melon.com/search/total/index.htm?q=${q}` }
     ];
+    const used = new Set();
+    const out = [];
+    const add = (link, key) => {
+      const url = link.url || '';
+      const id = key || url;
+      if (!url || used.has(id) || used.has(url)) return;
+      used.add(id); used.add(url);
+      out.push(link);
+    };
+    // 原有链接优先，保留其原标签与原地址（含原 Apple Music 专辑 / 艺人页）
+    orig.forEach((l) => add(l, /music\.apple\.com/.test(l.url || '') ? 'apple'
+      : /open\.spotify\.com/.test(l.url || '') ? 'spotify'
+      : /music\.youtube\.com/.test(l.url || '') ? 'ytm'
+      : /melon\.com/.test(l.url || '') ? 'melon' : null));
+    platforms.forEach((l) => add(l, l.key));
+    return out;
   }
 
   function openMusic(id) {
@@ -2375,12 +2391,6 @@
           <div class="modal-meta-row">${item.tags.map((t) => `<span>${escapeHTML(t)}</span>`).join('')}</div>
         </div>
       </div>
-      <div class="listen-row" aria-label="在线收听平台">
-        <span class="listen-label">在线收听 · LISTEN ON</span>
-        <div class="listen-links">
-          ${musicListenLinks(item).map((l) => `<a class="listen-link listen-link--${l.key}" href="${escapeHTML(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(l.label)}</a>`).join('')}
-        </div>
-      </div>
       <section class="modal-section modal-section--tracks">
         <h4 class="modal-section-title">曲目 TRACKLIST</h4>
         ${tracks}
@@ -2388,8 +2398,8 @@
       <section class="modal-section modal-section--about">
         <h4 class="modal-section-title">作品介绍 ABOUT</h4>
         <p class="modal-desc">${escapeHTML(item.desc)}</p>
-        <div class="modal-links">
-          ${item.links.map((l) => `<a class="btn btn--ghost btn--sm" href="${escapeHTML(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(l.label)}</a>`).join('')}
+        <div class="listen-links listen-links--about" aria-label="在线收听与相关链接">
+          ${musicAlbumLinks(item).map((l) => `<a class="listen-link${l.key ? ' listen-link--' + l.key : ''}" href="${escapeHTML(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(l.label)}</a>`).join('')}
         </div>
         ${extra}
       </section>
@@ -2682,29 +2692,77 @@
   function openDrama(id) {
     const item = DATA.dramas.find((d) => d.id === id);
     if (!item) return;
-    const searchUrl = 'https://search.bilibili.com/all?keyword=' + encodeURIComponent(`JISOO ${item.title}`);
+    const facts = [
+      item.director && '导演 ' + item.director,
+      item.writer && '编剧 ' + item.writer,
+      item.coStar && '共同主演 ' + item.coStar,
+      item.dateRange && item.dateRange
+    ].filter(Boolean);
     openModal(`
       <div class="modal-hero">
-        <div class="modal-cover modal-cover--poster">
-          <img src="${escapeHTML(item.poster)}" alt="《${escapeHTML(item.title)}》剧照" style="object-position:${escapeHTML(item.posterPos)}">
+        <div class="modal-cover modal-cover--poster modal-cover--contain">
+          <img src="${escapeHTML(item.fullPoster || item.poster)}" alt="《${escapeHTML(item.title)}》完整海报" style="object-position:${escapeHTML(item.posterPos)}">
         </div>
         <div class="modal-info">
           <span class="micro-label">${escapeHTML(item.platform)} · ${escapeHTML(item.date)} · ${escapeHTML(item.episodes)}</span>
           <h2 class="modal-title-cn">${escapeHTML(item.title)}</h2>
           <p class="modal-sub">${escapeHTML(item.en)} · ${escapeHTML(item.alias)}</p>
           <div class="modal-meta-row"><span>饰 ${escapeHTML(item.role)}</span><span>${escapeHTML(item.genre)}</span><span>${escapeHTML(item.where)}</span></div>
+          ${facts.length ? '<p class="modal-desc"><b>' + facts.map(escapeHTML).join(' · ') + '</b></p>' : ''}
           <p class="modal-tagline">${escapeHTML(item.tagline)}</p>
           <p class="modal-desc">${escapeHTML(item.desc)}</p>
+          ${item.ratingFact ? '<p class="modal-desc"><b>' + escapeHTML(item.ratingFact) + '</b></p>' : ''}
           <div class="drama-highlights">${item.highlights.map((h) => `<span>${escapeHTML(h)}</span>`).join('')}</div>
+          ${item.posterCredit ? '<p class="acting-credit">图片来源：' + escapeHTML(item.posterCredit) + '</p>' : ''}
           <div class="modal-links">
-            <a class="btn btn--ghost btn--sm" href="${searchUrl}" target="_blank" rel="noopener noreferrer">在 Bilibili 看更多</a>
+            ${item.watchUrl ? `<a class="btn btn--ghost btn--sm" href="${escapeHTML(item.watchUrl)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.watchLabel || '正版观看')}</a>` : ''}
+            ${(item.posterSources || []).map((s) => `<a class="btn btn--ghost btn--sm" href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(s.label)}</a>`).join('')}
           </div>
         </div>
       </div>
       <section class="modal-section">
-        <h4 class="modal-section-title">预告 / 片段</h4>
-        ${videoBlockHTML(item.video, item.videoLabel)}
+        <h4 class="modal-section-title">官方预告 / 正版观看</h4>
+        <p class="modal-desc">${escapeHTML(item.watchLabel || '官方链接')}：<a href="${escapeHTML(item.watchUrl)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.watchUrl)}</a></p>
+        <p class="video-note"><span>${escapeHTML(item.watchNote || '链接按地区可用性提供，不自动播放；版权归原平台所有。')}</span></p>
       </section>
+    `);
+  }
+
+  function openFilm(id) {
+    const item = id === 'dr-cheon' ? (DATA.filmCameos || []).find((f) => f.id === 'dr-cheon') : DATA.film;
+    if (!item) return;
+    openModal(`
+      <div class="modal-hero">
+        <div class="modal-cover modal-cover--poster modal-cover--contain">
+          <img src="${escapeHTML(item.poster)}" alt="《${escapeHTML(item.title)}》${item.posterCredit || '官方素材'}">
+        </div>
+        <div class="modal-info">
+          <span class="micro-label">FILM · ${escapeHTML(item.date)}</span>
+          <h2 class="modal-title-cn">${escapeHTML(item.title)}</h2>
+          <p class="modal-sub">${escapeHTML(item.en)}</p>
+          <div class="modal-meta-row"><span>${escapeHTML(item.role)}</span><span>${escapeHTML(item.date)}</span></div>
+          <p class="modal-desc">${escapeHTML(item.desc)}</p>
+          ${item.posterCredit ? '<p class="acting-credit">图片来源：' + escapeHTML(item.posterCredit) + '</p>' : ''}
+          ${item.source ? '<div class="modal-links"><a class="btn btn--ghost btn--sm" href="' + escapeHTML(item.source) + '" target="_blank" rel="noopener noreferrer">官方来源</a></div>' : ''}
+        </div>
+      </div>
+    `);
+  }
+
+  function openTvCameo(id) {
+    const item = (DATA.tvCameos || []).find((t) => t.id === id);
+    if (!item) return;
+    openModal(`
+      <div class="modal-hero">
+        <div class="modal-info">
+          <span class="micro-label">EARLY TV CAMEO · ${escapeHTML(item.date)} · ${escapeHTML(item.episode)}</span>
+          <h2 class="modal-title-cn">${escapeHTML(item.title)}</h2>
+          <p class="modal-sub">${escapeHTML(item.en)}</p>
+          <div class="modal-meta-row"><span>${escapeHTML(item.role)}</span></div>
+          <p class="modal-desc">${escapeHTML(item.desc)}</p>
+          ${item.source ? '<div class="modal-links"><a class="btn btn--ghost btn--sm" href="' + escapeHTML(item.source) + '" target="_blank" rel="noopener noreferrer">来源</a></div>' : ''}
+        </div>
+      </div>
     `);
   }
 
@@ -4132,7 +4190,7 @@
     if (DATA.film) {
       const f = DATA.film;
       const year = String(f.date || '').slice(0, 4);
-      add({ id: 'film', group: '影视', kind: '电影', title: f.title, sub: `${f.en} · ${f.date} · 饰 ${f.role}`, aka: [f.en, f.aka || [], f.role, '电影', '特别出演', 'film'], keywords: `${f.role} ${f.desc || ''}`, year, action: 'film', target: { sel: '.film-strip' }, weight: 20 });
+      add({ id: 'film', group: '影视', kind: '电影', title: f.title, sub: `${f.en} · ${f.date} · 饰 ${f.role}`, aka: [f.en, f.aka || [], f.role, '电影', '电影出演', 'film'], keywords: `${f.role} ${f.desc || ''}`, year, action: 'film', target: { sel: '.film-strip' }, weight: 20 });
       add({ id: 'role:film', group: '影视', kind: '角色', title: f.role, sub: `电影《${f.title}》· ${f.en}`, aka: [f.title, f.en, f.aka || []], keywords: `${f.title} ${f.en} 角色 饰演`, year, action: 'film', target: { sel: '.film-strip' }, weight: 3 });
     }
 
@@ -5925,6 +5983,18 @@
       if (openDramaBtn) {
         closeMobileNav();
         openDrama(openDramaBtn.dataset.openDrama);
+        return;
+      }
+      const openFilmBtn = event.target.closest('[data-open-film]');
+      if (openFilmBtn) {
+        closeMobileNav();
+        openFilm(openFilmBtn.dataset.openFilm);
+        return;
+      }
+      const openTvCameoBtn = event.target.closest('[data-open-tvcameo]');
+      if (openTvCameoBtn) {
+        closeMobileNav();
+        openTvCameo(openTvCameoBtn.dataset.openTvcameo);
         return;
       }
 

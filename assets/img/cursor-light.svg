@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+  <!-- 统一热点 (3,3) · 32x32 透明底；箭头路径与花朵均按原矢量定义 -->
+  <path d="M3 2.6 L3 24.8 L9.3 19.1 L13.5 29 L18.2 26.9 L13.9 17.5 L23.2 16.2 Z" fill="#711e32" stroke="#3b1a22" stroke-width="3.55" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M3 2.6 L3 24.8 L9.3 19.1 L13.5 29 L18.2 26.9 L13.9 17.5 L23.2 16.2 Z" fill="#711e32" stroke="#fff4e7" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>
+  <g>
+    <ellipse cx="23.460" cy="23.000" rx="2.86" ry="1.98" transform="rotate(0 23.460 23.000)" fill="#ba707e" stroke="#fff4e7" stroke-width="0.5"/>
+    <ellipse cx="21.760" cy="25.340" rx="2.86" ry="1.98" transform="rotate(72 21.760 25.340)" fill="#ba707e" stroke="#fff4e7" stroke-width="0.5"/>
+    <ellipse cx="19.010" cy="24.446" rx="2.86" ry="1.98" transform="rotate(144 19.010 24.446)" fill="#ba707e" stroke="#fff4e7" stroke-width="0.5"/>
+    <ellipse cx="19.010" cy="21.554" rx="2.86" ry="1.98" transform="rotate(216 19.010 21.554)" fill="#ba707e" stroke="#fff4e7" stroke-width="0.5"/>
+    <ellipse cx="21.760" cy="20.660" rx="2.86" ry="1.98" transform="rotate(288 21.760 20.660)" fill="#ba707e" stroke="#fff4e7" stroke-width="0.5"/>
+    <circle cx="21" cy="23" r="1.28" fill="#e1bc82"/>
+  </g>
+</svg>

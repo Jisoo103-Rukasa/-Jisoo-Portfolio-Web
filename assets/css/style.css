@@ -1916,20 +1916,77 @@ button.tl-tip-news-item:hover { background: rgba(247, 242, 234, .09); border-col
 }
 
 /* =========================================================
-   Desktop cursor: a little pink flower (fine pointers only)
-   · default: small blossom · hover on anything clickable: bloom + sparkle
-   Touch devices keep their native behaviour untouched.
+   Desktop cursor (z113): 32x32 1 号浅底 / 3 号深底，统一热点 (3,3)
+   · 深色 .section--dark / .site-footer / .film-strip / .mv-player / .lightbox / 模态遮罩用 3 号
+   · 奶油 .modal-panel / .award-card 及浅色子元素用 1 号
+   · 纯 CSS 原生 cursor，无跟随 JS、无动画、无额外布局；触屏保持原生
    ========================================================= */
 @media (hover: hover) and (pointer: fine) {
-  html, body { cursor: url("../img/cursor-flower.png") 16 16, auto !important; }
-  *, *::before, *::after { cursor: inherit !important; }
-  a:hover, button:hover, [role="button"]:hover, label:hover, summary:hover,
-  .gallery-item:hover, .music-card:hover, .drama-poster:hover, .chip:hover, .brand:hover,
-  .lb-nav:hover, .lb-close:hover, .search-trigger:hover, .menu-btn:hover, .player-btn:hover,
-  .gallery-float-btn:hover, .notes-refresh:hover, .note-like:hover, .stamp-btn:hover,
-  .to-top:hover, .desktop-nav a:hover, .page-pager-link:hover, .award-card:hover {
-    cursor: url("../img/cursor-flower-bloom.png") 16 16, pointer !important;
+  html, body { cursor: url("../img/cursor-light.png") 3 3, auto; }
+  *, *::before, *::after { cursor: inherit; }
+
+  /* 深色区域：3 号 */
+  .section--dark, .section--dark *,
+  .site-footer, .site-footer *,
+  .film-strip, .film-strip *,
+  .mv-player, .mv-player *,
+  .lightbox, .lightbox *,
+  .modal, .modal-backdrop,
+  .lw-modal-backdrop, .nw-detail-backdrop,
+  #player, #player *, #toast, #toast * {
+    cursor: url("../img/cursor-dark.png") 3 3, auto;
   }
+
+  /* 奶油浅色容器（含深色 section 内的浅色卡片）：1 号 */
+  .award-card, .award-card *,
+  .modal-panel, .modal-panel *,
+  .section--dark .award-card, .section--dark .award-card *,
+  .lw-modal-panel, .lw-modal-panel *, .nw-detail-panel, .nw-detail-panel * {
+    cursor: url("../img/cursor-light.png") 3 3, auto;
+  }
+
+  /* 浅底可点击态：1 号 + pointer 回退 */
+  a, button, [role="button"], label, summary, .gallery-item, .music-card,
+  .drama-poster, .chip, .brand, .lb-nav, .lb-close, .search-trigger, .menu-btn,
+  .player-btn, .gallery-float-btn, .notes-refresh, .note-like, .stamp-btn,
+  .to-top, .desktop-nav a, .page-pager-link, .award-card, .track-row.has-audio,
+  .film-thumb, .film-detail-btn, .tv-cameo-row, .player-bar, .player-vol-range,
+  .bgm-vol, .about-seal, .about-quote cite.about-sign, .hero-title-main,
+  .hero-stamp, .egg-hint.is-complete {
+    cursor: url("../img/cursor-light.png") 3 3, pointer;
+  }
+
+  /* 深色区域可点击态：3 号 + pointer 回退（高于通用可点击规则，覆盖 .film-thumb / .film-detail-btn） */
+  .section--dark a, .section--dark button, .section--dark [role="button"],
+  .section--dark label, .section--dark summary, .section--dark .chip,
+  .section--dark .music-card, .section--dark .mv-cover, .section--dark .tl-year-btn,
+  .section--dark .mvt-toggle, .section--dark .track-row.has-audio,
+  .site-footer a, .site-footer button, .site-footer [role="button"],
+  .film-strip a, .film-strip button, .film-strip [role="button"],
+  .film-strip .film-thumb, .film-strip .film-detail-btn,
+  .mv-player a, .mv-player button, .mv-player [role="button"],
+  .lightbox a, .lightbox button, .lightbox [role="button"],
+  .modal-backdrop, .lw-modal-backdrop, .nw-detail-backdrop,
+  #player button, #player .player-bar, #player .player-vol-range,
+  #toast button,
+  body:has(#lightbox.is-open) a, body:has(#lightbox.is-open) button,
+  body:has(#lightbox.is-open) [role="button"] {
+    cursor: url("../img/cursor-dark.png") 3 3, pointer;
+  }
+
+  /* 奶油浅色容器内的可点击态恢复 1 号（高于深色规则） */
+  .section--dark .award-card, .section--dark .award-card a,
+  .section--dark .award-card button,
+  .modal-panel a, .modal-panel button, .modal-panel [role="button"],
+  .modal-panel .track-row.has-audio, .modal-panel .film-thumb,
+  .modal-panel .film-detail-btn {
+    cursor: url("../img/cursor-light.png") 3 3, pointer;
+  }
+
+  /* 文本输入框 / textarea 保留原生文本光标；range 保留原生语义 */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea, [contenteditable="true"] { cursor: text; }
+  input[type="checkbox"], input[type="radio"], input[type="range"] { cursor: pointer; }
 }
 
 /* Rapid clicks on the hero title / birthday stamp (easter egg taps) must not select text */
@@ -5124,4 +5181,113 @@ body.nav-plain-hover .site-header:not(.is-scrolled) .desktop-nav a.is-active:hov
     .tl-years .tl-year-btn:focus-visible + .tl-year-btn .tl-year-txt,
     .tl-years .tl-year-btn:has(+ .tl-year-btn:focus-visible) .tl-year-txt { transform: none; }
   }
+}
+
+/* =========================================================
+   z113 · Acting: 完整竖海报 contain、电影小海报与早期电视剧客串
+   ========================================================= */
+.modal-cover--contain { background: #221417; }
+.modal-cover--contain img { object-fit: contain; }
+.acting-credit { font-size: 11px; line-height: 1.7; color: var(--ink-soft); opacity: .78; margin: 10px 0 0; }
+.film-strip { grid-template-columns: 56px minmax(0, 1.05fr) minmax(0, 1fr) auto auto; }
+.film-thumb { width: 56px; height: 76px; padding: 0; border: 1px solid rgba(233,196,189,.28); border-radius: 10px; background: rgba(255,255,255,.06); overflow: hidden; cursor: pointer; }
+.film-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.film-thumb:hover { border-color: var(--rose-soft); }
+.film-detail-btn { padding: 7px 13px; border-radius: 999px; border: 1px solid rgba(233,196,189,.35); background: transparent; color: var(--paper); font-family: var(--font-sans); font-size: 10.5px; font-weight: 600; letter-spacing: .06em; cursor: pointer; white-space: nowrap; }
+.film-detail-btn:hover { background: rgba(233,196,189,.14); color: #fff; }
+.tv-cameo-list { margin-top: 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper-3); padding: 16px 20px 18px; }
+.tv-cameo-head { margin-bottom: 10px; }
+.tv-cameo-head .micro-label { color: var(--wine); }
+.tv-cameo-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1.2fr) auto; align-items: center; gap: 12px; width: 100%; padding: 11px 6px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; cursor: pointer; color: var(--ink); font-family: var(--font-sans); }
+.tv-cameo-row:first-of-type { border-top: 0; }
+.tv-cameo-date { font-size: 11px; font-weight: 600; letter-spacing: .06em; color: var(--wine); }
+.tv-cameo-row b { font-family: var(--font-serif); font-size: 14px; font-weight: 600; }
+.tv-cameo-row small { font-size: 11.5px; color: var(--ink-soft); }
+.tv-cameo-row i { font-style: normal; font-size: 11px; color: var(--wine); font-weight: 600; white-space: nowrap; }
+.tv-cameo-row:hover { background: rgba(107,31,43,.04); }
+@media (max-width: 960px) {
+  .film-strip { grid-template-columns: 56px minmax(0, 1fr) auto; }
+  .film-desc { grid-column: 2 / -1; }
+  .tv-cameo-row { grid-template-columns: 86px minmax(0, 1fr) auto; }
+  .tv-cameo-row small { grid-column: 2 / -1; }
+}
+@media (max-width: 600px) {
+  .film-strip { grid-template-columns: 48px minmax(0, 1fr); gap: 12px 14px; padding: 18px; }
+  .film-thumb { width: 48px; height: 66px; }
+  .film-desc { grid-column: 1 / -1; }
+  .film-tag, .film-detail-btn { grid-column: auto; }
+  .modal-cover--poster { max-width: 180px; }
+  .tv-cameo-list { padding: 14px; }
+  .tv-cameo-row { grid-template-columns: 1fr auto; gap: 5px 10px; }
+  .tv-cameo-date { grid-column: 1 / -1; }
+  .tv-cameo-row small { grid-column: 1 / -1; }
+}
+
+/* z113 · 专辑详情：作品介绍下方的统一在线收听胶囊行 */
+.listen-links--about { margin-top: 16px; }
+
+/* =========================================================
+   z113 收尾 ①：仅 #music .music-jump 深色融合 / 吸顶深酒红磨砂
+   ========================================================= */
+#music .music-jump {
+  --nav-dot: #f3d9a4;
+  --nav-text: rgba(247, 242, 234, .78);
+  --nav-current: #fff8ed;
+  height: 48px; min-height: 48px; padding-block: 0;
+  display: flex; flex-wrap: nowrap; align-items: center; justify-content: center;
+  background: transparent; border: 0; border-bottom: 1px solid rgba(233, 196, 189, .24);
+  box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  transition: transform .45s var(--ease), opacity .3s ease, top .45s var(--ease), background .3s, border-color .3s, box-shadow .3s;
+}
+#music .music-jump::before { content: none; }
+#music .music-jump.is-stuck {
+  background: rgba(34, 26, 27, .96);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-bottom-color: rgba(233, 196, 189, .42);
+  box-shadow: 0 10px 28px rgba(15, 8, 10, .28);
+}
+#music .music-jump .music-jump-link {
+  display: inline-flex; align-items: center; min-height: 44px;
+  padding: 0 clamp(10px, 2.4vw, 18px);
+  color: var(--nav-text); font-size: 12.5px; font-weight: 400;
+  background: none; border: 0; border-radius: 0;
+}
+#music .music-jump .music-jump-link:hover { color: #fff8ed; background: none; }
+#music .music-jump .music-jump-link.is-active { color: var(--nav-current); font-weight: 700; background: none; border: 0; }
+#music .music-jump .music-jump-link.is-active::after { background: var(--nav-dot); bottom: 4px; }
+
+/* =========================================================
+   z113 收尾 ②：专辑曲目行 16px / 加大行高 / 明显 44px 播放圆钮
+   ========================================================= */
+.modal .track-row { min-height: 58px; padding: 14px 6px; gap: 14px; font-size: 16px; grid-template-columns: 44px minmax(0, 1fr) auto; }
+.modal .track-row .no { font-size: 18px; }
+.modal .track-row .name { font-size: 16px; line-height: 1.5; }
+.modal .track-row .len { font-size: 13px; }
+.modal .track-row.has-audio { min-height: 58px; }
+.modal .track-row .track-play { width: 40px; height: 40px; border: 1.5px solid var(--wine); background: rgba(107, 31, 43, .07); color: var(--wine); transition: background .25s, color .25s, border-color .25s, transform .25s; }
+.modal .track-row .track-play svg { width: 16px; height: 16px; }
+.modal .track-row.has-audio:hover .track-play { background: var(--wine); border-color: var(--wine); color: #fff6f0; }
+.modal .track-row.is-current { background: rgba(107, 31, 43, .05); }
+.modal .track-row.is-current .track-play { background: var(--wine); border-color: var(--wine); color: #fff6f0; }
+.modal .track-row.is-playing { background: rgba(107, 31, 43, .09); }
+.modal .track-row.is-playing .track-play { display: grid; background: var(--wine); border-color: var(--wine); color: #fff6f0; }
+.modal .track-row.is-playing .track-play .ic-play { display: none; }
+.modal .track-row.is-playing .track-play .ic-pause { display: block; }
+.modal .track-row.is-playing .track-bars { display: none; }
+.modal .track-row.is-playing .name { color: var(--wine); }
+@media (max-width: 600px) {
+  .modal .track-row { grid-template-columns: 44px minmax(0, 1fr) auto; padding: 14px 2px; font-size: 15px; gap: 10px; }
+  .modal .track-row .name { font-size: 15px; }
+}
+
+/* =========================================================
+   z113 收尾 ③：电影标签与详情按钮独立 flex 行，避免手机重叠
+   ========================================================= */
+.film-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+@media (max-width: 600px) {
+  .film-strip { grid-template-columns: 48px minmax(0, 1fr); }
+  .film-thumb { grid-row: 1 / span 2; align-self: start; }
+  .film-title { grid-column: 2; }
+  .film-desc { grid-column: 1 / -1; }
+  .film-actions { grid-column: 1 / -1; justify-content: flex-start; }
 }

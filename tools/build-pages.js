@@ -18,7 +18,7 @@ const PAGES = [
   { key: 'magazine', file: 'magazine.html', label: '杂志',
     title: '杂志封面 · JISOO 作品档案',
     desc: 'JISOO 杂志封面与内页大片合集：VOGUE、ELLE、BAZAAR、W Korea、GQ、Dazed 等，记录每一次登封与定格。',
-    blocks: ['杂志'], pageScripts: ['assets/js/magazine-archive-data.js?v=20270102z112', 'assets/js/magazine-archive.js?v=20270102z112'] },
+    blocks: ['杂志'], pageScripts: ['assets/js/magazine-archive-data.js?v=20270102z113', 'assets/js/magazine-archive.js?v=20270102z113'] },
   { key: 'fashion', file: 'fashion.html', label: '时尚',
     title: '时尚与代言 · JISOO 作品档案',
     desc: 'Dior、Cartier、Tommy Hilfiger、Alo Yoga、Self-Portrait、Dyson、Salomon、VITADAY、Pokémon 宝可梦——JISOO 的品牌大使与合作档案，以及 2015–2026 时尚足迹。',
