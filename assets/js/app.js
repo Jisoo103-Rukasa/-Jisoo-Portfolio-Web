@@ -3083,7 +3083,7 @@
 
   function showPlayer() {
     if (!playerEl) return;
-    // 手机端默认收成一颗圆形按钮，点右侧箭头再展开完整控制条
+    // 手机端默认收起，点右侧文字按钮展开完整控制条
     if (window.matchMedia && window.matchMedia('(max-width: 720px)').matches) playerEl.classList.add('is-mini');
     else playerEl.classList.remove('is-mini');
     playerEl.classList.add('is-show');
@@ -3092,8 +3092,16 @@
     startViz();
     syncPlayerMini();
   }
+  // The queue sits 10px above the player and is outside its measured box.
+  function syncPlayerClearance() {
+    if (!playerEl || !window.matchMedia('(max-width: 720px)').matches) return;
+    const queueHeight = $('#playerQueue')?.offsetHeight || 0;
+    const occupied = playerEl.offsetHeight + (queueHeight ? queueHeight + 10 : 0);
+    document.body.style.setProperty('--player-occupied', occupied + 'px');
+  }
   function syncPlayerMini() {
     if (!playerEl) return;
+    syncPlayerClearance();
     const mini = playerEl.classList.contains('is-mini');
     const btn = $('#playerMini');
     if (btn) {
@@ -3212,6 +3220,11 @@
   }
 
   function initPlayer() {
+    if (playerEl && window.ResizeObserver) {
+      const observer = new ResizeObserver(syncPlayerClearance);
+      observer.observe(playerEl);
+      observer.observe($('#playerQueue'));
+    }
     playerState.queue = buildQueue();
     document.addEventListener('pointerdown', prepareMedia, { passive: true });
     if (!playerEl) return;
@@ -6019,7 +6032,17 @@
       if (event.target.closest('#playerNext')) { stepTrack(1); return; }
       if (event.target.closest('#playerClose')) { closePlayer(); return; }
       if (event.target.closest('#playerMini')) {
-        if (playerEl) { playerEl.classList.toggle('is-mini'); syncPlayerMini(); }
+        if (playerEl) {
+          const before = playerEl.offsetHeight;
+          const mini = playerEl.classList.toggle('is-mini');
+          syncPlayerMini();
+          if (!mini && !reduceMotion && playerEl.animate) {
+            // Slide up with the pager instead of briefly covering it.
+            const delta = playerEl.offsetHeight - before;
+            playerEl.animate([{ transform: 'translateY(' + delta + 'px)' }, { transform: 'none' }],
+              { duration: 200, easing: 'ease' });
+          }
+        }
         return;
       }
       if (event.target.closest('#playerMute')) { toggleVolPopover(); return; }

@@ -1339,8 +1339,8 @@ body.has-player .modal { padding-bottom: 112px; }
 body.has-player .modal-panel { max-height: calc(88vh - 92px); }
 
 @media (max-width: 720px) {
-  .player { bottom: 10px; width: calc(100vw - 16px); padding: 10px 12px 8px; border-radius: 18px; }
-  .player-row { gap: 8px; }
+  .player { bottom: var(--player-bottom); width: calc(100vw - 16px); padding: 10px 8px 8px; border-radius: 18px; }
+  .player-row { gap: 4px; }
   .player-cover, .player-cover img { flex-basis: 40px; width: 40px; height: 40px; border-radius: 10px; }
   .player-meta b { font-size: 13px; }
   .player-btn { width: 30px; height: 30px; }
@@ -1737,10 +1737,10 @@ body.has-player .gallery-float { bottom: 152px; }
 @media (max-width: 720px) {
   .player-viz { height: 26px; margin-top: 5px; border-radius: 9px; }
   body.has-player .toast { bottom: 140px; }
-  body.has-player .to-top { bottom: 134px; }
+  body.has-player .to-top { bottom: var(--above-player); }
   body.has-player .modal { padding-bottom: 128px; }
   body.has-player .modal-panel { max-height: calc(92vh - 106px); }
-  body.has-player .gallery-float { bottom: 134px; }
+  body.has-player .gallery-float { bottom: var(--above-player); }
 }
 
 /* =========================================================
@@ -3072,9 +3072,19 @@ body.has-player .page-pager { margin-bottom: 104px; }
 /* 悬浮播放器：手机端可收起为圆形按钮 */
 .player-toggle { display: none; }
 @media (max-width: 720px) {
-  .player-toggle { display: grid; flex: 0 0 auto; }
-  .player.is-mini { left: 12px; right: auto; width: auto; padding: 6px; border-radius: 999px; transform: translate(0, 26px) scale(.98); }
-  .player.is-mini.is-show { transform: translate(0, 0); }
+  body {
+    --player-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    --above-player: calc(var(--player-bottom) + var(--player-occupied, 115px) + 10px);
+  }
+  /* 两种宽度均从左侧定位，切换时不做横向位移。 */
+  .player { left: 8px; transform: translateY(26px) scale(.98); }
+  .player.is-show { transform: none; }
+  .player-toggle {
+    display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 36px;
+    padding: 0; border: 0; border-radius: 10px; color: var(--paper);
+    background: rgba(255,255,255,.09);
+  }
+  .player.is-mini { left: 12px; right: auto; width: auto; padding: 6px; border-radius: 999px; }
   .player.is-mini .player-meta,
   .player.is-mini .player-extra,
   .player.is-mini .player-progress,
@@ -3087,7 +3097,6 @@ body.has-player .page-pager { margin-bottom: 104px; }
   .player.is-mini .player-btn--play { width: 38px; height: 38px; }
   body.has-player:has(.player.is-mini) .site-footer { padding-bottom: 78px; }
   body.has-player:has(.player.is-mini) .page-pager { margin-bottom: 66px; }
-  body.has-player:has(.player.is-mini) .to-top { bottom: 78px; }
 }
 
 /* =========================================================
@@ -4664,7 +4673,7 @@ html:has(#flowerRun[open]), body:has(#flowerRun[open]) { overflow:hidden; }
 .about-details[open] summary span:first-child { display: none; }
 .about-details[open] summary { margin-bottom: 28px; }
 .control-label { white-space: nowrap; font: 600 12px/1.2 var(--action-font); letter-spacing: 0; }
-.player-toggle .control-label { font-size: 11px; }
+.player-toggle .control-label { font-size: 12px; }
 
 /* z106 · 主导航与栏目工具条。保留各自的定位、横滑和展开逻辑。 */
 :root {
@@ -4871,9 +4880,15 @@ body.on-gallery:not(.gallery-float-visible) .bgm { bottom: 18px; }
 body.on-gallery.has-player:not(.gallery-float-visible) .bgm { bottom: 164px; }
 @media (max-width: 720px) {
   body.on-gallery.gallery-float-visible .bgm { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
-  body.on-gallery.has-player.gallery-float-visible .bgm { bottom: calc(214px + env(safe-area-inset-bottom, 0px)); }
+  body.on-gallery.has-player.gallery-float-visible .bgm { bottom: calc(var(--above-player) + 52px + 10px); }
   body.on-gallery:not(.gallery-float-visible) .bgm { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
-  body.on-gallery.has-player:not(.gallery-float-visible) .bgm { bottom: calc(132px + env(safe-area-inset-bottom, 0px)); }
+  body.on-gallery.has-player:not(.gallery-float-visible) .bgm { bottom: var(--above-player); }
+  body.has-player .gallery-float {
+    transition: bottom .2s ease, opacity .35s var(--ease), transform .45s var(--ease), visibility 0s;
+  }
+  body.has-player .gallery-float.is-tucked { transition-delay: 0s, 0s, 0s, .45s; }
+  body.has-player .to-top { transition: bottom .2s ease, opacity .35s, transform .35s var(--ease), visibility .35s, background .3s; }
+  body.has-player .bgm { bottom: var(--above-player); transition: bottom .2s ease; }
 }
 
 /* ---------- D. 指定纯文字查看 CTA：去装饰胶囊细框 / 半透明底 / 尾 SVG 后无下划线（仅具名白名单） ---------- */
