@@ -20,6 +20,18 @@
 
 ---
 
+## 发布记录：2027-01-02 13:13–13:16（北京时间）· z114 画报子导航低饱和深灰棕磨砂配色（已部署且验证通过）
+
+- **版本**：`20270102z114`（仅画报页 `style.css?v=20270102z114`，其他页面保持 `?v=20270102z113`）。
+- **commit SHA**：`7f18d7fdc1abf7b528f8882ceb4ce358eeac4de3`（3 文件：`CHANGELOG.md`、`assets/css/style.css`、`gallery.html`），父提交 `382ce26`（先快进并入远端自动新闻采集 / 分享卡片提交）；推送 `382ce26..7f18d7f` 普通快进，未强推。
+- **GitHub Pages**：`pages build and deployment` 运行 `53252788987`（head `7f18d7f`）**success**，完成 2027-01-02T05:15:56Z（北京时间 13:15:56），https://github.com/Jisoo103-Rukasa/-Jisoo-Portfolio-Web/actions/runs/53252788987 ；画报页返回 `style.css?v=20270102z114`。
+- **香港主站**：沿用既有安全发布流程（严格主机校验，不读取 / 输出私钥）；发布前确认线上为 z113；备份被替换的 2 个公开文件及对应 `.gz`（共 4 项，`/var/backups/jisoo-pre-z114-20270102-131427.tar.gz`，184,359 B）；上传 2 个公开文件（`gallery.html`、`assets/css/style.css`，tar SHA-256 `80fd7f5e…`），解包覆盖 `/var/www/jisoo`、`chown -R www-data:www-data`、执行 `/usr/local/bin/jisoo-gzip-static.sh`；2 文件 SHA-256 与 2 个 `.gz` 解压校验一致；`assets/data/news-live.json` 发布前后 SHA-256 均为 `0d83e75e…`（未改动）。
+- **双站验收**：双站 7 个关键文件 SHA-256 与本地一致；双站 1440 桌面 + 390 手机冒烟 **16 / 16** 通过：未吸顶透明融入深色底、48px 单行、细暖色分隔线；吸顶 `rgba(34,26,27,.96)` + `blur(10px)` 低饱和深灰棕轻磨砂；年份菜单可开合并上锁、选 2025 = 43 张、关闭释放锁；无脚本报错、无横溢；生日限定音频仍返回 404（未提前激活）。
+- **回滚方式**：GitHub 保留后续自动采集提交后 `git revert 7f18d7f`（不强行推送）并等待 Pages 重新构建；主站 `sudo tar -xzf /var/backups/jisoo-pre-z114-20270102-131427.tar.gz -C /var/www/jisoo` 恢复 2 个文件及对应 `.gz`，`sudo chown -R www-data:www-data /var/www/jisoo` 后执行 `sudo /usr/local/bin/jisoo-gzip-static.sh`，核对画报页 `style.css?v=20270102z113` 与 `news-live.json` 哈希。
+- **未纳入范围**：其他页面、生日限定、独立抽卡、影视高清素材与自动采集数据均未改。
+
+---
+
 ## 2027-01-02 · 20270102z114 · 画报子导航低饱和深灰棕磨砂配色（已发布）
 
 - **仅画报子导航颜色**：未吸顶自然融入深色背景（无奶油白大块，仅底部 1px 暖色细线）；吸顶参考音乐页采用低饱和深灰棕 `rgba(34, 26, 27, .96)` + 轻磨砂 `blur(10px)`，与深色底仅有轻微明度差，无过红；文字改为浅奶油 / 选中亮字加粗 + 原酒红小点，随机仍为金棕；48px 单行、年份菜单、筛选、滚动与手机布局均不变。
