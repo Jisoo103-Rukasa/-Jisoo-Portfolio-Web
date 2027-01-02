@@ -8,6 +8,18 @@
 
 ---
 
+## 发布记录：2027-01-02 13:41–13:59（北京时间）· z115 音乐 / 年表主导航去黄块、年表计数与小屏年份条、音乐升序（已部署并核验）
+
+- **版本**：`20270102z115`（`music.html`、`timeline.html` 公共资源使用 `?v=20270102z115`，音乐页脚本 `app.js?v=20270102z115b`；其余页面保持 z114 / z113 引用）。
+- **commit SHA**：`1e48eddcce0b4f69b80ea2e76197930bb7572d03`（4 文件：`music.html`、`timeline.html`、`assets/css/style.css`、`assets/js/app.js`），父提交 `e53ff4b`；推送 `e53ff4b..1e48edd` 普通快进，未强推；公开内容不含个人路径、凭据或内部备查资料。
+- **GitHub Pages**：`pages build and deployment` 运行 `53255534430`（head `1e48edd`）**success**（05:41:36Z 开始），https://github.com/Jisoo103-Rukasa/-Jisoo-Portfolio-Web/actions/runs/53255534430 ；双站音乐 / 年表页均返回 `style.css?v=20270102z115`，音乐页脚本 `app.js?v=20270102z115b`。
+- **香港主站**：沿用既有安全发布流程（严格主机校验，不读取 / 输出私钥）；发布前确认线上为 z114；备份被替换的 4 个公开文件及对应 `.gz`（共 8 项，`/var/backups/jisoo-pre-z115-20270102-135811.tar.gz`，426,476 B）；上传 4 个公开文件（tar SHA-256 `2719d74d…`），解包覆盖 `/var/www/jisoo`、`chown -R www-data:www-data`、执行 `/usr/local/bin/jisoo-gzip-static.sh`；4 文件 SHA-256 与 4 个 `.gz` 解压校验一致（DEPLOY_DONE 13:58）；`assets/data/news-live.json` 发布前后 SHA-256 均为 `0d83e75e…`（未改动，自动新闻保留）。
+- **核验**：本地候选验收 20 / 0（主导航去黄块）+ 29 / 0（年表计数与小屏年份条）+ 12 / 0（音乐升序）全部通过；发布后线上核对：双站音乐 / 年表版本参数正确，4 个改动文件线上 SHA-256 与本地完全一致（`style.css 16b5ddfa…`、`app.js a59e2ad8…`、`music.html ee483231…`、`timeline.html 59885643…`），首页及其他页面引用未变；生日限定音频双站仍返回 404（未提前激活）。13:59 独立复核确认双站 4 个改动文件与首页一致。**说明：本次发布后未执行 Playwright 线上功能冒烟，仅完成版本参数、SHA-256 与生日未激活核对，以本地候选验收与独立复核为准。**
+- **回滚方式**：GitHub 保留后续自动采集提交后 `git revert 1e48edd`（不强行推送）并等待 Pages 重新构建；主站 `sudo tar -xzf /var/backups/jisoo-pre-z115-20270102-135811.tar.gz -C /var/www/jisoo` 恢复 4 个文件及对应 `.gz`，`sudo chown -R www-data:www-data /var/www/jisoo` 后执行 `sudo /usr/local/bin/jisoo-gzip-static.sh`，核对音乐页 `app.js?v=20270102z113` 与 `news-live.json` 哈希。
+- **后续安排**：今晚北京时间 23:00 生日限定将基于最新 z115 基线另行上线（当前未提前激活）；其他页面、独立抽卡与自动采集数据均未改。
+
+---
+
 ## 发布记录：2027-01-02 12:33–12:37（北京时间）· z113 影视栏整改、音乐详情与子导航优化、桌面双色鲜花光标（已部署且验证通过）
 
 - **版本**：`20270102z113`（`style.css`、`app.js`、`data.js`、`search-static.js` 与十页引用均使用 `?v=20270102z113`）。
