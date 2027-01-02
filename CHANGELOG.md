@@ -8,6 +8,18 @@
 
 ---
 
+## 发布记录：2027-01-02 12:33–12:37（北京时间）· z113 影视栏整改、音乐详情与子导航优化、桌面双色鲜花光标（已部署且验证通过）
+
+- **版本**：`20270102z113`（`style.css`、`app.js`、`data.js`、`search-static.js` 与十页引用均使用 `?v=20270102z113`）。
+- **commit SHA**：`09c6edb109411720cdc8abc499df4ac371f285f3`（29 文件：10 页 + `src/index.html` + `tools/build-pages.js` + `CHANGELOG.md` + `style.css` + `app.js` + `data.js` + `search-static.js` + 8 张影视海报/剧照 + 4 张双色光标 SVG/PNG），父提交 `1bab648`（先快进并入远端自动新闻采集提交）；推送 `1bab648..09c6edb` 普通快进，未强推；公开内容不含个人路径、凭据或内部备查资料。
+- **GitHub Pages**：`pages build and deployment` 运行 `53248828665`（head `09c6edb`）**success**，完成 2027-01-02T04:36:44Z（北京时间 12:36:44），https://github.com/Jisoo103-Rukasa/-Jisoo-Portfolio-Web/actions/runs/53248828665 ；首页 / 影视 / 音乐 / 杂志 / 时尚 / 画报均返回 `?v=20270102z113`。
+- **香港主站**：沿用既有安全发布流程（严格主机校验，不读取 / 输出私钥）；发布前确认线上为 z112；备份被替换的 14 个公开文件及对应 `.gz`（共 28 项，`/var/backups/jisoo-pre-z113-20270102-123447.tar.gz`，624,050 B）；上传 26 个公开文件（10 页 + `style.css` + `app.js` + `data.js` + `search-static.js` + 8 张影视图片 + 4 张光标文件，tar SHA-256 `c71f631a…`），解包覆盖 `/var/www/jisoo`、`chown -R www-data:www-data`、执行 `/usr/local/bin/jisoo-gzip-static.sh`；26 文件 SHA-256 与 14 个 `.gz` 解压校验一致；`assets/data/news-live.json` 发布前后 SHA-256 均为 `949d11d6…`（未改动）。
+- **双站验收**：线上 17 个关键文件 SHA-256 与本地一致；双站 1440 桌面冒烟 **30 / 30** 通过：影视三剧 4:3 主卡与完整竖海报 contain、电影出演·饰李智慧与两处官方来源、深色影视条与按钮 3 号光标；音乐吸顶 48px 中性深灰棕磨砂、详情奶油面板 1 号、曲目 16px / 40px 圆钮、Apple Music 去重；浅底 1 号 / 深色 section、灯箱、页脚、模态遮罩、小宇宙与新闻详情遮罩 3 号，奶油面板与输入框保持 1 号 / 原生；画报 2815 张、时尚 9 品牌 546 图、杂志 96 刊 749 图；首页无生日限定标记且音频返回 404（未提前激活）；各页无脚本报错。
+- **回滚方式**：GitHub 保留后续自动采集提交后 `git revert 09c6edb`（不强行推送）并等待 Pages 重新构建；主站 `sudo tar -xzf /var/backups/jisoo-pre-z113-20270102-123447.tar.gz -C /var/www/jisoo` 恢复 14 个文件及对应 `.gz`，`sudo chown -R www-data:www-data /var/www/jisoo` 后执行 `sudo /usr/local/bin/jisoo-gzip-static.sh`，核对 `style.css?v=20270102z112` 与 `news-live.json` 哈希（新增图片与光标文件保留不影响旧版）。
+- **未纳入范围**：生日限定（另行上线）、独立抽卡、影视高清素材以外的工作树与自动采集数据未改。
+
+---
+
 ## 2027-01-02 · 20270102z113 · 影视栏局部整改与两处事实纠错、音乐详情与游标优化（已发布）
 
 - **三剧主卡与详情**：主卡保持 4:3 横图，详情新增完整竖海报按原始比例 contain 展示（《订阅男友》BLISSOO 官方剧照 + Netflix 完整主海报；《新乌托邦》Amazon 官方剧照 + BLISSOO 个人角色完整海报；《雪滴花》Disney 官方单人 2000×1126 原图中心 4:3 裁剪 + Disney+ 日本完整主海报）。图片来源保留在详情与数据字段中，未使用截图、未 AI 放大、未硬裁完整海报。
