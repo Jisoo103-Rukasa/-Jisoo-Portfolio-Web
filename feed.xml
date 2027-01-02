@@ -5,10 +5,18 @@
   <link href="https://jisooforever.click/feed.xml" rel="self" type="application/atom+xml"/>
   <link href="https://jisooforever.click/news.html" rel="alternate" type="text/html"/>
   <id>https://jisooforever.click/</id>
-  <updated>2027-01-01T15:10:04.000Z</updated>
+  <updated>2027-01-01T17:42:13.000Z</updated>
   <author><name>JISOO ARCHIVE</name><uri>https://jisooforever.click/</uri></author>
   <rights>非官方粉丝站，内容版权归原权利人所有</rights>
   <generator uri="https://jisooforever.click/">jisoo-archive build-feed</generator>
+  <entry>
+    <title>CNA938回顾：Jisoo与Jin的MV——新加坡是否在效仿韩国的流行文化软实力策略？</title>
+    <link href="https://jisooforever.click/news.html#nw-4ad0c324-28cd-4610-96d1-2313ed6e83f2" rel="alternate" type="text/html"/>
+    <id>4ad0c324-28cd-4610-96d1-2313ed6e83f2</id>
+    <updated>2027-01-01T17:42:13.000Z</updated>
+    <category term="音乐"/>
+    <summary type="text">新加坡媒体CNA938在节目中探讨了韩国流行文化的影响力，并以Jisoo和Jin的音乐录影带为例，分析新加坡是否正在借鉴韩国通过流行文化输出软实力的发展模式。</summary>
+  </entry>
   <entry>
     <title>Jisoo分享与Dalgom的新年动态：“新年快乐，Dalgom，我们要保持健康”</title>
     <link href="https://jisooforever.click/news.html#nw-ae48d6e5-e0ed-4961-b30b-05cc33538421" rel="alternate" type="text/html"/>
@@ -320,13 +328,5 @@
     <updated>2026-12-28T05:28:22.000Z</updated>
     <category term="时尚"/>
     <summary type="text">据韩国免税新闻报道，Dior 展现了全新的品牌光芒，此次活动汇集了 Haerin、JISOO 以及金妍儿等知名艺人与运动员，共同呈现品牌魅力。</summary>
-  </entry>
-  <entry>
-    <title>“一件礼服耗时160小时” BLACKPINK智秀……设计师也是看新闻才知道</title>
-    <link href="https://jisooforever.click/news.html#nw-898b610a-b5b3-457b-9afc-1c0e1875e52f" rel="alternate" type="text/html"/>
-    <id>898b610a-b5b3-457b-9afc-1c0e1875e52f</id>
-    <updated>2026-12-28T02:14:07.000Z</updated>
-    <category term="时尚"/>
-    <summary type="text">据《体育首尔》报道，BLACKPINK成员智秀身穿的一件礼服制作过程耗时达160小时。据悉，该礼服的制作细节连设计师本人也是通过新闻报道才获悉的，引发了大众对智秀礼服制作工艺的关注。</summary>
   </entry>
 </feed>
