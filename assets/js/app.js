@@ -373,16 +373,29 @@
   /* ---------------------------------------------------------
      Music section
      --------------------------------------------------------- */
+  // z115 · 展示升序：正式发行/发布日期最早在前；未发行或无确切日期排最后；同日稳定保留原顺序
+  function dateAscStable(a, b) {
+    const unreleased = (x) => /未发行|待发行|预售|即将|coming/i.test(String(x.status || ''));
+    const ua = unreleased(a), ub = unreleased(b);
+    if (ua !== ub) return ua ? 1 : -1;
+    const key = (x) => {
+      const m = /^(20\d{2})[.\-/](\d{1,2})[.\-/](\d{1,2})/.exec(String(x.date || '').trim());
+      return m ? (+m[1] * 10000 + +m[2] * 100 + +m[3]) : null;
+    };
+    const ka = key(a), kb = key(b);
+    if (ka == null && kb == null) return 0;
+    if (ka == null) return 1;
+    if (kb == null) return -1;
+    return ka - kb;
+  }
+
   function renderMusic() {
     const grid = $('#musicGrid');
     const groupStrip = $('#groupStrip');
     if (!grid && !groupStrip) return;
     const items = DATA.music.filter((item) => item.id !== 'blur');
-    if (DATA.ost) {
-      // Sun Showers 已可播放，并入专辑网格（放在 ADDICTED 之后）
-      const at = items.findIndex((item) => item.id === 'addicted');
-      items.splice(at >= 0 ? at + 1 : 0, 0, DATA.ost);
-    }
+    if (DATA.ost) items.push(DATA.ost);
+    items.sort(dateAscStable);
     if (grid) grid.innerHTML = items.map((item, index) => `
       <button class="music-card reveal" type="button" style="--delay:${(index % 3) * 0.07}s" data-open-music="${escapeHTML(item.id)}" aria-label="查看《${escapeHTML(item.title)}》详情">
         ${musicCoverHTML(item)}
@@ -416,7 +429,7 @@
      --------------------------------------------------------- */
   const MV_STATE = { views: null, openId: '', failed: false, bgmPaused: false };
   function mvItems() {
-    return (Array.isArray(DATA.mvs) ? DATA.mvs : []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    return (Array.isArray(DATA.mvs) ? DATA.mvs : []).slice().sort(dateAscStable);
   }
   function mvFmtViews(n) {
     if (n == null) return '';
@@ -7599,8 +7612,8 @@
   function mountPage() {
     const key = currentPageKey();
     document.body.classList.toggle('theme-dark-top', DARK_TOP_PAGES.includes(key));
-    // z112：荣誉 / 画报深色页主导航禁用悬停滑块，仅保留轻微文字提亮
-    document.body.classList.toggle('nav-plain-hover', key === 'awards' || key === 'gallery');
+    // z112 / z115：荣誉 / 画报 / 音乐 / 年表深色页主导航禁用悬停滑块，仅保留轻微文字提亮
+    document.body.classList.toggle('nav-plain-hover', ['awards', 'gallery', 'music', 'timeline'].includes(key));
     // The full site footer (brand + link directory + disclaimer) lives on the home page only.
     const footerEl = $('.site-footer');
     if (footerEl) footerEl.hidden = key !== 'home';

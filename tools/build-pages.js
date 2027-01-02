@@ -118,7 +118,7 @@ const pagerHTML = (page) => {
 for (const page of PAGES) {
   let base = beforeMain;
   if (page.key !== 'home') {
-    base = stripLetter(base).replace('<body class="is-locked">', page.darkTop ? '<body class="theme-dark-top' + (page.key === 'awards' || page.key === 'gallery' ? ' nav-plain-hover' : '') + '">' : '<body>');
+    base = stripLetter(base).replace('<body class="is-locked">', page.darkTop ? '<body class="theme-dark-top' + (['awards', 'gallery', 'music', 'timeline'].includes(page.key) ? ' nav-plain-hover' : '') + '">' : '<body>');
   }
   const headEnd = base.indexOf('</head>');
   const head = makeHead(base.slice(0, headEnd), page);

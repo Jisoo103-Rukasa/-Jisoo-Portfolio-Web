@@ -5136,7 +5136,7 @@ body.on-gallery.has-player:not(.gallery-float-visible) .bgm { bottom: 164px; }
   #galleryFilters .chip { padding-inline: 9px; }
 }
 
-/* ---------- ② 荣誉 / 画报（深色顶部）：主导航禁用悬停滑块，仅轻微文字提亮 ---------- */
+/* ---------- ② 荣誉 / 画报 / 音乐 / 年表（深色顶部）：主导航禁用悬停滑块，仅轻微文字提亮 ---------- */
 body.nav-plain-hover .site-header:not(.is-scrolled) .desktop-nav a:not(.is-active) {
   background: none; box-shadow: none; transition: color .25s ease;
 }
@@ -5149,7 +5149,7 @@ body.nav-plain-hover .site-header:not(.is-scrolled) .desktop-nav a:not(.is-activ
 /* 选中项保持原样（文字 + 金色小圆点）：悬停时不变金色块，仅保持原样 */
 body.nav-plain-hover .site-header:not(.is-scrolled) .desktop-nav a.is-active,
 body.nav-plain-hover .site-header:not(.is-scrolled) .desktop-nav a.is-active:hover {
-  background: none; box-shadow: none; color: #fff7ed;
+  background: none; box-shadow: none; color: #fff7ed; font-weight: 600;
 }
 
 /* ---------- ③ 年表桌面左侧年份索引：悬停仅文字内部放大（约 1.2 倍，Dock 式） ---------- */
@@ -5317,3 +5317,28 @@ body.nav-plain-hover .site-header:not(.is-scrolled) .desktop-nav a.is-active:hov
 #galleryToolbar .chip.gallery-random { color: #f3d9a4; }
 #galleryFilters .chip.gallery-year-btn { color: rgba(247, 242, 234, .78); }
 #galleryFilters .chip.gallery-year-btn.is-active { color: #fff8ed; font-weight: 700; }
+
+/* =========================================================
+   z115 补 · 仅年表：隐藏年份/分类计数 + 小屏横向年份条低饱和深灰棕磨砂
+   · 数据与筛选功能、出道前分隔、Dock 放大、年份定位与触控范围均不变
+   ========================================================= */
+#timeline .tl-year-btn small,
+#timeline .timeline-switch-btn small[data-tl-count],
+#timeline #tlCatFilters .chip span { display: none !important; }
+@media (max-width: 1024px) {
+  #timeline .tl-years {
+    background: rgba(34, 26, 27, .96);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border: 0; border-bottom: 1px solid rgba(233, 196, 189, .32);
+    --nav-dot: #f3d9a4; --nav-text: rgba(247, 242, 234, .78); --nav-current: #fff8ed;
+  }
+  #timeline .tl-years .tl-year-btn,
+  #timeline .tl-years .tl-year-btn:hover,
+  #timeline .tl-years .tl-year-btn.is-active {
+    padding: 6px 12px; border: 0; background: none;
+    color: var(--nav-text); font-weight: 400;
+  }
+  #timeline .tl-years .tl-year-btn:hover { color: #fff8ed; }
+  #timeline .tl-years .tl-year-btn.is-active { color: #fff8ed; font-weight: 700; }
+  #timeline .tl-years .tl-year-btn.is-active::after { background: #f3d9a4; bottom: 3px; left: calc(50% - 2px); }
+}
