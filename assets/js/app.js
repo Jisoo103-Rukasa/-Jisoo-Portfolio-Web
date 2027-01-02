@@ -2135,6 +2135,9 @@
         target: start, start, end
       };
     }
+    if (ev.id === 'party') {
+      return { phase: 'scheduled', statusText: '预定开场时间已到 · 详情见活动方', badge: 'KST', target: 0, start, end };
+    }
     if (now < end) {
       return { phase: 'live', statusText: ev.status.today || ev.status.live || '今日活动', badge: ev.kind === 'album' ? 'TODAY' : 'LIVE', target: 0, start, end };
     }
@@ -2142,7 +2145,7 @@
   }
 
   function eventTimeLine(ev) {
-    if (ev.kind === 'birthday') return { main: '01.03', sub: `${ev.since || 1995} · 果川市 · 每年 1 月 3 日` };
+    if (ev.kind === 'birthday') return { main: '01.03', sub: `${ev.since || 1995} · 每年 1 月 3 日` };
     if (ev.precision === 'datetime') {
       const t = parseEventTime(ev.date);
       const k = kstParts(t);
@@ -2170,16 +2173,207 @@
     } else if (primary) {
       btns.push(link(primary, solid));
     }
+    if (ev.id === 'party') btns.push(link({ label: '活动方公告', url: 'https://www.makestar.com/product/23305' }, ghost));
     const src = ev.source;
     if (src && (!primary || src.url !== primary.url)) btns.push(link({ label: `来源 · ${src.label}`, url: src.url }, ghost));
     return btns.join('');
   }
 
+  const DAY_START = Date.parse('2027-01-02T23:00:00+08:00');
+  const DAY_END = Date.parse('2027-01-03T23:00:00+08:00');
+  const DAY_KEY = 'jisoo_day_' + kstDateKey(DAY_START);
+  const dayActive = now => now >= DAY_START && now < DAY_END;
+  const dayFlags = new Set();
+  function markDay(flag) {
+    const key = DAY_KEY + flag;
+    const known = dayFlags.has(flag);
+    dayFlags.add(flag);
+    try {
+      if (localStorage.getItem(key)) return true;
+      localStorage.setItem(key, '1');
+    } catch (_) { /* in-memory fallback */ }
+    return known;
+  }
+  // Public references only. Images require separate clearance.
+  const birthdayStories = [
+    [2026, '和 103 位粉丝吃火锅', '1 月 3 日，智秀邀请 103 位抽选粉丝到海底捞庆生。除了热腾腾的火锅，她还准备了礼物和抽奖，和大家一起过生日。', [
+      ['BLACKPINK · Weverse','https://weverse.io/blackpink/media/4-217410540'], ['智秀 · Instagram','https://www.instagram.com/p/DTC2tsZCciH/'], ['CNA · 转载自 8days','https://www.channelnewsasia.com/lifestyle/entertainment/blackpink-jisoo-31st-birthday-haidilao-party-5827946']]],
+    [2025, '迟来的粉色生日写真', '因韩国国民哀悼期，生日内容延期公开。智秀于 1 月 7 日分享粉色写真。BLACKPINK 和 BLISSOO 在北京时间 1 月 7 日 23 时前后送上祝福，海报上的 1 月 3 日是生日纪念日期。', [
+      ['智秀 · Instagram','https://www.instagram.com/p/DEh5vKTzDt2/'], ['BLACKPINK · X','https://x.com/blackpink/status/1876645255207854521'], ['BLISSOO · X','https://x.com/officialblissoo/status/1876644971048247756'], ['延期公告 · Weverse','https://weverse.io/blackpink/notice/24561']]],
+    [2024, '生日限定四格相框', 'Life4Cuts 推出与智秀合作的生日限定相框。1 月 3 日，智秀在 Instagram 分享生日照。她在微博的感谢文有 1 月 4 日的转载记录，原帖日期尚未核实。', [
+      ['BLACKPINK · Weverse','https://weverse.io/blackpink/media/1-132425326'], ['Life4Cuts','https://twitter.com/life4cuts_kr/status/1742401956780572737'], ['智秀 · Instagram','https://www.instagram.com/p/C1oDERWpYhN/'], ['微博转载','https://blackpink.cafe/jisoo-on-weibo-11/']]],
+    [2023, '从伦敦寄来的第一支 vlog', '韩国时间 1 月 3 日零点，智秀开通个人 YouTube 频道，发布首支伦敦 vlog，并宣布将频道收益用于捐赠。她还分享了 Hello Kitty 主题生日照。', [
+      ['YG FAMILY · X','https://x.com/ygent_official/status/1609927540784893954'], ['Soompi','https://www.soompi.com/article/1561211wpp/watch-blackpinks-jisoo-opens-youtube-channel-to-ring-in-her-birthday-to-donate-all-proceeds'], ['SBS 新闻','https://news.sbs.co.kr/amp/news.amp?news_id=N1007030462'], ['Koreaboo','https://www.koreaboo.com/news/blackpink-jisoo-hello-kitty-birthday-message-favorite-celebrity-instagram/']]],
+    [2022, '相册里的小智秀', '1 月 3 日，智秀在个人 Instagram 分享童年照片，感谢粉丝一路陪伴。YG 也发布了这一年的生日海报。', [
+      ['YG LIFE','https://yg-life.com/archives/171968?lang=en'], ['童年照报道','https://www.sisamagazine.co.kr/article/422210']]],
+    [2021, 'Jennie 送来的蛋糕', '1 月 3 日，智秀晒出收到的礼物和 Jennie 送给她的特别蛋糕，向送来生日祝福的人表达感谢。', [
+      ['YG LIFE','https://yg-life.com/archives/163779?lang=en'], ['Real Sound','https://realsound.jp/2021/01/post-686274.html'], ['Koreaboo','https://www.koreaboo.com/news/blackpink-jennie-jisoo-birthday-cake-made-funny/']]],
+    [2020, '大阪舞台上的惊喜', '1 月 3 日，智秀在个人社交账号感谢大家的祝福。第二天，1 月 4 日，大阪京瓷巨蛋演出现场的粉丝又为她送上庆生惊喜。', [
+      ['智秀 · Instagram','https://www.instagram.com/p/B6-brkqJmXy/'], ['YG LIFE','https://yg-life.com/archives/145268?lang=en'], ['Billboard JAPAN','https://www.billboard-japan.com/d_news/detail/83619/2']]],
+    [2019, '紫色的生日祝福', '这一年，YG 用一张紫色主题的单人海报，为智秀送上生日祝福。', [
+      ['YG LIFE','https://yg-life.com/archives/126636?lang=en'], ['YG LIFE · 生日记录','https://yg-life.com/archives/126693?lang=en']]],
+    [2018, '弘大站的生日应援', '1 月 3 日，智秀通过 BLACKPINK 官方 Instagram 分享在首尔弘大站粉丝生日应援屏前的合影并致谢。', [
+      ['TopStarNews · 转存','https://www.topstarnews.net/news/articleView.html?idxno=343268'], ['Allkpop','https://www.allkpop.com/article/2018/01/black-pinks-jisoo-thanks-fans-for-the-birthday-wishes']]],
+    [2017, '出道后的第一个生日', '1 月 3 日，智秀通过 BLACKPINK 官方 Instagram 感谢粉丝的祝福、礼物与来信。YG 也在生日当天发布了 STAFF REPORT。', [
+      ['YG FAMILY','https://www.ygfamily.com/ko/news/notice/3320'], ['YG LIFE','https://yg-life.com/archives/84742?lang=en'], ['StarNews','https://www.starnewskorea.com/music/2017/01/03/2017010321394102051']]]
+  ];
+
+
+  let closeDayArchive = null;
+  function openDayArchive(opener) {
+    if (!dayActive(Date.now()) || closeDayArchive || !opener.isConnected) return;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'day-archive';
+    dialog.setAttribute('aria-labelledby', 'day-heading');
+    dialog.innerHTML = '<header><h2 id="day-heading">往年生日回顾</h2><button type="button" aria-label="关闭回顾" autofocus>×</button></header>'
+      + '<div class="day-years" role="group" aria-label="纪念年份">'
+      + birthdayStories.map(([year]) => '<button type="button" data-year="' + year + '">' + year + '</button>').join('')
+      + '</div><div class="day-pages" tabindex="0"></div>';
+    document.body.append(dialog);
+    document.documentElement.classList.add('day-reading');
+    const pages = $('.day-pages', dialog);
+    function close() {
+      dialog.close();
+      dialog.remove();
+      document.documentElement.classList.remove('day-reading');
+      closeDayArchive = null;
+      if (opener.isConnected) opener.focus({ preventScroll:true });
+    }
+    closeDayArchive = close;
+    function selectYear(year) {
+      if (!dayActive(Date.now())) { close(); updateCountdowns(); return; }
+      const [, title, story, sources] = birthdayStories.find(row => row[0] === year);
+      $$('[data-year]', dialog).forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.year === year)));
+      const links = sources.map(([label, url]) => '<a href="' + escapeHTML(url) + '" rel="noopener noreferrer" target="_blank">' + escapeHTML(label) + '</a>').join('');
+      pages.innerHTML = '<article><span>' + year + '　·　01.03</span><h3>' + escapeHTML(title) + '</h3><p>' + escapeHTML(story)
+        + '</p><div class="day-sources">' + links + '</div></article>';
+      pages.scrollTop = 0;
+    }
+    dialog.onclick = e => {
+      const year = e.target.closest('[data-year]');
+      if (year) selectYear(+year.dataset.year);
+      else if (e.target.closest('header button')) close();
+    };
+    dialog.oncancel = e => { e.preventDefault(); close(); };
+    dialog.onkeydown = e => e.stopPropagation();
+    selectYear(2026);
+    if (dialog.isConnected) dialog.showModal();
+  }
+
+  // Birthday decoration is mounted only within the exact birthday window.
+  function dayDecor() {
+    const layer = document.createElement('div');
+    layer.className = 'bdv-decor';
+    layer.setAttribute('aria-hidden', 'true');
+    [['bdv-star','4%','12%'],['bdv-star','17%','68%'],['bdv-star','44%','9%'],['bdv-star','61%','24%'],['bdv-petal','3%','44%'],['bdv-petal','38%','86%'],['bdv-petal','93%','52%']].forEach(([kind,left,top]) => {
+      const n = document.createElement('span');
+      n.className = kind; n.style.left = left; n.style.top = top;
+      if (kind === 'bdv-star') n.textContent = '✦';
+      layer.appendChild(n);
+    });
+    return layer;
+  }
+  function dayBurst() {
+    if (!dayActive(Date.now()) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    $('.bdv-burst')?.remove();
+    const layer = document.createElement('div');
+    layer.className = 'bdv-burst';
+    layer.setAttribute('aria-hidden','true');
+    const colors = ['#f5d38c','#e59a99','#a63a4d','#fff0d4','#d88f8e','#c94f62'];
+    for (let i=0; i<22; i++) {
+      const n = document.createElement('i');
+      const type = i<8?'bdv-confetti':i<16?'bdv-petal-fall':'bdv-spark';
+      n.className = type;
+      if (type === 'bdv-spark') n.textContent = '✦';
+      const x = 8 + (i*37)%84, y = i<8 ? 72 : i<16 ? 8 : 50;
+      const dx = ((i%2)?1:-1)*(15+(i%5)*4);
+      const dy = i<8 ? -(35+(i%4)*7) : i<16 ? 74 : -(20+(i%5)*8);
+      const w = i<16 ? 7+(i%3)*3 : 14+(i%3)*4;
+      n.style.cssText = '--x:'+x+'%;--y:'+y+'%;--dx:'+dx+'vw;--dy:'+dy+'vh;--rot:'+((i%2?1:-1)*(160+(i%5)*60))+'deg;--w:'+w+'px;--h:'+(i<8?w*1.7:w)+'px;--c:'+colors[i%colors.length]+';--d:'+(i%4*22)+'ms';
+      layer.appendChild(n);
+    }
+    document.body.appendChild(layer);
+    window.setTimeout(() => layer.remove(), 1600);
+  }
+
+  function dayCard() {
+    return `<article class="day-card">
+      <div class="bdv-portrait-wrap" aria-hidden="true"><img class="bdv-portrait" src="assets/img/birthday/jisoo-2026-birthday-portrait.jpg" alt="" loading="eager" decoding="async"></div>
+      <span class="bdv-portrait-caption">往年生日回顾 · 2026.01.03</span>
+      <div class="day-copy">
+        <span>✦　2027 · BIRTHDAY EDITION</span>
+        <h2>HAPPY<br>JISOO DAY</h2>
+        <strong>智秀，生日快乐！</strong>
+        <p>愿你永远自由、快乐，被爱包围。</p>
+      </div>
+      <div class="day-wish">
+        <span class="bdv-cake-wrap" aria-hidden="true"><img class="bdv-cake" src="assets/img/birthday/jisoo-day-103-cake.webp" alt="" loading="eager" decoding="async"><i class="bdv-flame"></i><i class="bdv-flame"></i><i class="bdv-flame"></i></span>
+        <button type="button" class="btn btn--primary">点亮生日蛋糕</button>
+        <strong role="status"></strong>
+      </div>
+      <button type="button" class="day-history" aria-haspopup="dialog">往年生日回顾（2017–2026）</button>
+    </article>`;
+  }
+  function bindDay(grid) {
+    const card = $('.day-card', grid);
+    const button = $('.day-wish button', card);
+    const history = $('.day-history', card);
+    card.appendChild(dayDecor());
+    const ribbon = $('.day-ribbon', grid);
+    if (ribbon) ribbon.appendChild(dayDecor());
+    history.onclick = () => openDayArchive(history);
+    function light(animate) {
+      card.classList.add('is-lit');
+      const message = $('[role=status]', card);
+      message.textContent = '心愿已点亮，智秀生日快乐！';
+      if (animate || document.activeElement === button) {
+        message.tabIndex = -1;
+        message.focus({ preventScroll: true });
+      }
+      button.hidden = true;
+      if (animate) dayBurst();
+    }
+    if (dayTrack) light(false);
+    else button.addEventListener('click', () => {
+      if (!dayActive(Date.now()) || dayTrack) return;
+      const repeat = markDay(':lit');
+      startDayTrack();
+      light(!repeat);
+    }, { once: true });
+    // A new visit keeps the visual wish but can light again to opt in to music.
+    if (!dayTrack) {
+      let lit = dayFlags.has(':lit');
+      try { lit ||= !!localStorage.getItem(DAY_KEY + ':lit'); } catch (_) {}
+      if (lit) {
+        card.classList.add('is-lit');
+        button.textContent = '再次点亮生日蛋糕';
+        $('[role=status]', card).textContent = '心愿已点亮，智秀生日快乐！';
+      }
+    }
+    if (!markDay(':seen')) card.classList.add('day-arrive');
+  }
+  function homeEvents(now) {
+    return eventList().filter(ev => {
+      if (ev.id === 'birthday') return now < DAY_END;
+      if (ev.id === 'party') return now < kstDayEnd(parseEventTime(ev.date));
+      return true;
+    });
+  }
+
+
   function renderNow() {
+    if (closeDayArchive) closeDayArchive();
     const grid = $('#nowGrid');
     if (!grid) return;
-    const events = eventList();
-    const main = events.find((e) => e.main) || events[0];
+    const now = Date.now();
+    const active = dayActive(now);
+    const events = homeEvents(now);
+    const focusLost = grid.contains(document.activeElement);
+    grid.dataset.events = events.map(e => e.id).join(',') + active;
+    grid.classList.toggle('day-grid', active);
+    grid.classList.toggle('single-event', events.length === 1);
+    grid.closest('.now').hidden = !events.length;
+    const main = active ? eventById('birthday') : events.find((e) => e.main) || events[0];
     if (!main) { grid.innerHTML = ''; return; }
     const side = events.filter((e) => e !== main);
     const t = eventTimeLine(main);
@@ -2223,7 +2417,11 @@
         </div>
       </article>`;
     }).join('')}</div>` : '';
-    grid.innerHTML = mainHTML + sideHTML;
+    grid.innerHTML = active
+      ? '<div class="day-ribbon">✦　✿　 HAPPY JISOO DAY · 01.03 　✿　✦</div>' + dayCard() + sideHTML
+      : mainHTML + sideHTML;
+    if (active) bindDay(grid);
+    if (focusLost) { grid.tabIndex = -1; grid.focus({ preventScroll: true }); }
     updateCountdowns();
     observeReveals();
   }
@@ -2253,6 +2451,16 @@
 
   function updateCountdowns() {
     const now = Date.now();
+    if (!dayActive(now)) {
+      if (closeDayArchive) closeDayArchive();
+      $('.bdv-burst')?.remove();
+      if (dayTrack) endDayTrack();
+    }
+    const grid = $('#nowGrid');
+    if (grid && grid.dataset.events !== homeEvents(now).map(e => e.id).join(',') + dayActive(now)) {
+      renderNow();
+      return;
+    }
     $$('[data-event]').forEach((card) => {
       const ev = eventById(card.dataset.event);
       if (!ev) return;
@@ -2267,7 +2475,8 @@
       if (badgeEl) badgeEl.textContent = st.badge;
       const stateEl = $('[data-ev-state]', card);
       if (stateEl) {
-        if (ev.kind === 'birthday' && st.phase === 'today') stateEl.textContent = 'HAPPY JISOO DAY · 今天是智秀的生日';
+        if (st.phase === 'scheduled') stateEl.textContent = st.statusText;
+        else if (ev.kind === 'birthday' && st.phase === 'today') stateEl.textContent = 'HAPPY JISOO DAY · 今天是智秀的生日';
         else if (ev.kind === 'album' && st.phase === 'after') stateEl.textContent = '已正式发行';
         else if (st.phase === 'today') stateEl.textContent = '就是今天';
         else if (st.phase === 'live') stateEl.textContent = ev.kind === 'album' ? '今日发行' : '正在进行';
@@ -3331,7 +3540,75 @@
   // 默认静音（'paused'）：只有访客主动选择「伴随音乐进入」或点击控制器播放后才出声
   const bgm = { mode: 'paused', volume: 0.3, autoPaused: false, pending: false, failed: false };
 
+  const DAY_SRC = 'assets/audio/jisoo-day-2027.mp3';
+  const DAY_SESSION = DAY_KEY + ':player';
+  let dayTrack = null;
+  function saveDayTrack() {
+    try {
+      if (dayTrack) sessionStorage.setItem(DAY_SESSION, JSON.stringify({
+        ...dayTrack, mode: bgm.mode, volume: bgm.volume, muted: bgmAudio.muted, position: bgmAudio.currentTime
+      }));
+      else sessionStorage.removeItem(DAY_SESSION);
+    } catch (_) { /* storage disabled */ }
+  }
+  function switchTrack(src, position = 0) {
+    disarmBgmGesture();
+    bgm.pending = bgm.failed = bgm.autoPaused = false;
+    bgmAudio.pause();
+    bgmAudio.src = src;
+    bgmAudio.loop = true;
+    if (position > 0) bgmAudio.currentTime = position;
+    const meta = $('#bgmCtl .bgm-meta');
+    if (meta) {
+      $('b', meta).textContent = dayTrack ? '生日快乐歌' : '꽃 FLOWER';
+      $('small', meta).textContent = dayTrack ? '庆生圆舞曲' : 'BGM · 伴奏';
+    }
+  }
+  function startDayTrack() {
+    dayTrack = { originalTime: bgmAudio.currentTime, originalMode: bgm.mode,
+      resume: !bgmAudio.paused && !bgmAudio.muted && bgm.volume > 0 };
+    switchTrack(DAY_SRC);
+    bgmAudio.muted = false;
+    bgm.mode = 'on';
+    saveDayTrack();
+    bgmPlay();
+    bgmExpand();
+  }
+  function restoreDaySession() {
+    let saved;
+    try { saved = JSON.parse(sessionStorage.getItem(DAY_SESSION)); } catch (_) {}
+    if (!saved || typeof saved !== 'object' || !['on','paused','closed'].includes(saved.mode) || !Number.isFinite(saved.volume)) return;
+
+    dayTrack = saved;
+    bgm.mode = saved.mode;
+    bgm.volume = bgmAudio.volume = Math.max(0, Math.min(1, saved.volume));
+    bgmAudio.muted = !!saved.muted;
+    if (!dayActive(Date.now())) { endDayTrack(); return; }
+    switchTrack(DAY_SRC, Number.isFinite(saved.position) ? saved.position : 0);
+  }
+  function endDayTrack() {
+    const { originalTime, originalMode, resume } = dayTrack;
+    dayTrack = null;
+    const play = resume && bgm.mode === 'on' && !bgmAudio.muted && bgm.volume > 0 && !bgmAlbumBusy();
+    if (!play && bgm.mode === 'on') bgm.mode = originalMode === 'closed' ? 'closed' : 'paused';
+    switchTrack(BGM_SRC, originalTime);
+    saveDayTrack();
+    bgmSave();
+    syncBgmUI();
+    if (play) bgmMaybeStart();
+  }
+
+
   function bgmSave() {
+    if (dayTrack) {
+      saveDayTrack();
+      // Keep the ordinary player's preferences safe even if this tab closes before expiry.
+      try {
+        const mode = bgm.mode === 'on' ? dayTrack.originalMode : bgm.mode;
+        localStorage.setItem(BGM_STORE, JSON.stringify({ mode, volume: bgm.volume }));
+      } catch (_) {}
+      return;
+    }
     try { localStorage.setItem(BGM_STORE, JSON.stringify({ mode: bgm.mode, volume: bgm.volume })); } catch (err) { /* ignore */ }
   }
   function bgmLoad() {
@@ -3363,14 +3640,18 @@
     BGM_GESTURES.forEach((evt) => window.addEventListener(evt, bgmGestureStart, { passive: true }));
   }
   function bgmPlay() {
-    if (bgm.failed) return;
+    if (dayTrack && !dayActive(Date.now())) { endDayTrack(); return; }
+    if (bgm.failed && !dayTrack) return;
+    if (bgm.failed) switchTrack(DAY_SRC);
+    const requested = bgmAudio.src;
     if (bgmAlbumBusy()) audio.pause(); // background music takes over from a playing album
     bgm.autoPaused = false;
     bgmAudio.volume = bgm.volume;
-    bgmAudio.muted = false;
+    if (!dayTrack) bgmAudio.muted = false;
     const p = bgmAudio.play();
     if (p && p.catch) {
       p.catch((err) => {
+        if (requested !== bgmAudio.src) return;
         if (err && err.name === 'NotAllowedError') {
           // Autoplay blocked by the browser: start on the visitor's first interaction instead.
           armBgmGesture();
@@ -3485,7 +3766,7 @@
     if (!ctl) return;
     const closed = bgm.mode === 'closed';
     const playing = !closed && !bgmAudio.paused && !bgmAudio.ended;
-    ctl.hidden = bgm.failed;
+    ctl.hidden = bgm.failed && !dayTrack;
     ctl.classList.toggle('is-closed', closed);
     if (closed) ctl.classList.remove('is-idle');
     ctl.classList.toggle('is-playing', playing);
@@ -3545,12 +3826,14 @@
   }
   function initBgm() {
     bgmLoad();
+    restoreDaySession();
     const choice = letterOverlay && letterOverlay.dataset.entry;
-    if (choice === 'quiet' || choice === 'music') {
+    if (!dayTrack && (choice === 'quiet' || choice === 'music')) {
       const pausedByVisitor = bgmAudio.paused && bgmAudio.currentTime > 0;
       bgm.mode = choice === 'music' && !pausedByVisitor ? 'on' : 'paused';
       bgmSave();
     }
+    window.addEventListener('pagehide', saveDayTrack);
     bgmAudio.addEventListener('playing', () => { bgm.pending = false; disarmBgmGesture(); syncBgmUI(); });
     bgmAudio.addEventListener('play', syncBgmUI);
     bgmAudio.addEventListener('pause', syncBgmUI);
@@ -7880,6 +8163,23 @@
     window.addEventListener('hashchange', () => { if (currentPageKey() === 'news') nwHandleHash(); });
     refreshScrollUI();
     if (eventList().length) {
+      // Use exact boundaries in foreground tabs, with the shared tick as a fallback.
+      for (const time of [DAY_START, DAY_END]) {
+        const delay = time - Date.now();
+        if (delay > 0 && delay < 2147483647) window.setTimeout(updateCountdowns, delay);
+      }
+      const reconcile = () => { updateCountdowns(); renderSeasonTag(); };
+      document.addEventListener('visibilitychange', reconcile);
+      window.addEventListener('focus', reconcile);
+      window.addEventListener('pageshow', event => {
+        if (event.persisted && dayActive(Date.now())) {
+          restoreDaySession();
+          syncBgmUI();
+          bgmMaybeStart();
+          if ($('#nowGrid')) renderNow();
+        }
+        reconcile();
+      });
       let lastKstDay = kstDateKey(Date.now());
       const tickCountdown = () => {
         updateCountdowns();

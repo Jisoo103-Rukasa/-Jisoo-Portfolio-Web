@@ -5357,3 +5357,364 @@ body.nav-plain-hover .site-header:not(.is-scrolled) .desktop-nav a.is-active:hov
   #timeline .tl-years .tl-year-btn.is-active { color: #fff8ed; font-weight: 700; }
   #timeline .tl-years .tl-year-btn.is-active::after { background: #f3d9a4; bottom: 3px; left: calc(50% - 2px); }
 }
+
+/* JISOO DAY 2027 — only mounted in the KST birthday window */
+#now[hidden], #nowGrid [hidden] { display:none }
+.now-grid.single-event { grid-template-columns:1fr }
+.now-grid.day-grid { grid-template-columns:minmax(0,1.85fr) minmax(330px,1fr); gap:14px }
+.day-ribbon {
+  white-space:nowrap; display:flex; justify-content:space-between; align-items:center; overflow:hidden; column-gap:5px;
+  grid-column:1/-1; text-align:center; border-radius:14px 14px 4px 4px; padding:7px;
+  background:linear-gradient(115deg,#591322 5%,#9f4450 14%,#731f30 27%,#591322 74%,#963849 86%,#591322 95%);
+  color:#ffefda; font:italic 600 16px var(--font-display); letter-spacing:.09em;
+}
+.day-ribbon::before, .day-ribbon::after {
+  content:""; pointer-events:none; flex:0 1 184px; align-self:stretch;
+  margin-block:-7px; background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 36' preserveAspectRatio='none' aria-hidden='true'><defs><linearGradient id='silk'><stop stop-color='%23bd7d68'/><stop offset='.15' stop-color='%23fff1d3'/><stop offset='.31' stop-color='%23e6ae98'/><stop offset='.45' stop-color='%23ad6259'/><stop offset='.57' stop-color='%23f6c8b4'/><stop offset='.67' stop-color='%23fff0d7'/><stop offset='.84' stop-color='%23d29882'/><stop offset='1' stop-color='%239c5146'/></linearGradient></defs><path fill='url(%23silk)' d='M-5 17 Q24 -2 56 14 C86 30 92 33 120 12 Q149 -10 179 4 L162 6 167 15 Q146 7 121 26 C95 45 76 32 52 21 Q23 11 -5 31Z'/><path fill='%23823a37' opacity='.55' d='M56 14 Q76 26 91 25 L79 30 66 24Z M151 9 162 6 167 15Z'/><path stroke='%23fff4dc' stroke-width='1.2' opacity='.75' fill='none' d='M0 15 Q26 0 56 15 M79 31 C108 42 123 -4 161 3 M2 27 Q24 13 49 21'/></svg>") center/100% 100% no-repeat;
+}
+.day-ribbon::before { margin-left:-7px }
+.day-ribbon::after { margin-right:-7px; transform:scaleX(-1) }
+@media(max-width:900px) {
+  .day-ribbon::before, .day-ribbon::after { flex-basis:17%; opacity:.8; margin-block:-2px }
+}
+.day-card {
+  display:flex; flex-direction:column; justify-content:center; position:relative; overflow:hidden;
+  border-radius:24px; color:var(--wine); border:1px solid var(--line); box-shadow:var(--shadow-soft);
+  background:linear-gradient(90deg,#fff4e7 0%,#fff4e7ed 32%,#ffeae138 65%,transparent),url("../img/countdown/countdown-jisoo-day.webp") 75% center/cover;
+}
+.day-copy { padding:36px 6% 20px }
+.day-copy span { font:600 12px var(--font-display); letter-spacing:.13em; color:#885929 }
+.day-copy h2 { font:italic 600 clamp(40px,5vw,78px)/.95 var(--font-display); margin:24px 0; letter-spacing:-.035em }
+.day-copy strong { font:600 23px var(--font-display) }
+.day-copy p { font-size:13px; letter-spacing:.06em; margin-top:6px }
+.day-wish { display:flex; gap:12px; flex-wrap:wrap; align-items:center; padding:24px 6% 32px; font-size:14px }
+.day-wish strong:not(:empty) { border-radius:18px; padding:8px; background:#fff6e9ee }
+.day-cake {
+  width:64px; height:34px; border-radius:50% / 25%; position:relative; margin:8px 5px;
+  background:linear-gradient(90deg,#dcae9c,#ffefe1 37%,#f2d4bf 80%,#d7a08e); box-shadow:0 6px 0 3px #ffeedc,0 9px 8px #5b1b2040;
+}
+.day-cake:before { content:""; position:absolute; inset:0 0 55%; border-radius:50%; background:#fff9ef; box-shadow:0 2px 2px #b374634d }
+.day-cake b { position:absolute; top:8px; left:21px; color:#bd656a; font-size:20px }
+.day-cake i { position:absolute; bottom:76%; left:30%; width:3px; height:21px; background:repeating-linear-gradient(45deg,#bd715e 0 3px,#f8d8ac 3px 6px) }
+.day-cake i:nth-child(2) { left:49%; bottom:83%; height:25px }
+.day-cake i:nth-child(3) { left:68% }
+.is-lit .day-cake i:after { content:""; position:absolute; top:-13px; left:-2px; width:7px; height:12px; border-radius:90% 10% 65% 45%; transform:rotate(-20deg); background:#ffbd36; box-shadow:0 0 8px 3px #ffc45499 }
+.day-grid .now-side { gap:12px }
+.day-grid .now-mini { flex:1; padding:18px; gap:5px; color:var(--wine) }
+.day-grid .now-mini--album { background:linear-gradient(90deg,#28172cd9,#28172c70),url("../img/countdown/countdown-blur.webp") center/cover; color:white }
+.day-grid .now-mini--album :is(.micro-label,.now-mini-date span,.now-mini-state,.cd-unit b,.cd-unit>span) { color:#fff6ef }
+.day-grid .now-mini--album .btn--ghost { color:white; border-color:#fffe }
+.day-grid .now-mini-title { font-size:30px; font-style:italic }
+.day-grid .now-mini-kicker,.day-grid .now-mini-head { display:none }
+.day-grid .now-mini-foot { padding-top:6px }
+.day-grid .now-mini-date { font-size:15px }
+.day-grid .now-mini-actions .btn { padding:7px 9px }
+@media(max-width:900px) {
+  .now-grid.day-grid { grid-template-columns:1fr; gap:10px }
+  .day-grid .now-side { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+  .day-copy { min-height:clamp(220px,65vw,390px); padding:8% 5% }
+  .day-copy h2 { font-size:8vw; margin:16px 0 }
+  .day-copy strong { font-size:clamp(15px,4vw,21px) }
+  .day-copy p { font-size:11px; max-width:13em }
+  .day-copy span { font-size:9px; letter-spacing:0 }
+  .day-wish { padding:34px 6px 12px; justify-content:center; gap:8px; background:#fff5e9; font-size:12px }
+  .day-ribbon { font-size:12px; letter-spacing:.03em }
+  .day-grid .now-mini { padding:12px 8px; border-radius:15px; gap:6px }
+  .day-grid .now-mini-title { font-size:clamp(17px,4.6vw,26px) }
+  .day-grid .now-mini-date { font-size:12px }
+  .day-grid .now-mini-date span { font-size:9px; letter-spacing:0 }
+  .day-grid .now-mini-countdown { display:grid; grid-template-columns:repeat(4,1fr); gap:1px }
+  .day-grid .cd-unit { min-width:0; padding:0 }
+  .day-grid .cd-unit b { font-size:17px }
+  .day-grid .cd-unit>span { font-size:8px; letter-spacing:0 }
+  .day-grid .now-mini-actions .btn { padding:6px; font-size:10px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .day-arrive { animation:day-in .6s ease-out }
+  @keyframes day-in { from { opacity:.4; transform:translateY(8px) } }
+}
+
+.day-grid .now-mini--album::before { display:none }
+.day-grid [data-event=party] .btn--ghost { background:#fff7efeb; color:var(--wine) }
+.day-grid [data-event=party] .now-mini-state { color:#591322 }
+@media(max-width:720px) {
+  .day-grid [data-event=party] { background-image:linear-gradient(90deg,#fff5eae8,#fff5eaad),url("../img/countdown/countdown-chugether.webp") }
+  .day-grid .now-mini-foot { display:flex; gap:4px }
+  .day-grid .now-mini:not([data-phase=scheduled]) .now-mini-state { display:none }
+  .day-grid .now-mini-actions { gap:4px }
+  .day-grid .now-mini-actions .btn { padding:6px 4px; letter-spacing:0 }
+  .day-grid .now-mini-title { font-size:clamp(15px,4.15vw,24px); line-height:1.2 }
+}
+
+.day-history { align-self:flex-start; margin:-14px 6% 24px; color:var(--wine); font-weight:600; font-size:13px; text-decoration:underline; text-underline-offset:5px; padding:9px 0 }
+.day-reading, .day-reading body { overflow:hidden; overscroll-behavior:none }
+.day-archive, .day-viewer { position:fixed; inset:0; margin:auto; border:0; border-radius:22px; padding:0; color:var(--wine); background:#fff8ef; box-shadow:0 24px 76px #1c081963 }
+.day-archive::backdrop,.day-viewer::backdrop { background:#24141dd1 }
+.day-archive[open] { display:flex; flex-direction:column; width:min(780px,94vw); height:min(780px,90dvh); overflow:hidden }
+.day-archive header { display:flex; justify-content:space-between; align-items:center; padding:15px 5% 8px }
+.day-archive h2 { font:600 23px var(--font-display) }
+.day-archive header button,.day-viewer button { width:42px; height:42px; font-size:29px; border-radius:50%; color:inherit; background:#a3576418 }
+.day-years { display:grid; grid-template-columns:repeat(10,1fr); gap:4px; padding:0 5% 12px; border-bottom:1px solid var(--line) }
+.day-years button { border-radius:10px; color:inherit; min-height:39px; font:600 17px var(--font-display) }
+.day-years button[aria-pressed=true] { color:white; background:var(--wine) }
+.day-pages { overflow:auto; overscroll-behavior:contain; padding:24px 5% 36px; flex:1 }
+.day-pages article span { font:italic 600 19px var(--font-display); color:#976330 }
+.day-pages h3 { margin:5px 0; font:600 clamp(20px,3vw,28px) var(--font-display) }
+.day-pages p { color:#452830; font-size:15px; line-height:1.85 }
+.day-sources { display:flex; flex-wrap:wrap; gap:8px 16px; margin:14px 0 22px; font-size:13px }
+.day-sources a,.day-viewer a { text-decoration:underline; text-underline-offset:4px }
+.day-pages small { color:#785658 }
+.day-set { border-top:1px solid var(--line); margin-top:16px; padding-top:14px }
+.day-set h4 { margin-bottom:10px; font-size:14px }
+.day-set div { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px }
+.day-set img { display:block; width:100%; aspect-ratio:4/5; object-fit:contain; background:#f3e7dd; border-radius:9px }
+.day-viewer[open] { width:min(980px,97vw); height:94dvh; background:#21141c; color:#fff4e4; display:grid; grid-template-columns:44px 1fr 44px; grid-template-rows:46px minmax(0,1fr) auto; align-items:center; touch-action:pan-y pinch-zoom }
+.day-viewer button:first-child { grid-column:3; grid-row:1 }
+.day-viewer button:nth-child(2) { grid-column:1; grid-row:2 }
+.day-viewer button:last-of-type { grid-column:3; grid-row:2 }
+.day-viewer img { grid-area:2/2; width:100%; height:100%; object-fit:contain; min-width:0; min-height:0 }
+.day-viewer footer { grid-area:3/1/4/4; padding:14px; display:grid; gap:6px; text-align:center; font-size:13px; overflow:auto; max-height:28dvh }
+.day-viewer small { opacity:.8 }
+@media(max-width:900px) {
+  .day-history { margin:0; background:#fff5e9; width:100%; padding:0 0 20px }
+}
+@media(max-width:660px) {
+  .day-years { grid-template-columns:repeat(5,1fr) }
+  .day-set div { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .day-archive header { padding-top:8px }
+  .day-pages { padding-top:14px }
+  .day-pages p { font-size:14px }
+}
+.day-history,.day-archive button,.day-viewer button { border:0; cursor:pointer; line-height:1.3 }
+.day-archive header button,.day-viewer button { padding:0; line-height:1 }
+.day-years button:not([aria-pressed=true]) { background:#f4e7dc }
+.day-set button { padding:0; background:transparent }
+.day-archive button:focus-visible,.day-history:focus-visible,.day-viewer button:focus-visible { outline:2px solid #cb8852; outline-offset:1px }
+@media(min-width:901px) { .day-history { background:transparent } }
+
+
+/* ============================================================
+   JISOO DAY 2027 · 生日视觉独立增量补丁（仅生日态装饰）
+   ------------------------------------------------------------
+   作用范围：.day-ribbon / .day-card / .day-wish / .day-grid 内新增 .bdv-* 元素
+   不涉及：全站背景、导航、音乐、时间门控、生日回顾弹窗与历史链接
+   依赖素材（复制到目标站 assets/img/birthday/ 后无需改本文件）：
+     birthday-ribbon-gold.webp
+     jisoo-2026-birthday-portrait.jpg
+     jisoo-day-103-cake.webp
+   ============================================================ */
+/* 路径说明：本文件正式落在 assets/css/ 时，CSS 相对路径需 ../img/birthday/…；
+   --bdv-portrait / --bdv-cake 供 JS 的 <img src> 使用，按文档根相对路径 assets/img/birthday/…。
+   本地独立预览在 preview.html 内单独覆盖这三个变量。 */
+:root {
+  --bdv-ribbon: url("../img/birthday/birthday-ribbon-gold.webp");
+  --bdv-portrait: "assets/img/birthday/jisoo-2026-birthday-portrait.jpg";
+  --bdv-cake: "assets/img/birthday/jisoo-day-103-cake.webp";
+}
+
+/* 1) 顶部酒红丝带：金边蝴蝶结左右对称 + 少量星光花瓣 */
+.day-ribbon {
+  position: relative;
+  overflow: visible;
+  z-index: 1;
+  padding: 9px 0;
+  border-radius: 12px;
+  text-shadow: 0 1px 6px rgba(38, 8, 15, .45);
+}
+.day-ribbon::before,
+.day-ribbon::after {
+  content: "";
+  pointer-events: none;
+  flex: 0 1 clamp(96px, 25%, 270px);
+  height: clamp(38px, 4.6vw, 62px);
+  align-self: center;
+  margin-block: 0;
+  background-image: var(--bdv-ribbon);
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+  z-index: 2;
+}
+.day-ribbon::before { margin-left: -4px; }
+.day-ribbon::after { margin-right: -4px; transform: scaleX(-1); }
+
+.bdv-decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+  z-index: 5;
+}
+.bdv-star,
+.bdv-petal {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+.bdv-star {
+  color: #f5d38c;
+  font: 400 13px/1 var(--font-sans, sans-serif);
+  text-shadow: 0 0 8px rgba(245, 211, 140, .65);
+}
+.bdv-petal {
+  width: 11px;
+  height: 15px;
+  border-radius: 80% 0 80% 0;
+  background: linear-gradient(135deg, #f8cbc7, #e59a99);
+  opacity: .85;
+  transform: rotate(-25deg);
+}
+
+/* 2) 生日大卡：2026 土星蛋糕原照融合 + 103 蛋糕 */
+.day-card {
+  isolation: isolate;
+  container-type: inline-size;
+  background: linear-gradient(90deg, #fff5e9 0%, #fff5e9f5 36%, #fff2e6b8 55%, #fff2e600 72%);
+}
+/* 桌面标题限制在左侧约 46%，按卡片实际宽度缩放并允许三行，不横过智秀脸 */
+.day-card .day-copy h2 {
+  max-width: 46%;
+  font-size: clamp(28px, 5.4cqw, 48px);
+  line-height: .98;
+  overflow-wrap: break-word;
+}
+.day-card .day-copy strong,
+.day-card .day-copy p { max-width: 46%; }
+.bdv-portrait-wrap {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 56%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 0 23px 23px 0;
+}
+.bdv-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 42%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 42%);
+}
+.day-card .bdv-portrait-caption {
+  position: absolute;
+  z-index: 4;
+  right: 16px;
+  bottom: 14px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 248, 238, .92);
+  color: #6b3d3a;
+  font: 600 11px/1.2 var(--font-sans, sans-serif);
+  letter-spacing: .04em;
+  box-shadow: 0 2px 10px rgba(58, 20, 25, .12);
+}
+.day-card > :not(.bdv-portrait-wrap):not(.bdv-portrait-caption):not(.bdv-decor):not(.bdv-burst) {
+  position: relative;
+  z-index: 2;
+}
+.day-cake { display: none !important; }
+.bdv-cake-wrap {
+  position: relative;
+  display: inline-block;
+  width: clamp(92px, 10vw, 132px);
+  margin: 4px 8px 4px 0;
+  line-height: 0;
+}
+.bdv-cake {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 6px 10px rgba(91, 27, 32, .18));
+  transition: filter .4s ease;
+}
+.day-card.is-lit .bdv-cake {
+  filter: drop-shadow(0 0 12px rgba(255, 190, 86, .72)) drop-shadow(0 6px 10px rgba(91, 27, 32, .18));
+}
+/* 3 根静态蜡烛火焰：按 103 蛋糕 600×577 原图灯芯坐标等比定位，未点亮不显示 */
+.bdv-flame {
+  position: absolute;
+  width: 5.4%;
+  height: 10.5%;
+  border-radius: 90% 10% 68% 45% / 90% 10% 68% 45%;
+  transform: translate(-50%, -100%) rotate(-12deg);
+  background: radial-gradient(ellipse at 50% 72%, #fff7c2 0 24%, #ffd24d 46%, #ff8a2b 76%, rgba(232, 92, 42, .92) 100%);
+  box-shadow: 0 0 8px 2px rgba(255, 190, 70, .85), 0 0 16px 4px rgba(255, 154, 60, .35);
+  opacity: 0;
+  pointer-events: none;
+}
+/* wrapper 首子元素为 IMG，3 个火焰均为 <i>，用 nth-of-type 精确对齐 1 / 0 / 3 灯芯 */
+.bdv-flame:nth-of-type(1) { left: 33.9%; top: 8.9%; }
+.bdv-flame:nth-of-type(2) { left: 49.3%; top: 12.1%; }
+.bdv-flame:nth-of-type(3) { left: 65.2%; top: 9.3%; }
+.day-card.is-lit .bdv-flame { opacity: 1; }
+
+/* 3) 点亮一次性 1.5s 短彩带 / 玫瑰花瓣 / 星光（不拦截点击与滚动） */
+.bdv-burst {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 4000;
+  contain: layout style paint;
+}
+.bdv-burst > i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  background: var(--c);
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(0deg) scale(.7);
+  animation: bdv-burst 1.5s cubic-bezier(.2, .7, .3, 1) var(--d, 0ms) forwards;
+}
+.bdv-burst > i.bdv-petal-fall { border-radius: 80% 0 80% 0; }
+.bdv-burst > i.bdv-spark {
+  background: none;
+  color: var(--c);
+  font: 400 var(--w)/1 var(--font-sans, sans-serif);
+  font-style: normal;
+  text-shadow: 0 0 6px rgba(245, 211, 140, .7);
+}
+@keyframes bdv-burst {
+  0%   { opacity: 0; transform: translate(-50%, -50%) rotate(0deg) scale(.7); }
+  12%  { opacity: .95; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(1); }
+}
+
+@media (max-width: 900px) {
+  /* 手机金边蝴蝶结放大居中可见，缩小并收紧中间字，避免挤压 */
+  .day-ribbon { padding: 7px 0; column-gap: 2px; font-size: 9px; letter-spacing: 0; }
+  .day-ribbon::before,
+  .day-ribbon::after {
+    flex: 0 1 30%;
+    height: 44px;
+    background-size: 180% auto;
+    background-position: 10% center;
+  }
+  .bdv-star { font-size: 9px; }
+  .bdv-petal { width: 7px; height: 10px; }
+  .day-card .day-copy h2 { max-width: 54%; font-size: clamp(23px, 7.2cqw, 34px); }
+  .day-card .day-copy strong,
+  .day-card .day-copy p { max-width: 52%; }
+  .bdv-portrait-wrap {
+    bottom: auto;
+    width: 56%;
+    height: 64%;
+    border-radius: 0 23px 0 0;
+  }
+  .bdv-portrait { object-position: 48% 18%; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 48%); mask-image: linear-gradient(90deg, transparent 0, #000 48%); }
+  .day-card .bdv-portrait-caption { top: calc(64% - 34px); bottom: auto; right: 8px; font-size: 9px; padding: 4px 8px; }
+  .bdv-cake-wrap { width: clamp(86px, 26vw, 112px); margin: 0 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bdv-burst { display: none !important; }
+  .bdv-cake { transition: none; }
+}

@@ -43,9 +43,9 @@
   }
   </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236b1f2b'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-style='italic' font-size='38' font-weight='600' fill='%23f7f2ea' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/css/style.css?v=20270102z116">
+  <link rel="stylesheet" href="assets/css/style.css?v=20270102z117">
   <link rel="preload" as="script" href="assets/js/data.js?v=20270102z113">
-  <link rel="preload" as="script" href="assets/js/app.js?v=20270102z116">
+  <link rel="preload" as="script" href="assets/js/app.js?v=20270102z117">
   <link rel="preload" href="assets/fonts/cormorant-600.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/cormorant-500-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/manrope-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -94,6 +94,8 @@
         timer = setTimeout(fallback, 6000);
         // iOS 需要在用户点击时发起播放。播放器接管前保留原生暂停键。
         if (choice === 'music') {
+          // Match the birthday session across refresh before starting the ordinary track.
+          try { const now = Date.now(); if (now >= Date.parse('2027-01-02T23:00:00+08:00') && now < Date.parse('2027-01-03T23:00:00+08:00') && sessionStorage.getItem('jisoo_day_2027-01-03:player')) return; } catch (_) {}
           const audio = new Audio('assets/audio/bgm-flower-instrumental.mp3');
           audio.id = 'entryAudio';
           audio.controls = audio.loop = true;
@@ -593,6 +595,6 @@
   <script defer src="assets/js/news-config.js?v=20261226z84"></script>
   <script defer src="assets/js/news-covers.js?v=20261226z84"></script>
   <script defer src="assets/js/news-core.js?v=20261230z101"></script>
-  <script defer src="assets/js/app.js?v=20270102z116"></script>
+  <script defer src="assets/js/app.js?v=20270102z117"></script>
 </body>
 </html>
